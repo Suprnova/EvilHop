@@ -4,11 +4,13 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 
 namespace EvilHop.Assets;
 
 public sealed partial class EnvironmentAsset
 {
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "WithEndianness returns a thin, non-owning wrapper over this reader's own stream.")]
     internal static EnvironmentAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {
         var asset = new EnvironmentAsset();
@@ -35,7 +37,7 @@ public sealed partial class EnvironmentAsset
         }
 
         if (profile.Game is not GameVersion.N100F)
-            asset.Physical.LoldHeight = BinaryPrimitives.ReadSingleLittleEndian(reader.ReadBytes(4));
+            reader.WithEndianness(Endianness.Little).ReadSingle(v => asset.Physical.LoldHeight = v);
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU or GameVersion.Ratatouille)
         {

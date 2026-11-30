@@ -140,7 +140,7 @@ internal static class AssetReader
     {
         var (offset, length) = range.GetOffsetAndLength(data.Length);
         using var stream = new MemoryStream(data, offset, length, writable: false);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, profile.Endianness);
         if (length == 0) return recorder.Build(0);
 
         try
@@ -152,7 +152,7 @@ internal static class AssetReader
         }
         catch (Exception)
         {
-            return new FieldRecorder(stream).Build((uint)length);
+            return new FieldRecorder(stream, profile.Endianness).Build((uint)length);
         }
     }
 

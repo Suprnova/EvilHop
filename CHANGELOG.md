@@ -5,6 +5,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Added
+
+- `FieldEntry.Endianness`: the byte order each field is read in. A field a codec reads in a fixed order, such as a
+  spline's header or an environment's `LoldHeight` on every platform, decodes by it rather than by the platform's.
+
 ### Fixed
 
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was
@@ -14,6 +19,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `DynamicAsset` takes its `Kind` through its constructor, `DynamicAsset(kind, version)`, and `DynamicAsset.Kind` is no
   longer abstract; `GenericDynamicAsset` and `TalkBoxDynamicAsset` no longer override it.
+- `FieldEntry`'s constructor and `Deconstruct` gain `Endianness`.
 
 ## 0.5.0
 

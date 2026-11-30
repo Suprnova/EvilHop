@@ -1,3 +1,5 @@
+using EvilHop.Primitives;
+
 namespace EvilHop.Assets;
 
 /// <summary>
@@ -16,7 +18,7 @@ public enum FieldSurface
 }
 
 /// <summary>
-/// How a field's bytes are read, in the byte order of the view's <see cref="AssetView.Profile"/>.
+/// How a field's bytes are read, in its <see cref="FieldEntry.Endianness"/>.
 /// </summary>
 /// <remarks>
 /// An enum or flags field is the integer kind it is read as.
@@ -82,7 +84,11 @@ public enum FieldKind
 /// </param>
 /// <param name="Surface">Which surface of the asset holds the field.</param>
 /// <param name="Kind">How the field's bytes are read.</param>
-public sealed record FieldEntry(uint Offset, uint Size, string Path, FieldSurface Surface, FieldKind Kind)
+/// <param name="Endianness">
+/// The byte order the field is read in: the platform's, or another where a codec reads part of an asset in a fixed
+/// order (a spline's header, an environment's <c>LoldHeight</c>). Bytes no read names take the platform's.
+/// </param>
+public sealed record FieldEntry(uint Offset, uint Size, string Path, FieldSurface Surface, FieldKind Kind, Endianness Endianness)
 {
     /// <summary>The offset just past the field's last byte.</summary>
     public uint End => Offset + Size;

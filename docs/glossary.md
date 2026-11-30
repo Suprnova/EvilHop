@@ -86,7 +86,8 @@ instead of failing the whole archive to load.
   alignment; a `GapEntry` of a layout, with its fill byte when every byte is the same.
 - **Field map** - a [`FieldMap`](../src/EvilHop/Assets/Session/FieldMap.cs) from `AssetView.Describe`:
   every byte of one asset as a `FieldEntry` with its member path (`Physical.BaseFlags`,
-  `Links[2].Params[1]`), offset, size, surface (`Logical`, `Physical` or `Unmodeled`) and kind, and
+  `Links[2].Params[1]`), offset, size, surface (`Logical`, `Physical` or `Unmodeled`), kind and byte
+  order (the platform's, or a fixed one a codec reads part of an asset in), and
   `Locate`, which says which field sits at an offset. Bytes no read names are `Unnamed`, `Unread` or
   the `UnparsedTail`.
 - **Named read** - a codec's read through

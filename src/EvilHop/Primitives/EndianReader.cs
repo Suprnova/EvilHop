@@ -34,7 +34,7 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
         ? this
         : new(BaseStream, endianness, leaveOpen: true) { Recorder = Recorder };
 
-    private FieldRead Record(FieldKind kind) => new(Recorder, kind);
+    private FieldRead Record(FieldKind kind) => new(Recorder, kind, Endianness);
 
     /// <summary>
     /// Reads <paramref name="count"/> bytes, throwing <see cref="EndOfStreamException"/> instead of

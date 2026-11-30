@@ -1,7 +1,13 @@
 #nullable enable
 *REMOVED*EvilHop.Assets.DynamicAsset.DynamicAsset(short version = 0) -> void
+*REMOVED*EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind) -> void
+*REMOVED*EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind) -> void
 *REMOVED*abstract EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 *REMOVED*override EvilHop.Assets.GenericDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 *REMOVED*override EvilHop.Assets.TalkBoxDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 EvilHop.Assets.DynamicAsset.DynamicAsset(EvilHop.Assets.DynamicKind kind, short version = 0) -> void
 EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
+EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind, out EvilHop.Primitives.Endianness Endianness) -> void
+EvilHop.Assets.FieldEntry.Endianness.get -> EvilHop.Primitives.Endianness
+EvilHop.Assets.FieldEntry.Endianness.init -> void
+EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind, EvilHop.Primitives.Endianness Endianness) -> void

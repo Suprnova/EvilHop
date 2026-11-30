@@ -105,7 +105,7 @@ public class FieldMapTests
         [.. paths.Select(path => (path, FieldSurface.Physical))];
 
     private static FieldEntry Tailing(uint offset, uint size) =>
-        new(offset, size, FieldMap.UnparsedTail, FieldSurface.Unmodeled, FieldKind.Bytes);
+        new(offset, size, FieldMap.UnparsedTail, FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Little);
 
     private static AssetView UnofficialTssm() => Archive.Load(
         new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"))),
@@ -122,7 +122,7 @@ public class FieldMapTests
            let bytes = view.GetBytes(asset)
            from field in view.Describe(asset).Fields
            where field.Surface is not FieldSurface.Unmodeled && !IsUnnamed(field.Path) && !Memberless.Contains(field.Path)
-           let read = Decode(bytes.Slice((int)field.Offset, (int)field.Size), field.Kind, view.Profile.Endianness)
+           let read = Decode(bytes.Slice((int)field.Offset, (int)field.Size), field.Kind, field.Endianness)
            let held = ValueAt(asset, field.Path)
            where !Holds(held, read)
            select $"{asset.GetType().Name} '{asset.Name}' {field.Path}: bytes {Show(read)}, member {Show(held)}",
@@ -361,7 +361,7 @@ public class FieldMapTests
     {
         var map = view.Describe(AssetOf(PayloadId));
 
-        Assert.Equal([new FieldEntry(0, 5, nameof(PayloadAsset.Data), FieldSurface.Unmodeled, FieldKind.Bytes)], map.Fields);
+        Assert.Equal([new FieldEntry(0, 5, nameof(PayloadAsset.Data), FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Little)], map.Fields);
     }
 
     [Fact]
@@ -438,7 +438,7 @@ public class FieldMapTests
     public void Recorder_BytesReadAgain_BelongToTheLastRead()
     {
         using var stream = new MemoryStream(new byte[8]);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
 
         reader.ReadUInt32();
@@ -448,9 +448,9 @@ public class FieldMapTests
 
         Assert.Equal(
             [
-                new FieldEntry(0, 2, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes),
-                new FieldEntry(2, 2, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U16),
-                new FieldEntry(4, 4, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U32),
+                new FieldEntry(0, 2, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big),
+                new FieldEntry(2, 2, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U16, Endianness.Big),
+                new FieldEntry(4, 4, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U32, Endianness.Big),
             ],
             recorder.Build(8).Fields);
     }
@@ -459,7 +459,7 @@ public class FieldMapTests
     public void Recorder_BytesPassedOver_AreUnread()
     {
         using var stream = new MemoryStream(new byte[8]);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
 
         reader.ReadByte();
@@ -468,9 +468,9 @@ public class FieldMapTests
 
         Assert.Equal(
             [
-                new FieldEntry(0, 1, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U8),
-                new FieldEntry(1, 3, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes),
-                new FieldEntry(4, 4, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.F32),
+                new FieldEntry(0, 1, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U8, Endianness.Big),
+                new FieldEntry(1, 3, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big),
+                new FieldEntry(4, 4, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.F32, Endianness.Big),
             ],
             recorder.Build(8).Fields);
     }
@@ -483,7 +483,7 @@ public class FieldMapTests
         using (var writer = new EndianWriter(stream, profile.Endianness, leaveOpen: true))
             EntityAssetPrefix.Write(new GenericEntityAsset(AssetType.Platform), writer, profile);
         stream.Position = 0;
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, profile.Endianness) { Recorder = recorder };
 
         EntityAssetPrefix.Read(new GenericEntityAsset(AssetType.Platform), reader, profile);
@@ -504,7 +504,7 @@ public class FieldMapTests
     public void Recorder_ReadsInAScope_AreNamedUnderIt()
     {
         using var stream = new MemoryStream(new byte[6]);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
 
         using (reader.Field("Events", 3))
@@ -523,24 +523,24 @@ public class FieldMapTests
     public void Recorder_PaddingBeforeAnyField_IsNamedPadding()
     {
         using var stream = new MemoryStream(new byte[2]);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
 
         reader.SkipPadding(2);
 
-        Assert.Equal([new FieldEntry(0, 2, "Padding", FieldSurface.Unmodeled, FieldKind.Bytes)], recorder.Build(2).Fields);
+        Assert.Equal([new FieldEntry(0, 2, "Padding", FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big)], recorder.Build(2).Fields);
     }
 
     [Fact]
-    public void Recorder_ReadInAnotherByteOrder_IsRecorded()
+    public void Recorder_ReadInAnotherByteOrder_RecordsThatOrder()
     {
         using var stream = new MemoryStream(new byte[6]);
-        var recorder = new FieldRecorder(stream);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
         using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
 
         reader.ReadInt16();
         reader.WithEndianness(Endianness.Little).ReadAssetId();
 
-        Assert.Equal([(0, 2, FieldKind.S16), (2, 4, FieldKind.AssetId)], Shape(recorder.Build(6)));
+        Assert.Equal([Endianness.Big, Endianness.Little], recorder.Build(6).Fields.Select(field => field.Endianness));
     }
 }

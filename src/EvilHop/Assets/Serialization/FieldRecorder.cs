@@ -4,7 +4,8 @@ namespace EvilHop.Assets.Serialization;
 
 /// <summary>
 /// Records each read an <see cref="EndianReader"/> makes from <paramref name="stream"/> as a
-/// <see cref="FieldEntry"/>, to build an asset's <see cref="FieldMap"/>.
+/// <see cref="FieldEntry"/>, to build an asset's <see cref="FieldMap"/>, with the bytes no read names in
+/// <paramref name="endianness"/>.
 /// </summary>
 /// <remarks>
 /// Only the outermost read is a field: a <see cref="EndianReader.ReadVector3"/> is one
@@ -12,7 +13,7 @@ namespace EvilHop.Assets.Serialization;
 /// open scopes joined with its name, and a path through <c>Physical</c> is on the
 /// <see cref="FieldSurface.Physical"/> surface.
 /// </remarks>
-internal sealed class FieldRecorder(Stream stream)
+internal sealed class FieldRecorder(Stream stream, Endianness endianness)
 {
     private const string Padding = nameof(Padding);
 
@@ -49,8 +50,10 @@ internal sealed class FieldRecorder(Stream stream)
         return stream.Position;
     }
 
-    /// <summary>Ends the read that started at <paramref name="start"/>, recording it if it is outermost.</summary>
-    public void Exit(long start, FieldKind kind)
+    /// <summary>
+    /// Ends the read that started at <paramref name="start"/> in <paramref name="order"/>, recording it if it is outermost.
+    /// </summary>
+    public void Exit(long start, FieldKind kind, Endianness order)
     {
         if (--_depth > 0) return;
 
@@ -58,7 +61,7 @@ internal sealed class FieldRecorder(Stream stream)
         _next = null;
         if (stream.Position <= start) return;
 
-        Add(new FieldEntry((uint)start, (uint)(stream.Position - start), path, surface, kind));
+        Add(new FieldEntry((uint)start, (uint)(stream.Position - start), path, surface, kind, order));
         _lastPath = path;
     }
 
@@ -102,27 +105,18 @@ internal sealed class FieldRecorder(Stream stream)
         _fields.Insert(index, field);
     }
 
-    private static FieldEntry Unmodeled(uint start, uint end, string path) =>
-        new(start, end - start, path, FieldSurface.Unmodeled, FieldKind.Bytes);
+    private FieldEntry Unmodeled(uint start, uint end, string path) =>
+        new(start, end - start, path, FieldSurface.Unmodeled, FieldKind.Bytes, endianness);
 }
 
 /// <summary>
 /// One read in progress on a recorded <see cref="EndianReader"/>; a no-op when none is recorded.
 /// </summary>
-internal readonly ref struct FieldRead
+internal readonly ref struct FieldRead(FieldRecorder? recorder, FieldKind kind, Endianness endianness)
 {
-    private readonly FieldRecorder? _recorder;
-    private readonly long _start;
-    private readonly FieldKind _kind;
+    private readonly long _start = recorder?.Enter() ?? 0;
 
-    public FieldRead(FieldRecorder? recorder, FieldKind kind)
-    {
-        _recorder = recorder;
-        _kind = kind;
-        _start = recorder?.Enter() ?? 0;
-    }
-
-    public void Dispose() => _recorder?.Exit(_start, _kind);
+    public void Dispose() => recorder?.Exit(_start, kind, endianness);
 }
 
 /// <summary>

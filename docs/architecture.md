@@ -212,7 +212,7 @@ model is still typed; what it doesn't cover is the asset's unparsed tail.
 ## A Field Map Comes From The Reads
 
 [`AssetView.Describe`](../src/EvilHop/Assets/Session/AssetView.cs) says which field sits at each byte
-of an asset: its member path, offset, size, surface and kind. A profile switch, a count or a motion's
+of an asset: its member path, offset, size, surface, kind and byte order. A profile switch, a count or a motion's
 type moves fields, so the map is of the instance, not of its type, and it is not kept beside the
 codecs: a second description of every layout would drift from the first. `Describe` re-runs the
 codec the asset was read with over its bytes as read, with a
