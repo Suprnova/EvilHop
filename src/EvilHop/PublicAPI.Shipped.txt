@@ -142,6 +142,7 @@ EvilHop.Assets.AssetSession.Dispose() -> void
 EvilHop.Assets.AssetSession.Layers.get -> System.Collections.Generic.IReadOnlyList<EvilHop.Assets.Layer!>!
 EvilHop.Assets.AssetSupport
 EvilHop.Assets.AssetView
+EvilHop.Assets.AssetView.Describe(EvilHop.Assets.Asset! asset) -> EvilHop.Assets.FieldMap!
 EvilHop.Assets.AssetView.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<EvilHop.Assets.AssetDiagnostic>!
 EvilHop.Assets.AssetView.GetBytes(EvilHop.Assets.Asset! asset) -> System.ReadOnlyMemory<byte>
 EvilHop.Assets.AssetView.GetLayerImage(int layer) -> System.ReadOnlyMemory<byte>
@@ -1399,6 +1400,55 @@ EvilHop.Assets.EnvironmentAsset.Weather
 EvilHop.Assets.EnvironmentAsset.Weather.None = 0 -> EvilHop.Assets.EnvironmentAsset.Weather
 EvilHop.Assets.EnvironmentAsset.Weather.Rain = 1 -> EvilHop.Assets.EnvironmentAsset.Weather
 EvilHop.Assets.EnvironmentAsset.Weather.Snow = 2 -> EvilHop.Assets.EnvironmentAsset.Weather
+EvilHop.Assets.FieldEntry
+EvilHop.Assets.FieldEntry.<Clone>$() -> EvilHop.Assets.FieldEntry!
+EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind) -> void
+EvilHop.Assets.FieldEntry.End.get -> uint
+EvilHop.Assets.FieldEntry.Equals(EvilHop.Assets.FieldEntry? other) -> bool
+EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind) -> void
+EvilHop.Assets.FieldEntry.Kind.get -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldEntry.Kind.init -> void
+EvilHop.Assets.FieldEntry.Offset.get -> uint
+EvilHop.Assets.FieldEntry.Offset.init -> void
+EvilHop.Assets.FieldEntry.Path.get -> string!
+EvilHop.Assets.FieldEntry.Path.init -> void
+EvilHop.Assets.FieldEntry.Size.get -> uint
+EvilHop.Assets.FieldEntry.Size.init -> void
+EvilHop.Assets.FieldEntry.Surface.get -> EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldEntry.Surface.init -> void
+EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.AssetId = 13 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Bytes = 14 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.F32 = 6 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Rgb = 9 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Rgb24 = 10 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Rgba = 11 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Rgba32 = 12 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.S16 = 2 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.S32 = 4 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.S8 = 1 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.U16 = 3 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.U32 = 5 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.U8 = 0 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Vector2 = 7 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldKind.Vector3 = 8 -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldLocation
+EvilHop.Assets.FieldLocation.Deconstruct(out EvilHop.Assets.FieldEntry! Field, out uint OffsetInField) -> void
+EvilHop.Assets.FieldLocation.Equals(EvilHop.Assets.FieldLocation other) -> bool
+EvilHop.Assets.FieldLocation.Field.get -> EvilHop.Assets.FieldEntry!
+EvilHop.Assets.FieldLocation.Field.init -> void
+EvilHop.Assets.FieldLocation.FieldLocation() -> void
+EvilHop.Assets.FieldLocation.FieldLocation(EvilHop.Assets.FieldEntry! Field, uint OffsetInField) -> void
+EvilHop.Assets.FieldLocation.OffsetInField.get -> uint
+EvilHop.Assets.FieldLocation.OffsetInField.init -> void
+EvilHop.Assets.FieldMap
+EvilHop.Assets.FieldMap.Fields.get -> System.Collections.Generic.IReadOnlyList<EvilHop.Assets.FieldEntry!>!
+EvilHop.Assets.FieldMap.Length.get -> uint
+EvilHop.Assets.FieldMap.Locate(uint offset) -> EvilHop.Assets.FieldLocation?
+EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldSurface.Logical = 0 -> EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldSurface.Physical = 1 -> EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldSurface.Unmodeled = 2 -> EvilHop.Assets.FieldSurface
 EvilHop.Assets.FloatParameter
 EvilHop.Assets.FloatParameter.FloatParameter(float value) -> void
 EvilHop.Assets.FloatParameter.Value.get -> float
@@ -4632,6 +4682,9 @@ abstract EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 abstract EvilHop.Assets.LayoutEntry.<Clone>$() -> EvilHop.Assets.LayoutEntry!
 abstract EvilHop.Assets.UIMotionCommand.Type.get -> EvilHop.Assets.UIMotionCommand.Command
 abstract EvilHop.Assets.VolumeAsset.Bound.Kind.get -> EvilHop.Assets.VolumeAsset.Bound.ShapeKind
+const EvilHop.Assets.FieldMap.Unnamed = "Unnamed" -> string!
+const EvilHop.Assets.FieldMap.UnparsedTail = "UnparsedTail" -> string!
+const EvilHop.Assets.FieldMap.Unread = "Unread" -> string!
 const EvilHop.Assets.PlatformMotion.Paddle.MaxOrientations = 6 -> int
 override EvilHop.Assets.AnimationAsset.Physical.get -> EvilHop.Assets.Physical.IAnimationAsset!
 override EvilHop.Assets.AnimationListAsset.Physical.get -> EvilHop.Assets.Physical.IAnimationListAsset!
@@ -4667,6 +4720,10 @@ override EvilHop.Assets.DynamicAsset.Physical.get -> EvilHop.Assets.Physical.IDy
 override EvilHop.Assets.EmptyAsset.Support.get -> EvilHop.Assets.SupportState
 override EvilHop.Assets.EntityAsset.Physical.get -> EvilHop.Assets.Physical.IEntityAsset!
 override EvilHop.Assets.EnvironmentAsset.Physical.get -> EvilHop.Assets.Physical.IEnvironmentAsset!
+override EvilHop.Assets.FieldEntry.Equals(object? obj) -> bool
+override EvilHop.Assets.FieldEntry.GetHashCode() -> int
+override EvilHop.Assets.FieldEntry.ToString() -> string!
+override EvilHop.Assets.FieldLocation.GetHashCode() -> int
 override EvilHop.Assets.FogAsset.Physical.get -> EvilHop.Assets.Physical.IFogAsset!
 override EvilHop.Assets.FollowCameraAsset.Kind.get -> EvilHop.Assets.CameraKind
 override EvilHop.Assets.FollowWithOffsetCameraAsset.Kind.get -> EvilHop.Assets.CameraKind
@@ -4757,11 +4814,13 @@ override EvilHop.Assets.WireframeAsset.Physical.get -> EvilHop.Assets.Physical.I
 override EvilHop.Assets.ZipLineAsset.Physical.get -> EvilHop.Assets.Physical.IZipLineAsset!
 override EvilHop.Common.AssetId.GetHashCode() -> int
 override EvilHop.Common.AssetId.ToString() -> string!
+override EvilHop.Primitives.EndianReader.ReadByte() -> byte
 override EvilHop.Primitives.EndianReader.ReadBytes(int count) -> byte[]!
 override EvilHop.Primitives.EndianReader.ReadDouble() -> double
 override EvilHop.Primitives.EndianReader.ReadInt16() -> short
 override EvilHop.Primitives.EndianReader.ReadInt32() -> int
 override EvilHop.Primitives.EndianReader.ReadInt64() -> long
+override EvilHop.Primitives.EndianReader.ReadSByte() -> sbyte
 override EvilHop.Primitives.EndianReader.ReadSingle() -> float
 override EvilHop.Primitives.EndianReader.ReadUInt16() -> ushort
 override EvilHop.Primitives.EndianReader.ReadUInt32() -> uint
@@ -4814,6 +4873,10 @@ static EvilHop.Assets.DashTrackAsset.Portal.operator !=(EvilHop.Assets.DashTrack
 static EvilHop.Assets.DashTrackAsset.Portal.operator ==(EvilHop.Assets.DashTrackAsset.Portal left, EvilHop.Assets.DashTrackAsset.Portal right) -> bool
 static EvilHop.Assets.DashTrackAsset.Triangle.operator !=(EvilHop.Assets.DashTrackAsset.Triangle left, EvilHop.Assets.DashTrackAsset.Triangle right) -> bool
 static EvilHop.Assets.DashTrackAsset.Triangle.operator ==(EvilHop.Assets.DashTrackAsset.Triangle left, EvilHop.Assets.DashTrackAsset.Triangle right) -> bool
+static EvilHop.Assets.FieldEntry.operator !=(EvilHop.Assets.FieldEntry? left, EvilHop.Assets.FieldEntry? right) -> bool
+static EvilHop.Assets.FieldEntry.operator ==(EvilHop.Assets.FieldEntry? left, EvilHop.Assets.FieldEntry? right) -> bool
+static EvilHop.Assets.FieldLocation.operator !=(EvilHop.Assets.FieldLocation left, EvilHop.Assets.FieldLocation right) -> bool
+static EvilHop.Assets.FieldLocation.operator ==(EvilHop.Assets.FieldLocation left, EvilHop.Assets.FieldLocation right) -> bool
 static EvilHop.Assets.GapEntry.operator !=(EvilHop.Assets.GapEntry? left, EvilHop.Assets.GapEntry? right) -> bool
 static EvilHop.Assets.GapEntry.operator ==(EvilHop.Assets.GapEntry? left, EvilHop.Assets.GapEntry? right) -> bool
 static EvilHop.Assets.GrassMeshAsset.Face.operator !=(EvilHop.Assets.GrassMeshAsset.Face left, EvilHop.Assets.GrassMeshAsset.Face right) -> bool
@@ -4913,6 +4976,8 @@ virtual EvilHop.Assets.LayoutEntry.PrintMembers(System.Text.StringBuilder! build
 ~override EvilHop.Assets.DashTrackAsset.Portal.ToString() -> string
 ~override EvilHop.Assets.DashTrackAsset.Triangle.Equals(object obj) -> bool
 ~override EvilHop.Assets.DashTrackAsset.Triangle.ToString() -> string
+~override EvilHop.Assets.FieldLocation.Equals(object obj) -> bool
+~override EvilHop.Assets.FieldLocation.ToString() -> string
 ~override EvilHop.Assets.GrassMeshAsset.Face.Equals(object obj) -> bool
 ~override EvilHop.Assets.GrassMeshAsset.Face.ToString() -> string
 ~override EvilHop.Assets.GrassMeshAsset.Vertex.Equals(object obj) -> bool
