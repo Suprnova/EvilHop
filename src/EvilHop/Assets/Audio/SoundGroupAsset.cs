@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -80,21 +81,21 @@ public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.PlayedMask = reader.ReadUInt32();
-        byte entryCount = reader.ReadByte();
-        asset.Physical.SetBits = reader.ReadByte();
-        asset.MaxPlays = reader.ReadSByte();
-        asset.Priority = reader.ReadByte();
-        asset.Physical.SoundGroupFlags = reader.ReadByte();
-        asset.Physical.SoundCategory = reader.ReadByte();
-        asset.Physical.PlayRule = reader.ReadByte();
-        asset.Physical.InfoPad0 = reader.ReadByte();
-        asset.InnerRadius = reader.ReadSingle();
-        asset.OuterRadius = reader.ReadSingle();
-        asset.Physical.GroupNamePointer = reader.ReadUInt32();
+        reader.ReadUInt32(v => asset.Physical.PlayedMask = v);
+        byte entryCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.EntryCount));
+        reader.ReadByte(v => asset.Physical.SetBits = v);
+        reader.ReadSByte(v => asset.MaxPlays = v);
+        reader.ReadByte(v => asset.Priority = v);
+        reader.ReadByte(v => asset.Physical.SoundGroupFlags = v);
+        reader.ReadByte(v => asset.Physical.SoundCategory = v);
+        reader.ReadByte(v => asset.Physical.PlayRule = v);
+        reader.ReadByte(v => asset.Physical.InfoPad0 = v);
+        reader.ReadSingle(v => asset.InnerRadius = v);
+        reader.ReadSingle(v => asset.OuterRadius = v);
+        reader.ReadUInt32(v => asset.Physical.GroupNamePointer = v);
 
         for (int i = 0; i < entryCount; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));
@@ -146,13 +147,15 @@ public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType
         /// <summary>The maximum pitch offset applied when this entry plays, chosen at random down to <see cref="MinPitchMultiplier"/>.</summary>
         public float MaxPitchMultiplier { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            SoundId = reader.ReadAssetId(),
-            Volume = reader.ReadSingle(),
-            MinPitchMultiplier = reader.ReadSingle(),
-            MaxPitchMultiplier = reader.ReadSingle(),
-        };
+            var value = new Entry();
+            reader.ReadAssetId(v => value.SoundId = v);
+            reader.ReadSingle(v => value.Volume = v);
+            reader.ReadSingle(v => value.MinPitchMultiplier = v);
+            reader.ReadSingle(v => value.MaxPitchMultiplier = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {

@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -82,22 +83,22 @@ public sealed partial class AttackTableAsset() : Asset(AssetType.AttackTable), P
         var asset = new AttackTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        ushort sectionCount = reader.ReadUInt16();
-        ushort entryCount = reader.ReadUInt16();
-        ushort transitionCount = reader.ReadUInt16();
-        ushort stateCount = reader.ReadUInt16();
+        ushort sectionCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.SectionCount));
+        ushort entryCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.EntryCount));
+        ushort transitionCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.TransitionCount));
+        ushort stateCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.StateCount));
 
         for (int i = 0; i < sectionCount; i++)
-            asset.Sections.Add(Section.Read(reader, profile));
+            using (reader.Field(nameof(asset.Sections), asset.Sections.Count)) asset.Sections.Add(Section.Read(reader, profile));
 
         for (int i = 0; i < entryCount; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         for (int i = 0; i < transitionCount; i++)
-            asset.Transitions.Add(Transition.Read(reader, profile));
+            using (reader.Field(nameof(asset.Transitions), asset.Transitions.Count)) asset.Transitions.Add(Transition.Read(reader, profile));
 
         for (int i = 0; i < stateCount; i++)
-            asset.States.Add(State.Read(reader, profile));
+            using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile));
 
         asset.Physical.SectionCount = sectionCount;
         asset.Physical.EntryCount = entryCount;
@@ -152,12 +153,14 @@ public sealed partial class AttackTableAsset() : Asset(AssetType.AttackTable), P
         /// </summary>
         public ushort Count { get; set; }
 
-        internal static Section Read(EndianReader reader, FormatProfile _) => new()
+        internal static Section Read(EndianReader reader, FormatProfile _)
         {
-            SectionId = reader.ReadUInt32(),
-            Start = reader.ReadUInt16(),
-            Count = reader.ReadUInt16(),
-        };
+            var value = new Section();
+            reader.ReadUInt32(v => value.SectionId = v);
+            reader.ReadUInt16(v => value.Start = v);
+            reader.ReadUInt16(v => value.Count = v);
+            return value;
+        }
 
         internal static void Write(Section section, EndianWriter writer, FormatProfile _)
         {

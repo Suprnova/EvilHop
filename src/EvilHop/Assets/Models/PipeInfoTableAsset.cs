@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -49,9 +50,9 @@ public sealed partial class PipeInfoTableAsset() : Asset(AssetType.PipeInfoTable
         var asset = new PipeInfoTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        int count = reader.ReadInt32();
+        int count = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         for (int i = 0; i < count; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.Count = count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

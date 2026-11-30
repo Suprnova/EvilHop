@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -40,19 +41,21 @@ public partial class CameraCurveAsset
         /// <summary>An adjustment made to keep the camera from drifting too far past a distant wall.</summary>
         public float FarWallAdjust { get; set; }
 
-        internal static Bead Read(EndianReader reader, FormatProfile _) => new()
+        internal static Bead Read(EndianReader reader, FormatProfile _)
         {
-            CurveU1 = reader.ReadSingle(),
-            CurveU2 = reader.ReadSingle(),
-            DistanceAdjust = reader.ReadSingle(),
-            PitchOffset = reader.ReadSingle(),
-            TargetRadius = reader.ReadSingle(),
-            TargetMarginAngle = reader.ReadSingle(),
-            LeadOffset = reader.ReadSingle(),
-            YOffset = reader.ReadSingle(),
-            NearWallAdjust = reader.ReadSingle(),
-            FarWallAdjust = reader.ReadSingle(),
-        };
+            var value = new Bead();
+            reader.ReadSingle(v => value.CurveU1 = v);
+            reader.ReadSingle(v => value.CurveU2 = v);
+            reader.ReadSingle(v => value.DistanceAdjust = v);
+            reader.ReadSingle(v => value.PitchOffset = v);
+            reader.ReadSingle(v => value.TargetRadius = v);
+            reader.ReadSingle(v => value.TargetMarginAngle = v);
+            reader.ReadSingle(v => value.LeadOffset = v);
+            reader.ReadSingle(v => value.YOffset = v);
+            reader.ReadSingle(v => value.NearWallAdjust = v);
+            reader.ReadSingle(v => value.FarWallAdjust = v);
+            return value;
+        }
 
         internal static void Write(Bead value, EndianWriter writer, FormatProfile _)
         {

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -21,12 +22,14 @@ public partial class ParticleEmitterShape
         /// <summary>How much a particle's emitted direction deflects away from the cylinder's edge.</summary>
         public float Deflection { get; set; }
 
-        internal static Cylinder Read(EndianReader reader, FormatProfile _) => new()
+        internal static Cylinder Read(EndianReader reader, FormatProfile _)
         {
-            Height = reader.ReadSingle(),
-            Radius = reader.ReadSingle(),
-            Deflection = reader.ReadSingle(),
-        };
+            var value = new Cylinder();
+            reader.ReadSingle(v => value.Height = v);
+            reader.ReadSingle(v => value.Radius = v);
+            reader.ReadSingle(v => value.Deflection = v);
+            return value;
+        }
 
         internal static void Write(Cylinder value, EndianWriter writer, FormatProfile _)
         {

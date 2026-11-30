@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -70,23 +71,21 @@ public partial class LightKitAsset
 
         internal static Light Read(EndianReader reader, FormatProfile _)
         {
-            var light = new Light
-            {
-                Type = (Shape)reader.ReadUInt32(),
-                Color = reader.ReadRgba(),
-                Right = reader.ReadVector3(),
-            };
+            var light = new Light();
+            reader.ReadUInt32(v => light.Type = (Shape)v);
+            reader.ReadRgba(v => light.Color = v);
+            reader.ReadVector3(v => light.Right = v);
 
-            reader.ReadSingle(); // Right's homogeneous component; always 0
-            light.Up = reader.ReadVector3();
-            reader.ReadSingle(); // Up's homogeneous component; always 0
-            light.At = reader.ReadVector3();
-            reader.ReadSingle(); // At's homogeneous component; always 0
-            light.Position = reader.ReadVector3();
-            light.PositionW = reader.ReadSingle();
-            light.Radius = reader.ReadSingle();
-            light.Angle = reader.ReadSingle();
-            reader.ReadUInt32(); // runtime-resolved platLight, always 0
+            reader.SkipPadding(4); // Right's homogeneous component; always 0
+            reader.ReadVector3(v => light.Up = v);
+            reader.SkipPadding(4); // Up's homogeneous component; always 0
+            reader.ReadVector3(v => light.At = v);
+            reader.SkipPadding(4); // At's homogeneous component; always 0
+            reader.ReadVector3(v => light.Position = v);
+            reader.ReadSingle(v => light.PositionW = v);
+            reader.ReadSingle(v => light.Radius = v);
+            reader.ReadSingle(v => light.Angle = v);
+            reader.SkipPadding(4); // runtime-resolved platLight, always 0
 
             return light;
         }

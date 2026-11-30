@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -86,23 +87,23 @@ public sealed partial class MovePointAsset() : BaseAsset(AssetType.MovePoint, ba
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Position = reader.ReadVector3();
-        asset.Weight = reader.ReadUInt16();
-        asset.Kind = (PathKind)reader.ReadByte();
-        asset.Role = (BezierRole)reader.ReadByte();
-        asset.Physical.FlagsProps = reader.ReadByte();
-        reader.ReadByte(); // pad, always zero
-        int numPoints = reader.ReadUInt16();
-        asset.Delay = reader.ReadSingle();
+        reader.ReadVector3(v => asset.Position = v);
+        reader.ReadUInt16(v => asset.Weight = v);
+        reader.ReadByte(v => asset.Kind = (PathKind)v);
+        reader.ReadByte(v => asset.Role = (BezierRole)v);
+        reader.ReadByte(v => asset.Physical.FlagsProps = v);
+        reader.SkipPadding(1); // pad, always zero
+        int numPoints = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.NumPoints));
+        reader.ReadSingle(v => asset.Delay = v);
 
         if (profile.Game is not GameVersion.N100F)
         {
-            asset.ZoneRadius = reader.ReadSingle();
-            asset.ArenaRadius = reader.ReadSingle();
+            reader.ReadSingle(v => asset.ZoneRadius = v);
+            reader.ReadSingle(v => asset.ArenaRadius = v);
         }
 
         for (int i = 0; i < numPoints; i++)
-            asset.SiblingIds.Add(reader.ReadAssetId());
+            asset.SiblingIds.Add(reader.Element(nameof(asset.SiblingIds), asset.SiblingIds.Count).ReadAssetId());
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

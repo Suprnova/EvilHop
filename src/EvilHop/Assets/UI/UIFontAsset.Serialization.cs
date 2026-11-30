@@ -15,32 +15,32 @@ public sealed partial class UIFontAsset
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.Flags = (UIFlags)reader.ReadUInt32();
-        asset.Width = reader.ReadUInt16();
-        asset.Height = reader.ReadUInt16();
-        asset.TextureId = reader.ReadAssetId();
-        asset.TopLeftUV = reader.ReadVector2();
-        asset.TopRightUV = reader.ReadVector2();
-        asset.BottomRightUV = reader.ReadVector2();
-        asset.BottomLeftUV = reader.ReadVector2();
+        reader.ReadUInt32(v => asset.Flags = (UIFlags)v);
+        reader.ReadUInt16(v => asset.Width = v);
+        reader.ReadUInt16(v => asset.Height = v);
+        reader.ReadAssetId(v => asset.TextureId = v);
+        reader.ReadVector2(v => asset.TopLeftUV = v);
+        reader.ReadVector2(v => asset.TopRightUV = v);
+        reader.ReadVector2(v => asset.BottomRightUV = v);
+        reader.ReadVector2(v => asset.BottomLeftUV = v);
 
-        asset.FontFlags = (Behavior)reader.ReadUInt16();
-        asset.Mode = (FormattingMode)reader.ReadByte();
-        asset.FontId = reader.ReadByte();
-        asset.TextId = reader.ReadAssetId();
-        asset.BackdropColor = reader.ReadRgba32();
-        asset.Color = reader.ReadRgba32();
-        asset.InsetTop = reader.ReadInt16();
-        asset.InsetBottom = reader.ReadInt16();
-        asset.InsetLeft = reader.ReadInt16();
-        asset.InsetRight = reader.ReadInt16();
-        asset.SpaceX = reader.ReadInt16();
-        asset.SpaceY = reader.ReadInt16();
-        asset.CharacterWidth = reader.ReadInt16();
-        asset.CharacterHeight = reader.ReadInt16();
+        reader.ReadUInt16(v => asset.FontFlags = (Behavior)v);
+        reader.ReadByte(v => asset.Mode = (FormattingMode)v);
+        reader.ReadByte(v => asset.FontId = v);
+        reader.ReadAssetId(v => asset.TextId = v);
+        reader.ReadRgba32(v => asset.BackdropColor = v);
+        reader.ReadRgba32(v => asset.Color = v);
+        reader.ReadInt16(v => asset.InsetTop = v);
+        reader.ReadInt16(v => asset.InsetBottom = v);
+        reader.ReadInt16(v => asset.InsetLeft = v);
+        reader.ReadInt16(v => asset.InsetRight = v);
+        reader.ReadInt16(v => asset.SpaceX = v);
+        reader.ReadInt16(v => asset.SpaceY = v);
+        reader.ReadInt16(v => asset.CharacterWidth = v);
+        reader.ReadInt16(v => asset.CharacterHeight = v);
 
         if (profile.Game == GameVersion.BFBB)
-            asset.MaxHeight = reader.ReadUInt32();
+            reader.ReadUInt32(v => asset.MaxHeight = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

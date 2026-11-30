@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
@@ -26,12 +27,14 @@ public partial class SurfaceAsset
         /// </summary>
         public float Speed { get; set; }
 
-        internal static ColorEffect Read(EndianReader reader, FormatProfile _) => new()
+        internal static ColorEffect Read(EndianReader reader, FormatProfile _)
         {
-            Flags = (ColorFlags)reader.ReadUInt16(),
-            Mode = reader.ReadUInt16(),
-            Speed = reader.ReadSingle(),
-        };
+            var value = new ColorEffect();
+            reader.ReadUInt16(v => value.Flags = (ColorFlags)v);
+            reader.ReadUInt16(v => value.Mode = v);
+            reader.ReadSingle(v => value.Speed = v);
+            return value;
+        }
 
         internal static void Write(ColorEffect color, EndianWriter writer, FormatProfile _)
         {

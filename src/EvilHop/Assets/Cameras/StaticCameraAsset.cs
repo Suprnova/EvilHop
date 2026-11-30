@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
@@ -26,8 +27,8 @@ public sealed class StaticCameraAsset() : CameraAsset, Physical.IStaticCameraAss
     internal static StaticCameraAsset Read(EndianReader reader, FormatProfile _)
     {
         var value = new StaticCameraAsset();
-        value.Physical.Unused = reader.ReadUInt32();
-        value.Physical.Reserved = reader.ReadBytes(ReservedSize);
+        reader.ReadUInt32(v => value.Physical.Unused = v);
+        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
         return value;
     }
 

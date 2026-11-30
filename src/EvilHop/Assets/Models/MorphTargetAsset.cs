@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -70,20 +71,20 @@ public sealed partial class MorphTargetAsset() : Asset(AssetType.MorphTarget), P
         var asset = new MorphTargetAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.Magic = reader.ReadUInt32();
-        ushort targetCount = reader.ReadUInt16();
-        ushort vertexCount = reader.ReadUInt16();
-        asset.Physical.MorphFlags = reader.ReadUInt32();
-        asset.Scale = reader.ReadSingle();
-        asset.Center = reader.ReadVector3();
-        asset.Radius = reader.ReadSingle();
+        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        ushort targetCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.TargetCount));
+        ushort vertexCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.VertexCount));
+        reader.ReadUInt32(v => asset.Physical.MorphFlags = v);
+        reader.ReadSingle(v => asset.Scale = v);
+        reader.ReadVector3(v => asset.Center = v);
+        reader.ReadSingle(v => asset.Radius = v);
 
         int elementSize = asset.Scale == 0f ? 4 : 2;
         long rawSize = (long)vertexCount * 3 * elementSize;
         int paddingSize = (int)((rawSize + 15) / 16 * 16 - rawSize);
 
         for (int t = 0; t < targetCount; t++)
-            asset.Targets.Add(Target.Read(reader, profile, vertexCount, asset.Scale, paddingSize));
+            using (reader.Field(nameof(asset.Targets), asset.Targets.Count)) asset.Targets.Add(Target.Read(reader, profile, vertexCount, asset.Scale, paddingSize));
 
         asset.Physical.TargetCount = targetCount;
         asset.Physical.VertexCount = vertexCount;
@@ -124,8 +125,10 @@ public sealed partial class MorphTargetAsset() : Asset(AssetType.MorphTarget), P
         {
             var target = new Target();
             for (int v = 0; v < vertexCount; v++)
-                target.Vertices.Add(scale == 0f ? reader.ReadVector3() : ReadScaledVertex(reader, profile, scale));
-            reader.ReadBytes(paddingSize); // alignment padding, always zero
+                target.Vertices.Add(scale == 0f
+                    ? reader.Element(nameof(target.Vertices), target.Vertices.Count).ReadVector3()
+                    : ReadScaledVertex(reader, profile, scale));
+            reader.SkipPadding(paddingSize); // alignment padding, always zero
             return target;
         }
 

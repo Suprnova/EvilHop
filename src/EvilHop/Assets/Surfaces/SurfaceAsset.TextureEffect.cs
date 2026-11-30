@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -34,14 +35,12 @@ public partial class SurfaceAsset
 
         internal static TextureEffect Read(EndianReader reader, FormatProfile _)
         {
-            reader.ReadUInt16(); // padding, always zero
-            var mode = (AnimationMode)reader.ReadUInt16();
-            return new TextureEffect
-            {
-                Mode = mode,
-                Group = reader.ReadAssetId(),
-                Speed = reader.ReadSingle(),
-            };
+            var value = new TextureEffect();
+            reader.SkipPadding(2); // padding, always zero
+            reader.ReadUInt16(v => value.Mode = (AnimationMode)v);
+            reader.ReadAssetId(v => value.Group = v);
+            reader.ReadSingle(v => value.Speed = v);
+            return value;
         }
 
         internal static void Write(TextureEffect anim, EndianWriter writer, FormatProfile _)

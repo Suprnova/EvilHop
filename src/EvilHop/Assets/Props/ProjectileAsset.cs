@@ -82,16 +82,16 @@ public sealed class ProjectileAsset() : BaseAsset(AssetType.Projectile, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.EffectType = reader.ReadInt32();
-        asset.ModelId = reader.ReadAssetId();
-        asset.AnimId = reader.ReadAssetId();
-        asset.AtRestModelId = reader.ReadAssetId();
-        asset.AtRestAnimId = reader.ReadAssetId();
-        asset.Physical.DestructEnabled = reader.ReadInt32();
-        asset.DestructTime = reader.ReadSingle();
-        asset.DestructDistance = reader.ReadSingle();
-        asset.Physical.Oriented = reader.ReadInt32();
-        asset.Physical.Reserved = reader.ReadBytes(ReservedSize);
+        reader.ReadInt32(v => asset.EffectType = v);
+        reader.ReadAssetId(v => asset.ModelId = v);
+        reader.ReadAssetId(v => asset.AnimId = v);
+        reader.ReadAssetId(v => asset.AtRestModelId = v);
+        reader.ReadAssetId(v => asset.AtRestAnimId = v);
+        reader.ReadInt32(v => asset.Physical.DestructEnabled = v);
+        reader.ReadSingle(v => asset.DestructTime = v);
+        reader.ReadSingle(v => asset.DestructDistance = v);
+        reader.ReadInt32(v => asset.Physical.Oriented = v);
+        reader.ReadBytes(ReservedSize, v => asset.Physical.Reserved = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

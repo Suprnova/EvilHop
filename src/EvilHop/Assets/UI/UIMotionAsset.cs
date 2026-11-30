@@ -81,16 +81,16 @@ public sealed class UIMotionAsset() : BaseAsset(AssetType.UIMotion, baseType: 0x
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.CommandCount = reader.ReadByte();
-        asset.Physical.InFlag = reader.ReadByte();
-        reader.ReadBytes(2); // padding, always zero
-        asset.Physical.CommandsSize = reader.ReadUInt32();
-        asset.TotalTime = reader.ReadSingle();
-        asset.LoopTime = reader.ReadSingle();
+        reader.ReadByte(v => asset.Physical.CommandCount = v);
+        reader.ReadByte(v => asset.Physical.InFlag = v);
+        reader.SkipPadding(2); // padding, always zero
+        reader.ReadUInt32(v => asset.Physical.CommandsSize = v);
+        reader.ReadSingle(v => asset.TotalTime = v);
+        reader.ReadSingle(v => asset.LoopTime = v);
 
         byte commandCount = asset.Physical.CommandCount;
         for (int i = 0; i < commandCount; i++)
-            asset.Commands.Add(UIMotionCommand.Read(reader, profile));
+            using (reader.Field(nameof(asset.Commands), asset.Commands.Count)) asset.Commands.Add(UIMotionCommand.Read(reader, profile));
 
         asset.Physical.CommandCount = (byte)asset.Commands.Count;
         asset.Physical.CommandsSize = asset.ComputedCommandsSize;

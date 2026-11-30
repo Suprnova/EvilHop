@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -30,15 +31,17 @@ public partial class DashTrackAsset
         /// <summary>Unknown.</summary>
         public Vector3 V { get; set; }
 
-        internal static Triangle Read(EndianReader reader, FormatProfile _) => new()
+        internal static Triangle Read(EndianReader reader, FormatProfile _)
         {
-            VertexA = reader.ReadUInt16(),
-            VertexB = reader.ReadUInt16(),
-            VertexC = reader.ReadUInt16(),
-            Flags = reader.ReadUInt16(),
-            U = reader.ReadVector3(),
-            V = reader.ReadVector3(),
-        };
+            var value = new Triangle();
+            reader.ReadUInt16(v => value.VertexA = v);
+            reader.ReadUInt16(v => value.VertexB = v);
+            reader.ReadUInt16(v => value.VertexC = v);
+            reader.ReadUInt16(v => value.Flags = v);
+            reader.ReadVector3(v => value.U = v);
+            reader.ReadVector3(v => value.V = v);
+            return value;
+        }
 
         internal static void Write(Triangle value, EndianWriter writer, FormatProfile _)
         {

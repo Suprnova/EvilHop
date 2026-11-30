@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -91,12 +92,12 @@ public sealed partial class ShrapnelAsset() : Asset(AssetType.Shrapnel), Physica
         var asset = new ShrapnelAsset();
         AssetFields.Populate(asset, header, debug);
 
-        int fragCount = reader.ReadInt32();
-        asset.Physical.ShrapnelId = reader.ReadAssetId();
-        reader.ReadUInt32(); // initCB (runtime pointer, constant 0 on disk)
+        int fragCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.FragCount));
+        reader.ReadAssetId(v => asset.Physical.ShrapnelId = v);
+        reader.SkipPadding(4); // initCB (runtime pointer, constant 0 on disk)
 
         for (int i = 0; i < fragCount; i++)
-            asset.Frags.Add(Fragment.Read(reader, profile));
+            using (reader.Field(nameof(asset.Frags), asset.Frags.Count)) asset.Frags.Add(Fragment.Read(reader, profile));
 
         asset.Physical.FragCount = asset.Frags.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

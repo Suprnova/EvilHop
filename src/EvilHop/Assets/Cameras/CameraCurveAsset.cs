@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -73,18 +74,18 @@ public sealed partial class CameraCurveAsset() : BaseAsset(AssetType.CameraCurve
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.Version = reader.ReadByte();
-        reader.ReadBytes(3); // padding, always zero
-        asset.CameraType = (CameraKind)reader.ReadInt32();
-        asset.Physical.CameraFlags = reader.ReadUInt32();
-        asset.TransitionType = (CameraTransitionKind)reader.ReadInt32();
-        asset.TransitionTime = reader.ReadSingle();
-        asset.CurveId1 = reader.ReadAssetId();
-        asset.CurveId2 = reader.ReadAssetId();
+        reader.ReadByte(v => asset.Physical.Version = v);
+        reader.SkipPadding(3); // padding, always zero
+        reader.ReadInt32(v => asset.CameraType = (CameraKind)v);
+        reader.ReadUInt32(v => asset.Physical.CameraFlags = v);
+        reader.ReadInt32(v => asset.TransitionType = (CameraTransitionKind)v);
+        reader.ReadSingle(v => asset.TransitionTime = v);
+        reader.ReadAssetId(v => asset.CurveId1 = v);
+        reader.ReadAssetId(v => asset.CurveId2 = v);
 
-        int numBeads = reader.ReadInt32();
+        int numBeads = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.NumBeads));
         for (int i = 0; i < numBeads; i++)
-            asset.Beads.Add(Bead.Read(reader, profile));
+            using (reader.Field(nameof(asset.Beads), asset.Beads.Count)) asset.Beads.Add(Bead.Read(reader, profile));
         asset.Physical.NumBeads = numBeads;
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

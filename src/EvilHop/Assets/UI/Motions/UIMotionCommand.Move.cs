@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -22,11 +23,13 @@ public partial class UIMotionCommand
 
         private protected override int FieldsSize => 8;
 
-        internal static new Move Read(EndianReader reader, FormatProfile _) => new()
+        internal static new Move Read(EndianReader reader, FormatProfile _)
         {
-            DistanceX = reader.ReadSingle(),
-            DistanceY = reader.ReadSingle(),
-        };
+            var value = new Move();
+            reader.ReadSingle(v => value.DistanceX = v);
+            reader.ReadSingle(v => value.DistanceY = v);
+            return value;
+        }
 
         internal static void Write(Move value, EndianWriter writer, FormatProfile _)
         {

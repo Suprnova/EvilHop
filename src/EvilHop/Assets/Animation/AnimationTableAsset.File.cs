@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -59,18 +60,20 @@ public partial class AnimationTableAsset
         /// </summary>
         public int EndPose { get; set; }
 
-        internal static File Read(EndianReader reader, FormatProfile _) => new()
+        internal static File Read(EndianReader reader, FormatProfile _)
         {
-            Flags = (Behavior)reader.ReadUInt32(),
-            Duration = reader.ReadSingle(),
-            TimeOffset = reader.ReadSingle(),
-            NumAnimsX = reader.ReadUInt16(),
-            NumAnimsY = reader.ReadUInt16(),
-            RawDataOffset = reader.ReadUInt32(),
-            Physics = reader.ReadInt32(),
-            StartPose = reader.ReadInt32(),
-            EndPose = reader.ReadInt32(),
-        };
+            var value = new File();
+            reader.ReadUInt32(v => value.Flags = (Behavior)v);
+            reader.ReadSingle(v => value.Duration = v);
+            reader.ReadSingle(v => value.TimeOffset = v);
+            reader.ReadUInt16(v => value.NumAnimsX = v);
+            reader.ReadUInt16(v => value.NumAnimsY = v);
+            reader.ReadUInt32(v => value.RawDataOffset = v);
+            reader.ReadInt32(v => value.Physics = v);
+            reader.ReadInt32(v => value.StartPose = v);
+            reader.ReadInt32(v => value.EndPose = v);
+            return value;
+        }
 
         internal static void Write(File value, EndianWriter writer, FormatProfile _)
         {

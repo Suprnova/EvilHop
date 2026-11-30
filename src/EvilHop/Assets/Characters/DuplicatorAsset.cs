@@ -3,6 +3,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -93,19 +94,19 @@ public sealed partial class DuplicatorAsset() : BaseAsset(AssetType.Duplicator, 
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.InitialSpawn = reader.ReadUInt16();
-        asset.MaxInGame = reader.ReadUInt16();
-        asset.MaxToSpawn = reader.ReadUInt16();
-        reader.ReadUInt16(); // padding, always zero
-        asset.SpawnRate = reader.ReadSingle();
-        asset.Physical.Avatar = Avatar.Read(reader, profile);
+        reader.ReadUInt16(v => asset.InitialSpawn = v);
+        reader.ReadUInt16(v => asset.MaxInGame = v);
+        reader.ReadUInt16(v => asset.MaxToSpawn = v);
+        reader.SkipPadding(2); // padding, always zero
+        reader.ReadSingle(v => asset.SpawnRate = v);
+        using (reader.Field(PhysicalPrefix + nameof(asset.Physical.Avatar))) asset.Physical.Avatar = Avatar.Read(reader, profile);
 
         // TemplateLinkCount derives from LinkCount, which derives from Links - reassigned once both are read.
-        asset.Physical.TemplateBaseId = reader.ReadAssetId();
-        asset.Physical.TemplateBaseType = reader.ReadByte();
-        byte templateLinkCount = reader.ReadByte();
-        asset.Physical.TemplateBaseFlags = (BaseAssetFlags)reader.ReadInt16();
-        asset.Template = Villain.Read(reader, profile);
+        reader.ReadAssetId(v => asset.Physical.TemplateBaseId = v);
+        reader.ReadByte(v => asset.Physical.TemplateBaseType = v);
+        byte templateLinkCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.TemplateLinkCount));
+        reader.ReadInt16(v => asset.Physical.TemplateBaseFlags = (BaseAssetFlags)v);
+        using (reader.Field(nameof(asset.Template))) asset.Template = Villain.Read(reader, profile);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

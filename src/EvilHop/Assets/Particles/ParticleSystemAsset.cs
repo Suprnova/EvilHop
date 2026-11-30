@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -75,19 +76,19 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.SystemType = reader.ReadInt32();
-        asset.ParentId = reader.ReadAssetId();
-        asset.TextureId = reader.ReadAssetId();
-        asset.Flags = (Behavior)reader.ReadByte();
-        asset.Priority = reader.ReadByte();
-        asset.MaxParticles = reader.ReadUInt16();
-        asset.RenderFunction = (RenderingFunction)reader.ReadByte();
-        asset.SourceBlend = (RwBlendFunction)(byte)(reader.ReadByte() + 1);
-        asset.DestinationBlend = (RwBlendFunction)(byte)(reader.ReadByte() + 1);
-        asset.Physical.CommandCount = reader.ReadByte();
+        reader.ReadInt32(v => asset.Physical.SystemType = v);
+        reader.ReadAssetId(v => asset.ParentId = v);
+        reader.ReadAssetId(v => asset.TextureId = v);
+        reader.ReadByte(v => asset.Flags = (Behavior)v);
+        reader.ReadByte(v => asset.Priority = v);
+        reader.ReadUInt16(v => asset.MaxParticles = v);
+        reader.ReadByte(v => asset.RenderFunction = (RenderingFunction)v);
+        reader.ReadByte(v => asset.SourceBlend = (RwBlendFunction)(byte)(v + 1));
+        reader.ReadByte(v => asset.DestinationBlend = (RwBlendFunction)(byte)(v + 1));
+        reader.ReadByte(v => asset.Physical.CommandCount = v);
 
-        int commandDataSize = reader.ReadInt32();
-        asset.Physical.CommandData = reader.ReadBytes(commandDataSize);
+        int commandDataSize = reader.ReadInt32($"{PhysicalPrefix}{nameof(asset.Physical.CommandData)}.Length");
+        reader.ReadBytes(commandDataSize, v => asset.Physical.CommandData = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

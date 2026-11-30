@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -24,12 +25,14 @@ public partial class UIMotionCommand
 
         private protected override int FieldsSize => 12;
 
-        internal static new Rotate Read(EndianReader reader, FormatProfile _) => new()
+        internal static new Rotate Read(EndianReader reader, FormatProfile _)
         {
-            Rotation = reader.ReadSingle(),
-            CenterOffsetX = reader.ReadSingle(),
-            CenterOffsetY = reader.ReadSingle(),
-        };
+            var value = new Rotate();
+            reader.ReadSingle(v => value.Rotation = v);
+            reader.ReadSingle(v => value.CenterOffsetX = v);
+            reader.ReadSingle(v => value.CenterOffsetY = v);
+            return value;
+        }
 
         internal static void Write(Rotate value, EndianWriter writer, FormatProfile _)
         {

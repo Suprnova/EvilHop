@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -73,27 +74,25 @@ public partial class OneLinerAsset
 
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            var entry = new Entry
-            {
-                SoundGroupId = reader.ReadAssetId(),
-                SoundStartDelay = reader.ReadSingle(),
-                TimeSpan = reader.ReadSingle(),
-                TimeLastPlayed = reader.ReadSingle(),
-                NumPlays = reader.ReadUInt32(),
-                DelayBetweenPlays = reader.ReadSingle(),
-                Probability = reader.ReadSingle(),
-                DefaultDuration = reader.ReadSingle(),
-                LastDuration = reader.ReadSingle(),
-                MaxPlays = reader.ReadUInt32(),
-            };
-            reader.ReadUInt32(); // m_soundGroupHandle, runtime-resolved, always zero
-            reader.ReadUInt32(); // m_pOLManager, runtime-resolved back-pointer, always zero
-            entry.EventType = reader.ReadInt16();
-            entry.PlaysInMusicChannel = reader.ReadInt16() != 0;
-            reader.ReadUInt32(); // m_pData, runtime-resolved per-PlayerType data pointer, always zero
-            entry.Kind = (PlayerKind)reader.ReadInt32();
-            entry.FirstParam = reader.ReadInt32();
-            entry.SecondParam = reader.ReadSingle();
+            var entry = new Entry();
+            reader.ReadAssetId(v => entry.SoundGroupId = v);
+            reader.ReadSingle(v => entry.SoundStartDelay = v);
+            reader.ReadSingle(v => entry.TimeSpan = v);
+            reader.ReadSingle(v => entry.TimeLastPlayed = v);
+            reader.ReadUInt32(v => entry.NumPlays = v);
+            reader.ReadSingle(v => entry.DelayBetweenPlays = v);
+            reader.ReadSingle(v => entry.Probability = v);
+            reader.ReadSingle(v => entry.DefaultDuration = v);
+            reader.ReadSingle(v => entry.LastDuration = v);
+            reader.ReadUInt32(v => entry.MaxPlays = v);
+            reader.SkipPadding(4); // m_soundGroupHandle, runtime-resolved, always zero
+            reader.SkipPadding(4); // m_pOLManager, runtime-resolved back-pointer, always zero
+            reader.ReadInt16(v => entry.EventType = v);
+            reader.ReadInt16(v => entry.PlaysInMusicChannel = v != 0);
+            reader.SkipPadding(4); // m_pData, runtime-resolved per-PlayerType data pointer, always zero
+            reader.ReadInt32(v => entry.Kind = (PlayerKind)v);
+            reader.ReadInt32(v => entry.FirstParam = v);
+            reader.ReadSingle(v => entry.SecondParam = v);
             return entry;
         }
 

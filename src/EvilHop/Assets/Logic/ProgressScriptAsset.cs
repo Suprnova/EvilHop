@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -46,9 +47,9 @@ public sealed partial class ProgressScriptAsset() : BaseAsset(AssetType.Progress
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        uint eventCount = reader.ReadUInt32();
+        uint eventCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.EventCount));
         for (uint i = 0; i < eventCount; i++)
-            asset.Events.Add(ProgressEvent.Read(reader, profile));
+            using (reader.Field(nameof(asset.Events), asset.Events.Count)) asset.Events.Add(ProgressEvent.Read(reader, profile));
         asset.Physical.EventCount = (uint)asset.Events.Count;
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

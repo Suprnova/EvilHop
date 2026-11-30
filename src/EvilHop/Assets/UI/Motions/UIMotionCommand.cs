@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -46,13 +47,13 @@ public abstract partial class UIMotionCommand
     /// <exception cref="InvalidDataException">The stored command type is not a known <see cref="Command"/>.</exception>
     internal static UIMotionCommand Read(EndianReader reader, FormatProfile profile)
     {
-        var type = (Command)reader.ReadUInt32();
-        float startTime = reader.ReadSingle();
-        float endTime = reader.ReadSingle();
-        float accelTime = reader.ReadSingle();
-        float decelTime = reader.ReadSingle();
-        bool enabled = reader.ReadByte() != 0;
-        reader.ReadBytes(3); // padding, always zero
+        var type = (Command)reader.ReadUInt32(nameof(Type));
+        float startTime = reader.ReadSingle(nameof(StartTime));
+        float endTime = reader.ReadSingle(nameof(EndTime));
+        float accelTime = reader.ReadSingle(nameof(AccelTime));
+        float decelTime = reader.ReadSingle(nameof(DecelTime));
+        bool enabled = reader.ReadByte(nameof(Enabled)) != 0;
+        reader.SkipPadding(3); // padding, always zero
 
         UIMotionCommand command = type switch
         {

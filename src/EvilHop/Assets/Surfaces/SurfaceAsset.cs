@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -347,7 +348,7 @@ public sealed partial class SurfaceAsset() : BaseAsset(AssetType.Surface, baseTy
     public readonly record struct HitDecal(AssetId Texture, float XSize, float YSize)
     {
         internal static HitDecal Read(EndianReader reader, FormatProfile _) =>
-            new(reader.ReadAssetId(), reader.ReadSingle(), reader.ReadSingle());
+            new(reader.ReadAssetId(nameof(Texture)), reader.ReadSingle(nameof(XSize)), reader.ReadSingle(nameof(YSize)));
 
         internal static void Write(HitDecal decal, EndianWriter writer, FormatProfile _)
         {

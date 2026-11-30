@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Text;
@@ -51,9 +52,9 @@ public partial class CreditsAsset
         {
             long hunkStart = reader.BaseStream.Position;
             uint hunkSize = reader.ReadUInt32();
-            int presetIndex = reader.ReadInt32();
-            float t0 = reader.ReadSingle();
-            float t1 = reader.ReadSingle();
+            int presetIndex = reader.ReadInt32(nameof(PresetIndex));
+            float t0 = reader.ReadSingle(nameof(StartTime));
+            float t1 = reader.ReadSingle(nameof(EndTime));
             uint text1Offset = reader.ReadUInt32();
             uint text2Offset = reader.ReadUInt32();
 

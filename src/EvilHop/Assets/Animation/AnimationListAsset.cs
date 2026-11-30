@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.Immutable;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -71,13 +72,13 @@ public sealed class AnimationListAsset() : Asset(AssetType.AnimationList), Physi
         var asset = new AnimationListAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Ids = [.. Enumerable.Range(0, 10).Select(_ => reader.ReadAssetId())];
+        asset.Ids = [.. Enumerable.Range(0, 10).Select(i => reader.Element(nameof(asset.Ids), i).ReadAssetId())];
 
         if (profile.Game is GameVersion.ROTU or GameVersion.Ratatouille)
         {
-            asset.Physical.StateHashes = [.. Enumerable.Range(0, 10).Select(_ => reader.ReadUInt32())];
-            asset.HasPhysics = [.. Enumerable.Range(0, 10).Select(_ => reader.ReadByte() != 0)];
-            reader.ReadInt16(); // padding, always zero
+            asset.Physical.StateHashes = [.. Enumerable.Range(0, 10).Select(i => reader.Element(PhysicalPrefix + nameof(asset.Physical.StateHashes), i).ReadUInt32())];
+            asset.HasPhysics = [.. Enumerable.Range(0, 10).Select(i => reader.Element(nameof(asset.HasPhysics), i).ReadByte() != 0)];
+            reader.SkipPadding(2); // padding, always zero
         }
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

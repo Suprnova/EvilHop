@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -32,8 +33,8 @@ public sealed partial class VolumeAsset
         /// <exception cref="InvalidDataException">The stored <see cref="ShapeKind"/> is unknown.</exception>
         internal static Bound Read(EndianReader reader, FormatProfile profile)
         {
-            var kind = (ShapeKind)reader.ReadByte();
-            reader.ReadBytes(3); // padding, always zero
+            var kind = (ShapeKind)reader.ReadByte(nameof(Kind));
+            reader.SkipPadding(3); // padding, always zero
 
             using var union = new EndianReader(new MemoryStream(reader.ReadBytes(UnionSize)), reader.Endianness);
             var center = union.ReadVector3();

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -27,12 +28,10 @@ public partial class ParticleEmitterShape
 
         internal static Circle Read(EndianReader reader, FormatProfile profile)
         {
-            var shape = new Circle
-            {
-                Radius = reader.ReadSingle(),
-                Deflection = reader.ReadSingle(),
-            };
-            if (profile.Game is not GameVersion.N100F) shape.Direction = reader.ReadVector3();
+            var shape = new Circle();
+            reader.ReadSingle(v => shape.Radius = v);
+            reader.ReadSingle(v => shape.Deflection = v);
+            if (profile.Game is not GameVersion.N100F) reader.ReadVector3(v => shape.Direction = v);
             return shape;
         }
 

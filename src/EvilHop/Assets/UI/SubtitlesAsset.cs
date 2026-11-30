@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -62,13 +63,14 @@ public sealed class SubtitlesAsset() : BaseAsset(AssetType.Subtitles, baseType: 
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        ushort numLines = reader.ReadUInt16();
-        ushort byteCount = reader.ReadUInt16();
+        ushort numLines = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.NumLines));
+        ushort byteCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.ByteCount));
 
         var descriptors = new (float StartTime, float StopTime, uint StringOffset)[numLines];
         for (int i = 0; i < numLines; i++)
         {
-            descriptors[i] = (reader.ReadSingle(), reader.ReadSingle(), reader.ReadUInt32());
+            using (reader.Field(nameof(asset.Lines), i))
+                descriptors[i] = (reader.ReadSingle(nameof(Line.StartTime)), reader.ReadSingle(nameof(Line.StopTime)), reader.ReadUInt32());
         }
 
         int descriptorSize = numLines * 12;

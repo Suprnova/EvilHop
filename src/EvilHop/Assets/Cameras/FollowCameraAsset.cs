@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -34,12 +35,12 @@ public class FollowCameraAsset() : CameraAsset
 
     private protected static T ReadFields<T>(T value, EndianReader reader) where T : FollowCameraAsset
     {
-        value.Rotation = reader.ReadSingle();
-        value.Distance = reader.ReadSingle();
-        value.Height = reader.ReadSingle();
-        value.RubberBand = reader.ReadSingle();
-        value.StartSpeed = reader.ReadSingle();
-        value.EndSpeed = reader.ReadSingle();
+        reader.ReadSingle(v => value.Rotation = v);
+        reader.ReadSingle(v => value.Distance = v);
+        reader.ReadSingle(v => value.Height = v);
+        reader.ReadSingle(v => value.RubberBand = v);
+        reader.ReadSingle(v => value.StartSpeed = v);
+        reader.ReadSingle(v => value.EndSpeed = v);
         return value;
     }
 

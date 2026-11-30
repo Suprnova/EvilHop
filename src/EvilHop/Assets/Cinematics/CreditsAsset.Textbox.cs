@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -37,14 +38,16 @@ public partial class CreditsAsset
         /// </summary>
         public Vector2 Size { get; set; }
 
-        internal static Textbox Read(EndianReader reader, FormatProfile _) => new()
+        internal static Textbox Read(EndianReader reader, FormatProfile _)
         {
-            Font = reader.ReadUInt32(),
-            Color = reader.ReadRgba32(),
-            CharSize = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-            CharSpacing = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-            Size = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-        };
+            var textbox = new Textbox();
+            reader.ReadUInt32(v => textbox.Font = v);
+            reader.ReadRgba32(v => textbox.Color = v);
+            reader.ReadVector2(v => textbox.CharSize = v);
+            reader.ReadVector2(v => textbox.CharSpacing = v);
+            reader.ReadVector2(v => textbox.Size = v);
+            return textbox;
+        }
 
         internal static void Write(Textbox textbox, EndianWriter writer, FormatProfile _)
         {

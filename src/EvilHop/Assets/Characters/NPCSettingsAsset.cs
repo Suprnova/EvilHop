@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -43,9 +44,9 @@ public sealed class NPCSettingsAsset() : Asset(AssetType.NPCSettings), Physical.
         var asset = new NPCSettingsAsset();
         AssetFields.Populate(asset, header, debug);
 
-        uint parameterCount = reader.ReadUInt32();
+        uint parameterCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.ParameterCount));
         for (int i = 0; i < parameterCount; i++)
-            asset.Parameters.Add(ModelInfoParameter.Read(reader, profile));
+            using (reader.Field(nameof(asset.Parameters), asset.Parameters.Count)) asset.Parameters.Add(ModelInfoParameter.Read(reader, profile));
 
         asset.Physical.ParameterCount = (uint)asset.Parameters.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

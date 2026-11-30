@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -68,22 +69,20 @@ public partial class AttackTableAsset
 
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            Entry entry = new()
-            {
-                AnimationStateId = reader.ReadUInt32(),
-            };
+            var entry = new Entry();
+            reader.ReadUInt32(v => entry.AnimationStateId = v);
 
-            reader.ReadUInt32(); // runtime-resolved xAnimState pointer, always zero
-            entry.AnimationStart = reader.ReadUInt16();
-            entry.AnimationCount = reader.ReadUInt16();
-            entry.Start = reader.ReadUInt16();
-            entry.Count = reader.ReadUInt16();
-            entry.OnFlags = reader.ReadUInt16();
-            entry.OffFlags = reader.ReadUInt16();
-            entry.Input = reader.ReadByte();
-            entry.Power = reader.ReadByte();
-            reader.ReadUInt16(); // padding, always zero
-            entry.StartTime = reader.ReadSingle();
+            reader.SkipPadding(4); // runtime-resolved xAnimState pointer, always zero
+            reader.ReadUInt16(v => entry.AnimationStart = v);
+            reader.ReadUInt16(v => entry.AnimationCount = v);
+            reader.ReadUInt16(v => entry.Start = v);
+            reader.ReadUInt16(v => entry.Count = v);
+            reader.ReadUInt16(v => entry.OnFlags = v);
+            reader.ReadUInt16(v => entry.OffFlags = v);
+            reader.ReadByte(v => entry.Input = v);
+            reader.ReadByte(v => entry.Power = v);
+            reader.SkipPadding(2); // padding, always zero
+            reader.ReadSingle(v => entry.StartTime = v);
 
             return entry;
         }

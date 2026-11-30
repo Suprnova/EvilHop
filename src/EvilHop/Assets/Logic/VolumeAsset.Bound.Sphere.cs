@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -18,7 +19,12 @@ public sealed partial class VolumeAsset
             /// <inheritdoc/>
             public override ShapeKind Kind => ShapeKind.Sphere;
 
-            internal static new Sphere Read(EndianReader reader, FormatProfile _) => new() { Radius = reader.ReadSingle() };
+            internal static new Sphere Read(EndianReader reader, FormatProfile _)
+            {
+                var sphere = new Sphere();
+                reader.ReadSingle(v => sphere.Radius = v);
+                return sphere;
+            }
 
             internal static void Write(Sphere value, EndianWriter writer, FormatProfile _) => writer.Write(value.Radius);
         }

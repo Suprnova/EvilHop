@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -85,10 +86,12 @@ public partial class SoundInfoAsset
             if (reader.ReadUInt32() != Magic) throw new InvalidDataException("Not an FSB3 sound bank.");
             var bigEndian = reader.WithEndianness(Endianness.Big);
 
-            int sampleCount = reader.ReadInt32();
+            int sampleCount = reader.ReadInt32($"{nameof(Samples)}.Length");
             reader.ReadInt32(); // total sample header size, derived from Samples on write
             reader.ReadInt32(); // total data size, ditto
-            var bank = new SoundBank { Version = reader.ReadUInt32(), Mode = (BankMode)reader.ReadUInt32() };
+            var bank = new SoundBank();
+            reader.ReadUInt32(v => bank.Version = v);
+            reader.ReadUInt32(v => bank.Mode = (BankMode)v);
 
             var dataSizes = new int[sampleCount];
             for (int i = 0; i < sampleCount; i++)
@@ -98,7 +101,9 @@ public partial class SoundInfoAsset
                     : Sample.ReadFullHeader(reader, bigEndian, out dataSizes[i]));
             }
 
-            for (int i = 0; i < sampleCount; i++) bank.Samples[i].Data = [.. reader.ReadBytes(dataSizes[i])];
+            for (int i = 0; i < sampleCount; i++)
+                using (reader.Field(nameof(bank.Samples), i))
+                    bank.Samples[i].Data = [.. reader.ReadBytes(dataSizes[i], nameof(Sample.Data))];
 
             return bank;
         }

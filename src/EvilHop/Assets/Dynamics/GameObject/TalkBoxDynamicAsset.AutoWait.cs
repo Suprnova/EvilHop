@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -41,15 +42,17 @@ public sealed partial class TalkBoxDynamicAsset
         /// TODO: validate against decompiled source - which events these indices select
         public int EventIndex { get; set; }
 
-        internal static AutoWaitSettings Read(EndianReader reader, FormatProfile _) => new()
+        internal static AutoWaitSettings Read(EndianReader reader, FormatProfile _)
         {
-            WaitsForTime = reader.ReadByte() != 0,
-            WaitsForPrompt = reader.ReadByte() != 0,
-            WaitsForSound = reader.ReadByte() != 0,
-            WaitsForEvent = reader.ReadByte() != 0,
-            Delay = reader.ReadSingle(),
-            EventIndex = reader.ReadInt32(),
-        };
+            var value = new AutoWaitSettings();
+            reader.ReadByte(v => value.WaitsForTime = v != 0);
+            reader.ReadByte(v => value.WaitsForPrompt = v != 0);
+            reader.ReadByte(v => value.WaitsForSound = v != 0);
+            reader.ReadByte(v => value.WaitsForEvent = v != 0);
+            reader.ReadSingle(v => value.Delay = v);
+            reader.ReadInt32(v => value.EventIndex = v);
+            return value;
+        }
 
         internal static void Write(AutoWaitSettings value, EndianWriter writer, FormatProfile _)
         {

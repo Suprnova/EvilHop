@@ -3,6 +3,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using static EvilHop.Assets.Serialization.FieldReads;
 using static EvilHop.Assets.SoundInfoAsset.Sound;
 
 namespace EvilHop.Assets;
@@ -41,15 +42,15 @@ public sealed partial class SoundInfoAsset
 
     private static void ReadHeaderTable(SoundInfoAsset asset, EndianReader reader, FormatProfile profile)
     {
-        if (HasSoundInfoId(profile)) asset.Physical.SoundInfoId = reader.ReadAssetId();
-        int effectCount = reader.ReadInt32();
-        if (profile.Platform is Platform.GameCube) reader.ReadInt32(); // padding, always 0xCDCDCDCD
-        int streamCount = reader.ReadInt32();
-        int cutsceneCount = HasCutscenes(profile) ? reader.ReadInt32() : 0;
+        if (HasSoundInfoId(profile)) reader.ReadAssetId(v => asset.Physical.SoundInfoId = v);
+        int effectCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.EffectCount));
+        if (profile.Platform is Platform.GameCube) reader.SkipPadding(4); // padding, always 0xCDCDCDCD
+        int streamCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.StreamCount));
+        int cutsceneCount = HasCutscenes(profile) ? reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.CutsceneCount)) : 0;
 
-        for (int i = 0; i < effectCount; i++) asset.Effects.Add(SoundHeader.Read(reader, profile));
-        for (int i = 0; i < streamCount; i++) asset.Streams.Add(SoundHeader.Read(reader, profile));
-        for (int i = 0; i < cutsceneCount; i++) asset.Cutscenes.Add(SoundHeader.Read(reader, profile));
+        for (int i = 0; i < effectCount; i++) using (reader.Field(nameof(asset.Effects), asset.Effects.Count)) asset.Effects.Add(SoundHeader.Read(reader, profile));
+        for (int i = 0; i < streamCount; i++) using (reader.Field(nameof(asset.Streams), asset.Streams.Count)) asset.Streams.Add(SoundHeader.Read(reader, profile));
+        for (int i = 0; i < cutsceneCount; i++) using (reader.Field(nameof(asset.Cutscenes), asset.Cutscenes.Count)) asset.Cutscenes.Add(SoundHeader.Read(reader, profile));
 
         asset.Physical.EffectCount = asset.Effects.Count;
         asset.Physical.StreamCount = asset.Streams.Count;
@@ -75,14 +76,14 @@ public sealed partial class SoundInfoAsset
 
     private static void ReadFsb3(SoundInfoAsset asset, EndianReader reader, FormatProfile profile)
     {
-        asset.Physical.SoundInfoId = reader.ReadAssetId();
+        reader.ReadAssetId(v => asset.Physical.SoundInfoId = v);
         uint footerOffset = reader.ReadUInt32(); // relative to the end of this header
-        reader.ReadBytes(16); // runtime-resolved pFMusicMod/pFSBFileArray/pWavInfoArray/pCutsceneAudioHeaders, always null
-        int soundCount = reader.ReadUInt16();
+        reader.SkipPadding(16); // runtime-resolved pFMusicMod/pFSBFileArray/pWavInfoArray/pCutsceneAudioHeaders, always null
+        int soundCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.SoundCount));
         reader.ReadUInt16(); // nSounds, a subset count of Sounds recomputed from Flags on write
         reader.ReadUInt16(); // nStreams, ditto
-        int soundBankCount = reader.ReadByte();
-        int cutsceneCount = reader.ReadByte();
+        int soundBankCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.SoundBankCount));
+        int cutsceneCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.CutsceneCount));
 
         long headerEnd = reader.BaseStream.Position;
 
@@ -94,9 +95,9 @@ public sealed partial class SoundInfoAsset
         var bankOffsets = new uint[soundBankCount];
         for (int i = 0; i < soundBankCount; i++) bankOffsets[i] = reader.ReadUInt32();
 
-        for (int i = 0; i < soundCount; i++) asset.Sounds.Add(Sound.Read(reader, profile));
+        for (int i = 0; i < soundCount; i++) using (reader.Field(nameof(asset.Sounds), asset.Sounds.Count)) asset.Sounds.Add(Sound.Read(reader, profile));
 
-        for (int i = 0; i < cutsceneCount; i++) asset.Cutscenes.Add(SoundHeader.Read(reader, profile));
+        for (int i = 0; i < cutsceneCount; i++) using (reader.Field(nameof(asset.Cutscenes), asset.Cutscenes.Count)) asset.Cutscenes.Add(SoundHeader.Read(reader, profile));
 
         long footerEnd = reader.BaseStream.Position;
 

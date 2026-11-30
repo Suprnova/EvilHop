@@ -46,7 +46,7 @@ public sealed class PlayerAsset() : EntityAsset(AssetType.Player, baseType: 0x03
         asset.Physical.LinkCount = (byte)asset.Links.Count;
 
         if (profile.Game is not GameVersion.N100F)
-            asset.LightKitId = reader.ReadAssetId();
+            reader.ReadAssetId(v => asset.LightKitId = v);
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -33,14 +34,16 @@ public partial class SoundInfoAsset
         /// <summary>Unknown.</summary>
         public byte SoundInfoIndex { get; set; }
 
-        internal static Sound Read(EndianReader reader, FormatProfile _) => new()
+        internal static Sound Read(EndianReader reader, FormatProfile _)
         {
-            SoundAssetId = reader.ReadAssetId(),
-            Flags = (Identity)reader.ReadByte(),
-            SampleIndex = reader.ReadByte(),
-            SoundBankIndex = reader.ReadByte(),
-            SoundInfoIndex = reader.ReadByte(),
-        };
+            var value = new Sound();
+            reader.ReadAssetId(v => value.SoundAssetId = v);
+            reader.ReadByte(v => value.Flags = (Identity)v);
+            reader.ReadByte(v => value.SampleIndex = v);
+            reader.ReadByte(v => value.SoundBankIndex = v);
+            reader.ReadByte(v => value.SoundInfoIndex = v);
+            return value;
+        }
 
         internal static void Write(Sound entry, EndianWriter writer, FormatProfile _)
         {

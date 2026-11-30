@@ -16,6 +16,7 @@ public class FieldReadsTests
     [InlineData("setSeconds")]
     [InlineData("v => seconds = v")]
     [InlineData("v => { asset.Seconds = v; }")]
+    [InlineData("v => value._exitCount = v")]
     public void SetterPath_NotALambdaAssigningAMember_ThrowsArgumentException(string setter) =>
         Assert.Throws<ArgumentException>(() => FieldReads.SetterPath(setter));
 }

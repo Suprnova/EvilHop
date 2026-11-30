@@ -70,9 +70,9 @@ public sealed class PortalAsset() : BaseAsset(AssetType.Portal, baseType: 0x10)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.CameraId = reader.ReadAssetId();
-        asset.MarkerId = reader.ReadAssetId();
-        asset.Angle = reader.ReadSingle();
+        reader.ReadAssetId(v => asset.CameraId = v);
+        reader.ReadAssetId(v => asset.MarkerId = v);
+        reader.ReadSingle(v => asset.Angle = v);
         asset.SceneId = ReadSceneId(reader, profile);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

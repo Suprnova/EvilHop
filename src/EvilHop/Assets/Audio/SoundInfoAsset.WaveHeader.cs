@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -58,21 +59,19 @@ public partial class SoundInfoAsset
 
         internal static new WaveHeader Read(EndianReader reader, FormatProfile _)
         {
-            var header = new WaveHeader
-            {
-                Format = (WaveFormat)reader.ReadUInt16(),
-                ChannelCount = reader.ReadUInt16(),
-                SampleRate = reader.ReadUInt32(),
-                AverageBytesPerSecond = reader.ReadUInt32(),
-                BlockAlign = reader.ReadUInt16(),
-                BitsPerSample = reader.ReadUInt16(),
-                ExtraSize = reader.ReadUInt16(),
-                SamplesPerBlock = reader.ReadUInt16(),
-                DataSize = reader.ReadUInt32(),
-                SoundAssetId = reader.ReadAssetId(),
-                Playback = (PlaybackMode)reader.ReadUInt32(),
-            };
-            reader.ReadBytes(12); // 12 bytes of padding, always zero
+            var header = new WaveHeader();
+            reader.ReadUInt16(v => header.Format = (WaveFormat)v);
+            reader.ReadUInt16(v => header.ChannelCount = v);
+            reader.ReadUInt32(v => header.SampleRate = v);
+            reader.ReadUInt32(v => header.AverageBytesPerSecond = v);
+            reader.ReadUInt16(v => header.BlockAlign = v);
+            reader.ReadUInt16(v => header.BitsPerSample = v);
+            reader.ReadUInt16(v => header.ExtraSize = v);
+            reader.ReadUInt16(v => header.SamplesPerBlock = v);
+            reader.ReadUInt32(v => header.DataSize = v);
+            reader.ReadAssetId(v => header.SoundAssetId = v);
+            reader.ReadUInt32(v => header.Playback = (PlaybackMode)v);
+            reader.SkipPadding(12); // 12 bytes of padding, always zero
             return header;
         }
 

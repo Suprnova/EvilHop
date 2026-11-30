@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -80,19 +81,19 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        int vertexCount = reader.ReadInt32();
-        int triangleCount = reader.ReadInt32();
-        asset.LandableStart = reader.ReadInt32();
-        asset.LeavableStart = reader.ReadInt32();
-        asset.Physical.Unknown1 = reader.ReadUInt32();
-        asset.Physical.Unknown2 = reader.ReadUInt32();
-        asset.Physical.Unknown3 = reader.ReadUInt32();
+        int vertexCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
+        int triangleCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.TriangleCount));
+        reader.ReadInt32(v => asset.LandableStart = v);
+        reader.ReadInt32(v => asset.LeavableStart = v);
+        reader.ReadUInt32(v => asset.Physical.Unknown1 = v);
+        reader.ReadUInt32(v => asset.Physical.Unknown2 = v);
+        reader.ReadUInt32(v => asset.Physical.Unknown3 = v);
 
         for (int i = 0; i < vertexCount; i++)
-            asset.Vertices.Add(reader.ReadVector3());
+            asset.Vertices.Add(reader.Element(nameof(asset.Vertices), asset.Vertices.Count).ReadVector3());
 
         for (int i = 0; i < triangleCount; i++)
-            asset.Triangles.Add(Triangle.Read(reader, profile));
+            using (reader.Field(nameof(asset.Triangles), asset.Triangles.Count)) asset.Triangles.Add(Triangle.Read(reader, profile));
 
         // Portals have no leading count of their own - they fill whatever's left of the payload.
         byte[] portalBytes = reader.ReadRemainingBytes();
@@ -145,12 +146,14 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
         /// <summary>The neighboring triangle across the edge opposite <see cref="Triangle.VertexC"/>, or <c>0xFFFF</c> if none.</summary>
         public ushort Neighbor2 { get; set; }
 
-        internal static Portal Read(EndianReader reader, FormatProfile _) => new()
+        internal static Portal Read(EndianReader reader, FormatProfile _)
         {
-            Neighbor0 = reader.ReadUInt16(),
-            Neighbor1 = reader.ReadUInt16(),
-            Neighbor2 = reader.ReadUInt16(),
-        };
+            var value = new Portal();
+            reader.ReadUInt16(v => value.Neighbor0 = v);
+            reader.ReadUInt16(v => value.Neighbor1 = v);
+            reader.ReadUInt16(v => value.Neighbor2 = v);
+            return value;
+        }
 
         internal static void Write(Portal value, EndianWriter writer, FormatProfile _)
         {

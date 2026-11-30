@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
@@ -35,14 +36,12 @@ public sealed class ShoulderCameraAsset() : CameraAsset, Physical.IShoulderCamer
 
     internal static ShoulderCameraAsset Read(EndianReader reader, FormatProfile _)
     {
-        var value = new ShoulderCameraAsset
-        {
-            Distance = reader.ReadSingle(),
-            Height = reader.ReadSingle(),
-            RealignSpeed = reader.ReadSingle(),
-            RealignDelay = reader.ReadSingle(),
-        };
-        value.Physical.Reserved = reader.ReadBytes(ReservedSize);
+        var value = new ShoulderCameraAsset();
+        reader.ReadSingle(v => value.Distance = v);
+        reader.ReadSingle(v => value.Height = v);
+        reader.ReadSingle(v => value.RealignSpeed = v);
+        reader.ReadSingle(v => value.RealignDelay = v);
+        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
         return value;
     }
 

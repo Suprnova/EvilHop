@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -66,16 +67,16 @@ public sealed partial class NavigationMeshAsset() : BaseAsset(AssetType.Navigati
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        int subMeshCount = reader.ReadInt32();
-        asset.Physical.SubMeshesPointer = reader.ReadUInt32();
+        int subMeshCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.SubMeshCount));
+        reader.ReadUInt32(v => asset.Physical.SubMeshesPointer = v);
         if (profile.Game is not GameVersion.Incredibles)
-            asset.Physical.CircleList = reader.ReadUInt32();
+            reader.ReadUInt32(v => asset.Physical.CircleList = v);
 
         for (int i = 0; i < subMeshCount; i++)
-            asset.SubMeshes.Add(SubMesh.ReadHeader(reader, profile));
-        foreach (var subMesh in asset.SubMeshes)
-            SubMesh.ReadData(reader, profile, subMesh, subMeshCount);
-        reader.ReadBytes(PaddingAt(reader.BaseStream.Position)); // padding, always zero
+            using (reader.Field(nameof(asset.SubMeshes), asset.SubMeshes.Count)) asset.SubMeshes.Add(SubMesh.ReadHeader(reader, profile));
+        for (int i = 0; i < asset.SubMeshes.Count; i++)
+            using (reader.Field(nameof(asset.SubMeshes), i)) SubMesh.ReadData(reader, profile, asset.SubMeshes[i], subMeshCount);
+        reader.SkipPadding(PaddingAt(reader.BaseStream.Position)); // padding, always zero
 
         asset.Physical.SubMeshCount = subMeshCount;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
@@ -116,7 +117,7 @@ public sealed partial class NavigationMeshAsset() : BaseAsset(AssetType.Navigati
     public readonly record struct Triangle(byte A, byte B, byte C, byte Flags)
     {
         internal static Triangle Read(EndianReader reader, FormatProfile _) =>
-            new(reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte());
+            new(reader.ReadByte(nameof(A)), reader.ReadByte(nameof(B)), reader.ReadByte(nameof(C)), reader.ReadByte(nameof(Flags)));
 
         internal static void Write(Triangle value, EndianWriter writer, FormatProfile _)
         {
@@ -136,7 +137,7 @@ public sealed partial class NavigationMeshAsset() : BaseAsset(AssetType.Navigati
     public readonly record struct SubMeshExit(int ExitTriangle, int DestinationTriangle, int NeighborSubMesh)
     {
         internal static SubMeshExit Read(EndianReader reader, FormatProfile _) =>
-            new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            new(reader.ReadInt32(nameof(ExitTriangle)), reader.ReadInt32(nameof(DestinationTriangle)), reader.ReadInt32(nameof(NeighborSubMesh)));
 
         internal static void Write(SubMeshExit value, EndianWriter writer, FormatProfile _)
         {

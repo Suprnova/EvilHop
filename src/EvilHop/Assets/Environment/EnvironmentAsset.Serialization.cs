@@ -15,23 +15,23 @@ public sealed partial class EnvironmentAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.BspId = reader.ReadAssetId();
-        asset.StartCameraId = reader.ReadAssetId();
+        reader.ReadAssetId(v => asset.BspId = v);
+        reader.ReadAssetId(v => asset.StartCameraId = v);
 
         if (profile.EnvironmentHasExtendedFields)
         {
-            asset.Climate = (Weather)reader.ReadUInt32();
-            asset.ClimateStrengthMin = reader.ReadSingle();
-            asset.ClimateStrengthMax = reader.ReadSingle();
-            asset.BspLightKitId = reader.ReadAssetId();
-            asset.ObjectLightKitId = reader.ReadAssetId();
-            asset.Physical.EnvironmentFlags = reader.ReadUInt32();
-            asset.BspCollisionId = reader.ReadAssetId();
-            asset.BspFxId = reader.ReadAssetId();
-            asset.BspCameraId = reader.ReadAssetId();
-            asset.BspMapperId = reader.ReadAssetId();
-            asset.BspMapperCollisionId = reader.ReadAssetId();
-            asset.BspMapperFxId = reader.ReadAssetId();
+            reader.ReadUInt32(v => asset.Climate = (Weather)v);
+            reader.ReadSingle(v => asset.ClimateStrengthMin = v);
+            reader.ReadSingle(v => asset.ClimateStrengthMax = v);
+            reader.ReadAssetId(v => asset.BspLightKitId = v);
+            reader.ReadAssetId(v => asset.ObjectLightKitId = v);
+            reader.ReadUInt32(v => asset.Physical.EnvironmentFlags = v);
+            reader.ReadAssetId(v => asset.BspCollisionId = v);
+            reader.ReadAssetId(v => asset.BspFxId = v);
+            reader.ReadAssetId(v => asset.BspCameraId = v);
+            reader.ReadAssetId(v => asset.BspMapperId = v);
+            reader.ReadAssetId(v => asset.BspMapperCollisionId = v);
+            reader.ReadAssetId(v => asset.BspMapperFxId = v);
         }
 
         if (profile.Game is not GameVersion.N100F)
@@ -39,8 +39,8 @@ public sealed partial class EnvironmentAsset
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU or GameVersion.Ratatouille)
         {
-            asset.MinBounds = reader.ReadVector3();
-            asset.MaxBounds = reader.ReadVector3();
+            reader.ReadVector3(v => asset.MinBounds = v);
+            reader.ReadVector3(v => asset.MaxBounds = v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

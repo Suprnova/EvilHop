@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -42,15 +43,17 @@ public partial class CreditsAsset
         /// </summary>
         public uint Padding { get; set; }
 
-        internal static Texture Read(EndianReader reader, FormatProfile _) => new()
+        internal static Texture Read(EndianReader reader, FormatProfile _)
         {
-            TextureId = reader.ReadAssetId(),
-            Color = reader.ReadRgba32(),
-            Position = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-            Size = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-            Handle = reader.ReadUInt32(),
-            Padding = reader.ReadUInt32(),
-        };
+            var texture = new Texture();
+            reader.ReadAssetId(v => texture.TextureId = v);
+            reader.ReadRgba32(v => texture.Color = v);
+            reader.ReadVector2(v => texture.Position = v);
+            reader.ReadVector2(v => texture.Size = v);
+            reader.ReadUInt32(v => texture.Handle = v);
+            reader.ReadUInt32(v => texture.Padding = v);
+            return texture;
+        }
 
         internal static void Write(Texture texture, EndianWriter writer, FormatProfile _)
         {

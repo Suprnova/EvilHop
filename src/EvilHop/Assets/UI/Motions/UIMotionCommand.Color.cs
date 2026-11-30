@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -24,12 +25,10 @@ public partial class UIMotionCommand
 
         internal static new Color Read(EndianReader reader, FormatProfile _)
         {
-            var value = new Color
-            {
-                StartColor = reader.ReadRgb24(),
-                EndColor = reader.ReadRgb24(),
-            };
-            reader.ReadBytes(2); // padding, always zero
+            var value = new Color();
+            reader.ReadRgb24(v => value.StartColor = v);
+            reader.ReadRgb24(v => value.EndColor = v);
+            reader.SkipPadding(2); // padding, always zero
             return value;
         }
 

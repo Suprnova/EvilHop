@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -35,13 +36,15 @@ public partial class SurfaceAsset
         /// </remarks>
         public float Duration { get; set; }
 
-        internal static FootstepEffect Read(EndianReader reader, FormatProfile _) => new()
+        internal static FootstepEffect Read(EndianReader reader, FormatProfile _)
         {
-            ParticleEmitter = reader.ReadAssetId(),
-            Sound = reader.ReadAssetId(),
-            Texture = reader.ReadAssetId(),
-            Duration = reader.ReadSingle(),
-        };
+            var value = new FootstepEffect();
+            reader.ReadAssetId(v => value.ParticleEmitter = v);
+            reader.ReadAssetId(v => value.Sound = v);
+            reader.ReadAssetId(v => value.Texture = v);
+            reader.ReadSingle(v => value.Duration = v);
+            return value;
+        }
 
         internal static void Write(FootstepEffect footsteps, EndianWriter writer, FormatProfile _)
         {

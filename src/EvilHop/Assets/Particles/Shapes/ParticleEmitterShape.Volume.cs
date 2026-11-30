@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -14,10 +15,12 @@ public partial class ParticleEmitterShape
         /// <summary>The <see cref="AssetType.Volume"/> particles are emitted from anywhere within.</summary>
         public AssetId VolumeId { get; set; }
 
-        internal static Volume Read(EndianReader reader, FormatProfile _) => new()
+        internal static Volume Read(EndianReader reader, FormatProfile _)
         {
-            VolumeId = reader.ReadAssetId(),
-        };
+            var value = new Volume();
+            reader.ReadAssetId(v => value.VolumeId = v);
+            return value;
+        }
 
         internal static void Write(Volume value, EndianWriter writer, FormatProfile _) =>
             writer.Write(value.VolumeId);

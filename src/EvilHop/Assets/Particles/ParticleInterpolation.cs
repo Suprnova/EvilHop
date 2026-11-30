@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -31,14 +32,16 @@ public sealed partial class ParticleInterpolation
     /// </summary>
     public float InverseFrequency { get; set; }
 
-    internal static ParticleInterpolation Read(EndianReader reader, FormatProfile _) => new()
+    internal static ParticleInterpolation Read(EndianReader reader, FormatProfile _)
     {
-        Start = reader.ReadSingle(),
-        End = reader.ReadSingle(),
-        Mode = (InterpolationMode)reader.ReadUInt32(),
-        Frequency = reader.ReadSingle(),
-        InverseFrequency = reader.ReadSingle(),
-    };
+        var value = new ParticleInterpolation();
+        reader.ReadSingle(v => value.Start = v);
+        reader.ReadSingle(v => value.End = v);
+        reader.ReadUInt32(v => value.Mode = (InterpolationMode)v);
+        reader.ReadSingle(v => value.Frequency = v);
+        reader.ReadSingle(v => value.InverseFrequency = v);
+        return value;
+    }
 
     internal static void Write(ParticleInterpolation interpolation, EndianWriter writer, FormatProfile _)
     {

@@ -6,6 +6,7 @@ using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -96,16 +97,16 @@ public sealed class SplineAsset() : BaseAsset(AssetType.Spline, baseType: 0x49),
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader.WithEndianness(HeaderEndianness(profile, reader.Endianness)));
 
-        asset.Degree = reader.ReadInt32();
-        int knotMaxIndex = reader.ReadInt32();
-        int controlPointMaxIndex = reader.ReadInt32();
-        asset.Physical.KnotsPointer = reader.ReadUInt32();
-        asset.Physical.ControlPointsPointer = reader.ReadUInt32();
+        reader.ReadInt32(v => asset.Degree = v);
+        int knotMaxIndex = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.KnotMaxIndex));
+        int controlPointMaxIndex = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.ControlPointMaxIndex));
+        reader.ReadUInt32(v => asset.Physical.KnotsPointer = v);
+        reader.ReadUInt32(v => asset.Physical.ControlPointsPointer = v);
 
         for (int i = 0; i <= controlPointMaxIndex; i++)
-            asset.ControlPoints.Add(reader.ReadVector3());
+            asset.ControlPoints.Add(reader.Element(nameof(asset.ControlPoints), asset.ControlPoints.Count).ReadVector3());
         for (int i = 0; i <= knotMaxIndex; i++)
-            asset.Knots.Add(reader.ReadSingle());
+            asset.Knots.Add(reader.Element(nameof(asset.Knots), asset.Knots.Count).ReadSingle());
 
         asset.Physical.KnotMaxIndex = knotMaxIndex;
         asset.Physical.ControlPointMaxIndex = controlPointMaxIndex;

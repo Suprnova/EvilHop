@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -84,16 +85,16 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         AssetFields.Populate(asset, header, debug);
 
         reader.ReadUInt32(); // Magic
-        uint rawCount = reader.ReadUInt32();
-        uint fileCount = reader.ReadUInt32();
-        uint stateCount = reader.ReadUInt32();
-        asset.ConstructFunc = reader.ReadUInt32();
+        uint rawCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.RawCount));
+        uint fileCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.FileCount));
+        uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));
+        reader.ReadUInt32(v => asset.ConstructFunc = v);
 
-        for (uint i = 0; i < rawCount; i++) asset.Raw.Add(reader.ReadAssetId());
+        for (uint i = 0; i < rawCount; i++) asset.Raw.Add(reader.Element(nameof(asset.Raw), asset.Raw.Count).ReadAssetId());
 
-        for (uint i = 0; i < fileCount; i++) asset.Files.Add(File.Read(reader, profile));
+        for (uint i = 0; i < fileCount; i++) using (reader.Field(nameof(asset.Files), asset.Files.Count)) asset.Files.Add(File.Read(reader, profile));
 
-        for (uint i = 0; i < stateCount; i++) asset.States.Add(State.Read(reader, profile));
+        for (uint i = 0; i < stateCount; i++) using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile));
 
         asset.Physical.RawCount = rawCount;
         asset.Physical.FileCount = fileCount;

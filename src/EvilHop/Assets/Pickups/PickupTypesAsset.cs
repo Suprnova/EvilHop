@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -52,10 +53,10 @@ public sealed partial class PickupTypesAsset() : BaseAsset(AssetType.PickupTypes
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Version = reader.ReadInt32();
-        int rowCount = reader.ReadInt32();
+        reader.ReadInt32(v => asset.Version = v);
+        int rowCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.RowCount));
         for (int i = 0; i < rowCount; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.RowCount = rowCount;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

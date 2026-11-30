@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -57,16 +58,16 @@ public sealed partial class LightKitAsset() : Asset(AssetType.LightKit), Physica
         var asset = new LightKitAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.Magic = reader.ReadUInt32();
-        asset.GroupId = reader.ReadAssetId();
-        uint lightCount = reader.ReadUInt32();
-        reader.ReadUInt32(); // runtime-resolved lightList, always 0
+        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        reader.ReadAssetId(v => asset.GroupId = v);
+        uint lightCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.LightCount));
+        reader.SkipPadding(4); // runtime-resolved lightList, always 0
 
         if (profile.Game is GameVersion.ROTU or GameVersion.Ratatouille)
-            reader.ReadUInt32(); // "blended" - always 0xCDCDCDCD (uninitialized) on disk, reset to false at load
+            reader.SkipPadding(4); // "blended" - always 0xCDCDCDCD (uninitialized) on disk, reset to false at load
 
         for (int i = 0; i < lightCount; i++)
-            asset.Lights.Add(Light.Read(reader, profile));
+            using (reader.Field(nameof(asset.Lights), asset.Lights.Count)) asset.Lights.Add(Light.Read(reader, profile));
 
         asset.Physical.LightCount = lightCount;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -58,21 +59,23 @@ public partial class ProgressScriptAsset
         private static ImmutableArray<Parameter> ZeroedParams() =>
             [new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4])];
 
-        internal static ProgressEvent Read(EndianReader reader, FormatProfile _) => new()
+        internal static ProgressEvent Read(EndianReader reader, FormatProfile _)
         {
-            Percent = reader.ReadSingle(),
-            Flags = (Behavior)reader.ReadInt32(),
-            WidgetId = reader.ReadAssetId(),
-            ParamEvent = reader.ReadUInt32(),
-            Param =
+            var evt = new ProgressEvent();
+            reader.ReadSingle(v => evt.Percent = v);
+            reader.ReadInt32(v => evt.Flags = (Behavior)v);
+            reader.ReadAssetId(v => evt.WidgetId = v);
+            reader.ReadUInt32(v => evt.ParamEvent = v);
+            evt.Param =
             [
-                new RawParameter(reader.ReadBytes(4)),
-                new RawParameter(reader.ReadBytes(4)),
-                new RawParameter(reader.ReadBytes(4)),
-                new RawParameter(reader.ReadBytes(4)),
-            ],
-            ParamWidgetId = reader.ReadAssetId(),
-        };
+                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[0]")),
+                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[1]")),
+                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[2]")),
+                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[3]")),
+            ];
+            reader.ReadAssetId(v => evt.ParamWidgetId = v);
+            return evt;
+        }
 
         internal static void Write(ProgressEvent value, EndianWriter writer, FormatProfile _)
         {

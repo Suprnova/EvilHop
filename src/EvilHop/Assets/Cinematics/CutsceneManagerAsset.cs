@@ -71,30 +71,36 @@ public sealed class CutsceneManagerAsset() : BaseAsset(AssetType.CutsceneManager
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.CutsceneId = reader.ReadAssetId();
-        asset.Physical.ManagerFlags = reader.ReadUInt32();
-        asset.InterpSpeed = reader.ReadSingle();
+        reader.ReadAssetId(v => asset.CutsceneId = v);
+        reader.ReadUInt32(v => asset.Physical.ManagerFlags = v);
+        reader.ReadSingle(v => asset.InterpSpeed = v);
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles)
-            asset.SubtitlesId = reader.ReadAssetId();
+            reader.ReadAssetId(v => asset.SubtitlesId = v);
 
         var startTimes = new float[EmitterCueSlotCount];
         for (int i = 0; i < EmitterCueSlotCount; i++)
-            startTimes[i] = reader.ReadSingle();
+            using (reader.Field(nameof(asset.EmitterCues), i))
+                startTimes[i] = reader.ReadSingle(nameof(EmitterCue.StartTime));
 
         var endTimes = new float[EmitterCueSlotCount];
         for (int i = 0; i < EmitterCueSlotCount; i++)
-            endTimes[i] = reader.ReadSingle();
+            using (reader.Field(nameof(asset.EmitterCues), i))
+                endTimes[i] = reader.ReadSingle(nameof(EmitterCue.EndTime));
 
         var cues = new EmitterCue[EmitterCueSlotCount];
         for (int i = 0; i < EmitterCueSlotCount; i++)
         {
-            cues[i] = new EmitterCue
+            using (reader.Field(nameof(asset.EmitterCues), i))
             {
-                EmitterId = reader.ReadAssetId(),
-                StartTime = startTimes[i],
-                EndTime = endTimes[i],
-            };
+                var cue = new EmitterCue
+                {
+                    StartTime = startTimes[i],
+                    EndTime = endTimes[i],
+                };
+                reader.ReadAssetId(v => cue.EmitterId = v);
+                cues[i] = cue;
+            }
         }
         asset.EmitterCues = [.. cues];
 

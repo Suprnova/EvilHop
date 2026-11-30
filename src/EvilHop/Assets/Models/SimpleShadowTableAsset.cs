@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -43,9 +44,9 @@ public sealed partial class SimpleShadowTableAsset() : Asset(AssetType.SimpleSha
         var asset = new SimpleShadowTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        var count = reader.ReadUInt32();
+        var count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         for (var i = 0; i < count; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.Count = count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
@@ -83,12 +84,14 @@ public sealed partial class SimpleShadowTableAsset() : Asset(AssetType.SimpleSha
         /// </summary>
         public uint Unknown { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            ModelId = reader.ReadAssetId(),
-            ShadowModelId = reader.ReadAssetId(),
-            Unknown = reader.ReadUInt32(),
-        };
+            var value = new Entry();
+            reader.ReadAssetId(v => value.ModelId = v);
+            reader.ReadAssetId(v => value.ShadowModelId = v);
+            reader.ReadUInt32(v => value.Unknown = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {

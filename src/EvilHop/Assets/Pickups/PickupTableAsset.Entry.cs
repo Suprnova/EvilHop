@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -47,16 +48,18 @@ public partial class PickupTableAsset
         /// </summary>
         public AssetId AnimId { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            PickupHash = reader.ReadUInt32(),
-            PickupType = reader.ReadByte(),
-            PickupIndex = reader.ReadByte(),
-            Flags = reader.ReadUInt16(),
-            Quantity = reader.ReadUInt32(),
-            ModelId = reader.ReadAssetId(),
-            AnimId = reader.ReadAssetId(),
-        };
+            var value = new Entry();
+            reader.ReadUInt32(v => value.PickupHash = v);
+            reader.ReadByte(v => value.PickupType = v);
+            reader.ReadByte(v => value.PickupIndex = v);
+            reader.ReadUInt16(v => value.Flags = v);
+            reader.ReadUInt32(v => value.Quantity = v);
+            reader.ReadAssetId(v => value.ModelId = v);
+            reader.ReadAssetId(v => value.AnimId = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {

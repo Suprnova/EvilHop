@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -17,11 +18,13 @@ public partial class ParticleEmitterShape
         /// <summary>The rectangle's length along the Z axis.</summary>
         public float ZLength { get; set; }
 
-        internal static Rectangle Read(EndianReader reader, FormatProfile _) => new()
+        internal static Rectangle Read(EndianReader reader, FormatProfile _)
         {
-            XLength = reader.ReadSingle(),
-            ZLength = reader.ReadSingle(),
-        };
+            var value = new Rectangle();
+            reader.ReadSingle(v => value.XLength = v);
+            reader.ReadSingle(v => value.ZLength = v);
+            return value;
+        }
 
         internal static void Write(Rectangle value, EndianWriter writer, FormatProfile _)
         {

@@ -57,12 +57,12 @@ public sealed class GustAsset() : BaseAsset(AssetType.Gust, baseType: 0x1C)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Flags = (Behavior)reader.ReadUInt32();
-        asset.VolumeId = reader.ReadAssetId();
-        asset.EffectVolumeId = reader.ReadAssetId();
-        asset.Velocity = reader.ReadVector3();
-        asset.Fade = reader.ReadSingle();
-        asset.ParticleModifier = reader.ReadSingle();
+        reader.ReadUInt32(v => asset.Flags = (Behavior)v);
+        reader.ReadAssetId(v => asset.VolumeId = v);
+        reader.ReadAssetId(v => asset.EffectVolumeId = v);
+        reader.ReadVector3(v => asset.Velocity = v);
+        reader.ReadSingle(v => asset.Fade = v);
+        reader.ReadSingle(v => asset.ParticleModifier = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

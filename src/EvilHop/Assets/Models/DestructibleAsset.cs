@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -118,30 +119,30 @@ public sealed partial class DestructibleAsset() : Asset(AssetType.DestructibleAs
         var asset = new DestructibleAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.ModelInfoId = reader.ReadAssetId();
-        uint stateCount = reader.ReadUInt32();
-        asset.HitPoints = reader.ReadUInt32();
-        asset.Physical.HitFilter = reader.ReadUInt32();
+        reader.ReadAssetId(v => asset.ModelInfoId = v);
+        uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));
+        reader.ReadUInt32(v => asset.HitPoints = v);
+        reader.ReadUInt32(v => asset.Physical.HitFilter = v);
 
         if (profile.Game is GameVersion.ROTU or GameVersion.Ratatouille)
         {
-            asset.Physical.ExcludedHitFilter = reader.ReadUInt32();
-            asset.HealthPoints = reader.ReadUInt32();
-            asset.ExperiencePoints = reader.ReadUInt32();
-            asset.HealthChance = reader.ReadSingle();
-            asset.ExperienceChance = reader.ReadSingle();
+            reader.ReadUInt32(v => asset.Physical.ExcludedHitFilter = v);
+            reader.ReadUInt32(v => asset.HealthPoints = v);
+            reader.ReadUInt32(v => asset.ExperiencePoints = v);
+            reader.ReadSingle(v => asset.HealthChance = v);
+            reader.ReadSingle(v => asset.ExperienceChance = v);
         }
 
-        asset.Physical.LaunchFlag = reader.ReadUInt32();
-        asset.Physical.Behaviour = reader.ReadUInt32();
-        asset.Physical.DestructibleFlags = reader.ReadUInt32();
-        asset.IdleSoundGroupId = reader.ReadAssetId();
-        asset.RespawnTime = reader.ReadSingle();
-        asset.TargetPriority = reader.ReadByte();
-        asset.Physical.Padding = reader.ReadBytes(PaddingSize);
+        reader.ReadUInt32(v => asset.Physical.LaunchFlag = v);
+        reader.ReadUInt32(v => asset.Physical.Behaviour = v);
+        reader.ReadUInt32(v => asset.Physical.DestructibleFlags = v);
+        reader.ReadAssetId(v => asset.IdleSoundGroupId = v);
+        reader.ReadSingle(v => asset.RespawnTime = v);
+        reader.ReadByte(v => asset.TargetPriority = v);
+        reader.ReadBytes(PaddingSize, v => asset.Physical.Padding = v);
 
         for (int i = 0; i < stateCount; i++)
-            asset.States.Add(State.Read(reader, profile));
+            using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile));
 
         asset.Physical.StateCount = (uint)asset.States.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -39,12 +40,14 @@ public partial class JawDataTableAsset
         internal static Entry Read(EndianReader reader, FormatProfile profile, AssetId soundId)
         {
             bool hasUnknownField = profile.Game is GameVersion.ROTU;
-            int length = hasUnknownField ? reader.ReadInt32() : BinaryPrimitives.ReadInt32LittleEndian(reader.ReadBytes(4));
-            uint unknown = hasUnknownField ? reader.ReadUInt32() : 0;
-            byte[] jawData = reader.ReadBytes(length);
+            int length = hasUnknownField
+                ? reader.ReadInt32($"{nameof(JawData)}.Length")
+                : BinaryPrimitives.ReadInt32LittleEndian(reader.ReadBytes(4));
+            uint unknown = hasUnknownField ? reader.ReadUInt32(nameof(Unknown)) : 0;
+            byte[] jawData = reader.ReadBytes(length, nameof(JawData));
 
             int padding = Align4(length) - length;
-            if (padding > 0) reader.ReadBytes(padding); // 4-byte alignment padding, always zero
+            if (padding > 0) reader.SkipPadding(padding); // 4-byte alignment padding, always zero
 
             var entry = new Entry { SoundId = soundId, Unknown = unknown };
             foreach (byte b in jawData) entry.JawData.Add(b);

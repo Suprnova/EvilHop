@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -91,24 +92,26 @@ public partial class ReactiveAnimationAsset
         /// </summary>
         public float MoveThroughRadius { get; set; }
 
-        internal static Row Read(EndianReader reader, FormatProfile _) => new()
+        internal static Row Read(EndianReader reader, FormatProfile _)
         {
-            StaticModelId = reader.ReadAssetId(),
-            BoundModelId = reader.ReadAssetId(),
-            LodDistance = reader.ReadSingle(),
-            IdleAnimationId = reader.ReadAssetId(),
-            MoveThroughAnimationId = reader.ReadAssetId(),
-            HitAnimationId = reader.ReadAssetId(),
-            IdleSoundGroupId = reader.ReadAssetId(),
-            MoveThroughSoundGroupId = reader.ReadAssetId(),
-            HitSoundGroupId = reader.ReadAssetId(),
-            BurntModelId = reader.ReadAssetId(),
-            BurnAnimationId = reader.ReadAssetId(),
-            BurnFuel = reader.ReadSingle(),
-            BurnFlameSize = reader.ReadSingle(),
-            BurnEmitScale = reader.ReadSingle(),
-            MoveThroughRadius = reader.ReadSingle(),
-        };
+            var value = new Row();
+            reader.ReadAssetId(v => value.StaticModelId = v);
+            reader.ReadAssetId(v => value.BoundModelId = v);
+            reader.ReadSingle(v => value.LodDistance = v);
+            reader.ReadAssetId(v => value.IdleAnimationId = v);
+            reader.ReadAssetId(v => value.MoveThroughAnimationId = v);
+            reader.ReadAssetId(v => value.HitAnimationId = v);
+            reader.ReadAssetId(v => value.IdleSoundGroupId = v);
+            reader.ReadAssetId(v => value.MoveThroughSoundGroupId = v);
+            reader.ReadAssetId(v => value.HitSoundGroupId = v);
+            reader.ReadAssetId(v => value.BurntModelId = v);
+            reader.ReadAssetId(v => value.BurnAnimationId = v);
+            reader.ReadSingle(v => value.BurnFuel = v);
+            reader.ReadSingle(v => value.BurnFlameSize = v);
+            reader.ReadSingle(v => value.BurnEmitScale = v);
+            reader.ReadSingle(v => value.MoveThroughRadius = v);
+            return value;
+        }
 
         internal static void Write(Row value, EndianWriter writer, FormatProfile _)
         {

@@ -3,6 +3,7 @@ using EvilHop.Blocks;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -36,15 +37,15 @@ public sealed partial class DiscoFloorAsset
 
         long bodyStart = reader.BaseStream.Position;
 
-        asset.Flags = (Behavior)reader.ReadUInt32();
-        asset.TransitionDuration = reader.ReadSingle();
-        asset.StateDuration = reader.ReadSingle();
+        reader.ReadUInt32(v => asset.Flags = (Behavior)v);
+        reader.ReadSingle(v => asset.TransitionDuration = v);
+        reader.ReadSingle(v => asset.StateDuration = v);
         uint offPrefixOffset = reader.ReadUInt32();
         uint transitionPrefixOffset = reader.ReadUInt32();
         uint onPrefixOffset = reader.ReadUInt32();
-        uint tileCount = reader.ReadUInt32();
+        uint tileCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TileCount));
         uint statesOffset = reader.ReadUInt32();
-        uint stateCount = reader.ReadUInt32();
+        uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));
 
         // Placed immediately after the fixed struct above, not addressed by any offset field of its
         // own - mirrors every other BaseAsset's link placement.
@@ -56,13 +57,13 @@ public sealed partial class DiscoFloorAsset
         // one) - reading the whole slice, rather than stopping at the null terminator, is what lets
         // its trailing padding be captured for a byte-exact rewrite.
         reader.BaseStream.Position = bodyStart + offPrefixOffset;
-        asset._rawOffPrefix = reader.ReadBytes((int)(transitionPrefixOffset - offPrefixOffset));
+        asset._rawOffPrefix = reader.ReadBytes((int)(transitionPrefixOffset - offPrefixOffset), nameof(asset.OffPrefix));
         asset.OffPrefix = DecodeNullTerminated(asset._rawOffPrefix);
 
-        asset._rawTransitionPrefix = reader.ReadBytes((int)(onPrefixOffset - transitionPrefixOffset));
+        asset._rawTransitionPrefix = reader.ReadBytes((int)(onPrefixOffset - transitionPrefixOffset), nameof(asset.TransitionPrefix));
         asset.TransitionPrefix = DecodeNullTerminated(asset._rawTransitionPrefix);
 
-        asset._rawOnPrefix = reader.ReadBytes((int)(statesOffset - onPrefixOffset));
+        asset._rawOnPrefix = reader.ReadBytes((int)(statesOffset - onPrefixOffset), nameof(asset.OnPrefix));
         asset.OnPrefix = DecodeNullTerminated(asset._rawOnPrefix);
 
         int maskByteSize = State.MaskByteSize(tileCount);
@@ -76,7 +77,7 @@ public sealed partial class DiscoFloorAsset
         for (int i = 0; i < stateCount; i++)
         {
             reader.BaseStream.Position = bodyStart + stateOffsets[i];
-            asset.States.Add(State.Read(reader, profile, tileCount));
+            using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile, tileCount));
 
             maxOffsetTouched = Math.Max(maxOffsetTouched, stateOffsets[i] + maskByteSize);
         }

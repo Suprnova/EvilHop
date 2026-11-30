@@ -45,7 +45,7 @@ public sealed partial class FlyAsset() : Asset(AssetType.Fly)
 
         reader = LittleEndianReader(reader);
         while (reader.BaseStream.Length - reader.BaseStream.Position >= KeySize)
-            asset.Keys.Add(Key.Read(reader, profile));
+            using (reader.Field(nameof(asset.Keys), asset.Keys.Count)) asset.Keys.Add(Key.Read(reader, profile));
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;

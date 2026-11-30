@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -29,11 +30,12 @@ public partial class AttackTableAsset
 
         internal static HitBone Read(EndianReader reader, FormatProfile _)
         {
-            var hitBone = new HitBone { Bone = reader.ReadUInt16() };
-            reader.ReadInt16(); // padding, always zero
-            hitBone.Offset = reader.ReadVector3();
-            hitBone.Atomic = reader.ReadInt16();
-            reader.ReadInt16(); // padding, always zero
+            var hitBone = new HitBone();
+            reader.ReadUInt16(v => hitBone.Bone = v);
+            reader.SkipPadding(2); // padding, always zero
+            reader.ReadVector3(v => hitBone.Offset = v);
+            reader.ReadInt16(v => hitBone.Atomic = v);
+            reader.SkipPadding(2); // padding, always zero
             return hitBone;
         }
 

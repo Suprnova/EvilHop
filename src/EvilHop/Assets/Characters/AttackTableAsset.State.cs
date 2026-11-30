@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -261,70 +262,76 @@ public partial class AttackTableAsset
 
         internal static State Read(EndianReader reader, FormatProfile profile)
         {
-            var state = new State
-            {
-                StateId = reader.ReadUInt32(),
-                MoveDistanceZ = reader.ReadSingle(),
-                MoveDistanceY = reader.ReadSingle(),
-                MoveTime = reader.ReadSingle(),
-                AttackStart = reader.ReadSingle(),
-                AttackEnd = reader.ReadSingle(),
-                AttackRadius = reader.ReadSingle(),
-                HitBones =
-                [
-                    HitBone.Read(reader, profile),
-                    HitBone.Read(reader, profile),
-                    HitBone.Read(reader, profile),
-                    HitBone.Read(reader, profile),
-                ],
-                Damage = reader.ReadInt16(),
-                Source = reader.ReadUInt16(),
-                Effect = reader.ReadUInt16(),
-                HitEffect = reader.ReadUInt16(),
-                EffectStart = reader.ReadSingle(),
-                EffectEnd = reader.ReadSingle(),
-                EffectBonesOutside = [ReadEffectBone(reader), ReadEffectBone(reader)],
-                EffectBonesInside = [ReadEffectBone(reader), ReadEffectBone(reader)]
-            };
-            reader.ReadUInt32(); // runtime-resolved zAnimCacheEntry* cache, always zero
-            reader.ReadUInt32(); // runtime-resolved zAnimCacheEntry* cache, always zero
-            state.RumbleStartTime = reader.ReadSingle();
-            state.RumbleEmitterId = reader.ReadUInt32();
-            state.ShrapnelId = reader.ReadAssetId();
-            reader.ReadUInt32(); // runtime-resolved zShrapnelAsset pointer, always zero
-            state.ShrapnelStartTime = reader.ReadSingle();
-            state.VelocityUp = reader.ReadSingle();
-            state.VelocityAway = reader.ReadSingle();
-            state.Flags = reader.ReadUInt32();
-            state.HoldTime = reader.ReadSingle();
-            state.JumpBreakTime = reader.ReadSingle();
-            state.CrouchBreakTime = reader.ReadSingle();
-            state.TurnLockStart = reader.ReadSingle();
-            state.TurnLockStop = reader.ReadSingle();
-            state.ClimaxTime = reader.ReadSingle();
-            state.ClimaxOffset = reader.ReadVector3();
-            state.DrainRate = reader.ReadSingle();
-            state.BlurStart = reader.ReadSingle();
-            state.BlurEnd = reader.ReadSingle();
-            state.BlurLife = reader.ReadSingle();
-            state.BlurAlpha = reader.ReadSingle();
-            state.BlurFadeInTime = reader.ReadSingle();
-            state.BlurFadeOutTime = reader.ReadSingle();
-            state.FlashAlpha = reader.ReadInt16();
-            reader.ReadInt16(); // padding, always zero
-            state.FlashTime = reader.ReadSingle();
-            state.ComboBonus = reader.ReadSingle();
-            state.ComboType = reader.ReadInt16();
-            state.PowerBonus = reader.ReadInt16();
+            var state = new State();
+            reader.ReadUInt32(v => state.StateId = v);
+            reader.ReadSingle(v => state.MoveDistanceZ = v);
+            reader.ReadSingle(v => state.MoveDistanceY = v);
+            reader.ReadSingle(v => state.MoveTime = v);
+            reader.ReadSingle(v => state.AttackStart = v);
+            reader.ReadSingle(v => state.AttackEnd = v);
+            reader.ReadSingle(v => state.AttackRadius = v);
+            state.HitBones =
+            [
+                reader.Element(nameof(state.HitBones), 0, r => HitBone.Read(r, profile)),
+                reader.Element(nameof(state.HitBones), 1, r => HitBone.Read(r, profile)),
+                reader.Element(nameof(state.HitBones), 2, r => HitBone.Read(r, profile)),
+                reader.Element(nameof(state.HitBones), 3, r => HitBone.Read(r, profile)),
+            ];
+            reader.ReadInt16(v => state.Damage = v);
+            reader.ReadUInt16(v => state.Source = v);
+            reader.ReadUInt16(v => state.Effect = v);
+            reader.ReadUInt16(v => state.HitEffect = v);
+            reader.ReadSingle(v => state.EffectStart = v);
+            reader.ReadSingle(v => state.EffectEnd = v);
+            state.EffectBonesOutside =
+            [
+                ReadEffectBone(reader, nameof(EffectBonesOutside), 0),
+                ReadEffectBone(reader, nameof(EffectBonesOutside), 1),
+            ];
+            state.EffectBonesInside =
+            [
+                ReadEffectBone(reader, nameof(EffectBonesInside), 0),
+                ReadEffectBone(reader, nameof(EffectBonesInside), 1),
+            ];
+            reader.SkipPadding(4); // runtime-resolved zAnimCacheEntry* cache, always zero
+            reader.SkipPadding(4); // runtime-resolved zAnimCacheEntry* cache, always zero
+            reader.ReadSingle(v => state.RumbleStartTime = v);
+            reader.ReadUInt32(v => state.RumbleEmitterId = v);
+            reader.ReadAssetId(v => state.ShrapnelId = v);
+            reader.SkipPadding(4); // runtime-resolved zShrapnelAsset pointer, always zero
+            reader.ReadSingle(v => state.ShrapnelStartTime = v);
+            reader.ReadSingle(v => state.VelocityUp = v);
+            reader.ReadSingle(v => state.VelocityAway = v);
+            reader.ReadUInt32(v => state.Flags = v);
+            reader.ReadSingle(v => state.HoldTime = v);
+            reader.ReadSingle(v => state.JumpBreakTime = v);
+            reader.ReadSingle(v => state.CrouchBreakTime = v);
+            reader.ReadSingle(v => state.TurnLockStart = v);
+            reader.ReadSingle(v => state.TurnLockStop = v);
+            reader.ReadSingle(v => state.ClimaxTime = v);
+            reader.ReadVector3(v => state.ClimaxOffset = v);
+            reader.ReadSingle(v => state.DrainRate = v);
+            reader.ReadSingle(v => state.BlurStart = v);
+            reader.ReadSingle(v => state.BlurEnd = v);
+            reader.ReadSingle(v => state.BlurLife = v);
+            reader.ReadSingle(v => state.BlurAlpha = v);
+            reader.ReadSingle(v => state.BlurFadeInTime = v);
+            reader.ReadSingle(v => state.BlurFadeOutTime = v);
+            reader.ReadInt16(v => state.FlashAlpha = v);
+            reader.SkipPadding(2); // padding, always zero
+            reader.ReadSingle(v => state.FlashTime = v);
+            reader.ReadSingle(v => state.ComboBonus = v);
+            reader.ReadInt16(v => state.ComboType = v);
+            reader.ReadInt16(v => state.PowerBonus = v);
 
             return state;
         }
 
-        private static ushort ReadEffectBone(EndianReader reader)
+        private static ushort ReadEffectBone(EndianReader reader, string name, int index)
         {
-            ushort bone = reader.ReadUInt16();
-            reader.ReadInt16(); // padding, always zero
-            reader.ReadUInt32(); // runtime-resolved xVec3* position cache, always zero
+            ushort bone = reader.Element(name, index).ReadUInt16();
+            reader.SkipPadding(2); // padding, always zero
+            reader.SkipPadding(4); // runtime-resolved xVec3* position cache, always zero
             return bone;
         }
 

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -38,31 +39,24 @@ public partial class ShrapnelAsset
 
         internal static Fragment Read(EndianReader reader, FormatProfile profile)
         {
-            var type = (FragmentKind)reader.ReadUInt32();
-            var id = reader.ReadAssetId();
-            var parentId0 = reader.ReadAssetId();
-            var parentId1 = reader.ReadAssetId();
-            float lifetime = reader.ReadSingle();
-            float delay = reader.ReadSingle();
+            var value = new Fragment();
+            reader.ReadUInt32(v => value.Kind = (FragmentKind)v);
+            reader.ReadAssetId(v => value.Id = v);
+            reader.ReadAssetId(v => value.ParentId0 = v);
+            reader.ReadAssetId(v => value.ParentId1 = v);
+            reader.ReadSingle(v => value.Lifetime = v);
+            reader.ReadSingle(v => value.Delay = v);
 
-            int totalFragSize = type == FragmentKind.Inactive
-                ? GetInactiveFragSize(profile.Game, id.Value)
-                : GetFragSize(profile.Game, type, profile.ShrapnelHasExtendedFragFields, profile.ShrapnelSoundHasExtendedFields, profile.ShrapnelProjectileHasIntermediateFields);
+            int totalFragSize = value.Kind == FragmentKind.Inactive
+                ? GetInactiveFragSize(profile.Game, value.Id.Value)
+                : GetFragSize(profile.Game, value.Kind, profile.ShrapnelHasExtendedFragFields, profile.ShrapnelSoundHasExtendedFields, profile.ShrapnelProjectileHasIntermediateFields);
             if (totalFragSize < 24)
             {
-                throw new InvalidDataException($"Unknown or unsupported fragment type {(uint)type} under {profile.Game}.");
+                throw new InvalidDataException($"Unknown or unsupported fragment type {(uint)value.Kind} under {profile.Game}.");
             }
 
-            return new Fragment
-            {
-                Kind = type,
-                Id = id,
-                ParentId0 = parentId0,
-                ParentId1 = parentId1,
-                Lifetime = lifetime,
-                Delay = delay,
-                Data = reader.ReadBytes(totalFragSize - 24),
-            };
+            reader.ReadBytes(totalFragSize - 24, v => value.Data = v);
+            return value;
         }
 
         internal static void Write(Fragment frag, EndianWriter writer, FormatProfile _)

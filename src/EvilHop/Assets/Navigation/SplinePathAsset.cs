@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -99,27 +100,27 @@ public sealed class SplinePathAsset() : BaseAsset(AssetType.SplinePath, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.IsExclusive = reader.ReadByte();
-        asset.Physical.Used = reader.ReadByte();
-        asset.Physical.HasHover = reader.ReadByte();
-        asset.Physical.Pad0 = reader.ReadByte();
+        reader.ReadByte(v => asset.Physical.IsExclusive = v);
+        reader.ReadByte(v => asset.Physical.Used = v);
+        reader.ReadByte(v => asset.Physical.HasHover = v);
+        reader.ReadByte(v => asset.Physical.Pad0 = v);
 
-        ushort forwardCount = reader.ReadUInt16();
-        ushort backwardCount = reader.ReadUInt16();
+        ushort forwardCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.ForwardCount));
+        ushort backwardCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.BackwardCount));
 
-        asset.Speed = reader.ReadSingle();
-        asset.HoverTime = reader.ReadSingle();
-        asset.HoverPoint = reader.ReadVector3();
-        asset.SplineId = reader.ReadAssetId();
-        asset.Physical.ForwardIdsPointer = reader.ReadUInt32();
-        asset.Physical.BackwardIdsPointer = reader.ReadUInt32();
+        reader.ReadSingle(v => asset.Speed = v);
+        reader.ReadSingle(v => asset.HoverTime = v);
+        reader.ReadVector3(v => asset.HoverPoint = v);
+        reader.ReadAssetId(v => asset.SplineId = v);
+        reader.ReadUInt32(v => asset.Physical.ForwardIdsPointer = v);
+        reader.ReadUInt32(v => asset.Physical.BackwardIdsPointer = v);
 
         for (int i = 0; i < forwardCount; i++)
-            asset.ForwardAssetIds.Add(reader.ReadAssetId());
+            asset.ForwardAssetIds.Add(reader.Element(nameof(asset.ForwardAssetIds), asset.ForwardAssetIds.Count).ReadAssetId());
         asset.Physical.ForwardCount = (ushort)asset.ForwardAssetIds.Count;
 
         for (int i = 0; i < backwardCount; i++)
-            asset.BackwardAssetIds.Add(reader.ReadAssetId());
+            asset.BackwardAssetIds.Add(reader.Element(nameof(asset.BackwardAssetIds), asset.BackwardAssetIds.Count).ReadAssetId());
         asset.Physical.BackwardCount = (ushort)asset.BackwardAssetIds.Count;
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

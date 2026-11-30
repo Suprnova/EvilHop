@@ -62,12 +62,12 @@ public sealed class ElectricArcGeneratorAsset() : EntityAsset(AssetType.Electric
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.SourceOffset = reader.ReadVector3();
-        asset.DamageType = reader.ReadByte();
-        asset.Flags = (Behavior)reader.ReadByte();
-        reader.ReadInt16(); // 2 bytes of padding, always zero
-        asset.ActiveTime = reader.ReadSingle();
-        asset.OnAnimationId = reader.ReadAssetId();
+        reader.ReadVector3(v => asset.SourceOffset = v);
+        reader.ReadByte(v => asset.DamageType = v);
+        reader.ReadByte(v => asset.Flags = (Behavior)v);
+        reader.SkipPadding(2); // 2 bytes of padding, always zero
+        reader.ReadSingle(v => asset.ActiveTime = v);
+        reader.ReadAssetId(v => asset.OnAnimationId = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

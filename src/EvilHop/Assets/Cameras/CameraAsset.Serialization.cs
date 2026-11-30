@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -14,43 +15,43 @@ public abstract partial class CameraAsset
     {
         // store fields for later, until we have a concrete Camera subclass instance after reading
         // kind.
-        var baseId = reader.ReadAssetId();
-        var baseType = reader.ReadByte();
-        var linkCount = reader.ReadByte();
-        var baseFlags = (BaseAssetFlags)reader.ReadInt16();
+        var baseId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.BaseId));
+        var baseType = reader.ReadByte(PhysicalPrefix + nameof(Physical.BaseType));
+        var linkCount = reader.ReadByte(PhysicalPrefix + nameof(Physical.LinkCount));
+        var baseFlags = (BaseAssetFlags)reader.ReadInt16(PhysicalPrefix + nameof(Physical.BaseFlags));
 
-        var position = reader.ReadVector3();
-        var forward = reader.ReadVector3();
-        var up = reader.ReadVector3();
-        var left = reader.ReadVector3();
+        var position = reader.ReadVector3(nameof(Position));
+        var forward = reader.ReadVector3(nameof(Forward));
+        var up = reader.ReadVector3(nameof(Up));
+        var left = reader.ReadVector3(nameof(Left));
         Vector3 viewOffset = default;
         short offsetStartFrames = 0, offsetEndFrames = 0;
         if (profile.CameraHasExtendedFields)
         {
-            viewOffset = reader.ReadVector3();
-            offsetStartFrames = reader.ReadInt16();
-            offsetEndFrames = reader.ReadInt16();
+            viewOffset = reader.ReadVector3(nameof(ViewOffset));
+            offsetStartFrames = reader.ReadInt16(nameof(OffsetStartFrames));
+            offsetEndFrames = reader.ReadInt16(nameof(OffsetEndFrames));
         }
-        var fov = reader.ReadSingle();
+        var fov = reader.ReadSingle(nameof(Fov));
         // TODO: the 2001-06-11 prototype's five fields here are zero in every sample; their order is assumed from the retail layout
-        var transitionTime = reader.ReadSingle();
-        var transitionType = (CameraTransitionKind)reader.ReadInt32();
-        var cameraFlags = reader.ReadUInt32();
-        var fadeUp = reader.ReadSingle();
-        var fadeDown = reader.ReadSingle();
+        var transitionTime = reader.ReadSingle(nameof(TransitionTime));
+        var transitionType = (CameraTransitionKind)reader.ReadInt32(nameof(TransitionType));
+        var cameraFlags = reader.ReadUInt32(PhysicalPrefix + nameof(Physical.CameraFlags));
+        var fadeUp = reader.ReadSingle(nameof(FadeUp));
+        var fadeDown = reader.ReadSingle(nameof(FadeDown));
 
         // a shorter type-specific region is zero-extended so every kind reads its full TypeDataSize
         byte[] typeData = [.. reader.ReadBytes(TypeDataSizeFor(profile)), .. new byte[TypeDataSize - TypeDataSizeFor(profile)]];
 
-        var validFlags = reader.ReadUInt32();
+        var validFlags = reader.ReadUInt32(PhysicalPrefix + nameof(Physical.ValidFlags));
         AssetId markerId1 = default, markerId2 = default;
         if (profile.CameraHasExtendedFields)
         {
-            markerId1 = reader.ReadAssetId();
-            markerId2 = reader.ReadAssetId();
+            markerId1 = reader.ReadAssetId(nameof(MarkerId1));
+            markerId2 = reader.ReadAssetId(nameof(MarkerId2));
         }
-        var kind = (CameraKind)reader.ReadByte();
-        reader.ReadBytes(3); // padding, always zero
+        var kind = (CameraKind)reader.ReadByte(nameof(Kind));
+        reader.SkipPadding(3); // padding, always zero
 
         using var typeReader = new EndianReader(new MemoryStream(typeData), profile.Endianness);
         CameraAsset asset = kind switch

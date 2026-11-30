@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -22,10 +23,10 @@ public sealed class ParticleColorInterpolation
 
     internal static ParticleColorInterpolation Read(EndianReader reader, FormatProfile profile) => new()
     {
-        Red = ParticleInterpolation.Read(reader, profile),
-        Green = ParticleInterpolation.Read(reader, profile),
-        Blue = ParticleInterpolation.Read(reader, profile),
-        Alpha = ParticleInterpolation.Read(reader, profile),
+        Red = reader.Field(nameof(Red), r => ParticleInterpolation.Read(r, profile)),
+        Green = reader.Field(nameof(Green), r => ParticleInterpolation.Read(r, profile)),
+        Blue = reader.Field(nameof(Blue), r => ParticleInterpolation.Read(r, profile)),
+        Alpha = reader.Field(nameof(Alpha), r => ParticleInterpolation.Read(r, profile)),
     };
 
     internal static void Write(ParticleColorInterpolation color, EndianWriter writer, FormatProfile profile)

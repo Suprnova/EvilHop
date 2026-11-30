@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -103,29 +104,27 @@ public partial class PickupTypesAsset
 
         internal static Entry Read(EndianReader reader, FormatProfile profile)
         {
-            var entry = new Entry
-            {
-                TypeHash = reader.ReadAssetId(),
-                ModelId = reader.ReadAssetId(),
-            };
+            var entry = new Entry();
+            reader.ReadAssetId(v => entry.TypeHash = v);
+            reader.ReadAssetId(v => entry.ModelId = v);
 
             if (profile.PickupTypesHasPulseFields)
             {
-                entry.PulseModelId = reader.ReadAssetId();
-                entry.PulseTime = reader.ReadSingle();
-                entry.PulseAddScale = reader.ReadSingle();
-                entry.PulseMoveDown = reader.ReadSingle();
-                entry.ColorMultiplier = reader.ReadRgb();
+                reader.ReadAssetId(v => entry.PulseModelId = v);
+                reader.ReadSingle(v => entry.PulseTime = v);
+                reader.ReadSingle(v => entry.PulseAddScale = v);
+                reader.ReadSingle(v => entry.PulseMoveDown = v);
+                reader.ReadRgb(v => entry.ColorMultiplier = v);
             }
 
-            entry.Color = reader.ReadUInt32();
-            entry.FlyingSoundGroupId = reader.ReadAssetId();
-            entry.UsedSoundGroupId = reader.ReadAssetId();
-            entry.CantUseSoundGroupId = reader.ReadAssetId();
-            entry.HealthGain = reader.ReadByte();
-            entry.PowerGain = reader.ReadByte();
-            entry.SaveFlag = reader.ReadByte();
-            entry.Initialized = reader.ReadSByte();
+            reader.ReadUInt32(v => entry.Color = v);
+            reader.ReadAssetId(v => entry.FlyingSoundGroupId = v);
+            reader.ReadAssetId(v => entry.UsedSoundGroupId = v);
+            reader.ReadAssetId(v => entry.CantUseSoundGroupId = v);
+            reader.ReadByte(v => entry.HealthGain = v);
+            reader.ReadByte(v => entry.PowerGain = v);
+            reader.ReadByte(v => entry.SaveFlag = v);
+            reader.ReadSByte(v => entry.Initialized = v);
 
             return entry;
         }

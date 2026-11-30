@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -27,15 +28,13 @@ public partial class ParticleEmitterShape
 
         internal static EntityBound Read(EndianReader reader, FormatProfile _)
         {
-            var shape = new EntityBound
-            {
-                Flags = reader.ReadByte(),
-                AttachType = reader.ReadByte(),
-            };
-            reader.ReadByte(); // pad1, always zero
-            reader.ReadByte(); // pad2, always zero
-            shape.Expand = reader.ReadSingle();
-            shape.Deflection = reader.ReadSingle();
+            var shape = new EntityBound();
+            reader.ReadByte(v => shape.Flags = v);
+            reader.ReadByte(v => shape.AttachType = v);
+            reader.SkipPadding(1); // pad1, always zero
+            reader.SkipPadding(1); // pad2, always zero
+            reader.ReadSingle(v => shape.Expand = v);
+            reader.ReadSingle(v => shape.Deflection = v);
             return shape;
         }
 

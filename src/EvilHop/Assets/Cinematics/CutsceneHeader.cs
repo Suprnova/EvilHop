@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -48,17 +49,17 @@ internal interface ICutsceneHeader
         reader = HeaderReader(reader, profile);
 
         reader.ReadUInt32(); // Magic
-        header.Physical.AssetId = reader.ReadAssetId();
-        header.Physical.NumData = reader.ReadUInt32();
-        header.Physical.NumTime = reader.ReadUInt32();
-        header.Physical.MaxModel = reader.ReadUInt32();
-        header.Physical.MaxBufEven = reader.ReadUInt32();
-        header.Physical.MaxBufOdd = reader.ReadUInt32();
-        header.Physical.HeaderSize = reader.ReadUInt32();
-        header.Physical.VisCount = reader.ReadUInt32();
-        header.Physical.VisSize = reader.ReadUInt32();
-        header.Physical.BreakCount = reader.ReadUInt32();
-        reader.ReadUInt32(); // padding, always zero
+        reader.ReadAssetId(v => header.Physical.AssetId = v);
+        reader.ReadUInt32(v => header.Physical.NumData = v);
+        reader.ReadUInt32(v => header.Physical.NumTime = v);
+        reader.ReadUInt32(v => header.Physical.MaxModel = v);
+        reader.ReadUInt32(v => header.Physical.MaxBufEven = v);
+        reader.ReadUInt32(v => header.Physical.MaxBufOdd = v);
+        reader.ReadUInt32(v => header.Physical.HeaderSize = v);
+        reader.ReadUInt32(v => header.Physical.VisCount = v);
+        reader.ReadUInt32(v => header.Physical.VisSize = v);
+        reader.ReadUInt32(v => header.Physical.BreakCount = v);
+        reader.SkipPadding(4); // padding, always zero
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles)
             ReadAudioTracks(header, reader, AudioTrackSoundLength(header.Physical), profile);
@@ -69,7 +70,7 @@ internal interface ICutsceneHeader
         }
 
         for (int i = 0; i < header.Physical.NumData; i++)
-            header.Data.Add(CutsceneAsset.Entry.Read(reader, profile));
+            using (reader.Field(nameof(header.Data), header.Data.Count)) header.Data.Add(CutsceneAsset.Entry.Read(reader, profile));
         header.Physical.NumData = (uint)header.Data.Count;
     }
 
@@ -147,7 +148,7 @@ internal interface ICutsceneHeader
     private static void ReadAudioTracks(ICutsceneHeader header, EndianReader reader, int soundLength, FormatProfile profile)
     {
         for (int i = 0; i < 32; i++)
-            header.AudioTracks.Add(CutsceneAsset.AudioTrack.Read(reader, profile, soundLength));
+            using (reader.Field(nameof(header.AudioTracks), header.AudioTracks.Count)) header.AudioTracks.Add(CutsceneAsset.AudioTrack.Read(reader, profile, soundLength));
     }
 
     private static void WriteAudioTracks(ICutsceneHeader header, EndianWriter writer, int soundLength, FormatProfile profile)
@@ -166,9 +167,9 @@ internal interface ICutsceneHeader
     /// value is shorter than <paramref name="length"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">The field has non-zero bytes after its null terminator.</exception>
-    internal static string ReadFixedString(EndianReader reader, int length)
+    internal static string ReadFixedString(EndianReader reader, int length, string? fieldName = null)
     {
-        byte[] bytes = reader.ReadBytes(length);
+        byte[] bytes = fieldName is null ? reader.ReadBytes(length) : reader.ReadBytes(length, fieldName);
         int nullIndex = Array.IndexOf(bytes, (byte)0);
         if (nullIndex < 0)
             return Encoding.ASCII.GetString(bytes); // special handling for truncated strings

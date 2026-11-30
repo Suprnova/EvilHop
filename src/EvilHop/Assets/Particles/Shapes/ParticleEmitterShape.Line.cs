@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -20,12 +21,14 @@ public partial class ParticleEmitterShape
         /// <summary>The line's thickness.</summary>
         public float Radius { get; set; }
 
-        internal static Line Read(EndianReader reader, FormatProfile _) => new()
+        internal static Line Read(EndianReader reader, FormatProfile _)
         {
-            Position1 = reader.ReadVector3(),
-            Position2 = reader.ReadVector3(),
-            Radius = reader.ReadSingle(),
-        };
+            var value = new Line();
+            reader.ReadVector3(v => value.Position1 = v);
+            reader.ReadVector3(v => value.Position2 = v);
+            reader.ReadSingle(v => value.Radius = v);
+            return value;
+        }
 
         internal static void Write(Line value, EndianWriter writer, FormatProfile _)
         {

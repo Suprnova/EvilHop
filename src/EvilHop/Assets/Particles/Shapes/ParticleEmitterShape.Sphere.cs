@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -15,10 +16,12 @@ public partial class ParticleEmitterShape
         /// <summary>The sphere's radius.</summary>
         public float Radius { get; set; }
 
-        internal static Sphere Read(EndianReader reader, FormatProfile _) => new()
+        internal static Sphere Read(EndianReader reader, FormatProfile _)
         {
-            Radius = reader.ReadSingle(),
-        };
+            var value = new Sphere();
+            reader.ReadSingle(v => value.Radius = v);
+            return value;
+        }
 
         internal static void Write(Sphere value, EndianWriter writer, FormatProfile _) =>
             writer.Write(value.Radius);

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -34,13 +35,11 @@ public sealed class PathCameraAsset() : CameraAsset, Physical.IPathCameraAsset
 
     internal static PathCameraAsset Read(EndianReader reader, FormatProfile _)
     {
-        var value = new PathCameraAsset
-        {
-            PathId = reader.ReadAssetId(),
-            TimeEnd = reader.ReadSingle(),
-            TimeDelay = reader.ReadSingle(),
-        };
-        value.Physical.Reserved = reader.ReadBytes(ReservedSize);
+        var value = new PathCameraAsset();
+        reader.ReadAssetId(v => value.PathId = v);
+        reader.ReadSingle(v => value.TimeEnd = v);
+        reader.ReadSingle(v => value.TimeDelay = v);
+        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
         return value;
     }
 

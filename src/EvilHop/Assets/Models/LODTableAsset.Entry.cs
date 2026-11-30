@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -61,18 +62,21 @@ public partial class LODTableAsset
         /// </summary>
         public float Lod3Distance { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile profile) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile profile)
         {
-            BaseModelId = reader.ReadAssetId(),
-            NoRenderDistance = reader.ReadSingle(),
-            Flags = profile.Game is not GameVersion.BFBB ? reader.ReadUInt32() : 0,
-            Lod1ModelId = reader.ReadAssetId(),
-            Lod2ModelId = reader.ReadAssetId(),
-            Lod3ModelId = reader.ReadAssetId(),
-            Lod1Distance = reader.ReadSingle(),
-            Lod2Distance = reader.ReadSingle(),
-            Lod3Distance = reader.ReadSingle(),
-        };
+            var entry = new Entry();
+            reader.ReadAssetId(v => entry.BaseModelId = v);
+            reader.ReadSingle(v => entry.NoRenderDistance = v);
+            if (profile.Game is not GameVersion.BFBB)
+                reader.ReadUInt32(v => entry.Flags = v);
+            reader.ReadAssetId(v => entry.Lod1ModelId = v);
+            reader.ReadAssetId(v => entry.Lod2ModelId = v);
+            reader.ReadAssetId(v => entry.Lod3ModelId = v);
+            reader.ReadSingle(v => entry.Lod1Distance = v);
+            reader.ReadSingle(v => entry.Lod2Distance = v);
+            reader.ReadSingle(v => entry.Lod3Distance = v);
+            return entry;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile profile)
         {

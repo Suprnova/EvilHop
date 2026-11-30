@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -61,19 +62,17 @@ public partial class AnimationTableAsset
 
         internal static State Read(EndianReader reader, FormatProfile profile)
         {
-            var state = new State
-            {
-                StateId = reader.ReadUInt32(),
-                FileIndex = reader.ReadUInt32(),
-                EffectCount = reader.ReadUInt32(),
-                EffectOffset = reader.ReadUInt32(),
-            };
+            var state = new State();
+            reader.ReadUInt32(v => state.StateId = v);
+            reader.ReadUInt32(v => state.FileIndex = v);
+            reader.ReadUInt32(v => state.EffectCount = v);
+            reader.ReadUInt32(v => state.EffectOffset = v);
             if (profile.AnimationTableHasStateSpeed)
-                state.Speed = reader.ReadSingle();
+                reader.ReadSingle(v => state.Speed = v);
             if (profile.Game != GameVersion.N100F)
             {
-                state.SubStateId = reader.ReadUInt32();
-                state.SubStateCount = reader.ReadUInt32();
+                reader.ReadUInt32(v => state.SubStateId = v);
+                reader.ReadUInt32(v => state.SubStateCount = v);
             }
             return state;
         }

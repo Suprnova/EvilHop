@@ -76,14 +76,14 @@ public sealed class HangableAsset() : EntityAsset(AssetType.Hangable, baseType: 
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.Physical.HangFlags = reader.ReadUInt32();
-        asset.PivotOffset = reader.ReadSingle();
-        asset.LeverArm = reader.ReadSingle();
-        asset.Gravity = reader.ReadSingle();
-        asset.Accel = reader.ReadSingle();
-        asset.Decay = reader.ReadSingle();
-        asset.GrabDelay = reader.ReadSingle();
-        asset.StopDecel = reader.ReadSingle();
+        reader.ReadUInt32(v => asset.Physical.HangFlags = v);
+        reader.ReadSingle(v => asset.PivotOffset = v);
+        reader.ReadSingle(v => asset.LeverArm = v);
+        reader.ReadSingle(v => asset.Gravity = v);
+        reader.ReadSingle(v => asset.Accel = v);
+        reader.ReadSingle(v => asset.Decay = v);
+        reader.ReadSingle(v => asset.GrabDelay = v);
+        reader.ReadSingle(v => asset.StopDecel = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

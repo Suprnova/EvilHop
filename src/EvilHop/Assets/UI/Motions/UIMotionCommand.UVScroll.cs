@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -23,11 +24,13 @@ public partial class UIMotionCommand
 
         private protected override int FieldsSize => 8;
 
-        internal static new UVScroll Read(EndianReader reader, FormatProfile _) => new()
+        internal static new UVScroll Read(EndianReader reader, FormatProfile _)
         {
-            AmountU = reader.ReadSingle(),
-            AmountV = reader.ReadSingle(),
-        };
+            var value = new UVScroll();
+            reader.ReadSingle(v => value.AmountU = v);
+            reader.ReadSingle(v => value.AmountV = v);
+            return value;
+        }
 
         internal static void Write(UVScroll value, EndianWriter writer, FormatProfile _)
         {

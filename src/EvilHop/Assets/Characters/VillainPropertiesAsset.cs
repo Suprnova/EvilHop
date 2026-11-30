@@ -58,15 +58,15 @@ public sealed class VillainPropertiesAsset() : Asset(AssetType.VillainProperties
         var asset = new VillainPropertiesAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.Unknown1 = reader.ReadUInt32();
-        asset.Physical.Unknown2 = reader.ReadInt32();
-        asset.Physical.Unknown3 = reader.ReadInt32();
-        asset.Physical.Unknown4 = reader.ReadInt32();
-        asset.Physical.Unknown5 = reader.ReadInt32();
-        asset.Physical.Unknown6 = reader.ReadInt32();
-        asset.Physical.Unknown7 = reader.ReadInt32();
-        asset.Physical.Unknown8 = reader.ReadSingle();
-        asset.Physical.Unknown9 = reader.ReadInt32();
+        reader.ReadUInt32(v => asset.Physical.Unknown1 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown2 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown3 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown4 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown5 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown6 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown7 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown8 = v);
+        reader.ReadInt32(v => asset.Physical.Unknown9 = v);
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;

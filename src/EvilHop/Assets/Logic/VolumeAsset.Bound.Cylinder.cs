@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -21,11 +22,13 @@ public sealed partial class VolumeAsset
             /// <inheritdoc/>
             public override ShapeKind Kind => ShapeKind.Cylinder;
 
-            internal static new Cylinder Read(EndianReader reader, FormatProfile _) => new()
+            internal static new Cylinder Read(EndianReader reader, FormatProfile _)
             {
-                Radius = reader.ReadSingle(),
-                Height = reader.ReadSingle(),
-            };
+                var value = new Cylinder();
+                reader.ReadSingle(v => value.Radius = v);
+                reader.ReadSingle(v => value.Height = v);
+                return value;
+            }
 
             internal static void Write(Cylinder value, EndianWriter writer, FormatProfile _)
             {

@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -47,17 +48,18 @@ public sealed partial class JawDataTableAsset() : Asset(AssetType.JawDataTable),
         var asset = new JawDataTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        int count = reader.ReadInt32();
+        int count = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         var soundIds = new AssetId[count];
         for (int i = 0; i < count; i++)
         {
-            soundIds[i] = reader.ReadAssetId();
+            using (reader.Field(nameof(asset.Entries), i))
+                soundIds[i] = reader.ReadAssetId(nameof(Entry.SoundId));
             reader.ReadInt32(); // dataStart, derived from every prior entry's own (aligned) size
             reader.ReadInt32(); // dataLength, derived from this entry's own jaw data length
         }
 
         foreach (var soundId in soundIds)
-            asset.Entries.Add(Entry.Read(reader, profile, soundId));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile, soundId));
 
         asset.Physical.Count = asset.Entries.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -78,16 +79,16 @@ public sealed class WireframeAsset() : Asset(AssetType.Wireframe), Physical.IWir
         var asset = new WireframeAsset();
         AssetFields.Populate(asset, header, debug);
 
-        uint size = reader.ReadUInt32();
-        uint vertexCount = reader.ReadUInt32();
-        uint lineCount = reader.ReadUInt32();
-        asset.Physical.VerticesPointer = reader.ReadUInt32();
-        asset.Physical.LinesPointer = reader.ReadUInt32();
+        uint size = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Size));
+        uint vertexCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
+        uint lineCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.LineCount));
+        reader.ReadUInt32(v => asset.Physical.VerticesPointer = v);
+        reader.ReadUInt32(v => asset.Physical.LinesPointer = v);
 
         for (uint i = 0; i < vertexCount; i++)
-            asset.Vertices.Add(reader.ReadVector3());
+            asset.Vertices.Add(reader.Element(nameof(asset.Vertices), asset.Vertices.Count).ReadVector3());
         for (uint i = 0; i < lineCount; i++)
-            asset.Lines.Add(Line.Read(reader, profile));
+            using (reader.Field(nameof(asset.Lines), asset.Lines.Count)) asset.Lines.Add(Line.Read(reader, profile));
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         asset.Physical.VertexCount = vertexCount;
@@ -119,7 +120,7 @@ public sealed class WireframeAsset() : Asset(AssetType.Wireframe), Physical.IWir
     /// <param name="End">The index, into <see cref="Vertices"/>, of the line's second end.</param>
     public readonly record struct Line(ushort Start, ushort End)
     {
-        internal static Line Read(EndianReader reader, FormatProfile _) => new(reader.ReadUInt16(), reader.ReadUInt16());
+        internal static Line Read(EndianReader reader, FormatProfile _) => new(reader.ReadUInt16(nameof(Start)), reader.ReadUInt16(nameof(End)));
 
         internal static void Write(Line value, EndianWriter writer, FormatProfile _)
         {

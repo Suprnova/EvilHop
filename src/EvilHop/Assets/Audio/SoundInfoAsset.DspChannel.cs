@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using System.Collections.ObjectModel;
 
@@ -44,14 +45,14 @@ public partial class SoundInfoAsset
         internal static DspChannel Read(EndianReader reader)
         {
             var channel = new DspChannel();
-            for (int i = 0; i < channel.Coefficients.Count; i++) channel.Coefficients[i] = reader.ReadInt16();
-            channel.Gain = reader.ReadUInt16();
-            channel.PredictorScale = reader.ReadUInt16();
-            channel.History1 = reader.ReadInt16();
-            channel.History2 = reader.ReadInt16();
-            channel.LoopPredictorScale = reader.ReadUInt16();
-            channel.LoopHistory1 = reader.ReadInt16();
-            channel.LoopHistory2 = reader.ReadInt16();
+            for (int i = 0; i < channel.Coefficients.Count; i++) channel.Coefficients[i] = reader.Element(nameof(channel.Coefficients), i).ReadInt16();
+            reader.ReadUInt16(v => channel.Gain = v);
+            reader.ReadUInt16(v => channel.PredictorScale = v);
+            reader.ReadInt16(v => channel.History1 = v);
+            reader.ReadInt16(v => channel.History2 = v);
+            reader.ReadUInt16(v => channel.LoopPredictorScale = v);
+            reader.ReadInt16(v => channel.LoopHistory1 = v);
+            reader.ReadInt16(v => channel.LoopHistory2 = v);
             return channel;
         }
 

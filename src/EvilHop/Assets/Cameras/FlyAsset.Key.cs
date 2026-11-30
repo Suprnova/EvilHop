@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -33,16 +34,18 @@ public partial class FlyAsset
         /// <summary>The camera's focal length.</summary>
         public float FocalLength { get; set; }
 
-        internal static Key Read(EndianReader reader, FormatProfile _) => new()
+        internal static Key Read(EndianReader reader, FormatProfile _)
         {
-            Frame = reader.ReadInt32(),
-            Right = reader.ReadVector3(),
-            Up = reader.ReadVector3(),
-            At = reader.ReadVector3(),
-            Position = reader.ReadVector3(),
-            Aperture = reader.ReadVector2(),
-            FocalLength = reader.ReadSingle(),
-        };
+            var value = new Key();
+            reader.ReadInt32(v => value.Frame = v);
+            reader.ReadVector3(v => value.Right = v);
+            reader.ReadVector3(v => value.Up = v);
+            reader.ReadVector3(v => value.At = v);
+            reader.ReadVector3(v => value.Position = v);
+            reader.ReadVector2(v => value.Aperture = v);
+            reader.ReadSingle(v => value.FocalLength = v);
+            return value;
+        }
 
         internal static void Write(Key value, EndianWriter writer, FormatProfile _)
         {

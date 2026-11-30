@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -82,25 +83,23 @@ public partial class DestructibleAsset
 
         internal static State Read(EndianReader reader, FormatProfile _)
         {
-            var state = new State
-            {
-                Percent = reader.ReadUInt32(),
-                ModelId = reader.ReadAssetId(),
-                ShrapnelId = reader.ReadAssetId(),
-                HitShrapnelId = reader.ReadAssetId(),
-                IdleSoundGroupId = reader.ReadAssetId(),
-                FxSoundGroupId = reader.ReadAssetId(),
-                HitSoundGroupId = reader.ReadAssetId(),
-                SwitchFxSoundGroupId = reader.ReadAssetId(),
-                SwitchHitSoundGroupId = reader.ReadAssetId(),
-                HitRumbleId = reader.ReadAssetId(),
-                SwitchRumbleId = reader.ReadAssetId(),
-                FxFlags = reader.ReadUInt32(),
-            };
+            var state = new State();
+            reader.ReadUInt32(v => state.Percent = v);
+            reader.ReadAssetId(v => state.ModelId = v);
+            reader.ReadAssetId(v => state.ShrapnelId = v);
+            reader.ReadAssetId(v => state.HitShrapnelId = v);
+            reader.ReadAssetId(v => state.IdleSoundGroupId = v);
+            reader.ReadAssetId(v => state.FxSoundGroupId = v);
+            reader.ReadAssetId(v => state.HitSoundGroupId = v);
+            reader.ReadAssetId(v => state.SwitchFxSoundGroupId = v);
+            reader.ReadAssetId(v => state.SwitchHitSoundGroupId = v);
+            reader.ReadAssetId(v => state.HitRumbleId = v);
+            reader.ReadAssetId(v => state.SwitchRumbleId = v);
+            reader.ReadUInt32(v => state.FxFlags = v);
 
-            uint animationCount = reader.ReadUInt32();
+            uint animationCount = reader.ReadUInt32($"{nameof(state.AnimationIds)}.Length");
             for (int j = 0; j < animationCount; j++)
-                state.AnimationIds.Add(reader.ReadAssetId());
+                state.AnimationIds.Add(reader.Element(nameof(state.AnimationIds), state.AnimationIds.Count).ReadAssetId());
 
             return state;
         }

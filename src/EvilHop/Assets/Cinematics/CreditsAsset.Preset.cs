@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
@@ -48,20 +49,18 @@ public partial class CreditsAsset
 
         internal static Preset Read(EndianReader reader, FormatProfile profile)
         {
-            var preset = new Preset
-            {
-                Index = reader.ReadUInt16(),
-                Alignment = (Alignment)reader.ReadUInt16(),
-                Delay = reader.ReadSingle(),
-                InnerSpacing = reader.ReadSingle(),
-            };
+            var preset = new Preset();
+            reader.ReadUInt16(v => preset.Index = v);
+            reader.ReadUInt16(v => preset.Alignment = (Alignment)v);
+            reader.ReadSingle(v => preset.Delay = v);
+            reader.ReadSingle(v => preset.InnerSpacing = v);
 
             if (preset.Alignment is Alignment.Texture)
                 for (int i = 0; i < 2; i++)
-                    preset.Textures.Add(Texture.Read(reader, profile));
+                    using (reader.Field(nameof(preset.Textures), preset.Textures.Count)) preset.Textures.Add(Texture.Read(reader, profile));
             else
                 for (int i = 0; i < 2; i++)
-                    preset.Textboxes.Add(Textbox.Read(reader, profile));
+                    using (reader.Field(nameof(preset.Textboxes), preset.Textboxes.Count)) preset.Textboxes.Add(Textbox.Read(reader, profile));
 
             return preset;
         }

@@ -113,7 +113,8 @@ public class FieldMapTests
 
     /// <summary>
     /// Every named field of <paramref name="view"/> whose path doesn't resolve to a member, as the
-    /// asset index's member walk writes paths, or whose bytes don't decode to that member's value.
+    /// asset index's member walk writes paths, or whose bytes don't decode to that member's value. Text read as bytes and
+    /// decoded by its codec is checked by path alone.
     /// </summary>
     private static string[] MisnamedFields(AssetView view) =>
     [
@@ -193,6 +194,7 @@ public class FieldMapTests
     {
         (RawParameter parameter, byte[] bytes) => parameter.Bytes.SequenceEqual(bytes),
         (IEnumerable<byte> held, byte[] bytes) => held.SequenceEqual(bytes),
+        (string, byte[]) => true,
         (IConvertible held and not string, IConvertible) => ConvertsTo(held, read),
         _ => Equals(member, read),
     };

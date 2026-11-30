@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -112,20 +113,20 @@ public sealed partial class NavigationMeshAsset
         internal static SubMesh ReadHeader(EndianReader reader, FormatProfile profile)
         {
             var value = new SubMesh();
-            value.Pointers[0] = reader.ReadUInt32();
-            value.Pointers[1] = reader.ReadUInt32();
-            value.Pointers[2] = reader.ReadUInt32();
-            value.Pointers[3] = reader.ReadUInt32();
-            value._exitCount = reader.ReadInt32();
-            value.Pointers[4] = reader.ReadUInt32();
-            value._vertexCount = reader.ReadInt32();
-            value.Pointers[5] = reader.ReadUInt32();
-            value._triangleCount = reader.ReadInt32();
-            value.Pointers[6] = reader.ReadUInt32();
-            value._objectCount = reader.ReadInt32();
-            value.Pointers[7] = reader.ReadUInt32();
+            reader.ReadUInt32(v => value.Pointers[0] = v);
+            reader.ReadUInt32(v => value.Pointers[1] = v);
+            reader.ReadUInt32(v => value.Pointers[2] = v);
+            reader.ReadUInt32(v => value.Pointers[3] = v);
+            value._exitCount = reader.ReadInt32($"{nameof(Exits)}.Length");
+            reader.ReadUInt32(v => value.Pointers[4] = v);
+            value._vertexCount = reader.ReadInt32($"{nameof(Vertices)}.Length");
+            reader.ReadUInt32(v => value.Pointers[5] = v);
+            value._triangleCount = reader.ReadInt32($"{nameof(Triangles)}.Length");
+            reader.ReadUInt32(v => value.Pointers[6] = v);
+            value._objectCount = reader.ReadInt32($"{nameof(Objects)}.Length");
+            reader.ReadUInt32(v => value.Pointers[7] = v);
             if (profile.Game is not GameVersion.Incredibles)
-                value.RuntimeFlags = reader.ReadUInt32();
+                reader.ReadUInt32(v => value.RuntimeFlags = v);
             return value;
         }
 
@@ -135,24 +136,24 @@ public sealed partial class NavigationMeshAsset
         internal static void ReadData(EndianReader reader, FormatProfile profile, SubMesh value, int subMeshCount)
         {
             int n = value._triangleCount;
-            value.PortalLookup = reader.ReadBytes((n * n + 3) >> 2);
-            value.Portal = reader.ReadBytes(n * 3);
-            reader.ReadBytes(PaddingAt(reader.BaseStream.Position)); // padding, always zero
+            reader.ReadBytes((n * n + 3) >> 2, v => value.PortalLookup = v);
+            reader.ReadBytes(n * 3, v => value.Portal = v);
+            reader.SkipPadding(PaddingAt(reader.BaseStream.Position)); // padding, always zero
 
             value.EdgeShift = new float[n * 3];
             for (int i = 0; i < value.EdgeShift.Length; i++)
-                value.EdgeShift[i] = reader.ReadSingle();
+                value.EdgeShift[i] = reader.Element(nameof(value.EdgeShift), i).ReadSingle();
 
             for (int i = 0; i < value._exitCount; i++)
-                value.Exits.Add(SubMeshExit.Read(reader, profile));
+                using (reader.Field(nameof(value.Exits), value.Exits.Count)) value.Exits.Add(SubMeshExit.Read(reader, profile));
             for (int i = 0; i < value._vertexCount; i++)
-                value.Vertices.Add(reader.ReadVector3());
+                value.Vertices.Add(reader.Element(nameof(value.Vertices), value.Vertices.Count).ReadVector3());
             for (int i = 0; i < n; i++)
-                value.Triangles.Add(Triangle.Read(reader, profile));
+                using (reader.Field(nameof(value.Triangles), value.Triangles.Count)) value.Triangles.Add(Triangle.Read(reader, profile));
             for (int i = 0; i < value._objectCount; i++)
-                value.Objects.Add(reader.ReadAssetId());
+                value.Objects.Add(reader.Element(nameof(value.Objects), value.Objects.Count).ReadAssetId());
 
-            value.LevelTwoRouteExits = reader.ReadBytes(subMeshCount);
+            reader.ReadBytes(subMeshCount, v => value.LevelTwoRouteExits = v);
         }
 
         /// <summary>

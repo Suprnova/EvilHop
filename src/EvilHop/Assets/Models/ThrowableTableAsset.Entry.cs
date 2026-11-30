@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -38,16 +39,14 @@ public partial class ThrowableTableAsset
 
         internal static Entry Read(EndianReader reader, FormatProfile _, int version)
         {
-            var row = new Entry
-            {
-                ModelId = reader.ReadAssetId(),
-                Type = reader.ReadUInt32(),
-                ShrapnelId = reader.ReadAssetId(),
-                Damage = reader.ReadInt32(),
-            };
+            var row = new Entry();
+            reader.ReadAssetId(v => row.ModelId = v);
+            reader.ReadUInt32(v => row.Type = v);
+            reader.ReadAssetId(v => row.ShrapnelId = v);
+            reader.ReadInt32(v => row.Damage = v);
             if (version >= 3)
             {
-                row.DamageRadius = reader.ReadSingle();
+                reader.ReadSingle(v => row.DamageRadius = v);
             }
             return row;
         }

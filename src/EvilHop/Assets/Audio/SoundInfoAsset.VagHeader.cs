@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -49,16 +50,14 @@ public partial class SoundInfoAsset
         internal static new VagHeader Read(EndianReader reader, FormatProfile profile)
         {
             var numbers = FieldReader(reader, profile);
-            var header = new VagHeader
-            {
-                Magic = reader.ReadUInt32(),
-                Version = numbers.ReadUInt32(),
-                SoundAssetId = reader.ReadAssetId(),
-                DataSize = numbers.ReadUInt32(),
-                SampleRate = numbers.ReadUInt32(),
-            };
-            for (int i = 0; i < header.Unknown.Count; i++) header.Unknown[i] = reader.ReadByte();
-            for (int i = 0; i < header.Name.Count; i++) header.Name[i] = reader.ReadByte();
+            var header = new VagHeader();
+            reader.ReadUInt32(v => header.Magic = v);
+            header.Version = numbers.ReadUInt32();
+            reader.ReadAssetId(v => header.SoundAssetId = v);
+            header.DataSize = numbers.ReadUInt32();
+            header.SampleRate = numbers.ReadUInt32();
+            for (int i = 0; i < header.Unknown.Count; i++) header.Unknown[i] = reader.Element(nameof(header.Unknown), i).ReadByte();
+            for (int i = 0; i < header.Name.Count; i++) header.Name[i] = reader.Element(nameof(header.Name), i).ReadByte();
             return header;
         }
 

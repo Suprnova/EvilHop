@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -47,16 +48,18 @@ public partial class AttackTableAsset
         /// </summary>
         public uint Flags { get; set; }
 
-        internal static Transition Read(EndianReader reader, FormatProfile _) => new()
+        internal static Transition Read(EndianReader reader, FormatProfile _)
         {
-            SourceState = reader.ReadUInt32(),
-            DestinationState = reader.ReadUInt32(),
-            SourceTime = reader.ReadSingle(),
-            ThroughTime = reader.ReadSingle(),
-            DestinationTime = reader.ReadSingle(),
-            BlendTime = reader.ReadSingle(),
-            Flags = reader.ReadUInt32(),
-        };
+            var value = new Transition();
+            reader.ReadUInt32(v => value.SourceState = v);
+            reader.ReadUInt32(v => value.DestinationState = v);
+            reader.ReadSingle(v => value.SourceTime = v);
+            reader.ReadSingle(v => value.ThroughTime = v);
+            reader.ReadSingle(v => value.DestinationTime = v);
+            reader.ReadSingle(v => value.BlendTime = v);
+            reader.ReadUInt32(v => value.Flags = v);
+            return value;
+        }
 
         internal static void Write(Transition transition, EndianWriter writer, FormatProfile _)
         {

@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
@@ -22,11 +23,13 @@ public sealed partial class VolumeAsset
             /// <inheritdoc/>
             public override ShapeKind Kind => ShapeKind.Box;
 
-            internal static new Box Read(EndianReader reader, FormatProfile _) => new()
+            internal static new Box Read(EndianReader reader, FormatProfile _)
             {
-                Upper = reader.ReadVector3(),
-                Lower = reader.ReadVector3(),
-            };
+                var value = new Box();
+                reader.ReadVector3(v => value.Upper = v);
+                reader.ReadVector3(v => value.Lower = v);
+                return value;
+            }
 
             internal static void Write(Box value, EndianWriter writer, FormatProfile _)
             {

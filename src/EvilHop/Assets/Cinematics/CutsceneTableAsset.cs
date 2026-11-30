@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -56,14 +57,17 @@ public sealed class CutsceneTableAsset() : Asset(AssetType.CutsceneTable), Physi
         AssetFields.Populate(asset, header, debug);
         reader = ICutsceneHeader.HeaderReader(reader, profile);
 
-        uint count = reader.ReadUInt32();
+        uint count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         for (int i = 0; i < count; i++)
         {
             var entry = new CutsceneTableEntry();
-            long start = reader.BaseStream.Position;
-            ICutsceneHeader.ReadHeader(entry, reader, profile);
-            int consumed = (int)(reader.BaseStream.Position - start);
-            entry.SetUnparsedTail(reader.ReadBytes((int)entry.Physical.HeaderSize - consumed));
+            using (reader.Field(nameof(asset.Cutscenes), i))
+            {
+                long start = reader.BaseStream.Position;
+                ICutsceneHeader.ReadHeader(entry, reader, profile);
+                int consumed = (int)(reader.BaseStream.Position - start);
+                entry.SetUnparsedTail(reader.ReadBytes((int)entry.Physical.HeaderSize - consumed));
+            }
             asset.Cutscenes.Add(entry);
         }
         asset.Physical.Count = (uint)asset.Cutscenes.Count;

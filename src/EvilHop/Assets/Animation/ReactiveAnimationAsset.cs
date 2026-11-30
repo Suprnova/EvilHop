@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -52,9 +53,9 @@ public sealed partial class ReactiveAnimationAsset() : BaseAsset(AssetType.React
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Version = reader.ReadInt32();
-        int rowCount = reader.ReadInt32();
-        for (int i = 0; i < rowCount; i++) asset.Rows.Add(Row.Read(reader, profile));
+        reader.ReadInt32(v => asset.Version = v);
+        int rowCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.RowCount));
+        for (int i = 0; i < rowCount; i++) using (reader.Field(nameof(asset.Rows), asset.Rows.Count)) asset.Rows.Add(Row.Read(reader, profile));
 
         asset.Physical.RowCount = asset.Rows.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

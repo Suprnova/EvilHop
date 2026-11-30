@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -24,12 +25,10 @@ public partial class UIMotionCommand
 
         internal static new Opacity Read(EndianReader reader, FormatProfile _)
         {
-            var value = new Opacity
-            {
-                StartOpacity = reader.ReadByte(),
-                EndOpacity = reader.ReadByte(),
-            };
-            reader.ReadBytes(2); // padding, always zero
+            var value = new Opacity();
+            reader.ReadByte(v => value.StartOpacity = v);
+            reader.ReadByte(v => value.EndOpacity = v);
+            reader.SkipPadding(2); // padding, always zero
             return value;
         }
 

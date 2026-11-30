@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -44,17 +45,19 @@ public partial class ModelInfoAsset
         /// <summary>This instance's position relative to <see cref="Parent"/>, usually zero.</summary>
         public Vector3 Position { get; set; }
 
-        internal static Instance Read(EndianReader reader, FormatProfile _) => new()
+        internal static Instance Read(EndianReader reader, FormatProfile _)
         {
-            ModelId = reader.ReadAssetId(),
-            Flags = reader.ReadUInt16(),
-            Parent = reader.ReadByte(),
-            Bone = reader.ReadByte(),
-            Right = reader.ReadVector3(),
-            Up = reader.ReadVector3(),
-            At = reader.ReadVector3(),
-            Position = reader.ReadVector3(),
-        };
+            var value = new Instance();
+            reader.ReadAssetId(v => value.ModelId = v);
+            reader.ReadUInt16(v => value.Flags = v);
+            reader.ReadByte(v => value.Parent = v);
+            reader.ReadByte(v => value.Bone = v);
+            reader.ReadVector3(v => value.Right = v);
+            reader.ReadVector3(v => value.Up = v);
+            reader.ReadVector3(v => value.At = v);
+            reader.ReadVector3(v => value.Position = v);
+            return value;
+        }
 
         internal static void Write(Instance value, EndianWriter writer, FormatProfile _)
         {

@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -55,11 +56,11 @@ public sealed class SurfaceMapperAsset() : Asset(AssetType.SurfaceMapper), Physi
         var asset = new SurfaceMapperAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.SelfId = reader.ReadAssetId();
-        uint count = reader.ReadUInt32();
+        reader.ReadAssetId(v => asset.Physical.SelfId = v);
+        uint count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
 
         for (int i = 0; i < count; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.Count = count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
@@ -96,11 +97,13 @@ public sealed class SurfaceMapperAsset() : Asset(AssetType.SurfaceMapper), Physi
         /// </summary>
         public uint MaterialIndex { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            SurfaceId = reader.ReadAssetId(),
-            MaterialIndex = reader.ReadUInt32(),
-        };
+            var value = new Entry();
+            reader.ReadAssetId(v => value.SurfaceId = v);
+            reader.ReadUInt32(v => value.MaterialIndex = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {

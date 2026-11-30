@@ -73,18 +73,18 @@ public sealed partial class ParticleEmitterPropertyAsset() : BaseAsset(AssetType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.ParSysId = reader.ReadAssetId();
-        asset.Rate = ParticleInterpolation.Read(reader, profile);
-        asset.Life = ParticleInterpolation.Read(reader, profile);
-        asset.SizeBirth = ParticleInterpolation.Read(reader, profile);
-        asset.SizeDeath = ParticleInterpolation.Read(reader, profile);
-        asset.ColorBirth = ParticleColorInterpolation.Read(reader, profile);
-        asset.ColorDeath = ParticleColorInterpolation.Read(reader, profile);
-        asset.VelocityScale = ParticleInterpolation.Read(reader, profile);
-        asset.VelocityAngle = ParticleInterpolation.Read(reader, profile);
-        asset.Velocity = reader.ReadVector3();
-        asset.EmitLimit = reader.ReadInt32();
-        asset.EmitLimitResetTime = reader.ReadSingle();
+        reader.ReadAssetId(v => asset.ParSysId = v);
+        using (reader.Field(nameof(asset.Rate))) asset.Rate = ParticleInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.Life))) asset.Life = ParticleInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.SizeBirth))) asset.SizeBirth = ParticleInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.SizeDeath))) asset.SizeDeath = ParticleInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.ColorBirth))) asset.ColorBirth = ParticleColorInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.ColorDeath))) asset.ColorDeath = ParticleColorInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.VelocityScale))) asset.VelocityScale = ParticleInterpolation.Read(reader, profile);
+        using (reader.Field(nameof(asset.VelocityAngle))) asset.VelocityAngle = ParticleInterpolation.Read(reader, profile);
+        reader.ReadVector3(v => asset.Velocity = v);
+        reader.ReadInt32(v => asset.EmitLimit = v);
+        reader.ReadSingle(v => asset.EmitLimitResetTime = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

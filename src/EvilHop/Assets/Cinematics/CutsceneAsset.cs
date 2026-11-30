@@ -137,13 +137,15 @@ public sealed class CutsceneAsset() : Asset(AssetType.Cutscene), ICutsceneHeader
         /// </summary>
         public uint FileOffset { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            ModelKind = (ModelKind)reader.ReadUInt32(),
-            AssetId = reader.ReadAssetId(),
-            ChunkSize = reader.ReadUInt32(),
-            FileOffset = reader.ReadUInt32(),
-        };
+            var value = new Entry();
+            reader.ReadUInt32(v => value.ModelKind = (ModelKind)v);
+            reader.ReadAssetId(v => value.AssetId = v);
+            reader.ReadUInt32(v => value.ChunkSize = v);
+            reader.ReadUInt32(v => value.FileOffset = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {
@@ -174,10 +176,10 @@ public sealed class CutsceneAsset() : Asset(AssetType.Cutscene), ICutsceneHeader
     public readonly record struct AudioTrack(AssetId LeftSoundId, AssetId RightSoundId, string LeftSound, string RightSound)
     {
         internal static AudioTrack Read(EndianReader reader, FormatProfile _, int soundLength) => new(
-            reader.ReadAssetId(),
-            reader.ReadAssetId(),
-            ICutsceneHeader.ReadFixedString(reader, soundLength),
-            ICutsceneHeader.ReadFixedString(reader, soundLength));
+            reader.ReadAssetId(nameof(LeftSoundId)),
+            reader.ReadAssetId(nameof(RightSoundId)),
+            ICutsceneHeader.ReadFixedString(reader, soundLength, nameof(LeftSound)),
+            ICutsceneHeader.ReadFixedString(reader, soundLength, nameof(RightSound)));
 
         internal static void Write(AudioTrack value, EndianWriter writer, FormatProfile _, int soundLength)
         {

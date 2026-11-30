@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using System.Collections.Immutable;
@@ -85,25 +86,23 @@ public partial class SoundInfoAsset
         internal static Sample ReadFullHeader(EndianReader reader, EndianReader bigEndian, out int dataSize)
         {
             int headerSize = reader.ReadUInt16();
-            var sample = new Sample
-            {
-                Name = ICutsceneHeader.ReadFixedString(reader, NameLength),
-                SampleCount = reader.ReadUInt32(),
-            };
-            dataSize = reader.ReadInt32();
-            sample.LoopStart = reader.ReadUInt32();
-            sample.LoopEnd = reader.ReadUInt32();
-            sample.Mode = (SampleMode)reader.ReadUInt32();
-            sample.SampleRate = reader.ReadUInt32();
-            sample.Volume = reader.ReadUInt16();
-            sample.Pan = reader.ReadInt16();
-            sample.Priority = reader.ReadUInt16();
-            sample.ChannelCount = reader.ReadUInt16();
-            sample.MinDistance = reader.ReadSingle();
-            sample.MaxDistance = reader.ReadSingle();
-            sample.SampleRateVariation = reader.ReadInt32();
-            sample.VolumeVariation = reader.ReadUInt16();
-            sample.PanVariation = reader.ReadInt16();
+            var sample = new Sample();
+            sample.Name = ICutsceneHeader.ReadFixedString(reader, NameLength, nameof(sample.Name));
+            reader.ReadUInt32(v => sample.SampleCount = v);
+            dataSize = reader.ReadInt32($"{nameof(Data)}.Length");
+            reader.ReadUInt32(v => sample.LoopStart = v);
+            reader.ReadUInt32(v => sample.LoopEnd = v);
+            reader.ReadUInt32(v => sample.Mode = (SampleMode)v);
+            reader.ReadUInt32(v => sample.SampleRate = v);
+            reader.ReadUInt16(v => sample.Volume = v);
+            reader.ReadInt16(v => sample.Pan = v);
+            reader.ReadUInt16(v => sample.Priority = v);
+            reader.ReadUInt16(v => sample.ChannelCount = v);
+            reader.ReadSingle(v => sample.MinDistance = v);
+            reader.ReadSingle(v => sample.MaxDistance = v);
+            reader.ReadInt32(v => sample.SampleRateVariation = v);
+            reader.ReadUInt16(v => sample.VolumeVariation = v);
+            reader.ReadInt16(v => sample.PanVariation = v);
 
             int dspSize = headerSize - FullHeaderSize;
             if (dspSize < 0 || dspSize % DspChannel.Size != 0)
@@ -119,23 +118,21 @@ public partial class SoundInfoAsset
         /// </summary>
         internal static Sample ReadBasicHeader(EndianReader reader, EndianReader bigEndian, Sample first, out int dataSize)
         {
-            var sample = new Sample
-            {
-                SampleCount = reader.ReadUInt32(),
-                LoopStart = first.LoopStart,
-                Mode = first.Mode,
-                SampleRate = first.SampleRate,
-                Volume = first.Volume,
-                Pan = first.Pan,
-                Priority = first.Priority,
-                ChannelCount = first.ChannelCount,
-                MinDistance = first.MinDistance,
-                MaxDistance = first.MaxDistance,
-                SampleRateVariation = first.SampleRateVariation,
-                VolumeVariation = first.VolumeVariation,
-                PanVariation = first.PanVariation,
-            };
-            dataSize = reader.ReadInt32();
+            var sample = new Sample();
+            reader.ReadUInt32(v => sample.SampleCount = v);
+            sample.LoopStart = first.LoopStart;
+            sample.Mode = first.Mode;
+            sample.SampleRate = first.SampleRate;
+            sample.Volume = first.Volume;
+            sample.Pan = first.Pan;
+            sample.Priority = first.Priority;
+            sample.ChannelCount = first.ChannelCount;
+            sample.MinDistance = first.MinDistance;
+            sample.MaxDistance = first.MaxDistance;
+            sample.SampleRateVariation = first.SampleRateVariation;
+            sample.VolumeVariation = first.VolumeVariation;
+            sample.PanVariation = first.PanVariation;
+            dataSize = reader.ReadInt32($"{nameof(Data)}.Length");
             sample.LoopEnd = sample.SampleCount - 1;
             for (int i = 0; i < first.DspChannels.Count; i++) sample.DspChannels.Add(DspChannel.Read(bigEndian));
             return sample;

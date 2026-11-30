@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -60,16 +61,16 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        int vertexCount = reader.ReadInt32();
-        int faceCount = reader.ReadInt32();
-        asset.MinBounds = reader.ReadVector3();
-        asset.MaxBounds = reader.ReadVector3();
+        int vertexCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
+        int faceCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.FaceCount));
+        reader.ReadVector3(v => asset.MinBounds = v);
+        reader.ReadVector3(v => asset.MaxBounds = v);
 
         for (int i = 0; i < vertexCount; i++)
-            asset.Vertices.Add(Vertex.Read(reader, profile));
+            using (reader.Field(nameof(asset.Vertices), asset.Vertices.Count)) asset.Vertices.Add(Vertex.Read(reader, profile));
 
         for (int i = 0; i < faceCount; i++)
-            asset.Faces.Add(Face.Read(reader, profile));
+            using (reader.Field(nameof(asset.Faces), asset.Faces.Count)) asset.Faces.Add(Face.Read(reader, profile));
 
         asset.Physical.VertexCount = vertexCount;
         asset.Physical.FaceCount = faceCount;
@@ -109,13 +110,15 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
         /// <summary>The vertex's color.</summary>
         public Rgba Color { get; set; }
 
-        internal static Vertex Read(EndianReader reader, FormatProfile _) => new()
+        internal static Vertex Read(EndianReader reader, FormatProfile _)
         {
-            Position = reader.ReadVector3(),
-            Height = reader.ReadSingle(),
-            Normal = reader.ReadVector3(),
-            Color = reader.ReadRgba32(),
-        };
+            var value = new Vertex();
+            reader.ReadVector3(v => value.Position = v);
+            reader.ReadSingle(v => value.Height = v);
+            reader.ReadVector3(v => value.Normal = v);
+            reader.ReadRgba32(v => value.Color = v);
+            return value;
+        }
 
         internal static void Write(Vertex value, EndianWriter writer, FormatProfile _)
         {
@@ -141,12 +144,14 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
         /// <summary>The third of the face's three <see cref="Vertices"/> indices.</summary>
         public ushort VertexC { get; set; }
 
-        internal static Face Read(EndianReader reader, FormatProfile _) => new()
+        internal static Face Read(EndianReader reader, FormatProfile _)
         {
-            VertexA = reader.ReadUInt16(),
-            VertexB = reader.ReadUInt16(),
-            VertexC = reader.ReadUInt16(),
-        };
+            var value = new Face();
+            reader.ReadUInt16(v => value.VertexA = v);
+            reader.ReadUInt16(v => value.VertexB = v);
+            reader.ReadUInt16(v => value.VertexC = v);
+            return value;
+        }
 
         internal static void Write(Face value, EndianWriter writer, FormatProfile _)
         {

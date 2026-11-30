@@ -56,6 +56,25 @@ internal static class FieldReads
             return reader;
         }
 
+        /// <summary>
+        /// Reads the nested value of the member <paramref name="name"/> with <paramref name="read"/>, inside its scope,
+        /// where a <c>Field(name)</c> scope can't wrap the read, such as in an initializer.
+        /// </summary>
+        public T Field<T>(string name, Func<EndianReader, T> read)
+        {
+            using (reader.Field(name)) return read(reader);
+        }
+
+        /// <summary>
+        /// Reads the nested element at <paramref name="index"/> of <paramref name="name"/> with <paramref name="read"/>,
+        /// inside its scope, where a <c>Field(name, index)</c> scope can't wrap the read, such as in a
+        /// collection expression.
+        /// </summary>
+        public T Element<T>(string name, int index, Func<EndianReader, T> read)
+        {
+            using (reader.Field(name, index)) return read(reader);
+        }
+
         /// <summary>Reads <paramref name="name"/> with <see cref="EndianReader.ReadByte"/>.</summary>
         public byte ReadByte(string name)
         {
@@ -339,7 +358,9 @@ internal static class FieldReads
     /// The path of the member a setter lambda assigns, from its source text:
     /// <c>v => asset.Physical.Loop = v != 0</c> is <c>Physical.Loop</c>.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="setter"/> isn't a lambda assigning a member of a variable.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="setter"/> isn't a lambda assigning a member of a variable, or the member is a private field.
+    /// </exception>
     internal static string SetterPath(string setter)
     {
         int arrow = setter.IndexOf("=>", StringComparison.Ordinal);
@@ -348,6 +369,8 @@ internal static class FieldReads
         int member = target.IndexOf('.', StringComparison.Ordinal);
         if (member < 0 || !target.All(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '[' or ']'))
             throw new ArgumentException($"'{setter}' doesn't assign a member of a variable.", nameof(setter));
+        if (target[(member + 1)..].Split('.').Any(segment => segment.StartsWith('_')))
+            throw new ArgumentException($"'{setter}' assigns a private field, which has no member path.", nameof(setter));
         return target[(member + 1)..];
     }
 }

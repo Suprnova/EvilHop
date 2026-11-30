@@ -3,6 +3,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -14,46 +15,46 @@ public sealed partial class SurfaceAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Damage = (DamageKind)reader.ReadByte();
-        asset.Physical.GameSticky = reader.ReadByte();
-        asset.Physical.GameDamageFlags = (DamageBehavior)reader.ReadByte();
-        asset.Physical.SurfType = reader.ReadByte();
-        reader.ReadByte(); // padding, always zero
-        asset.SlideStartAngle = reader.ReadByte();
-        asset.SlideStopAngle = reader.ReadByte();
-        asset.PhysFlags = (PhysicsBehavior)reader.ReadByte();
-        asset.Friction = reader.ReadSingle();
+        reader.ReadByte(v => asset.Damage = (DamageKind)v);
+        reader.ReadByte(v => asset.Physical.GameSticky = v);
+        reader.ReadByte(v => asset.Physical.GameDamageFlags = (DamageBehavior)v);
+        reader.ReadByte(v => asset.Physical.SurfType = v);
+        reader.SkipPadding(1); // padding, always zero
+        reader.ReadByte(v => asset.SlideStartAngle = v);
+        reader.ReadByte(v => asset.SlideStopAngle = v);
+        reader.ReadByte(v => asset.PhysFlags = (PhysicsBehavior)v);
+        reader.ReadSingle(v => asset.Friction = v);
 
-        asset.MaterialFx = MaterialEffect.Read(reader, profile);
-        asset.ColorFx = ColorEffect.Read(reader, profile);
+        using (reader.Field(nameof(asset.MaterialFx))) asset.MaterialFx = MaterialEffect.Read(reader, profile);
+        using (reader.Field(nameof(asset.ColorFx))) asset.ColorFx = ColorEffect.Read(reader, profile);
 
-        var textureAnimFlags = (AnimationSlot)reader.ReadUInt32();
-        var textureAnim0 = TextureEffect.Read(reader, profile);
-        var textureAnim1 = TextureEffect.Read(reader, profile);
+        var textureAnimFlags = (AnimationSlot)reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TextureAnimFlags));
+        var textureAnim0 = reader.Element(nameof(asset.TextureAnims), 0, r => TextureEffect.Read(r, profile));
+        var textureAnim1 = reader.Element(nameof(asset.TextureAnims), 1, r => TextureEffect.Read(r, profile));
         textureAnim0.IsEnabled = textureAnimFlags.HasFlag(AnimationSlot.Slot0);
         textureAnim1.IsEnabled = textureAnimFlags.HasFlag(AnimationSlot.Slot1);
         asset.TextureAnims = [textureAnim0, textureAnim1];
         asset.Physical.TextureAnimFlags = textureAnimFlags;
 
-        var uvfxFlags = (UVSlot)reader.ReadUInt32();
-        var uvfx0 = UVEffect.Read(reader, profile);
-        var uvfx1 = UVEffect.Read(reader, profile);
+        var uvfxFlags = (UVSlot)reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.UvfxFlags));
+        var uvfx0 = reader.Element(nameof(asset.Uvfxs), 0, r => UVEffect.Read(r, profile));
+        var uvfx1 = reader.Element(nameof(asset.Uvfxs), 1, r => UVEffect.Read(r, profile));
         uvfx0.IsEnabled = uvfxFlags.HasFlag(UVSlot.Slot0);
         uvfx1.IsEnabled = uvfxFlags.HasFlag(UVSlot.Slot1);
         asset.Uvfxs = [uvfx0, uvfx1];
         asset.Physical.UvfxFlags = uvfxFlags;
 
-        asset.Physical.StartsOn = reader.ReadByte();
-        reader.ReadBytes(3); // padding, always zero
+        reader.ReadByte(v => asset.Physical.StartsOn = v);
+        reader.SkipPadding(3); // padding, always zero
         if (profile.Game is not GameVersion.N100F)
         {
-            asset.OutOfBoundsDelay = reader.ReadSingle();
-            asset.WallJumpScaleXZ = reader.ReadSingle();
-            asset.WallJumpScaleY = reader.ReadSingle();
+            reader.ReadSingle(v => asset.OutOfBoundsDelay = v);
+            reader.ReadSingle(v => asset.WallJumpScaleXZ = v);
+            reader.ReadSingle(v => asset.WallJumpScaleY = v);
             if (profile.SurfaceHasDamageFields)
             {
-                asset.DamageTimer = reader.ReadSingle();
-                asset.DamageBounce = reader.ReadSingle();
+                reader.ReadSingle(v => asset.DamageTimer = v);
+                reader.ReadSingle(v => asset.DamageBounce = v);
             }
         }
         if (profile.Game is not (GameVersion.N100F or GameVersion.BFBB))
@@ -114,33 +115,33 @@ public sealed partial class SurfaceAsset
 
     private static void ReadExtendedFields(SurfaceAsset asset, EndianReader reader, FormatProfile profile)
     {
-        asset.Physical.ImpactSound = reader.ReadAssetId();
-        asset.Physical.DashImpactType = reader.ReadByte();
-        reader.ReadBytes(3); // padding, always zero
-        asset.Physical.DashImpactThrowBack = reader.ReadSingle();
-        asset.Physical.DashSprayMagnitude = reader.ReadSingle();
-        asset.Physical.DashCoolRate = reader.ReadSingle();
-        asset.Physical.DashCoolAmount = reader.ReadSingle();
-        asset.Physical.DashPass = reader.ReadSingle();
-        asset.Physical.DashRampMaxDistance = reader.ReadSingle();
-        asset.Physical.DashRampMinDistance = reader.ReadSingle();
-        asset.Physical.DashRampKeySpeed = reader.ReadSingle();
-        asset.Physical.DashRampHeight = reader.ReadSingle();
-        asset.Physical.DashRampTarget = reader.ReadAssetId();
-        asset.DamageAmount = reader.ReadInt32();
-        asset.DamageSource = reader.ReadInt32();
-        asset.OffSurfaceFootsteps = FootstepEffect.Read(reader, profile);
-        asset.OnSurfaceFootsteps = FootstepEffect.Read(reader, profile);
-        asset.Physical.HitDecals = [HitDecal.Read(reader, profile), HitDecal.Read(reader, profile), HitDecal.Read(reader, profile)];
-        asset.OffSurfaceTime = reader.ReadSingle();
-        asset.Physical.Swimmable = reader.ReadByte();
-        asset.Physical.DashFall = reader.ReadByte();
-        asset.Physical.NeedButtonPress = reader.ReadByte();
-        asset.Physical.DashAttach = reader.ReadByte();
-        asset.Physical.FootstepDecals = reader.ReadByte();
-        reader.ReadBytes(4); // padding, always zero
-        asset.Physical.DrivingSurfaceType = reader.ReadByte();
-        reader.ReadBytes(2); // padding, always zero
+        reader.ReadAssetId(v => asset.Physical.ImpactSound = v);
+        reader.ReadByte(v => asset.Physical.DashImpactType = v);
+        reader.SkipPadding(3); // padding, always zero
+        reader.ReadSingle(v => asset.Physical.DashImpactThrowBack = v);
+        reader.ReadSingle(v => asset.Physical.DashSprayMagnitude = v);
+        reader.ReadSingle(v => asset.Physical.DashCoolRate = v);
+        reader.ReadSingle(v => asset.Physical.DashCoolAmount = v);
+        reader.ReadSingle(v => asset.Physical.DashPass = v);
+        reader.ReadSingle(v => asset.Physical.DashRampMaxDistance = v);
+        reader.ReadSingle(v => asset.Physical.DashRampMinDistance = v);
+        reader.ReadSingle(v => asset.Physical.DashRampKeySpeed = v);
+        reader.ReadSingle(v => asset.Physical.DashRampHeight = v);
+        reader.ReadAssetId(v => asset.Physical.DashRampTarget = v);
+        reader.ReadInt32(v => asset.DamageAmount = v);
+        reader.ReadInt32(v => asset.DamageSource = v);
+        using (reader.Field(nameof(asset.OffSurfaceFootsteps))) asset.OffSurfaceFootsteps = FootstepEffect.Read(reader, profile);
+        using (reader.Field(nameof(asset.OnSurfaceFootsteps))) asset.OnSurfaceFootsteps = FootstepEffect.Read(reader, profile);
+        asset.Physical.HitDecals = [.. Enumerable.Range(0, 3).Select(i => reader.Element(PhysicalPrefix + nameof(asset.Physical.HitDecals), i, r => HitDecal.Read(r, profile)))];
+        reader.ReadSingle(v => asset.OffSurfaceTime = v);
+        reader.ReadByte(v => asset.Physical.Swimmable = v);
+        reader.ReadByte(v => asset.Physical.DashFall = v);
+        reader.ReadByte(v => asset.Physical.NeedButtonPress = v);
+        reader.ReadByte(v => asset.Physical.DashAttach = v);
+        reader.ReadByte(v => asset.Physical.FootstepDecals = v);
+        reader.SkipPadding(4); // padding, always zero
+        reader.ReadByte(v => asset.Physical.DrivingSurfaceType = v);
+        reader.SkipPadding(2); // padding, always zero
     }
 
     private static void WriteExtendedFields(SurfaceAsset asset, EndianWriter writer, FormatProfile profile)

@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -72,18 +73,18 @@ public sealed partial class ModelInfoAsset() : Asset(AssetType.ModelInfo), Physi
         var asset = new ModelInfoAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.Magic = reader.ReadUInt32();
-        uint modelInstanceCount = reader.ReadUInt32();
-        asset.AnimTableId = reader.ReadAssetId();
+        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        uint modelInstanceCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.ModelInstanceCount));
+        reader.ReadAssetId(v => asset.AnimTableId = v);
 
         if (profile.Game is not GameVersion.N100F)
         {
-            asset.CombatId = reader.ReadAssetId();
-            asset.BrainId = reader.ReadAssetId();
+            reader.ReadAssetId(v => asset.CombatId = v);
+            reader.ReadAssetId(v => asset.BrainId = v);
         }
 
         for (int i = 0; i < modelInstanceCount; i++)
-            asset.ModelInstances.Add(Instance.Read(reader, profile));
+            using (reader.Field(nameof(asset.ModelInstances), asset.ModelInstances.Count)) asset.ModelInstances.Add(Instance.Read(reader, profile));
 
         while (reader.BaseStream.Length - reader.BaseStream.Position >= 5)
         {
@@ -99,7 +100,7 @@ public sealed partial class ModelInfoAsset() : Asset(AssetType.ModelInfo), Physi
             }
 
             reader.BaseStream.Position = entryStart;
-            asset.Parameters.Add(ModelInfoParameter.Read(reader, profile));
+            using (reader.Field(nameof(asset.Parameters), asset.Parameters.Count)) asset.Parameters.Add(ModelInfoParameter.Read(reader, profile));
         }
 
         asset.Physical.ModelInstanceCount = modelInstanceCount;

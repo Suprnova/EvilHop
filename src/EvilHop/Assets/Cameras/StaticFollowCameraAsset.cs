@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
@@ -26,11 +27,9 @@ public sealed class StaticFollowCameraAsset() : CameraAsset, Physical.IStaticFol
 
     internal static StaticFollowCameraAsset Read(EndianReader reader, FormatProfile _)
     {
-        var value = new StaticFollowCameraAsset
-        {
-            RubberBand = reader.ReadSingle(),
-        };
-        value.Physical.Reserved = reader.ReadBytes(ReservedSize);
+        var value = new StaticFollowCameraAsset();
+        reader.ReadSingle(v => value.RubberBand = v);
+        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
         return value;
     }
 

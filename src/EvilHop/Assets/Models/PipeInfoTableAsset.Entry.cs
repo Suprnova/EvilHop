@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -47,18 +48,16 @@ public partial class PipeInfoTableAsset
 
         internal static Entry Read(EndianReader reader, FormatProfile profile)
         {
-            var entry = new Entry
-            {
-                ModelId = reader.ReadAssetId(),
-                SubObjectBits = reader.ReadUInt32(),
-                Flags = new RenderBehavior(reader.ReadUInt32()),
-            };
+            var entry = new Entry();
+            reader.ReadAssetId(v => entry.ModelId = v);
+            reader.ReadUInt32(v => entry.SubObjectBits = v);
+            entry.Flags = new RenderBehavior(reader.ReadUInt32($"{nameof(Flags)}.{nameof(RenderBehavior.Value)}"));
 
             if (profile.Game is not GameVersion.BFBB)
             {
-                entry.Layer = (RenderingLayer)reader.ReadByte();
-                entry.AlphaDiscard = reader.ReadByte();
-                reader.ReadInt16(); // padding, always zero
+                reader.ReadByte(v => entry.Layer = (RenderingLayer)v);
+                reader.ReadByte(v => entry.AlphaDiscard = v);
+                reader.SkipPadding(2); // padding, always zero
             }
 
             return entry;

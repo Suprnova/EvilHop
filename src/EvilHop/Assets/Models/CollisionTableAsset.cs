@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -52,9 +53,9 @@ public sealed class CollisionTableAsset() : Asset(AssetType.CollisionTable), Phy
         var asset = new CollisionTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        var count = reader.ReadUInt32();
+        var count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         for (var i = 0; i < count; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.Count = count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
@@ -94,12 +95,14 @@ public sealed class CollisionTableAsset() : Asset(AssetType.CollisionTable), Phy
         /// </summary>
         public AssetId CameraCollisionModelId { get; set; }
 
-        internal static Entry Read(EndianReader reader, FormatProfile _) => new()
+        internal static Entry Read(EndianReader reader, FormatProfile _)
         {
-            ModelId = reader.ReadAssetId(),
-            CollisionModelId = reader.ReadAssetId(),
-            CameraCollisionModelId = reader.ReadAssetId(),
-        };
+            var value = new Entry();
+            reader.ReadAssetId(v => value.ModelId = v);
+            reader.ReadAssetId(v => value.CollisionModelId = v);
+            reader.ReadAssetId(v => value.CameraCollisionModelId = v);
+            return value;
+        }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile _)
         {

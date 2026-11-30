@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -113,24 +114,24 @@ public sealed partial class TalkBoxDynamicAsset() : DynamicAsset(DynamicKind.Tal
 
     internal static void Read(TalkBoxDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
-        asset.DialogBoxId = reader.ReadAssetId();
-        asset.PromptBoxId = reader.ReadAssetId();
-        asset.QuitBoxId = reader.ReadAssetId();
-        asset.TrapsPlayer = reader.ReadByte() != 0;
-        asset.Physical.Pause = reader.ReadByte();
-        asset.AllowQuit = reader.ReadByte() != 0;
-        asset.TriggerPads = (PadTriggerMode)reader.ReadByte();
-        asset.Physical.Page = reader.ReadByte();
-        asset.Physical.Show = reader.ReadByte();
-        asset.Physical.Hide = reader.ReadByte();
-        asset.AudioEffect = (AudioEffectKind)reader.ReadByte();
-        asset.TeleportTargetId = reader.ReadAssetId();
-        asset.AutoWait = AutoWaitSettings.Read(reader, profile);
-        asset.SkipPromptId = reader.ReadAssetId();
-        asset.NoSkipPromptId = reader.ReadAssetId();
-        asset.QuitPromptId = reader.ReadAssetId();
-        asset.NoQuitPromptId = reader.ReadAssetId();
-        asset.YesNoPromptId = reader.ReadAssetId();
+        reader.ReadAssetId(v => asset.DialogBoxId = v);
+        reader.ReadAssetId(v => asset.PromptBoxId = v);
+        reader.ReadAssetId(v => asset.QuitBoxId = v);
+        reader.ReadByte(v => asset.TrapsPlayer = v != 0);
+        reader.ReadByte(v => asset.Physical.Pause = v);
+        reader.ReadByte(v => asset.AllowQuit = v != 0);
+        reader.ReadByte(v => asset.TriggerPads = (PadTriggerMode)v);
+        reader.ReadByte(v => asset.Physical.Page = v);
+        reader.ReadByte(v => asset.Physical.Show = v);
+        reader.ReadByte(v => asset.Physical.Hide = v);
+        reader.ReadByte(v => asset.AudioEffect = (AudioEffectKind)v);
+        reader.ReadAssetId(v => asset.TeleportTargetId = v);
+        using (reader.Field(nameof(asset.AutoWait))) asset.AutoWait = AutoWaitSettings.Read(reader, profile);
+        reader.ReadAssetId(v => asset.SkipPromptId = v);
+        reader.ReadAssetId(v => asset.NoSkipPromptId = v);
+        reader.ReadAssetId(v => asset.QuitPromptId = v);
+        reader.ReadAssetId(v => asset.NoQuitPromptId = v);
+        reader.ReadAssetId(v => asset.YesNoPromptId = v);
     }
 
     internal static void Write(TalkBoxDynamicAsset asset, EndianWriter writer, FormatProfile profile)

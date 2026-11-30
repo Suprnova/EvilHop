@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -42,9 +43,9 @@ public sealed partial class OneLinerAsset() : Asset(AssetType.OneLiner), Physica
         var asset = new OneLinerAsset();
         AssetFields.Populate(asset, header, debug);
 
-        uint entryCount = reader.ReadUInt32();
+        uint entryCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.EntryCount));
         for (int i = 0; i < entryCount; i++)
-            asset.Entries.Add(Entry.Read(reader, profile));
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
         asset.Physical.EntryCount = (uint)asset.Entries.Count;
         // TODO: Partial implementation - trailing 67-byte trailer is not modeled

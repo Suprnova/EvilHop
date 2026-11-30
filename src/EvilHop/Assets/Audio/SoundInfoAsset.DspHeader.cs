@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -72,27 +73,25 @@ public partial class SoundInfoAsset
 
         internal static new DspHeader Read(EndianReader reader, FormatProfile _)
         {
-            var header = new DspHeader
-            {
-                SampleCount = reader.ReadUInt32(),
-                NibbleCount = reader.ReadUInt32(),
-                SampleRate = reader.ReadUInt32(),
-                IsLooped = reader.ReadUInt16() != 0,
-                Format = reader.ReadUInt16(),
-                LoopStart = reader.ReadUInt32(),
-                LoopEnd = reader.ReadUInt32(),
-                InitialOffset = reader.ReadUInt32(),
-            };
-            for (int i = 0; i < header.Coefficients.Count; i++) header.Coefficients[i] = reader.ReadInt16();
-            header.Gain = reader.ReadUInt16();
-            header.PredictorScale = reader.ReadUInt16();
-            header.History1 = reader.ReadInt16();
-            header.History2 = reader.ReadInt16();
-            header.LoopPredictorScale = reader.ReadUInt16();
-            header.LoopHistory1 = reader.ReadInt16();
-            header.LoopHistory2 = reader.ReadInt16();
-            for (int i = 0; i < header.Unknown.Count; i++) header.Unknown[i] = reader.ReadByte();
-            header.SoundAssetId = reader.ReadAssetId();
+            var header = new DspHeader();
+            reader.ReadUInt32(v => header.SampleCount = v);
+            reader.ReadUInt32(v => header.NibbleCount = v);
+            reader.ReadUInt32(v => header.SampleRate = v);
+            reader.ReadUInt16(v => header.IsLooped = v != 0);
+            reader.ReadUInt16(v => header.Format = v);
+            reader.ReadUInt32(v => header.LoopStart = v);
+            reader.ReadUInt32(v => header.LoopEnd = v);
+            reader.ReadUInt32(v => header.InitialOffset = v);
+            for (int i = 0; i < header.Coefficients.Count; i++) header.Coefficients[i] = reader.Element(nameof(header.Coefficients), i).ReadInt16();
+            reader.ReadUInt16(v => header.Gain = v);
+            reader.ReadUInt16(v => header.PredictorScale = v);
+            reader.ReadInt16(v => header.History1 = v);
+            reader.ReadInt16(v => header.History2 = v);
+            reader.ReadUInt16(v => header.LoopPredictorScale = v);
+            reader.ReadInt16(v => header.LoopHistory1 = v);
+            reader.ReadInt16(v => header.LoopHistory2 = v);
+            for (int i = 0; i < header.Unknown.Count; i++) header.Unknown[i] = reader.Element(nameof(header.Unknown), i).ReadByte();
+            reader.ReadAssetId(v => header.SoundAssetId = v);
             return header;
         }
 

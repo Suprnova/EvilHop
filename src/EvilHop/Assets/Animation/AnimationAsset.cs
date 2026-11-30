@@ -5,6 +5,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -95,19 +96,19 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         var asset = new AnimationAsset();
         AssetFields.Populate(asset, header, debug);
 
-        asset.Physical.Magic = reader.ReadUInt32();
-        asset.Physical.AnimationFlags = reader.ReadUInt32();
-        asset.Physical.BoneCount = reader.ReadUInt16();
-        ushort timeCount = reader.ReadUInt16();
-        uint keyCount = reader.ReadUInt32();
-        asset.Scale = reader.ReadVector3();
+        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        reader.ReadUInt32(v => asset.Physical.AnimationFlags = v);
+        reader.ReadUInt16(v => asset.Physical.BoneCount = v);
+        ushort timeCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.TimeCount));
+        uint keyCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.KeyCount));
+        reader.ReadVector3(v => asset.Scale = v);
 
-        for (uint i = 0; i < keyCount; i++) asset.Keys.Add(Key.Read(reader, profile));
+        for (uint i = 0; i < keyCount; i++) using (reader.Field(nameof(asset.Keys), asset.Keys.Count)) asset.Keys.Add(Key.Read(reader, profile));
 
-        for (int i = 0; i < timeCount; i++) asset.Times.Add(reader.ReadSingle());
+        for (int i = 0; i < timeCount; i++) asset.Times.Add(reader.Element(nameof(asset.Times), asset.Times.Count).ReadSingle());
 
         int offsetCount = Math.Max(timeCount - 1, 0) * asset.Physical.BoneCount;
-        for (int i = 0; i < offsetCount; i++) asset.Offsets.Add(reader.ReadUInt16());
+        for (int i = 0; i < offsetCount; i++) asset.Offsets.Add(reader.Element(nameof(asset.Offsets), asset.Offsets.Count).ReadUInt16());
 
         asset.Physical.KeyCount = keyCount;
         asset.Physical.TimeCount = timeCount;
@@ -154,12 +155,14 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         /// </summary>
         public Vector3 Tran { get; set; }
 
-        internal static Key Read(EndianReader reader, FormatProfile _) => new()
+        internal static Key Read(EndianReader reader, FormatProfile _)
         {
-            TimeIndex = reader.ReadUInt16(),
-            Quat = new Vector4(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16()),
-            Tran = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16()),
-        };
+            var key = new Key();
+            reader.ReadUInt16(v => key.TimeIndex = v);
+            key.Quat = new Vector4(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16());
+            key.Tran = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16());
+            return key;
+        }
 
         internal static void Write(Key value, EndianWriter writer, FormatProfile _)
         {

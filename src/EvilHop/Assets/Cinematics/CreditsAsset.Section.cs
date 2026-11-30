@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
@@ -84,26 +85,24 @@ public partial class CreditsAsset
             long sectionStart = reader.BaseStream.Position;
             uint creditsSize = reader.ReadUInt32();
 
-            var section = new Section
-            {
-                Duration = reader.ReadSingle(),
-                Flags = reader.ReadUInt32(),
-                Start = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-                End = new Vector2(reader.ReadSingle(), reader.ReadSingle()),
-                ScrollRate = reader.ReadSingle(),
-                Lifetime = reader.ReadSingle(),
-                FadeInStart = reader.ReadSingle(),
-                FadeInEnd = reader.ReadSingle(),
-                FadeOutStart = reader.ReadSingle(),
-                FadeOutEnd = reader.ReadSingle(),
-            };
+            var section = new Section();
+            reader.ReadSingle(v => section.Duration = v);
+            reader.ReadUInt32(v => section.Flags = v);
+            reader.ReadVector2(v => section.Start = v);
+            reader.ReadVector2(v => section.End = v);
+            reader.ReadSingle(v => section.ScrollRate = v);
+            reader.ReadSingle(v => section.Lifetime = v);
+            reader.ReadSingle(v => section.FadeInStart = v);
+            reader.ReadSingle(v => section.FadeInEnd = v);
+            reader.ReadSingle(v => section.FadeOutStart = v);
+            reader.ReadSingle(v => section.FadeOutEnd = v);
 
-            uint numPresets = reader.ReadUInt32();
+            uint numPresets = reader.ReadUInt32($"{nameof(section.Presets)}.Length");
             for (uint i = 0; i < numPresets; i++)
-                section.Presets.Add(Preset.Read(reader, profile));
+                using (reader.Field(nameof(section.Presets), section.Presets.Count)) section.Presets.Add(Preset.Read(reader, profile));
 
             while (reader.BaseStream.Position - sectionStart < creditsSize)
-                section.Hunks.Add(Hunk.Read(reader, profile));
+                using (reader.Field(nameof(section.Hunks), section.Hunks.Count)) section.Hunks.Add(Hunk.Read(reader, profile));
 
             return section;
         }

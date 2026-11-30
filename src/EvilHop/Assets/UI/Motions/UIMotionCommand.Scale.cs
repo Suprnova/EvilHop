@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -43,15 +44,13 @@ public partial class UIMotionCommand
 
         internal static new Scale Read(EndianReader reader, FormatProfile _)
         {
-            var value = new Scale
-            {
-                AmountX = reader.ReadSingle(),
-                AmountY = reader.ReadSingle(),
-                CenterPivot = reader.ReadByte() != 0,
-            };
-            reader.ReadBytes(3); // padding, always zero
-            value.CenterOffsetX = reader.ReadSingle();
-            value.CenterOffsetY = reader.ReadSingle();
+            var value = new Scale();
+            reader.ReadSingle(v => value.AmountX = v);
+            reader.ReadSingle(v => value.AmountY = v);
+            reader.ReadByte(v => value.CenterPivot = v != 0);
+            reader.SkipPadding(3); // padding, always zero
+            reader.ReadSingle(v => value.CenterOffsetX = v);
+            reader.ReadSingle(v => value.CenterOffsetY = v);
             return value;
         }
 

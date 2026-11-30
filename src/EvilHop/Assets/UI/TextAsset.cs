@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -50,16 +51,16 @@ public sealed class TextAsset() : Asset(AssetType.Text), Physical.ITextAsset
         var asset = new TextAsset();
         AssetFields.Populate(asset, header, debug);
 
-        uint rawLength = reader.ReadUInt32();
+        uint rawLength = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Length));
         uint length = profile.Game is GameVersion.N100F && rawLength > 0 ? rawLength - 1 : rawLength;
-        byte[] textBytes = reader.ReadBytes((int)length);
+        byte[] textBytes = reader.ReadBytes((int)length, nameof(asset.Text));
         asset.Text = Encoding.Latin1.GetString(textBytes);
         asset.Physical.Length = length;
 
         long remaining = reader.BaseStream.Length - reader.BaseStream.Position;
         if (remaining > 0)
         {
-            reader.ReadByte(); // Null terminator
+            reader.SkipPadding(1); // Null terminator
             remaining--;
         }
 
@@ -67,7 +68,7 @@ public sealed class TextAsset() : Asset(AssetType.Text), Physical.ITextAsset
         int paddingToRead = (int)Math.Min(padding, remaining);
         if (paddingToRead > 0)
         {
-            reader.ReadBytes(paddingToRead);
+            reader.SkipPadding(paddingToRead);
         }
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());

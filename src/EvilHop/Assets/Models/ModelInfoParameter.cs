@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -32,10 +33,10 @@ public sealed class ModelInfoParameter
     /// <summary>Reads one entry from <paramref name="reader"/>'s current position.</summary>
     internal static ModelInfoParameter Read(EndianReader reader, FormatProfile _)
     {
-        uint hashId = reader.ReadUInt32();
+        uint hashId = reader.ReadUInt32(nameof(HashId));
         byte wordLength = reader.ReadByte();
         int stringAreaLength = (wordLength + 1) * 4 - 1;
-        byte[] stringArea = reader.ReadBytes(stringAreaLength);
+        byte[] stringArea = reader.ReadBytes(stringAreaLength, nameof(Value));
         int nullIndex = Array.IndexOf(stringArea, (byte)0);
         string value = Encoding.Latin1.GetString(stringArea, 0, nullIndex >= 0 ? nullIndex : stringArea.Length);
         byte[] padding = nullIndex >= 0 && nullIndex + 1 < stringArea.Length

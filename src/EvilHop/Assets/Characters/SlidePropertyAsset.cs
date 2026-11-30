@@ -65,17 +65,17 @@ public sealed class SlidePropertyAsset() : BaseAsset(AssetType.SlideProperty, ba
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.Physical.Unknown1 = reader.ReadSingle();
-        asset.Physical.Unknown2 = reader.ReadSingle();
-        asset.Physical.Unknown3 = reader.ReadSingle();
-        asset.Physical.Unknown4 = reader.ReadSingle();
-        asset.Physical.Unknown5 = reader.ReadSingle();
-        asset.Physical.Unknown6 = reader.ReadSingle();
-        asset.Physical.Unknown7 = reader.ReadSingle();
-        asset.Physical.Unknown8 = reader.ReadSingle();
-        asset.Physical.Unknown9 = reader.ReadSingle();
-        asset.Physical.Unknown10 = reader.ReadSingle();
-        asset.Physical.Unknown11 = reader.ReadSingle();
+        reader.ReadSingle(v => asset.Physical.Unknown1 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown2 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown3 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown4 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown5 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown6 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown7 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown8 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown9 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown10 = v);
+        reader.ReadSingle(v => asset.Physical.Unknown11 = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

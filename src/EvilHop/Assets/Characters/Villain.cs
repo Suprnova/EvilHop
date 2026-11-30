@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -43,19 +44,19 @@ internal interface IVillain
     /// </summary>
     internal static void ReadVillain(EndianReader reader, FormatProfile profile, IVillain villain)
     {
-        villain.NpcFlags = reader.ReadInt32();
-        villain.NpcModelId = reader.ReadAssetId();
-        villain.NpcSettingsId = reader.ReadAssetId();
-        villain.MovePointId = reader.ReadAssetId();
+        reader.ReadInt32(v => villain.NpcFlags = v);
+        reader.ReadAssetId(v => villain.NpcModelId = v);
+        reader.ReadAssetId(v => villain.NpcSettingsId = v);
+        reader.ReadAssetId(v => villain.MovePointId = v);
 
-        villain.TaskWidgetPrimeId = reader.ReadAssetId();
+        reader.ReadAssetId(v => villain.TaskWidgetPrimeId = v);
         if (profile.VillainHasTaskWidgetSecondId)
-            villain.TaskWidgetSecondId = reader.ReadAssetId();
+            reader.ReadAssetId(v => villain.TaskWidgetSecondId = v);
 
         if (profile.Game is GameVersion.Incredibles)
         {
-            villain.NavigationMeshId = reader.ReadAssetId();
-            villain.SettingsId = reader.ReadAssetId();
+            reader.ReadAssetId(v => villain.NavigationMeshId = v);
+            reader.ReadAssetId(v => villain.SettingsId = v);
         }
     }
 

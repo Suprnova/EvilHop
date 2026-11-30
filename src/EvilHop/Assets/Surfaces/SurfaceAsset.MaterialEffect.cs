@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
@@ -41,15 +42,17 @@ public partial class SurfaceAsset
         /// </summary>
         public AssetId DualMapId { get; set; }
 
-        internal static MaterialEffect Read(EndianReader reader, FormatProfile _) => new()
+        internal static MaterialEffect Read(EndianReader reader, FormatProfile _)
         {
-            Flags = (MaterialFlags)reader.ReadUInt32(),
-            BumpMapId = reader.ReadAssetId(),
-            EnvMapId = reader.ReadAssetId(),
-            Shininess = reader.ReadSingle(),
-            Bumpiness = reader.ReadSingle(),
-            DualMapId = reader.ReadAssetId(),
-        };
+            var value = new MaterialEffect();
+            reader.ReadUInt32(v => value.Flags = (MaterialFlags)v);
+            reader.ReadAssetId(v => value.BumpMapId = v);
+            reader.ReadAssetId(v => value.EnvMapId = v);
+            reader.ReadSingle(v => value.Shininess = v);
+            reader.ReadSingle(v => value.Bumpiness = v);
+            reader.ReadAssetId(v => value.DualMapId = v);
+            return value;
+        }
 
         internal static void Write(MaterialEffect material, EndianWriter writer, FormatProfile _)
         {
