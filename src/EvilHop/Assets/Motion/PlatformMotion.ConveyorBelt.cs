@@ -18,10 +18,12 @@ public partial class PlatformMotion
 
         internal override PlatformType PlatformType => PlatformType.ConveyorBelt;
 
-        internal static ConveyorBelt Read(EndianReader reader, FormatProfile _) => new()
+        internal static ConveyorBelt Read(EndianReader reader, FormatProfile _)
         {
-            Speed = reader.ReadSingle(nameof(Speed)),
-        };
+            var motion = new ConveyorBelt();
+            reader.ReadSingle(v => motion.Speed = v);
+            return motion;
+        }
 
         internal static void Write(ConveyorBelt value, EndianWriter writer, FormatProfile _) =>
             writer.Write(value.Speed);

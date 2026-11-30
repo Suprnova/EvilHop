@@ -38,12 +38,14 @@ public partial class EntityMotion
         /// Not read here - <see cref="EntityMotion.Read"/> sets it from the shared Motion block header,
         /// not from this motion's own fields.
         /// </remarks>
-        internal static new MovePoint Read(EndianReader reader, FormatProfile _) => new()
+        internal static new MovePoint Read(EndianReader reader, FormatProfile _)
         {
-            Pause = (PauseBehavior)reader.ReadUInt32(nameof(Pause)),
-            MovePointId = reader.ReadAssetId(nameof(MovePointId)),
-            Speed = reader.ReadSingle(nameof(Speed)),
-        };
+            var motion = new MovePoint();
+            reader.ReadUInt32(v => motion.Pause = (PauseBehavior)v);
+            reader.ReadAssetId(v => motion.MovePointId = v);
+            reader.ReadSingle(v => motion.Speed = v);
+            return motion;
+        }
 
         internal static void Write(MovePoint value, EndianWriter writer, FormatProfile _)
         {

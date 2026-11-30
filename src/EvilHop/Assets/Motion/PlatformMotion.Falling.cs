@@ -20,11 +20,13 @@ public partial class PlatformMotion
 
         internal override PlatformType PlatformType => PlatformType.Falling;
 
-        internal static Falling Read(EndianReader reader, FormatProfile _) => new()
+        internal static Falling Read(EndianReader reader, FormatProfile _)
         {
-            Speed = reader.ReadSingle(nameof(Speed)),
-            BustModelId = reader.ReadAssetId(nameof(BustModelId)),
-        };
+            var motion = new Falling();
+            reader.ReadSingle(v => motion.Speed = v);
+            reader.ReadAssetId(v => motion.BustModelId = v);
+            return motion;
+        }
 
         internal static void Write(Falling value, EndianWriter writer, FormatProfile _)
         {

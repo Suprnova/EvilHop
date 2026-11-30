@@ -74,13 +74,13 @@ public sealed partial class ScriptAsset() : BaseAsset(AssetType.Script, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.ScaleFactor = reader.ReadSingle(nameof(asset.ScaleFactor));
+        reader.ReadSingle(v => asset.ScaleFactor = v);
         uint eventCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.EventCount));
 
         bool hasLoop = profile.Game is not (GameVersion.N100F or GameVersion.BFBB);
         if (hasLoop)
         {
-            asset.Physical.Loop = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.Loop));
+            reader.ReadByte(v => asset.Physical.Loop = v);
             reader.SkipPadding(3); // always zero
         }
 

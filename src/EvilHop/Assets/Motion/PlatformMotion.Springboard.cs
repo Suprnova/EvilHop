@@ -83,12 +83,12 @@ public partial class PlatformMotion
                     reader.ReadSingle($"{nameof(JumpHeights)}[2]"),
                 ],
             };
-            if (game is not GameVersion.N100F) motion.BounceHeight = reader.ReadSingle(nameof(BounceHeight));
-            motion.SpringAnimationId = reader.ReadAssetId(nameof(SpringAnimationId));
-            motion.IdleAnimationId = reader.ReadAssetId(nameof(IdleAnimationId));
+            if (game is not GameVersion.N100F) reader.ReadSingle(v => motion.BounceHeight = v);
+            reader.ReadAssetId(v => motion.SpringAnimationId = v);
+            reader.ReadAssetId(v => motion.IdleAnimationId = v);
             reader.SkipPadding(4);
-            motion.JumpDirection = reader.ReadVector3(nameof(JumpDirection));
-            if (game is not GameVersion.N100F) motion.SpringFlags = (LockingBehavior)reader.ReadUInt32(nameof(SpringFlags));
+            reader.ReadVector3(v => motion.JumpDirection = v);
+            if (game is not GameVersion.N100F) reader.ReadUInt32(v => motion.SpringFlags = (LockingBehavior)v);
             return motion;
         }
 

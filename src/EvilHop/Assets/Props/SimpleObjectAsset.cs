@@ -3,7 +3,6 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
-using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -122,10 +121,10 @@ public sealed class SimpleObjectAsset() : EntityAsset(AssetType.SimpleObject, ba
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.Physical.AnimationSpeed = reader.ReadSingle(PhysicalPrefix + nameof(asset.Physical.AnimationSpeed));
-        asset.Physical.InitialAnimationState = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.InitialAnimationState));
-        asset.Physical.Collision = (CollisionKind)reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.Collision));
-        asset.Physical.SimpleFlags = (Behavior)reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.SimpleFlags));
+        reader.ReadSingle(v => asset.Physical.AnimationSpeed = v);
+        reader.ReadUInt32(v => asset.Physical.InitialAnimationState = v);
+        reader.ReadByte(v => asset.Physical.Collision = (CollisionKind)v);
+        reader.ReadByte(v => asset.Physical.SimpleFlags = (Behavior)v);
         reader.SkipPadding(2); // always zero
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

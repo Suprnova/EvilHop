@@ -25,13 +25,15 @@ public partial class PlatformMotion
 
         internal override PlatformType PlatformType => PlatformType.ForwardReturn;
 
-        internal static ForwardReturn Read(EndianReader reader, FormatProfile _) => new()
+        internal static ForwardReturn Read(EndianReader reader, FormatProfile _)
         {
-            ForwardSpeed = reader.ReadSingle(nameof(ForwardSpeed)),
-            ReturnSpeed = reader.ReadSingle(nameof(ReturnSpeed)),
-            ReturnDelay = reader.ReadSingle(nameof(ReturnDelay)),
-            PostReturnDelay = reader.ReadSingle(nameof(PostReturnDelay)),
-        };
+            var motion = new ForwardReturn();
+            reader.ReadSingle(v => motion.ForwardSpeed = v);
+            reader.ReadSingle(v => motion.ReturnSpeed = v);
+            reader.ReadSingle(v => motion.ReturnDelay = v);
+            reader.ReadSingle(v => motion.PostReturnDelay = v);
+            return motion;
+        }
 
         internal static void Write(ForwardReturn value, EndianWriter writer, FormatProfile _)
         {

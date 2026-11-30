@@ -56,12 +56,12 @@ public sealed partial class ConditionalAsset() : BaseAsset(AssetType.Conditional
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        asset.EvaluationAmount = reader.ReadUInt32(nameof(asset.EvaluationAmount));
-        asset.Variable = (VariableKind)reader.ReadUInt32(nameof(asset.Variable));
-        asset.Operation = (Operational)reader.ReadUInt32(nameof(asset.Operation));
+        reader.ReadUInt32(v => asset.EvaluationAmount = v);
+        reader.ReadUInt32(v => asset.Variable = (VariableKind)v);
+        reader.ReadUInt32(v => asset.Operation = (Operational)v);
 
         if (profile.Game is not GameVersion.N100F)
-            asset.TargetId = reader.ReadAssetId(nameof(asset.TargetId));
+            reader.ReadAssetId(v => asset.TargetId = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

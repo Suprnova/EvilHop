@@ -1,6 +1,5 @@
 using EvilHop.Primitives;
 using EvilHop.Serialization;
-using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets.Serialization;
 
@@ -19,10 +18,10 @@ internal static class BaseAssetPrefix
     /// </summary>
     public static void Read(BaseAsset asset, EndianReader reader)
     {
-        asset.Physical.BaseId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.IBaseAsset.BaseId));
-        asset.Physical.BaseType = reader.ReadByte(PhysicalPrefix + nameof(Physical.IBaseAsset.BaseType));
-        asset.Physical.LinkCount = reader.ReadByte(PhysicalPrefix + nameof(Physical.IBaseAsset.LinkCount));
-        asset.Physical.BaseFlags = (BaseAssetFlags)reader.ReadInt16(PhysicalPrefix + nameof(Physical.IBaseAsset.BaseFlags));
+        reader.ReadAssetId(v => asset.Physical.BaseId = v);
+        reader.ReadByte(v => asset.Physical.BaseType = v);
+        reader.ReadByte(v => asset.Physical.LinkCount = v);
+        reader.ReadInt16(v => asset.Physical.BaseFlags = (BaseAssetFlags)v);
     }
 
     /// <summary>
@@ -54,25 +53,25 @@ internal static class EntityAssetPrefix
     /// </param>
     public static void Read(IEntity entity, EndianReader reader, FormatProfile profile)
     {
-        entity.EntityFlags = (EntityFlags)reader.ReadByte(nameof(IEntity.EntityFlags));
-        entity.Physical.Subtype = reader.ReadByte(PhysicalPrefix + nameof(Physical.IEntity.Subtype));
-        entity.Physical.PFlags = reader.ReadByte(PhysicalPrefix + nameof(Physical.IEntity.PFlags));
-        entity.Physical.CollisionFlags = (CollisionFlags)reader.ReadByte(PhysicalPrefix + nameof(Physical.IEntity.CollisionFlags));
+        reader.ReadByte(v => entity.EntityFlags = (EntityFlags)v);
+        reader.ReadByte(v => entity.Physical.Subtype = v);
+        reader.ReadByte(v => entity.Physical.PFlags = v);
+        reader.ReadByte(v => entity.Physical.CollisionFlags = (CollisionFlags)v);
 
         // Read and discarded, never modelled - it is always zero where it exists.
         if (profile.EntityHasPadding) reader.SkipPadding(4);
 
-        if (profile.EntityHasExtendedFields) entity.Physical.SurfaceId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.IEntity.SurfaceId));
-        entity.Angle = reader.ReadVector3(nameof(IEntity.Angle));
-        entity.Position = reader.ReadVector3(nameof(IEntity.Position));
-        entity.Scale = reader.ReadVector3(nameof(IEntity.Scale));
+        if (profile.EntityHasExtendedFields) reader.ReadAssetId(v => entity.Physical.SurfaceId = v);
+        reader.ReadVector3(v => entity.Angle = v);
+        reader.ReadVector3(v => entity.Position = v);
+        reader.ReadVector3(v => entity.Scale = v);
         if (profile.EntityHasExtendedFields)
         {
-            entity.ColorMultiplier = reader.ReadRgba(nameof(IEntity.ColorMultiplier));
-            entity.Physical.SeeThroughSpeed = reader.ReadSingle(PhysicalPrefix + nameof(Physical.IEntity.SeeThroughSpeed));
+            reader.ReadRgba(v => entity.ColorMultiplier = v);
+            reader.ReadSingle(v => entity.Physical.SeeThroughSpeed = v);
         }
-        entity.Physical.ModelId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.IEntity.ModelId));
-        if (profile.EntityHasExtendedFields) entity.Physical.AnimListId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.IEntity.AnimListId));
+        reader.ReadAssetId(v => entity.Physical.ModelId = v);
+        if (profile.EntityHasExtendedFields) reader.ReadAssetId(v => entity.Physical.AnimListId = v);
     }
 
     /// <summary>
@@ -139,9 +138,9 @@ internal static class DynamicAssetPrefix
     /// </summary>
     public static void Read(DynamicAsset asset, EndianReader reader)
     {
-        asset.Physical.Kind = (DynamicKind)reader.ReadUInt32(PhysicalPrefix + nameof(Physical.IDynamicAsset.Kind));
-        asset.Physical.Version = reader.ReadInt16(PhysicalPrefix + nameof(Physical.IDynamicAsset.Version));
-        asset.Physical.Handle = reader.ReadInt16(PhysicalPrefix + nameof(Physical.IDynamicAsset.Handle));
+        reader.ReadUInt32(v => asset.Physical.Kind = (DynamicKind)v);
+        reader.ReadInt16(v => asset.Physical.Version = v);
+        reader.ReadInt16(v => asset.Physical.Handle = v);
     }
 
     /// <summary>

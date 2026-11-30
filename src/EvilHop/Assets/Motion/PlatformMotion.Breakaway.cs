@@ -52,18 +52,19 @@ public partial class PlatformMotion
         internal static Breakaway Read(EndianReader reader, FormatProfile profile)
         {
             var game = profile.Game;
-            var motion = new Breakaway { BreakDelay = reader.ReadSingle(nameof(BreakDelay)) };
+            var motion = new Breakaway();
+            reader.ReadSingle(v => motion.BreakDelay = v);
             if (IsBFBBOrEarlier(game))
             {
-                motion.BustModelId = reader.ReadAssetId(nameof(BustModelId));
-                motion.ResetDelay = reader.ReadSingle(nameof(ResetDelay));
-                if (game is GameVersion.BFBB) motion.BreakFlags = (BreakawayBehavior)reader.ReadUInt32(nameof(BreakFlags));
+                reader.ReadAssetId(v => motion.BustModelId = v);
+                reader.ReadSingle(v => motion.ResetDelay = v);
+                if (game is GameVersion.BFBB) reader.ReadUInt32(v => motion.BreakFlags = (BreakawayBehavior)v);
             }
             else
             {
-                motion.ResetDelay = reader.ReadSingle(nameof(ResetDelay));
-                motion.BreakFlags = (BreakawayBehavior)reader.ReadUInt32(nameof(BreakFlags));
-                motion.CollisionOffTime = reader.ReadSingle(nameof(CollisionOffTime));
+                reader.ReadSingle(v => motion.ResetDelay = v);
+                reader.ReadUInt32(v => motion.BreakFlags = (BreakawayBehavior)v);
+                reader.ReadSingle(v => motion.CollisionOffTime = v);
             }
             return motion;
         }

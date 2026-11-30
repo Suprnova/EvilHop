@@ -57,9 +57,9 @@ public sealed partial class PickupAsset() : EntityAsset(AssetType.Pickup, baseTy
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.PickupHash = reader.ReadUInt32(nameof(asset.PickupHash));
-        asset.Flags = (Behavior)reader.ReadInt16(nameof(asset.Flags));
-        asset.PickupValue = reader.ReadInt16(nameof(asset.PickupValue));
+        reader.ReadUInt32(v => asset.PickupHash = v);
+        reader.ReadInt16(v => asset.Flags = (Behavior)v);
+        reader.ReadInt16(v => asset.PickupValue = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

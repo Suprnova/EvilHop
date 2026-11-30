@@ -66,23 +66,21 @@ public sealed class Link()
     internal static Link Read(EndianReader reader, FormatProfile profile, int index)
     {
         using var scope = reader.Field(nameof(BaseAsset.Links), index);
-        var link = new Link
-        {
-            SourceEvent = reader.ReadInt16(nameof(SourceEvent)),
-            DestinationEvent = reader.ReadInt16(nameof(DestinationEvent)),
-            DestinationAssetId = reader.ReadAssetId(nameof(DestinationAssetId)),
-            Params =
-            [
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[0]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[1]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[2]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[3]")),
-            ],
-        };
+        var link = new Link();
+        reader.ReadInt16(v => link.SourceEvent = v);
+        reader.ReadInt16(v => link.DestinationEvent = v);
+        reader.ReadAssetId(v => link.DestinationAssetId = v);
+        link.Params =
+        [
+            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[0]")),
+            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[1]")),
+            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[2]")),
+            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[3]")),
+        ];
         if (profile.LinkHasExtendedFields)
         {
-            link.ParamWidgetAssetId = reader.ReadAssetId(nameof(ParamWidgetAssetId));
-            link.CheckAssetId = reader.ReadAssetId(nameof(CheckAssetId));
+            reader.ReadAssetId(v => link.ParamWidgetAssetId = v);
+            reader.ReadAssetId(v => link.CheckAssetId = v);
         }
         return link;
     }

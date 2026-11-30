@@ -32,15 +32,17 @@ public partial class EntityMotion
 
         private protected override Kind Type => Kind.ExtendRetract;
 
-        internal static new ExtendRetract Read(EndianReader reader, FormatProfile _) => new()
+        internal static new ExtendRetract Read(EndianReader reader, FormatProfile _)
         {
-            RetractPosition = reader.ReadVector3(nameof(RetractPosition)),
-            ExtendOffset = reader.ReadVector3(nameof(ExtendOffset)),
-            ExtendTime = reader.ReadSingle(nameof(ExtendTime)),
-            ExtendWaitTime = reader.ReadSingle(nameof(ExtendWaitTime)),
-            RetractTime = reader.ReadSingle(nameof(RetractTime)),
-            RetractWaitTime = reader.ReadSingle(nameof(RetractWaitTime)),
-        };
+            var motion = new ExtendRetract();
+            reader.ReadVector3(v => motion.RetractPosition = v);
+            reader.ReadVector3(v => motion.ExtendOffset = v);
+            reader.ReadSingle(v => motion.ExtendTime = v);
+            reader.ReadSingle(v => motion.ExtendWaitTime = v);
+            reader.ReadSingle(v => motion.RetractTime = v);
+            reader.ReadSingle(v => motion.RetractWaitTime = v);
+            return motion;
+        }
 
         internal static void Write(ExtendRetract value, EndianWriter writer, FormatProfile _)
         {

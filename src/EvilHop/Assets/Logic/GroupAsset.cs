@@ -53,7 +53,7 @@ public sealed class GroupAsset() : BaseAsset(AssetType.Group, baseType: 0x11), P
         BaseAssetPrefix.Read(asset, reader);
 
         ushort itemCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.ItemCount));
-        asset.GroupFlags = (EventMode)reader.ReadInt16(nameof(asset.GroupFlags));
+        reader.ReadInt16(v => asset.GroupFlags = (EventMode)v);
 
         for (int i = 0; i < itemCount; i++)
             asset.Items.Add(reader.Element(nameof(asset.Items), i).ReadAssetId());

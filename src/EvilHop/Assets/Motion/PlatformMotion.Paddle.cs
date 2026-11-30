@@ -75,19 +75,20 @@ public partial class PlatformMotion
             if (profile.Game is GameVersion.N100F)
                 throw new InvalidDataException($"{nameof(GameVersion.N100F)} has no paddle platforms.");
 
-            var motion = new Paddle { StartOrientation = reader.ReadInt32(nameof(StartOrientation)) };
+            var motion = new Paddle();
+            reader.ReadInt32(v => motion.StartOrientation = v);
             int count = reader.ReadInt32($"{nameof(Orientations)}.{nameof(Orientations.Length)}");
             if (count is < 0 or > MaxOrientations)
                 throw new InvalidDataException($"Paddle orientation count {count} is outside 0-{MaxOrientations}.");
 
-            motion.OrientationLoop = reader.ReadSingle(nameof(OrientationLoop));
+            reader.ReadSingle(v => motion.OrientationLoop = v);
             motion.Orientations = [.. Enumerable.Range(0, count).Select(i => reader.Element(nameof(Orientations), i).ReadSingle())];
             reader.SkipPadding(sizeof(float) * (MaxOrientations - count));
-            motion.PaddleFlags = (PaddleBehavior)reader.ReadUInt32(nameof(PaddleFlags));
-            motion.RotateSpeed = reader.ReadSingle(nameof(RotateSpeed));
-            motion.AccelTime = reader.ReadSingle(nameof(AccelTime));
-            motion.DecelTime = reader.ReadSingle(nameof(DecelTime));
-            motion.HubRadius = reader.ReadSingle(nameof(HubRadius));
+            reader.ReadUInt32(v => motion.PaddleFlags = (PaddleBehavior)v);
+            reader.ReadSingle(v => motion.RotateSpeed = v);
+            reader.ReadSingle(v => motion.AccelTime = v);
+            reader.ReadSingle(v => motion.DecelTime = v);
+            reader.ReadSingle(v => motion.HubRadius = v);
             return motion;
         }
 

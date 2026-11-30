@@ -46,16 +46,14 @@ public partial class PlatformMotion
 
         internal static TeeterTotter Read(EndianReader reader, FormatProfile profile)
         {
-            var motion = new TeeterTotter
-            {
-                InitialTilt = reader.ReadSingle(nameof(InitialTilt)),
-                MaxTilt = reader.ReadSingle(nameof(MaxTilt)),
-                InverseMass = reader.ReadSingle(nameof(InverseMass)),
-            };
+            var motion = new TeeterTotter();
+            reader.ReadSingle(v => motion.InitialTilt = v);
+            reader.ReadSingle(v => motion.MaxTilt = v);
+            reader.ReadSingle(v => motion.InverseMass = v);
             if (HasSoundGroups(profile.Game))
             {
-                motion.CreakSoundGroupId = reader.ReadAssetId(nameof(CreakSoundGroupId));
-                motion.EndSoundGroupId = reader.ReadAssetId(nameof(EndSoundGroupId));
+                reader.ReadAssetId(v => motion.CreakSoundGroupId = v);
+                reader.ReadAssetId(v => motion.EndSoundGroupId = v);
             }
             return motion;
         }

@@ -4,7 +4,6 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Numerics;
-using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -86,14 +85,14 @@ public sealed class TriggerAsset() : EntityAsset(AssetType.Trigger, baseType: 0x
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        asset.TriggerPosition0 = reader.ReadVector3(nameof(asset.TriggerPosition0));
-        asset.TriggerPosition1 = reader.ReadVector3(nameof(asset.TriggerPosition1));
-        asset.Physical.TriggerPosition2 = reader.ReadVector3(PhysicalPrefix + nameof(asset.Physical.TriggerPosition2));
-        asset.Physical.TriggerPosition3 = reader.ReadVector3(PhysicalPrefix + nameof(asset.Physical.TriggerPosition3));
+        reader.ReadVector3(v => asset.TriggerPosition0 = v);
+        reader.ReadVector3(v => asset.TriggerPosition1 = v);
+        reader.ReadVector3(v => asset.Physical.TriggerPosition2 = v);
+        reader.ReadVector3(v => asset.Physical.TriggerPosition3 = v);
         if (profile.TriggerHasDirectionAndFlags)
         {
-            asset.Direction = reader.ReadVector3(nameof(asset.Direction));
-            asset.Flags = (Behavior)reader.ReadUInt32(nameof(asset.Flags));
+            reader.ReadVector3(v => asset.Direction = v);
+            reader.ReadUInt32(v => asset.Flags = (Behavior)v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

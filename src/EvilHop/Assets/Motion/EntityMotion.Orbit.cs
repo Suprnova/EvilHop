@@ -26,13 +26,15 @@ public partial class EntityMotion
 
         private protected override Kind Type => Kind.Orbit;
 
-        internal static new Orbit Read(EndianReader reader, FormatProfile _) => new()
+        internal static new Orbit Read(EndianReader reader, FormatProfile _)
         {
-            Center = reader.ReadVector3(nameof(Center)),
-            Width = reader.ReadSingle(nameof(Width)),
-            Height = reader.ReadSingle(nameof(Height)),
-            Period = reader.ReadSingle(nameof(Period)),
-        };
+            var motion = new Orbit();
+            reader.ReadVector3(v => motion.Center = v);
+            reader.ReadSingle(v => motion.Width = v);
+            reader.ReadSingle(v => motion.Height = v);
+            reader.ReadSingle(v => motion.Period = v);
+            return motion;
+        }
 
         internal static void Write(Orbit value, EndianWriter writer, FormatProfile _)
         {
