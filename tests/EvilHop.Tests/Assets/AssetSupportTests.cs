@@ -18,7 +18,8 @@ public class AssetSupportTests
     [InlineData(DynamicKind.TalkBox, GameVersion.TSSM, 11, SupportState.Typed)]
     [InlineData(DynamicKind.TalkBox, GameVersion.TSSM, 10, SupportState.Untyped)]
     [InlineData(DynamicKind.TalkBox, GameVersion.ROTU, 11, SupportState.Untyped)]
-    [InlineData(DynamicKind.TaskBox, GameVersion.TSSM, 2, SupportState.Untyped)]
+    [InlineData(DynamicKind.TaskBox, GameVersion.TSSM, 2, SupportState.Typed)]
+    [InlineData(DynamicKind.TextBox, GameVersion.TSSM, 3, SupportState.Untyped)]
     public void Of_Kind_IsTypedOnlyForAModeledLayout(DynamicKind kind, GameVersion game, short version, SupportState expected) =>
         Assert.Equal(expected, AssetSupport.Of(kind, game, version));
 

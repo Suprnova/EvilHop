@@ -44,7 +44,15 @@ internal static class DynamicCodecs
     /// </summary>
     private static void RegisterConcreteCodecs()
     {
+        Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
+        Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
+        Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
+        Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
+        Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);
+        Register<RingControlDynamicAsset>(DynamicKind.RingControl, RingControlDynamicAsset.Read, RingControlDynamicAsset.Write, RingControlDynamicAsset.SupportedLayouts);
         Register<TalkBoxDynamicAsset>(DynamicKind.TalkBox, TalkBoxDynamicAsset.Read, TalkBoxDynamicAsset.Write, TalkBoxDynamicAsset.SupportedLayouts);
+        Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
+        Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);
     }
 
     /// <summary>

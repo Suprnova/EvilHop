@@ -7,6 +7,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Added
 
+- Typed `DynamicAsset` models for Bus Stop, Flythrough, Pointer, Race Timer, Ring, Ring Control, Task Box, and Teleport.
 - `FieldSurface.Runtime`: a pointer, handle or cache the game fills in at load time, stored as zero on disc, named for
   the game's field (`Entries[3].SoundGroupHandle`, `LightList`) instead of mapping as padding.
 - `FieldEntry.Endianness`: the byte order each field is read in. A field a codec reads in a fixed order, such as a

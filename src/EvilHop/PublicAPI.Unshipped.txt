@@ -50,3 +50,130 @@ static EvilHop.Assets.AnimationAsset.FixedVector3.operator ==(EvilHop.Assets.Ani
 ~override EvilHop.Assets.AnimationAsset.FixedQuaternion.ToString() -> string
 ~override EvilHop.Assets.AnimationAsset.FixedVector3.Equals(object obj) -> bool
 ~override EvilHop.Assets.AnimationAsset.FixedVector3.ToString() -> string
+
+EvilHop.Assets.BusStopDynamicAsset
+EvilHop.Assets.BusStopDynamicAsset.BusId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.BusId.set -> void
+EvilHop.Assets.BusStopDynamicAsset.BusStopDynamicAsset() -> void
+EvilHop.Assets.BusStopDynamicAsset.CameraId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.CameraId.set -> void
+EvilHop.Assets.BusStopDynamicAsset.MarkerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.MarkerId.set -> void
+EvilHop.Assets.FlythroughDynamicAsset
+EvilHop.Assets.FlythroughDynamicAsset.FlyId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.FlythroughDynamicAsset.FlyId.set -> void
+EvilHop.Assets.FlythroughDynamicAsset.FlythroughDynamicAsset() -> void
+EvilHop.Assets.Physical.IBusStopDynamicAsset
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Character.get -> uint
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Character.set -> void
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Delay.get -> float
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Delay.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.CountDown.get -> byte
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.CountDown.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.StartTime.get -> int
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.StartTime.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.VictoryTime.get -> int
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.VictoryTime.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime1.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime1.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime2.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime2.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime3.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime3.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset
+EvilHop.Assets.Physical.IRingControlDynamicAsset.DefaultWarningTime.get -> float
+EvilHop.Assets.Physical.IRingControlDynamicAsset.DefaultWarningTime.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.ModelForRings.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IRingControlDynamicAsset.ModelForRings.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NotUsedOffset.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NotUsedOffset.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NumNextRingsToShow.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NumNextRingsToShow.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Player.get -> int
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Player.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.RingCount.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.RingCount.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Sounds.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Sounds.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset
+EvilHop.Assets.Physical.IRingDynamicAsset.Direction.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Direction.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.DrivenById.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IRingDynamicAsset.DrivenById.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Height.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Height.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Location.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Location.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Offset.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Offset.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Radius.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Radius.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Scale.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Scale.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.TimeOut.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.TimeOut.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.TriggerBoundsType.get -> uint
+EvilHop.Assets.Physical.IRingDynamicAsset.TriggerBoundsType.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.WarningTime.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.WarningTime.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Width.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Width.set -> void
+EvilHop.Assets.Physical.ITeleportDynamicAsset
+EvilHop.Assets.Physical.ITeleportDynamicAsset.CameraAngle.get -> uint
+EvilHop.Assets.Physical.ITeleportDynamicAsset.CameraAngle.set -> void
+EvilHop.Assets.Physical.ITeleportDynamicAsset.Opened.get -> uint
+EvilHop.Assets.Physical.ITeleportDynamicAsset.Opened.set -> void
+EvilHop.Assets.PointerDynamicAsset
+EvilHop.Assets.PointerDynamicAsset.Pitch.get -> float
+EvilHop.Assets.PointerDynamicAsset.Pitch.set -> void
+EvilHop.Assets.PointerDynamicAsset.PointerDynamicAsset() -> void
+EvilHop.Assets.PointerDynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.PointerDynamicAsset.Position.set -> void
+EvilHop.Assets.PointerDynamicAsset.Roll.get -> float
+EvilHop.Assets.PointerDynamicAsset.Roll.set -> void
+EvilHop.Assets.PointerDynamicAsset.Yaw.get -> float
+EvilHop.Assets.PointerDynamicAsset.Yaw.set -> void
+EvilHop.Assets.RaceTimerDynamicAsset
+EvilHop.Assets.RaceTimerDynamicAsset.RaceTimerDynamicAsset() -> void
+EvilHop.Assets.RingControlDynamicAsset
+EvilHop.Assets.RingControlDynamicAsset.RingControlDynamicAsset() -> void
+EvilHop.Assets.RingControlDynamicAsset.Rings.get -> System.Collections.ObjectModel.Collection<EvilHop.Common.AssetId>!
+EvilHop.Assets.RingDynamicAsset
+EvilHop.Assets.RingDynamicAsset.RingDynamicAsset() -> void
+EvilHop.Assets.TaskBoxDynamicAsset
+EvilHop.Assets.TaskBoxDynamicAsset.Loop.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.Loop.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.MakesPersistent.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.MakesPersistent.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.NextTaskId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaskBoxDynamicAsset.NextTaskId.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.Retry.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.Retry.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.Stages.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.TaskBoxDynamicAsset.Stages.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.StartsEnabled.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.StartsEnabled.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TalkBoxId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaskBoxDynamicAsset.TalkBoxId.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TaskBoxDynamicAsset() -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Begin = 0 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Description = 1 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.End = 5 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Failure = 4 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Reminder = 2 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Success = 3 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TeleportDynamicAsset
+EvilHop.Assets.TeleportDynamicAsset.LaunchAngle.get -> uint
+EvilHop.Assets.TeleportDynamicAsset.LaunchAngle.set -> void
+EvilHop.Assets.TeleportDynamicAsset.MarkerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TeleportDynamicAsset.MarkerId.set -> void
+EvilHop.Assets.TeleportDynamicAsset.TargetId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TeleportDynamicAsset.TargetId.set -> void
+EvilHop.Assets.TeleportDynamicAsset.TeleportDynamicAsset() -> void
+override EvilHop.Assets.BusStopDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBusStopDynamicAsset!
+override EvilHop.Assets.RaceTimerDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRaceTimerDynamicAsset!
+override EvilHop.Assets.RingControlDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingControlDynamicAsset!
+override EvilHop.Assets.RingDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingDynamicAsset!
+override EvilHop.Assets.TeleportDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITeleportDynamicAsset!

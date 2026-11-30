@@ -288,12 +288,12 @@ keeps whatever the kind's codec leaves unread as the unparsed tail, written *bef
 Kinds with no typed model read as the public `GenericDynamicAsset`. A typed subtype therefore only
 reads and writes its own fields:
 
-- **Class:** `public sealed class FooDynamicAsset() : DynamicAsset(version: N),
+- **Class:** `public sealed class FooDynamicAsset() : DynamicAsset(DynamicKind.Foo, version: N),
   Physical.IFooDynamicAsset` in `src/EvilHop/Assets/Dynamics/<Category>/FooDynamicAsset.cs`, where
   `Foo` is the `DynamicKind` member, `N` is the version a new instance is written with, and
   `<Category>` is the game's name prefix in PascalCase (`Effect/`, `GameObject/`, `HUD/`, `UI/`,
   `Enemy/`, `Logic/`, `NPC/`, `Interaction/`, `Camera/`; a name with no prefix goes in `Dynamics/`
-  itself). Namespace `EvilHop.Assets`. `public override DynamicKind Kind => DynamicKind.Foo;`.
+  itself). Namespace `EvilHop.Assets`.
   `TalkBoxDynamicAsset` is the reference implementation.
 - **Codec:** `internal static void Read(FooDynamicAsset asset, EndianReader reader, FormatProfile
   profile)` and `internal static void Write(FooDynamicAsset asset, EndianWriter writer, FormatProfile
