@@ -209,6 +209,31 @@ internal. [`AssetSupport.Of`](../src/EvilHop/Assets/AssetSupport.cs) answers for
 kind before any read, from the same codec resolution a read uses, so the two can't disagree. A partial
 model is still typed; what it doesn't cover is the asset's unparsed tail.
 
+## A Field Map Comes From The Reads
+
+[`AssetView.Describe`](../src/EvilHop/Assets/Session/AssetView.cs) says which field sits at each byte
+of an asset: its member path, offset, size, surface and kind. A profile switch, a count or a motion's
+type moves fields, so the map is of the instance, not of its type, and it is not kept beside the
+codecs: a second description of every layout would drift from the first. `Describe` re-runs the
+codec the asset was read with over its bytes as read, with a
+[`FieldRecorder`](../src/EvilHop/Assets/Serialization/FieldRecorder.cs) on the reader, and records
+each outermost read, so the map is what the codec consumes by construction. It runs only on request
+and caches per asset; with no recorder, a read pays one null check.
+
+Each read names its field, through [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs).
+A read that assigns a member takes the assignment as a setter, `reader.ReadSingle(v => asset.Seconds = v)`,
+and is named for that member from the setter's own source text, which `[CallerArgumentExpression]`
+passes along: the member is written once, the compiler checks it, and a physical member needs no
+prefix. A read with no member to assign (a count, an element of a list, a type byte read before its
+object exists) names itself with `nameof`. A test resolves every named field of its fixtures to a
+member, by the same paths the index's references use, and checks that its bytes decode to the
+member's value.
+
+Every byte is mapped whether or not a read names it. A read with no name is `Unnamed`, padding a codec
+discards is named for the field before it, bytes a codec seeks past are `Unread`, and bytes after the
+last read are the `UnparsedTail`, so every map covers its asset exactly and names arrive type by type.
+A payload is one unmodeled field, and an asset whose parse fails maps as one `UnparsedTail`.
+
 ## Put The Developer First
 
 Every aspect of the library puts the developer first. We prioritize rich documentation, clear error

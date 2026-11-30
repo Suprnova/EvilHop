@@ -362,7 +362,8 @@ One `Link` is a `public sealed class` that is exactly 32 bytes on disk: `SourceE
 `DestinationAssetId` (`AssetId`, 4B) → `Params` (exactly 4 × `Parameter`, 4B each — `RawParameter`
 for unknown bytes, `FloatParameter`/`IntParameter`/`AssetIdParameter` where the meaning is known) →
 `ParamWidgetAssetId` (`AssetId`, 4B) → `CheckAssetId` (`AssetId`, 4B).
-Read and write links using `Link.Read(reader, profile)` and `Link.Write(link, writer, profile)`. The caller
+Read and write links using `Link.Read(reader, profile, index)`, which names the link's fields under
+`Links[index]`, and `Link.Write(link, writer, profile)`. The caller
 loops over the count (from `BaseAssetPrefix`'s `LinkCount` or the physical field) and adds them to `asset.Links`.
 
 ### Serialization method signatures
@@ -447,6 +448,20 @@ every GameCube profile (`.OnGameCube()`). `AssetId` is a `readonly record struct
 `uint Value`; `AssetId.None` is the zero value; `AssetId.FromName(name)`/`FromName(name, type)`
 compute one from a name (only relevant to `Asset.CalculateId()`, not to a codec).
 
+**Every read is named**, through the overloads in `FieldReads.cs`, so `AssetView.Describe` can say
+which field sits at each byte. A read that assigns a member takes the assignment as a setter and is
+named for that member: `reader.ReadSingle(v => asset.Gravity = v)`, `reader.ReadByte(v =>
+asset.Physical.Mode = (Mode)v)`, `reader.ReadByte(v => asset.Enabled = v != 0)`. Build nested types with
+a bare constructor and setter reads, not an object initializer. Where there is no member to assign,
+name the read with `nameof`: a count read into a local (`reader.ReadUInt16(PhysicalPrefix +
+nameof(asset.Physical.ItemCount))`), an element of a fixed-length array (`reader.ReadBytes(4,
+$"{nameof(Params)}[0]")`), or an element of a list read in a loop (`reader.Element(nameof(asset.Items),
+i).ReadAssetId()`). A nested type's reads go inside a scope, `using (reader.Field(nameof(asset.Events),
+i))` or `reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`, and the
+tail is `reader.ReadUnparsedTail()`. A read with no name maps as `Unnamed`;
+`FieldMapTests.Describe_EveryNamedField*` checks every named field resolves to its member and holds
+its value.
+
 Type a field `AssetId` when the decompiled code treats it as a reference to another asset, nested
 types and collections included: `AssetIndex` finds references from the member types, with no list per
 asset. A field that never names an asset on any disc, or does nothing in the engine, keeps its
@@ -460,7 +475,7 @@ Each of these is the *entire* pattern for its case — you should not need to op
 use it, only to see more context if something here doesn't match your case.
 
 - **Plain `Asset`, no header at all** (`MarkerAsset`): `AssetFields.Populate`, then the type's own
-  fields directly, then `SetUnparsedTail(reader.ReadRemainingBytes())`. No `ShapesByType` entry.
+  fields directly, then `SetUnparsedTail(reader.ReadUnparsedTail())`. No `ShapesByType` entry.
 - **A stored count deriving from a collection, physical only** (`BaseAsset.LinkCount`, and the same
   shape for `LODTableAsset`'s leading `int32`): override-clears-on-match property (shown above under
   `BaseAsset`), codec reads the count, builds the collection, then sets `Physical.Count` back to the
@@ -485,7 +500,7 @@ use it, only to see more context if something here doesn't match your case.
   sized by the stored counts. Keep each pointer as an opaque `uint` (physical on an asset, a plain
   property on a nested type) so it round-trips, and never derive anything from its value.
 - **Proven-always-zero padding, discarded rather than modelled** (`CounterAsset`, 2 bytes after
-  `InitialValue`): `reader.ReadInt16(); // 2 bytes of padding, always zero` on read, `writer.Write(
+  `InitialValue`): `reader.SkipPadding(2); // always zero` on read, `writer.Write(
   (short)0); // padding` on write. No property at all — there is nothing here worth exposing.
   Reach for this only once you've confirmed the bytes are genuinely constant (see
   §[Validate the layout](#validate-the-layout-before-writing-the-class)); until then, keep the field and mark it unknown
@@ -494,7 +509,7 @@ use it, only to see more context if something here doesn't match your case.
   `zAnimCacheEntry`/`zShrapnelAsset` pointers, `xVec3*` position cache): same treatment as
   proven-always-zero padding, and the same corpus-verification requirement - a source comment
   calling a field a resolved pointer or cache slot is a reason to *suspect* it is discardable, not
-  proof. `reader.ReadUInt32(); // runtime-resolved xAnimState pointer, always zero` on read,
+  proof. `reader.SkipPadding(4); // runtime-resolved xAnimState pointer, always zero` on read,
   `writer.Write(0u); // runtime-resolved` on write. No property at all once confirmed. `CreditsAsset.Texture`'s
   own `RwTexture* texture` field looked identical to this pattern and was discarded on that
   assumption alone, unchecked - two independent real archives (TSSM, Incredibles) then turned up
@@ -704,12 +719,12 @@ internal static FooAsset Read(EndianReader reader, AssetHeader header, AssetDebu
     BaseAssetPrefix.Read(asset, reader);           // shared 8-byte header
     EntityAssetPrefix.Read(asset, reader, profile); // if entity
 
-    asset.Gravity = reader.ReadSingle();
+    reader.ReadSingle(v => asset.Gravity = v);     // named for the member it assigns
 
     for (var i = 0; i < asset.Physical.LinkCount; i++)
-        asset.Links.Add(Link.Read(reader, profile));
+        asset.Links.Add(Link.Read(reader, profile, i));
     asset.Physical.LinkCount = (byte)asset.Links.Count;
-    asset.SetUnparsedTail(reader.ReadRemainingBytes()); // anything left over
+    asset.SetUnparsedTail(reader.ReadUnparsedTail()); // anything left over
     return asset;
 }
 
@@ -735,6 +750,7 @@ Key points:
 
 - **`AssetFields.Populate` first, always.**
 - **The prefix helpers are there for you** (§Reference) — do not re-read those bytes by hand.
+- **Every read is named** (§Reference, Raw I/O): a setter read wherever it assigns a member.
 - **Links are placed by the codec, not peeled off the end.** Links sit *near* the end, not at it —
   `PLYR` has a field after them — so your codec reads its own fields and calls the link reader where
   your layout puts the links. If your type's wiki page shows an `Event[]`/`links[linkCount]` trailer at

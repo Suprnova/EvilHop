@@ -84,6 +84,15 @@ instead of failing the whole archive to load.
   says what sits at an offset.
 - **Gap** - the bytes between two consecutive assets of a layer image, padding to the next asset's
   alignment; a `GapEntry` of a layout, with its fill byte when every byte is the same.
+- **Field map** - a [`FieldMap`](../src/EvilHop/Assets/Session/FieldMap.cs) from `AssetView.Describe`:
+  every byte of one asset as a `FieldEntry` with its member path (`Physical.BaseFlags`,
+  `Links[2].Params[1]`), offset, size, surface (`Logical`, `Physical` or `Unmodeled`) and kind, and
+  `Locate`, which says which field sits at an offset. Bytes no read names are `Unnamed`, `Unread` or
+  the `UnparsedTail`.
+- **Named read** - a codec's read through
+  [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs) that names the field it reads for
+  the field map: by the member its setter assigns (`reader.ReadSingle(v => asset.Seconds = v)`), or
+  by a name built with `nameof` where there is no member to assign.
 - **Diagnostic** - a non-fatal problem recorded on `AssetSession.Diagnostics` or
   `AssetView.Diagnostics` when an asset fails to parse and is degraded to its generic form instead of
   throwing. See

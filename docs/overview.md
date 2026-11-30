@@ -74,7 +74,10 @@ A view's `Index`, built on first use, is an [`AssetIndex`](../src/EvilHop/Assets
 lookups by ID, name and type, and `AssetReference`s out of and into each asset, found by
 [`AssetReferenceWalker`](../src/EvilHop/Assets/Session/AssetReferenceWalker.cs). `GetLayout` gives a
 layer's [`LayerLayout`](../src/EvilHop/Assets/Session/LayerLayout.cs), built on first use from the
-placements as read: its asset and gap entries in offset order, and `Locate(offset)`.
+placements as read: its asset and gap entries in offset order, and `Locate(offset)`. `Describe` gives
+an asset's [`FieldMap`](../src/EvilHop/Assets/Session/FieldMap.cs), built on first use by re-running
+its codec with a [`FieldRecorder`](../src/EvilHop/Assets/Serialization/FieldRecorder.cs) attached:
+its fields in offset order, each with its member path, surface and kind, and `Locate(offset)`.
 
 [`AssetCodecs`](../src/EvilHop/Assets/Serialization/AssetCodecs.cs) maps each
 [`AssetType`](../src/EvilHop/Common/AssetType.cs) to the reader/writer that (de)serializes it.
@@ -84,7 +87,9 @@ Every type is seeded at static construction with a generic handler for its shape
 back to the generic writer for the asset's actual runtime shape (`Guarded<T>`).
 [`AssetFields`](../src/EvilHop/Assets/Serialization/AssetFields.cs) and
 [`AssetPrefixes`](../src/EvilHop/Assets/Serialization/AssetPrefixes.cs) hold the field-level
-read/write helpers each shape's codec is built from.
+read/write helpers each shape's codec is built from. Codecs read through the named reads of
+[`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs), which name each field for the
+field map.
 
 `DYNA` dispatches a second time.
 [`DynamicAsset`](../src/EvilHop/Assets/DynamicAsset.cs) reads the shared prefix and the trailing
