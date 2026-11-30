@@ -162,7 +162,9 @@ Where a *value* genuinely differs per game, it is translated at the boundary rat
 per-game: N100F and BFBB shift their on-disk `LHDR` numbering, and
 [`Serializer.Dictionary.cs`](../src/EvilHop/Serialization/Blocks/Serializer.Dictionary.cs) maps it
 to and from [`LayerType`](../src/EvilHop/Common/LayerType.cs) on the way through. `Layer.Type` never
-knows which game it belongs to.
+knows which game it belongs to. Likewise N100F stores a text's length with its terminator counted, and
+[`TextAsset`](../src/EvilHop/Assets/UI/TextAsset.cs)'s codec adjusts for it, so `Physical.Length`
+means the same in every game and still follows `Text` when it is edited.
 
 Concrete asset classes fix their own [`AssetType`](../src/EvilHop/Common/AssetType.cs) through a
 primary constructor, so `new SurfaceAsset()` is written by the surface codec with nothing further
@@ -236,6 +238,9 @@ A pointer, handle or cache the game fills in at load time is stored as zero and 
 it is named for the game's field on the `Runtime` surface (`reader.SkipRuntime`), because in memory it
 holds a live value that padding never does.
 A payload is one unmodeled field, and an asset whose parse fails maps as one `UnparsedTail`.
+A field the codec translates on its way through (N100F's text length, a particle system's blend
+functions) is named for its member and holds the member's stored form, so its bytes decode to the
+value on disk, not to the member's value.
 
 ## Put The Developer First
 

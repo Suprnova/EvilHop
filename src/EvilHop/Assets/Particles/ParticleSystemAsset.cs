@@ -41,9 +41,11 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
     public RenderingFunction RenderFunction { get; set; }
 
     /// <summary>The source <see cref="RwBlendFunction"/> used when blending particles.</summary>
+    /// <remarks>Stored on disk as one less than its <see cref="RwBlendFunction"/> value.</remarks>
     public RwBlendFunction SourceBlend { get; set; }
 
     /// <summary>The destination <see cref="RwBlendFunction"/> used when blending particles.</summary>
+    /// <remarks>Stored on disk as one less than its <see cref="RwBlendFunction"/> value.</remarks>
     public RwBlendFunction DestinationBlend { get; set; }
 
     /// <inheritdoc cref="Asset.Physical"/>
