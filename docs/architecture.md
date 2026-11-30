@@ -232,6 +232,9 @@ member's value.
 Every byte is mapped whether or not a read names it. A read with no name is `Unnamed`, padding a codec
 discards is named for the field before it, bytes a codec seeks past are `Unread`, and bytes after the
 last read are the `UnparsedTail`, so every map covers its asset exactly and names arrive type by type.
+A pointer, handle or cache the game fills in at load time is stored as zero and modeled by no member;
+it is named for the game's field on the `Runtime` surface (`reader.SkipRuntime`), because in memory it
+holds a live value that padding never does.
 A payload is one unmodeled field, and an asset whose parse fails maps as one `UnparsedTail`.
 
 ## Put The Developer First

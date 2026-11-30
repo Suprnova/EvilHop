@@ -94,7 +94,7 @@ public sealed partial class ShrapnelAsset() : Asset(AssetType.Shrapnel), Physica
 
         int fragCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.FragCount));
         reader.ReadAssetId(v => asset.Physical.ShrapnelId = v);
-        reader.SkipPadding(4); // initCB (runtime pointer, constant 0 on disk)
+        reader.SkipRuntime(4, "InitCB");
 
         for (int i = 0; i < fragCount; i++)
             using (reader.Field(nameof(asset.Frags), asset.Frags.Count)) asset.Frags.Add(Fragment.Read(reader, profile));

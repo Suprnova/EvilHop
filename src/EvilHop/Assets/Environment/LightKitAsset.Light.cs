@@ -85,7 +85,7 @@ public partial class LightKitAsset
             reader.ReadSingle(v => light.PositionW = v);
             reader.ReadSingle(v => light.Radius = v);
             reader.ReadSingle(v => light.Angle = v);
-            reader.SkipPadding(4); // runtime-resolved platLight, always 0
+            reader.SkipRuntime(4, "PlatLight");
 
             return light;
         }

@@ -61,7 +61,7 @@ public sealed partial class LightKitAsset() : Asset(AssetType.LightKit), Physica
         reader.ReadUInt32(v => asset.Physical.Magic = v);
         reader.ReadAssetId(v => asset.GroupId = v);
         uint lightCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.LightCount));
-        reader.SkipPadding(4); // runtime-resolved lightList, always 0
+        reader.SkipRuntime(4, "LightList");
 
         if (profile.Game is GameVersion.ROTU or GameVersion.Ratatouille)
             reader.SkipPadding(4); // "blended" - always 0xCDCDCDCD (uninitialized) on disk, reset to false at load

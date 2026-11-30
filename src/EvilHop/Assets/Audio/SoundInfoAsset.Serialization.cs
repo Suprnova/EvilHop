@@ -78,7 +78,10 @@ public sealed partial class SoundInfoAsset
     {
         reader.ReadAssetId(v => asset.Physical.SoundInfoId = v);
         uint footerOffset = reader.ReadUInt32(); // relative to the end of this header
-        reader.SkipPadding(16); // runtime-resolved pFMusicMod/pFSBFileArray/pWavInfoArray/pCutsceneAudioHeaders, always null
+        reader.SkipRuntime(4, "FMusicMod");
+        reader.SkipRuntime(4, "FSBFileArray");
+        reader.SkipRuntime(4, "WavInfoArray");
+        reader.SkipRuntime(4, "CutsceneAudioHeaders");
         int soundCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.SoundCount));
         reader.ReadUInt16(); // nSounds, a subset count of Sounds recomputed from Flags on write
         reader.ReadUInt16(); // nStreams, ditto

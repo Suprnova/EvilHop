@@ -11,3 +11,4 @@ EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string
 EvilHop.Assets.FieldEntry.Endianness.get -> EvilHop.Primitives.Endianness
 EvilHop.Assets.FieldEntry.Endianness.init -> void
 EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind, EvilHop.Primitives.Endianness Endianness) -> void
+EvilHop.Assets.FieldSurface.Runtime = 3 -> EvilHop.Assets.FieldSurface

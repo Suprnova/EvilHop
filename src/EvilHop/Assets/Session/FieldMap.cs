@@ -14,7 +14,13 @@ public enum FieldSurface
     Physical,
 
     /// <summary>No member: bytes the codec skips or never reads.</summary>
-    Unmodeled
+    Unmodeled,
+
+    /// <summary>
+    /// No member: a pointer, handle or cache the game fills in at load time, which the disc stores as zero. In memory
+    /// it holds a live value.
+    /// </summary>
+    Runtime
 }
 
 /// <summary>

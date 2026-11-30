@@ -457,8 +457,9 @@ name the read with `nameof`: a count read into a local (`reader.ReadUInt16(Physi
 nameof(asset.Physical.ItemCount))`), an element of a fixed-length array (`reader.ReadBytes(4,
 $"{nameof(Params)}[0]")`), or an element of a list read in a loop (`reader.Element(nameof(asset.Items),
 i).ReadAssetId()`). A nested type's reads go inside a scope, `using (reader.Field(nameof(asset.Events),
-i))` or `reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`, and the
-tail is `reader.ReadUnparsedTail()`. A read with no name maps as `Unnamed`;
+i))` or `reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`; a pointer,
+handle or cache the game fills at load is `reader.SkipRuntime(n, "<the game's field name>")`, never
+padding; and the tail is `reader.ReadUnparsedTail()`. A read with no name maps as `Unnamed`;
 `FieldMapTests.Describe_EveryNamedField*` checks every named field resolves to its member and holds
 its value.
 
@@ -509,7 +510,7 @@ use it, only to see more context if something here doesn't match your case.
   `zAnimCacheEntry`/`zShrapnelAsset` pointers, `xVec3*` position cache): same treatment as
   proven-always-zero padding, and the same corpus-verification requirement - a source comment
   calling a field a resolved pointer or cache slot is a reason to *suspect* it is discardable, not
-  proof. `reader.SkipPadding(4); // runtime-resolved xAnimState pointer, always zero` on read,
+  proof. `reader.SkipRuntime(4, "AnimState"); // xAnimState*` on read, named for the game's field,
   `writer.Write(0u); // runtime-resolved` on write. No property at all once confirmed. `CreditsAsset.Texture`'s
   own `RwTexture* texture` field looked identical to this pattern and was discarded on that
   assumption alone, unchecked - two independent real archives (TSSM, Incredibles) then turned up

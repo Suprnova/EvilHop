@@ -85,11 +85,11 @@ public partial class OneLinerAsset
             reader.ReadSingle(v => entry.DefaultDuration = v);
             reader.ReadSingle(v => entry.LastDuration = v);
             reader.ReadUInt32(v => entry.MaxPlays = v);
-            reader.SkipPadding(4); // m_soundGroupHandle, runtime-resolved, always zero
-            reader.SkipPadding(4); // m_pOLManager, runtime-resolved back-pointer, always zero
+            reader.SkipRuntime(4, "SoundGroupHandle"); // m_soundGroupHandle
+            reader.SkipRuntime(4, "OLManager"); // m_pOLManager, a back-pointer
             reader.ReadInt16(v => entry.EventType = v);
             reader.ReadInt16(v => entry.PlaysInMusicChannel = v != 0);
-            reader.SkipPadding(4); // m_pData, runtime-resolved per-PlayerType data pointer, always zero
+            reader.SkipRuntime(4, "Data"); // m_pData, the per-PlayerType data
             reader.ReadInt32(v => entry.Kind = (PlayerKind)v);
             reader.ReadInt32(v => entry.FirstParam = v);
             reader.ReadSingle(v => entry.SecondParam = v);

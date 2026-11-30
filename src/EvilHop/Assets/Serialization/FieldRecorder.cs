@@ -33,6 +33,9 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
     /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes, as bytes no surface models.</summary>
     public void NameUnmodeled(string name) => _next = (PathOf(name), FieldSurface.Unmodeled);
 
+    /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes, as a slot the game fills at runtime.</summary>
+    public void NameRuntime(string name) => _next = (PathOf(name), FieldSurface.Runtime);
+
     /// <summary>Names the next read's field as padding after the last field read.</summary>
     public void NamePadding() =>
         _next = (_lastPath is null ? PathOf(Padding) : $"{_lastPath}.{Padding}", FieldSurface.Unmodeled);

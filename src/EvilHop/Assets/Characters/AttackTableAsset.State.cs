@@ -293,12 +293,12 @@ public partial class AttackTableAsset
                 ReadEffectBone(reader, nameof(EffectBonesInside), 0),
                 ReadEffectBone(reader, nameof(EffectBonesInside), 1),
             ];
-            reader.SkipPadding(4); // runtime-resolved zAnimCacheEntry* cache, always zero
-            reader.SkipPadding(4); // runtime-resolved zAnimCacheEntry* cache, always zero
+            reader.SkipRuntime(4, "AnimCache[0]"); // zAnimCacheEntry*
+            reader.SkipRuntime(4, "AnimCache[1]"); // zAnimCacheEntry*
             reader.ReadSingle(v => state.RumbleStartTime = v);
             reader.ReadUInt32(v => state.RumbleEmitterId = v);
             reader.ReadAssetId(v => state.ShrapnelId = v);
-            reader.SkipPadding(4); // runtime-resolved zShrapnelAsset pointer, always zero
+            reader.SkipRuntime(4, "Shrapnel"); // zShrapnelAsset*
             reader.ReadSingle(v => state.ShrapnelStartTime = v);
             reader.ReadSingle(v => state.VelocityUp = v);
             reader.ReadSingle(v => state.VelocityAway = v);
@@ -331,7 +331,7 @@ public partial class AttackTableAsset
         {
             ushort bone = reader.Element(name, index).ReadUInt16();
             reader.SkipPadding(2); // padding, always zero
-            reader.SkipPadding(4); // runtime-resolved xVec3* position cache, always zero
+            reader.SkipRuntime(4, $"{name}[{index}].PositionCache"); // xVec3*
             return bone;
         }
 

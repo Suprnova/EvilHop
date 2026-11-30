@@ -61,9 +61,9 @@ public sealed partial class VolumeAsset() : BaseAsset(AssetType.Volume, baseType
 
         reader.ReadUInt32(v => asset.Physical.VolumeFlags = v);
         if (profile.Game is not GameVersion.N100F)
-            reader.SkipPadding(QuickCullSize); // runtime quick-cull cache, always zero
+            reader.SkipRuntime(QuickCullSize, "QuickCull");
         using (reader.Field(nameof(asset.Shape))) asset.Shape = Bound.Read(reader, profile);
-        reader.SkipPadding(4); // runtime-resolved xMat4x3 pointer, always zero
+        reader.SkipRuntime(4, "Matrix"); // xMat4x3*
         if (profile.Game is GameVersion.N100F)
             reader.SkipPadding(12); // padding, always zero
 

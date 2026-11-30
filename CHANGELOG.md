@@ -7,6 +7,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Added
 
+- `FieldSurface.Runtime`: a pointer, handle or cache the game fills in at load time, stored as zero on disc, named for
+  the game's field (`Entries[3].SoundGroupHandle`, `LightList`) instead of mapping as padding.
 - `FieldEntry.Endianness`: the byte order each field is read in. A field a codec reads in a fixed order, such as a
   spline's header or an environment's `LoldHeight` on every platform, decodes by it rather than by the platform's.
 

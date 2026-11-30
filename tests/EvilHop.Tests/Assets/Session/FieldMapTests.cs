@@ -121,7 +121,7 @@ public class FieldMapTests
         .. from asset in view.Layers.SelectMany(layer => layer.Assets)
            let bytes = view.GetBytes(asset)
            from field in view.Describe(asset).Fields
-           where field.Surface is not FieldSurface.Unmodeled && !IsUnnamed(field.Path) && !Memberless.Contains(field.Path)
+           where field.Surface is not (FieldSurface.Unmodeled or FieldSurface.Runtime) && !IsUnnamed(field.Path) && !Memberless.Contains(field.Path)
            let read = Decode(bytes.Slice((int)field.Offset, (int)field.Size), field.Kind, field.Endianness)
            let held = ValueAt(asset, field.Path)
            where !Holds(held, read)
@@ -529,6 +529,19 @@ public class FieldMapTests
         reader.SkipPadding(2);
 
         Assert.Equal([new FieldEntry(0, 2, "Padding", FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big)], recorder.Build(2).Fields);
+    }
+
+    [Fact]
+    public void Recorder_RuntimeSlot_IsNamedOnTheRuntimeSurface()
+    {
+        using var stream = new MemoryStream(new byte[4]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        using (reader.Field("Entries", 2))
+            reader.SkipRuntime(4, "Handle");
+
+        Assert.Equal([new FieldEntry(0, 4, "Entries[2].Handle", FieldSurface.Runtime, FieldKind.Bytes, Endianness.Big)], recorder.Build(4).Fields);
     }
 
     [Fact]

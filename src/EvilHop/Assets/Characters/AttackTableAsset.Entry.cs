@@ -72,7 +72,7 @@ public partial class AttackTableAsset
             var entry = new Entry();
             reader.ReadUInt32(v => entry.AnimationStateId = v);
 
-            reader.SkipPadding(4); // runtime-resolved xAnimState pointer, always zero
+            reader.SkipRuntime(4, "AnimState"); // xAnimState*
             reader.ReadUInt16(v => entry.AnimationStart = v);
             reader.ReadUInt16(v => entry.AnimationCount = v);
             reader.ReadUInt16(v => entry.Start = v);

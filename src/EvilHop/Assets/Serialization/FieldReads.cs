@@ -340,6 +340,16 @@ internal static class FieldReads
         }
 
         /// <summary>
+        /// Reads and discards <paramref name="count"/> bytes the game fills in at load time, a pointer, handle or
+        /// cache stored as zero, named <paramref name="name"/> on the <see cref="FieldSurface.Runtime"/> surface.
+        /// </summary>
+        public void SkipRuntime(int count, string name)
+        {
+            reader.Recorder?.NameRuntime(name);
+            reader.ReadBytes(count);
+        }
+
+        /// <summary>
         /// Reads every remaining byte as <paramref name="name"/>, bytes no surface models.
         /// </summary>
         public byte[] ReadUnmodeled(string name)
