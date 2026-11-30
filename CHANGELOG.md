@@ -3,6 +3,23 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## 0.5.0
+
+### Added
+
+- **Field maps.** `AssetView.Describe(asset)` returns a `FieldMap`: every byte of the asset as a `FieldEntry` with
+  its member path (`Physical.BaseFlags`, `Links[2].Params[1]`, `Motion.Speed`), offset, size, `FieldSurface` and
+  `FieldKind`, recorded from the reads its codec makes, and `Locate(offset)`, which gives the field at an offset and
+  the offset inside it as a `FieldLocation`. Bytes no read names are `FieldMap.Unnamed`, `Unread` or `UnparsedTail`.
+  The base, entity and dynamic prefixes, links, Counter, Timer, Group, Conditional, Dispatcher, Script, Trigger,
+  Pickup, SimpleObject, Platform and every motion name all their fields; every other type maps its bytes, with
+  names to follow.
+
+### Changed
+
+- Platform and Button motion blocks are read in place. A motion whose fields run past its block now reports
+  running out of the asset rather than out of the block.
+
 ## 0.4.0
 
 The first version published on NuGet.
