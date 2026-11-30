@@ -19,9 +19,10 @@ namespace EvilHop.Assets;
 /// </remarks>
 internal static class AssetReferenceWalker
 {
-    private sealed record Member(string Path, PropertyInfo Property);
+    internal sealed record Member(string Path, PropertyInfo Property);
 
     private static readonly Type[] LibraryTypes = typeof(Asset).Assembly.GetTypes();
+    private static readonly ConcurrentDictionary<Type, Member[]> PathsByType = new();
     private static readonly ConcurrentDictionary<Type, Member[]> CandidatesByType = new();
     private static readonly ConcurrentDictionary<Type, Member[]> MembersByType = new();
     private static readonly ConcurrentDictionary<Type, bool> ReachesByType = new();
@@ -64,24 +65,31 @@ internal static class AssetReferenceWalker
 
     /// <summary>The members of <paramref name="type"/> the walk reads, whatever their type.</summary>
     private static Member[] CandidatesOf(Type type) => CandidatesByType.GetOrAdd(type, static type =>
+        [.. PathsOf(type).Where(member => !IsOwn(type, member.Property))]);
+
+    /// <summary>
+    /// Every member of <paramref name="type"/> with its path, the asset's own ID among them: its
+    /// public members, and the members of a <see cref="Physical"/> interface it implements explicitly
+    /// under <c>Physical.</c>.
+    /// </summary>
+    internal static Member[] PathsOf(Type type) => PathsByType.GetOrAdd(type, static type =>
     {
         if (!IsLibraryType(type)) return [];
 
         var members = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.GetIndexParameters().Length == 0 && !IsSkipped(type, property))
+            .Where(property => property.GetIndexParameters().Length == 0 && property.Name is not nameof(Physical))
             .Select(property => new Member(property.Name, property));
 
         var physical = type.GetInterfaces()
             .Where(face => face.DeclaringType == typeof(Physical))
             .SelectMany(face => ExplicitMembers(type, face))
-            .Where(property => property.GetCustomAttribute<OwnAssetIdAttribute>() is null)
             .Select(property => new Member($"{nameof(Physical)}.{property.Name}", property));
 
         return [.. members, .. physical];
     });
 
-    private static bool IsSkipped(Type type, PropertyInfo property) =>
-        property.Name is nameof(Physical)
+    private static bool IsOwn(Type type, PropertyInfo property) =>
+        property.GetCustomAttribute<OwnAssetIdAttribute>() is not null
         || typeof(Asset).IsAssignableFrom(type) && property.Name is nameof(Asset.Id) or nameof(Asset.Layer);
 
     /// <summary>

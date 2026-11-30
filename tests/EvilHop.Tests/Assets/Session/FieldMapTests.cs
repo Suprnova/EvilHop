@@ -3,6 +3,8 @@ using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Collections;
+using System.Globalization;
 
 namespace EvilHop.Tests.Assets;
 
@@ -104,6 +106,116 @@ public class FieldMapTests
 
     private static FieldEntry Tailing(uint offset, uint size) =>
         new(offset, size, FieldMap.UnparsedTail, FieldSurface.Unmodeled, FieldKind.Bytes);
+
+    private static AssetView UnofficialTssm() => Archive.Load(
+        new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"))),
+        GameVersion.TSSM, Platform.GameCube).ReadAssets();
+
+    /// <summary>
+    /// Every named field of <paramref name="view"/> whose path doesn't resolve to a member, as the
+    /// asset index's member walk writes paths, or whose bytes don't decode to that member's value.
+    /// </summary>
+    private static string[] MisnamedFields(AssetView view) =>
+    [
+        .. from asset in view.Layers.SelectMany(layer => layer.Assets)
+           let bytes = view.GetBytes(asset)
+           from field in view.Describe(asset).Fields
+           where field.Surface is not FieldSurface.Unmodeled && !IsUnnamed(field.Path) && !Memberless.Contains(field.Path)
+           let read = Decode(bytes.Slice((int)field.Offset, (int)field.Size), field.Kind, view.Profile.Endianness)
+           let held = ValueAt(asset, field.Path)
+           where !Holds(held, read)
+           select $"{asset.GetType().Name} '{asset.Name}' {field.Path}: bytes {Show(read)}, member {Show(held)}",
+    ];
+
+    private static void AssertNoneMisnamed(AssetView view)
+    {
+        string[] misnamed = MisnamedFields(view);
+        Assert.True(misnamed.Length == 0, string.Join(Environment.NewLine, misnamed));
+    }
+
+    /// <summary>Named fields no member holds: the type byte of a motion, which its class stands for.</summary>
+    private static readonly string[] Memberless = ["Motion.Type"];
+
+    private static bool IsUnnamed(string path) =>
+        path == FieldMap.Unnamed || path.EndsWith($".{FieldMap.Unnamed}", StringComparison.Ordinal);
+
+    private static readonly object Unresolved = "unresolved";
+
+    private static object? ValueAt(object? value, string path)
+    {
+        while (path.Length > 0)
+        {
+            if (value is ICollection collection && path is "Length") return collection.Count;
+
+            string remaining = path;
+            var member = value is null ? null : AssetReferenceWalker.PathsOf(value.GetType()).FirstOrDefault(member =>
+                remaining.StartsWith(member.Path, StringComparison.Ordinal)
+                && (remaining.Length == member.Path.Length || remaining[member.Path.Length] is '.' or '['));
+            if (member is null) return Unresolved;
+
+            value = member.Property.GetValue(value);
+            path = path[member.Path.Length..];
+            while (path.StartsWith('['))
+            {
+                int close = path.IndexOf(']', StringComparison.Ordinal);
+                value = ((IList)value!)[int.Parse(path[1..close], CultureInfo.InvariantCulture)];
+                path = path[(close + 1)..];
+            }
+            path = path.TrimStart('.');
+        }
+        return value;
+    }
+
+    private static object Decode(ReadOnlyMemory<byte> bytes, FieldKind kind, Endianness endianness)
+    {
+        using var reader = new EndianReader(new MemoryStream(bytes.ToArray()), endianness);
+        return kind switch
+        {
+            FieldKind.U8 => reader.ReadByte(),
+            FieldKind.S8 => reader.ReadSByte(),
+            FieldKind.S16 => reader.ReadInt16(),
+            FieldKind.U16 => reader.ReadUInt16(),
+            FieldKind.S32 => reader.ReadInt32(),
+            FieldKind.U32 => reader.ReadUInt32(),
+            FieldKind.F32 => reader.ReadSingle(),
+            FieldKind.Vector2 => reader.ReadVector2(),
+            FieldKind.Vector3 => reader.ReadVector3(),
+            FieldKind.Rgb => reader.ReadRgb(),
+            FieldKind.Rgb24 => reader.ReadRgb24(),
+            FieldKind.Rgba => reader.ReadRgba(),
+            FieldKind.Rgba32 => reader.ReadRgba32(),
+            FieldKind.AssetId => reader.ReadAssetId(),
+            _ => bytes.ToArray(),
+        };
+    }
+
+    private static bool Holds(object? member, object read) => (member, read) switch
+    {
+        (RawParameter parameter, byte[] bytes) => parameter.Bytes.SequenceEqual(bytes),
+        (IEnumerable<byte> held, byte[] bytes) => held.SequenceEqual(bytes),
+        (IConvertible held and not string, IConvertible) => ConvertsTo(held, read),
+        _ => Equals(member, read),
+    };
+
+    private static bool ConvertsTo(IConvertible held, object read)
+    {
+        try
+        {
+            return Convert.ChangeType(held, read.GetType(), CultureInfo.InvariantCulture).Equals(read);
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+    }
+
+    private static string Show(object? value) => value switch
+    {
+        null => "null",
+        byte[] bytes => Convert.ToHexString(bytes),
+        RawParameter parameter => Convert.ToHexString([.. parameter.Bytes]),
+        _ => $"{value}",
+    };
 
     [Fact]
     public void Describe_TypedAsset_GivesOneFieldPerRead()
@@ -270,8 +382,7 @@ public class FieldMapTests
     [Fact]
     public void Describe_EveryAssetOfAnArchive_CoversItsBytesExactly()
     {
-        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"));
-        var fixture = Archive.Load(stream, GameVersion.TSSM, Platform.GameCube).ReadAssets();
+        var fixture = UnofficialTssm();
 
         Assert.All(fixture.Layers.SelectMany(layer => layer.Assets), asset =>
         {
@@ -286,6 +397,17 @@ public class FieldMapTests
             Assert.Equal((uint)fixture.GetBytes(asset).Length, end);
             Assert.Equal(end, map.Length);
         });
+    }
+
+    [Fact]
+    public void Describe_EveryNamedField_HoldsItsMembersValue() => AssertNoneMisnamed(view);
+
+    [Fact]
+    public void Describe_EveryNamedFieldOfAnArchive_HoldsItsMembersValue()
+    {
+        var fixture = UnofficialTssm();
+
+        AssertNoneMisnamed(fixture);
     }
 
     [Theory]
