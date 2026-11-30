@@ -1,10 +1,38 @@
 #nullable enable
+*REMOVED*EvilHop.Assets.AnimationAsset.Key.Quat.get -> System.Numerics.Vector4
+*REMOVED*EvilHop.Assets.AnimationAsset.Key.Tran.get -> System.Numerics.Vector3
 *REMOVED*EvilHop.Assets.DynamicAsset.DynamicAsset(short version = 0) -> void
 *REMOVED*EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind) -> void
 *REMOVED*EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind) -> void
 *REMOVED*abstract EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 *REMOVED*override EvilHop.Assets.GenericDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 *REMOVED*override EvilHop.Assets.TalkBoxDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
+EvilHop.Assets.AnimationAsset.FixedQuaternion
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Deconstruct(out short X, out short Y, out short Z, out short W) -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Equals(EvilHop.Assets.AnimationAsset.FixedQuaternion other) -> bool
+EvilHop.Assets.AnimationAsset.FixedQuaternion.FixedQuaternion() -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.FixedQuaternion(short X, short Y, short Z, short W) -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.W.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.W.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.X.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.X.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Y.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Y.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Z.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Z.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3
+EvilHop.Assets.AnimationAsset.FixedVector3.Deconstruct(out short X, out short Y, out short Z) -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Equals(EvilHop.Assets.AnimationAsset.FixedVector3 other) -> bool
+EvilHop.Assets.AnimationAsset.FixedVector3.FixedVector3() -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.FixedVector3(short X, short Y, short Z) -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.X.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.X.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Y.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.Y.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Z.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.Z.init -> void
+EvilHop.Assets.AnimationAsset.Key.Quat.get -> EvilHop.Assets.AnimationAsset.FixedQuaternion
+EvilHop.Assets.AnimationAsset.Key.Tran.get -> EvilHop.Assets.AnimationAsset.FixedVector3
 EvilHop.Assets.DynamicAsset.DynamicAsset(EvilHop.Assets.DynamicKind kind, short version = 0) -> void
 EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind, out EvilHop.Primitives.Endianness Endianness) -> void
@@ -12,3 +40,13 @@ EvilHop.Assets.FieldEntry.Endianness.get -> EvilHop.Primitives.Endianness
 EvilHop.Assets.FieldEntry.Endianness.init -> void
 EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind, EvilHop.Primitives.Endianness Endianness) -> void
 EvilHop.Assets.FieldSurface.Runtime = 3 -> EvilHop.Assets.FieldSurface
+override EvilHop.Assets.AnimationAsset.FixedQuaternion.GetHashCode() -> int
+override EvilHop.Assets.AnimationAsset.FixedVector3.GetHashCode() -> int
+static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator !=(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator ==(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedVector3.operator !=(EvilHop.Assets.AnimationAsset.FixedVector3 left, EvilHop.Assets.AnimationAsset.FixedVector3 right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedVector3.operator ==(EvilHop.Assets.AnimationAsset.FixedVector3 left, EvilHop.Assets.AnimationAsset.FixedVector3 right) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedQuaternion.Equals(object obj) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedQuaternion.ToString() -> string
+~override EvilHop.Assets.AnimationAsset.FixedVector3.Equals(object obj) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedVector3.ToString() -> string

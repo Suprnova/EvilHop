@@ -24,8 +24,8 @@ namespace EvilHop.Assets;
 public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAnimationAsset
 {
     /// <summary>
-    /// A per-axis scale applied when decoding <see cref="Key.Quat"/>/<see cref="Key.Tran"/>'s
-    /// fixed-point values back to real rotation/translation units.
+    /// The per-axis scale of <see cref="Key.Tran"/>: each stored component times its axis's scale is the
+    /// translation in world units.
     /// </summary>
     public Vector3 Scale { get; set; }
 
@@ -144,33 +144,59 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         public ushort TimeIndex { get; set; }
 
         /// <summary>
-        /// The bone's rotation at <see cref="TimeIndex"/>, as a fixed-point quaternion (X, Y, Z, W).
+        /// The bone's rotation at <see cref="TimeIndex"/>, as the format stores it.
         /// </summary>
-        /// TODO: we serialize these as shorts, losing precision, that should be communicated somehow,
-        /// in the type or in the comments.
-        public Vector4 Quat { get; set; }
+        public FixedQuaternion Quat { get; set; }
 
         /// <summary>
-        /// The bone's translation offset at <see cref="TimeIndex"/>, as a fixed-point vector (X, Y, Z).
+        /// The bone's translation offset at <see cref="TimeIndex"/>, as the format stores it.
         /// </summary>
-        public Vector3 Tran { get; set; }
+        public FixedVector3 Tran { get; set; }
 
         internal static Key Read(EndianReader reader, FormatProfile _)
         {
             var key = new Key();
             reader.ReadUInt16(v => key.TimeIndex = v);
-            key.Quat = new Vector4(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16());
-            key.Tran = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16());
+            using (reader.Field(nameof(Quat)))
+            {
+                key.Quat = new FixedQuaternion(
+                    reader.ReadInt16(nameof(FixedQuaternion.X)), reader.ReadInt16(nameof(FixedQuaternion.Y)),
+                    reader.ReadInt16(nameof(FixedQuaternion.Z)), reader.ReadInt16(nameof(FixedQuaternion.W)));
+            }
+            using (reader.Field(nameof(Tran)))
+            {
+                key.Tran = new FixedVector3(
+                    reader.ReadInt16(nameof(FixedVector3.X)), reader.ReadInt16(nameof(FixedVector3.Y)), reader.ReadInt16(nameof(FixedVector3.Z)));
+            }
             return key;
         }
 
         internal static void Write(Key value, EndianWriter writer, FormatProfile _)
         {
             writer.Write(value.TimeIndex);
-            writer.Write((short)value.Quat.X); writer.Write((short)value.Quat.Y); writer.Write((short)value.Quat.Z); writer.Write((short)value.Quat.W);
-            writer.Write((short)value.Tran.X); writer.Write((short)value.Tran.Y); writer.Write((short)value.Tran.Z);
+            writer.Write(value.Quat.X); writer.Write(value.Quat.Y); writer.Write(value.Quat.Z); writer.Write(value.Quat.W);
+            writer.Write(value.Tran.X); writer.Write(value.Tran.Y); writer.Write(value.Tran.Z);
         }
     }
+
+    /// <summary>
+    /// A keyframe rotation as the format stores it: a quaternion whose components are fixed-point, each the real
+    /// component times <see cref="short.MaxValue"/>.
+    /// </summary>
+    /// <param name="X">The X component of the quaternion's vector part.</param>
+    /// <param name="Y">The Y component of the quaternion's vector part.</param>
+    /// <param name="Z">The Z component of the quaternion's vector part.</param>
+    /// <param name="W">The quaternion's scalar part.</param>
+    public readonly record struct FixedQuaternion(short X, short Y, short Z, short W);
+
+    /// <summary>
+    /// A keyframe translation as the format stores it: each component is the real offset divided by the
+    /// animation's <see cref="Scale"/> on that axis.
+    /// </summary>
+    /// <param name="X">The X component.</param>
+    /// <param name="Y">The Y component.</param>
+    /// <param name="Z">The Z component.</param>
+    public readonly record struct FixedVector3(short X, short Y, short Z);
 }
 
 public static partial class Physical

@@ -22,6 +22,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `DynamicAsset` takes its `Kind` through its constructor, `DynamicAsset(kind, version)`, and `DynamicAsset.Kind` is no
   longer abstract; `GenericDynamicAsset` and `TalkBoxDynamicAsset` no longer override it.
 - `FieldEntry`'s constructor and `Deconstruct` gain `Endianness`.
+- `AnimationAsset.Key.Quat` and `Tran` are an `AnimationAsset.FixedQuaternion` and `FixedVector3` of `short`s, as the format
+  stores them, in place of a `Vector4` and `Vector3` whose fractions were lost on write. A key's rotation and
+  translation are now named in the field map (`Keys[3].Quat.W`).
 
 ## 0.5.0
 

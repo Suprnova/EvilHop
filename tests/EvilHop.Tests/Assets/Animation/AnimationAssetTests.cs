@@ -84,8 +84,8 @@ public class AnimationAssetTests
         Assert.Equal(new Vector3(1, 1, 1), asset.Scale);
         var key = Assert.Single(asset.Keys);
         Assert.Equal(0, key.TimeIndex);
-        Assert.Equal(new Vector4(1, 2, 3, 4), key.Quat);
-        Assert.Equal(new Vector3(5, 6, 7), key.Tran);
+        Assert.Equal(new FixedQuaternion(1, 2, 3, 4), key.Quat);
+        Assert.Equal(new FixedVector3(5, 6, 7), key.Tran);
         Assert.Equal(2, asset.Times.Count);
         Assert.Equal(0.0f, asset.Times[0]);
         Assert.Equal(0.5f, asset.Times[1]);
