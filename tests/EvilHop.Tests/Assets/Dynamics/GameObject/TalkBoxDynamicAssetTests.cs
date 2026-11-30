@@ -4,6 +4,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Buffers.Binary;
 
 namespace EvilHop.Tests.Serialization;
 
@@ -182,5 +183,16 @@ public class TalkBoxDynamicAssetTests
         var asset = new TalkBoxDynamicAsset { Id = new AssetId(0x1234) };
 
         Assert.Equal(Prefix(0)[8..14], Write(asset)[8..14]);
+    }
+
+    [Fact]
+    public void Write_OverriddenPhysicalKind_WritesTheOverride()
+    {
+        var asset = new TalkBoxDynamicAsset { Id = new AssetId(0x1234) };
+
+        asset.Physical.Kind = DynamicKind.UIBox;
+
+        Assert.Equal(DynamicKind.TalkBox, asset.Kind);
+        Assert.Equal((uint)DynamicKind.UIBox, BinaryPrimitives.ReadUInt32BigEndian(Write(asset).AsSpan(8, 4)));
     }
 }

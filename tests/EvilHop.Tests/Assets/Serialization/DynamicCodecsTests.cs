@@ -13,10 +13,8 @@ public class DynamicCodecsTests
     private const short TestVersion = 3;
 
     /// <summary>A typed model for <see cref="TestKind"/> whose fields are a single <see cref="int"/>.</summary>
-    private sealed class TestDynamicAsset : DynamicAsset
+    private sealed class TestDynamicAsset() : DynamicAsset(TestKind)
     {
-        public override DynamicKind Kind => TestKind;
-
         public int Value { get; set; }
 
         public static void Read(TestDynamicAsset asset, EndianReader reader, FormatProfile _) => asset.Value = reader.ReadInt32();

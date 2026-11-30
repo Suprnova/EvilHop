@@ -1,1 +1,7 @@
 #nullable enable
+*REMOVED*EvilHop.Assets.DynamicAsset.DynamicAsset(short version = 0) -> void
+*REMOVED*abstract EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
+*REMOVED*override EvilHop.Assets.GenericDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
+*REMOVED*override EvilHop.Assets.TalkBoxDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
+EvilHop.Assets.DynamicAsset.DynamicAsset(EvilHop.Assets.DynamicKind kind, short version = 0) -> void
+EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind

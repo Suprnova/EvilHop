@@ -11,11 +11,8 @@ namespace EvilHop.Assets;
 /// <remarks>
 /// <seealso href="https://heavyironmodding.org/wiki/EvilEngine/DYNA/game_object:talk_box">Heavy Iron Modding documentation</seealso>
 /// </remarks>
-public sealed partial class TalkBoxDynamicAsset() : DynamicAsset(version: 11), Physical.ITalkBoxDynamicAsset
+public sealed partial class TalkBoxDynamicAsset() : DynamicAsset(DynamicKind.TalkBox, version: 11), Physical.ITalkBoxDynamicAsset
 {
-    /// <inheritdoc/>
-    public override DynamicKind Kind => DynamicKind.TalkBox;
-
     /// <summary>
     /// The <see cref="AssetId"/> of the <see cref="DynamicKind.TextBox"/> the conversation's text is
     /// shown in.

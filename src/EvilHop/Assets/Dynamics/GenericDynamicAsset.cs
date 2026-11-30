@@ -6,11 +6,8 @@ namespace EvilHop.Assets;
 /// unparsed, in <see cref="Asset.GetUnparsedTail"/>.
 /// </summary>
 /// <param name="kind">Which kind of object this dynamic is.</param>
-public sealed class GenericDynamicAsset(DynamicKind kind) : DynamicAsset
+public sealed class GenericDynamicAsset(DynamicKind kind) : DynamicAsset(kind)
 {
-    /// <inheritdoc/>
-    public override DynamicKind Kind { get; } = kind;
-
     /// <inheritdoc/>
     public override SupportState Support => SupportState.Untyped;
 }

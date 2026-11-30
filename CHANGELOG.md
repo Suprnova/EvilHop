@@ -3,6 +3,18 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Fixed
+
+- A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was
+  set.
+
+### Breaking
+
+- `DynamicAsset` takes its `Kind` through its constructor, `DynamicAsset(kind, version)`, and `DynamicAsset.Kind` is no
+  longer abstract; `GenericDynamicAsset` and `TalkBoxDynamicAsset` no longer override it.
+
 ## 0.5.0
 
 ### Added

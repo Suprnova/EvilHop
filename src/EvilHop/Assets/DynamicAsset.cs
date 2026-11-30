@@ -27,13 +27,19 @@ namespace EvilHop.Assets;
 /// </para>
 /// <seealso href="https://heavyironmodding.org/wiki/EvilEngine/DYNA">Heavy Iron Modding documentation</seealso>
 /// </remarks>
+/// <param name="kind">The <see cref="Kind"/> of the object.</param>
 /// <param name="version">The <see cref="Physical.IDynamicAsset.Version"/> a new instance is written with.</param>
-public abstract class DynamicAsset(short version = 0) : BaseAsset(AssetType.Dynamic), Physical.IDynamicAsset
+public abstract class DynamicAsset(DynamicKind kind, short version = 0) : BaseAsset(AssetType.Dynamic), Physical.IDynamicAsset
 {
     /// <summary>
     /// Which kind of object this dynamic is, determining its on-disk layout.
     /// </summary>
-    public abstract DynamicKind Kind { get; }
+    /// <remarks>
+    /// A subclass passes its kind to the constructor rather than declaring a <c>Kind</c> of its own: a public member
+    /// named <c>Kind</c> on the subclass would also implement <see cref="Physical.IDynamicAsset.Kind"/>'s getter, and
+    /// hide the kind stored on disk behind this one.
+    /// </remarks>
+    public DynamicKind Kind { get; } = kind;
 
     /// <inheritdoc cref="Asset.Physical"/>
     public override Physical.IDynamicAsset Physical => this;
