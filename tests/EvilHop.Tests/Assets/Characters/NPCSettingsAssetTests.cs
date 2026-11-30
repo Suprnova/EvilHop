@@ -151,9 +151,9 @@ public class NPCSettingsAssetTests
 
         var asset = (NPCSettingsAsset)Read(data);
 
-        Assert.Single(asset.Parameters);
-        Assert.Equal("1000", asset.Parameters[0].Value);
-        Assert.Equal(padding, asset.Parameters[0].Padding);
+        var parameter = Assert.Single(asset.Parameters);
+        Assert.Equal("1000", parameter.Value);
+        Assert.Equal(padding, parameter.Padding);
     }
 
     [Fact]

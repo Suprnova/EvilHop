@@ -183,10 +183,10 @@ public class TimerAssetTests
 
         Assert.Equal(10.0f, asset.Seconds);
         Assert.Equal(2.5f, asset.RandomRange);
-        Assert.Single(asset.Links);
-        Assert.Equal(1, asset.Links[0].SourceEvent);
-        Assert.Equal(2, asset.Links[0].DestinationEvent);
-        Assert.Equal(new AssetId(0xAABBCCDD), asset.Links[0].DestinationAssetId);
+        var link = Assert.Single(asset.Links);
+        Assert.Equal(1, link.SourceEvent);
+        Assert.Equal(2, link.DestinationEvent);
+        Assert.Equal(new AssetId(0xAABBCCDD), link.DestinationAssetId);
 
         Assert.Equal(data, Write(asset));
     }
@@ -253,8 +253,7 @@ public class TimerAssetTests
 
         var asset = Read(data, profile);
 
-        Assert.IsType<TimerAsset>(asset);
-        var timerAsset = (TimerAsset)asset;
+        var timerAsset = Assert.IsType<TimerAsset>(asset);
         Assert.Equal(8.0f, timerAsset.Seconds);
         Assert.Equal(0.0f, timerAsset.RandomRange);
         Assert.Equal(data, Write(timerAsset, profile));

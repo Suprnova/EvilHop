@@ -182,10 +182,10 @@ public class PendulumAssetTests
         Assert.Equal(0, asset.Motion.PendulumFlags);
         Assert.Equal(0, asset.Motion.Plane);
         Assert.Equal(8.0f, asset.Motion.Length);
-        Assert.Single(asset.Links);
-        Assert.Equal(228, asset.Links[0].SourceEvent);
-        Assert.Equal(24, asset.Links[0].DestinationEvent);
-        Assert.Equal(new AssetId(0xB871C6DF), asset.Links[0].DestinationAssetId);
+        var link = Assert.Single(asset.Links);
+        Assert.Equal(228, link.SourceEvent);
+        Assert.Equal(24, link.DestinationEvent);
+        Assert.Equal(new AssetId(0xB871C6DF), link.DestinationAssetId);
 
         Assert.Equal(data, Write(asset, profile));
     }

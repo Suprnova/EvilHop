@@ -339,12 +339,12 @@ public class ShrapnelAssetTests
 
         var asset = (ShrapnelAsset)Read(data, profile, id: 0x55667788);
 
-        Assert.Single(asset.Frags);
-        Assert.Equal(type, asset.Frags[0].Kind);
-        Assert.Equal(new AssetId(0x11223344), asset.Frags[0].Id);
-        Assert.Equal(5.0f, asset.Frags[0].Lifetime);
-        Assert.Equal(0.5f, asset.Frags[0].Delay);
-        Assert.Equal(payload, asset.Frags[0].Data);
+        var frag = Assert.Single(asset.Frags);
+        Assert.Equal(type, frag.Kind);
+        Assert.Equal(new AssetId(0x11223344), frag.Id);
+        Assert.Equal(5.0f, frag.Lifetime);
+        Assert.Equal(0.5f, frag.Delay);
+        Assert.Equal(payload, frag.Data);
 
         byte[] written = Write(asset, profile);
         Assert.Equal(data, written);
@@ -370,10 +370,10 @@ public class ShrapnelAssetTests
 
         var asset = (ShrapnelAsset)Read(data, profile, id: 0x55667788);
 
-        Assert.Single(asset.Frags);
-        Assert.Equal(ShrapnelAsset.FragmentKind.Inactive, asset.Frags[0].Kind);
-        Assert.Equal(new AssetId(markerId), asset.Frags[0].Id);
-        Assert.Equal(payload, asset.Frags[0].Data);
+        var frag = Assert.Single(asset.Frags);
+        Assert.Equal(ShrapnelAsset.FragmentKind.Inactive, frag.Kind);
+        Assert.Equal(new AssetId(markerId), frag.Id);
+        Assert.Equal(payload, frag.Data);
 
         Assert.Equal(data, Write(asset, profile));
     }
@@ -454,9 +454,9 @@ public class ShrapnelAssetTests
 
         var asset = (ShrapnelAsset)Read(data, profile, id: 0x55667788);
 
-        Assert.Single(asset.Frags);
-        Assert.Equal(type, asset.Frags[0].Kind);
-        Assert.Equal(payload, asset.Frags[0].Data);
+        var frag = Assert.Single(asset.Frags);
+        Assert.Equal(type, frag.Kind);
+        Assert.Equal(payload, frag.Data);
         Assert.Equal(data, Write(asset, profile));
     }
 
@@ -482,9 +482,9 @@ public class ShrapnelAssetTests
 
         var asset = (ShrapnelAsset)Read(data, profile, id: 0x55667788);
 
-        Assert.Single(asset.Frags);
-        Assert.Equal(ShrapnelAsset.FragmentKind.Projectile, asset.Frags[0].Kind);
-        Assert.Equal(payload, asset.Frags[0].Data);
+        var frag = Assert.Single(asset.Frags);
+        Assert.Equal(ShrapnelAsset.FragmentKind.Projectile, frag.Kind);
+        Assert.Equal(payload, frag.Data);
         Assert.Equal(data, Write(asset, profile));
     }
 

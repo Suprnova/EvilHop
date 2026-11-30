@@ -183,8 +183,7 @@ public class UIMotionAssetTests
         Assert.IsType<AbsoluteScale>(asset.Commands[4]);
         Assert.IsType<Brightness>(asset.Commands[5]);
         Assert.IsType<Color>(asset.Commands[6]);
-        Assert.IsType<UVScroll>(asset.Commands[7]);
-        Assert.False(((UVScroll)asset.Commands[7]).Enabled);
+        Assert.False(Assert.IsType<UVScroll>(asset.Commands[7]).Enabled);
 
         Assert.Equal(data, Write(asset, profile));
     }

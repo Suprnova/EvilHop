@@ -82,15 +82,15 @@ public class AnimationAssetTests
         Assert.Equal(0x31424B53u, asset.Physical.Magic);
         Assert.Equal(1, asset.Physical.BoneCount);
         Assert.Equal(new Vector3(1, 1, 1), asset.Scale);
-        Assert.Single(asset.Keys);
-        Assert.Equal(0, asset.Keys[0].TimeIndex);
-        Assert.Equal(new Vector4(1, 2, 3, 4), asset.Keys[0].Quat);
-        Assert.Equal(new Vector3(5, 6, 7), asset.Keys[0].Tran);
+        var key = Assert.Single(asset.Keys);
+        Assert.Equal(0, key.TimeIndex);
+        Assert.Equal(new Vector4(1, 2, 3, 4), key.Quat);
+        Assert.Equal(new Vector3(5, 6, 7), key.Tran);
         Assert.Equal(2, asset.Times.Count);
         Assert.Equal(0.0f, asset.Times[0]);
         Assert.Equal(0.5f, asset.Times[1]);
-        Assert.Single(asset.Offsets);
-        Assert.Equal(0, asset.Offsets[0]);
+        var offset = Assert.Single(asset.Offsets);
+        Assert.Equal(0, offset);
     }
 
     [Fact]

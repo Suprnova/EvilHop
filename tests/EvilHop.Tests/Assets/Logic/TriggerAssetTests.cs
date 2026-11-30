@@ -195,12 +195,12 @@ public class TriggerAssetTests
 
         Assert.Equal(new Vector3(0f, 0f, 0f), asset.Direction);
         Assert.Equal(Behavior.None, asset.Flags);
-        Assert.Single(asset.Links);
-        Assert.Equal(6, asset.Links[0].SourceEvent);
-        Assert.Equal(1, asset.Links[0].DestinationEvent);
-        Assert.Equal(new AssetId(0x85C09C84), asset.Links[0].DestinationAssetId);
-        Assert.Equal(new AssetId(0), asset.Links[0].ParamWidgetAssetId);
-        Assert.Equal(new AssetId(0), asset.Links[0].CheckAssetId);
+        var link = Assert.Single(asset.Links);
+        Assert.Equal(6, link.SourceEvent);
+        Assert.Equal(1, link.DestinationEvent);
+        Assert.Equal(new AssetId(0x85C09C84), link.DestinationAssetId);
+        Assert.Equal(new AssetId(0), link.ParamWidgetAssetId);
+        Assert.Equal(new AssetId(0), link.CheckAssetId);
 
         Assert.Equal(data, Write(asset, profile));
     }

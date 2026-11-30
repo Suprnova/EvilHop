@@ -90,11 +90,11 @@ public class ScriptAssetTests
 
         var asset = (ScriptAsset)Read(data);
 
-        Assert.Single(asset.Events);
-        Assert.Equal(1.5f, asset.Events[0].Time);
-        Assert.Equal(new AssetId(0xBE00E1C8), asset.Events[0].WidgetId);
-        Assert.Equal(0x54u, asset.Events[0].ParamEvent);
-        Assert.Equal(new AssetId(0x11223344), asset.Events[0].ParamWidgetId);
+        var evt = Assert.Single(asset.Events);
+        Assert.Equal(1.5f, evt.Time);
+        Assert.Equal(new AssetId(0xBE00E1C8), evt.WidgetId);
+        Assert.Equal(0x54u, evt.ParamEvent);
+        Assert.Equal(new AssetId(0x11223344), evt.ParamWidgetId);
     }
 
     [Fact]

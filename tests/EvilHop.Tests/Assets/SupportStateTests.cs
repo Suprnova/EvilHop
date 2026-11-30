@@ -7,16 +7,28 @@ namespace EvilHop.Tests.Assets;
 
 public class SupportStateTests
 {
-    public static TheoryData<Asset, SupportState> InstancesByClass => new()
+    private static readonly Dictionary<string, Func<Asset>> Instances = new()
     {
-        { new CounterAsset(), SupportState.Typed },
-        { new TalkBoxDynamicAsset(), SupportState.Typed },
-        { new GenericPayloadAsset(AssetType.Texture), SupportState.Payload },
-        { new GenericAsset(AssetType.Counter), SupportState.Untyped },
-        { new GenericBaseAsset(AssetType.Counter), SupportState.Untyped },
-        { new GenericEntityAsset(AssetType.SimpleObject), SupportState.Untyped },
-        { new GenericDynamicAsset(DynamicKind.TalkBox), SupportState.Untyped },
-        { new EmptyAsset(AssetType.Counter), SupportState.Untyped }
+        [nameof(CounterAsset)] = () => new CounterAsset(),
+        [nameof(TalkBoxDynamicAsset)] = () => new TalkBoxDynamicAsset(),
+        [nameof(GenericPayloadAsset)] = () => new GenericPayloadAsset(AssetType.Texture),
+        [nameof(GenericAsset)] = () => new GenericAsset(AssetType.Counter),
+        [nameof(GenericBaseAsset)] = () => new GenericBaseAsset(AssetType.Counter),
+        [nameof(GenericEntityAsset)] = () => new GenericEntityAsset(AssetType.SimpleObject),
+        [nameof(GenericDynamicAsset)] = () => new GenericDynamicAsset(DynamicKind.TalkBox),
+        [nameof(EmptyAsset)] = () => new EmptyAsset(AssetType.Counter),
+    };
+
+    public static TheoryData<string, SupportState> InstancesByClass => new()
+    {
+        { nameof(CounterAsset), SupportState.Typed },
+        { nameof(TalkBoxDynamicAsset), SupportState.Typed },
+        { nameof(GenericPayloadAsset), SupportState.Payload },
+        { nameof(GenericAsset), SupportState.Untyped },
+        { nameof(GenericBaseAsset), SupportState.Untyped },
+        { nameof(GenericEntityAsset), SupportState.Untyped },
+        { nameof(GenericDynamicAsset), SupportState.Untyped },
+        { nameof(EmptyAsset), SupportState.Untyped }
     };
 
     private static byte[] Saved(Action<Layer> fill)
@@ -34,8 +46,8 @@ public class SupportStateTests
 
     [Theory]
     [MemberData(nameof(InstancesByClass))]
-    public void Support_IsTheClasssState(Asset asset, SupportState expected) =>
-        Assert.Equal(expected, asset.Support);
+    public void Support_IsTheClasssState(string assetClass, SupportState expected) =>
+        Assert.Equal(expected, Instances[assetClass]().Support);
 
     [Fact]
     public void Support_TypedAssetReadBack_IsTyped()

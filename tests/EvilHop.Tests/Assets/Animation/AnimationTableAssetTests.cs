@@ -87,11 +87,10 @@ public class AnimationTableAssetTests
         var asset = (AnimationTableAsset)Read(SingleFileTableData());
 
         Assert.Equal(36u, asset.ConstructFunc);
-        Assert.Single(asset.Raw);
-        Assert.Equal(new AssetId(0xAAAAAAAA), asset.Raw[0]);
+        var raw = Assert.Single(asset.Raw);
+        Assert.Equal(new AssetId(0xAAAAAAAA), raw);
 
-        Assert.Single(asset.Files);
-        var file = asset.Files[0];
+        var file = Assert.Single(asset.Files);
         Assert.Equal((Behavior)0xF0, file.Flags);
         Assert.Equal(-1.0f, file.TimeOffset);
         Assert.Equal(1, file.NumAnimsX);
@@ -100,8 +99,7 @@ public class AnimationTableAssetTests
         Assert.Equal(-1, file.StartPose);
         Assert.Equal(-1, file.EndPose);
 
-        Assert.Single(asset.States);
-        var state = asset.States[0];
+        var state = Assert.Single(asset.States);
         Assert.Equal(0x6C9F2581u, state.StateId);
         Assert.Equal(0u, state.EffectCount);
         Assert.Equal(1.0f, state.Speed);

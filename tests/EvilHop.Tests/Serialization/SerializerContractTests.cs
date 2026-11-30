@@ -123,8 +123,8 @@ public abstract class SerializerContractTests
         var dict = (Dictionary)roots[2];
         var ahdr = dict.AssetTable.Headers.Single();
 
-        Assert.Single(ahdr.Children);
-        Assert.IsType<AssetDebug>(ahdr.Children[0]);
+        var child = Assert.Single(ahdr.Children);
+        Assert.IsType<AssetDebug>(child);
     }
 
     [Fact]
@@ -135,8 +135,8 @@ public abstract class SerializerContractTests
         var dict = (Dictionary)roots[2];
         var lhdr = dict.LayerTable.Headers.Single();
 
-        Assert.Single(lhdr.Children);
-        Assert.IsType<LayerDebug>(lhdr.Children[0]);
+        var child = Assert.Single(lhdr.Children);
+        Assert.IsType<LayerDebug>(child);
     }
 
     [Fact]

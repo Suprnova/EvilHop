@@ -129,8 +129,7 @@ public class ModelInfoAssetTests
         Assert.Equal(AssetId.None, asset.CombatId);
         Assert.Equal(AssetId.None, asset.BrainId);
 
-        Assert.Single(asset.ModelInstances);
-        var instance = asset.ModelInstances[0];
+        var instance = Assert.Single(asset.ModelInstances);
         Assert.Equal(new AssetId(0xBF8233F9), instance.ModelId);
         Assert.Equal(0xCDCD, instance.Flags);
         Assert.Equal(IdentityRight, instance.Right);

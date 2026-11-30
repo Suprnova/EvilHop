@@ -91,9 +91,8 @@ public class ReactiveAnimationAssetTests
         var asset = (ReactiveAnimationAsset)Read(data);
 
         Assert.Equal(5, asset.Version);
-        Assert.Single(asset.Rows);
+        var row = Assert.Single(asset.Rows);
 
-        var row = asset.Rows[0];
         Assert.Equal(new AssetId(0x11111111), row.StaticModelId);
         Assert.Equal(new AssetId(0x22222222), row.BoundModelId);
         Assert.Equal(10.0f, row.LodDistance);

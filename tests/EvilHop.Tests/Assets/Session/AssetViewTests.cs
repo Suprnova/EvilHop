@@ -75,7 +75,7 @@ public class AssetViewTests
     [Fact]
     public void ReadAssets_AssetOutsideTheData_DegradesAndReportsAsASessionDoes()
     {
-        Archive Broken()
+        static Archive Broken()
         {
             var archive = Load(Fixture(Platform.Xbox), Platform.Xbox);
             archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single(h => h.Id == 2).Offset = 0xFFFFFF00;

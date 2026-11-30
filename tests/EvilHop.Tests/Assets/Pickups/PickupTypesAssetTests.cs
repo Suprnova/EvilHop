@@ -210,10 +210,9 @@ public class PickupTypesAssetTests
         var asset = (PickupTypesAsset)Read(data);
 
         Assert.Equal(2, asset.Version);
-        Assert.Single(asset.Entries);
+        var entry = Assert.Single(asset.Entries);
         Assert.Equal(1, asset.Physical.RowCount);
 
-        var entry = asset.Entries[0];
         Assert.Equal(new AssetId(0x11111111), entry.TypeHash);
         Assert.Equal(new AssetId(0x22222222), entry.ModelId);
         Assert.Equal(new AssetId(0x33333333), entry.PulseModelId);

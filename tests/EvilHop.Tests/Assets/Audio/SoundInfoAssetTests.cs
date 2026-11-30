@@ -95,11 +95,10 @@ public class SoundInfoAssetTests
 
         var asset = (SoundInfoAsset)Read(data, N100FSerializer.DefaultProfile.OnGameCube());
 
-        Assert.Single(asset.Effects);
-        Assert.Single(asset.Streams);
+        var effect = Assert.IsType<DspHeader>(Assert.Single(asset.Effects));
+        var stream = Assert.IsType<DspHeader>(Assert.Single(asset.Streams));
         Assert.Empty(asset.Cutscenes);
 
-        var effect = Assert.IsType<DspHeader>(asset.Effects[0]);
         Assert.Equal(1000u, effect.SampleCount);
         Assert.Equal(2020u, effect.NibbleCount);
         Assert.Equal(16000u, effect.SampleRate);
@@ -109,7 +108,6 @@ public class SoundInfoAssetTests
         Assert.Equal(2u, effect.InitialOffset);
         Assert.Equal(new AssetId(0x11111111), effect.SoundAssetId);
 
-        var stream = Assert.IsType<DspHeader>(asset.Streams[0]);
         Assert.Equal(2000u, stream.SampleCount);
         Assert.True(stream.IsLooped);
         Assert.Equal(10u, stream.LoopStart);
@@ -125,8 +123,8 @@ public class SoundInfoAssetTests
 
         Assert.Empty(asset.Effects);
         Assert.Empty(asset.Streams);
-        Assert.Single(asset.Cutscenes);
-        Assert.Equal(new AssetId(0x33333333), asset.Cutscenes[0].SoundAssetId);
+        var cutscene = Assert.Single(asset.Cutscenes);
+        Assert.Equal(new AssetId(0x33333333), cutscene.SoundAssetId);
     }
 
     [Fact]
@@ -255,8 +253,8 @@ public class SoundInfoAssetTests
 
         var asset = (SoundInfoAsset)Read(data, IncrediblesSerializer.DefaultProfile.OnGameCube());
 
-        Assert.Single(asset.Cutscenes);
-        Assert.Equal(new AssetId(0x44444444), asset.Cutscenes[0].SoundAssetId);
+        var cutscene = Assert.Single(asset.Cutscenes);
+        Assert.Equal(new AssetId(0x44444444), cutscene.SoundAssetId);
     }
 
     [Fact]

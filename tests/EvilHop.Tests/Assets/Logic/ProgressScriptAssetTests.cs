@@ -92,12 +92,12 @@ public class ProgressScriptAssetTests
 
         var asset = (ProgressScriptAsset)Read(data);
 
-        Assert.Single(asset.Events);
-        Assert.Equal(100.0f, asset.Events[0].Percent);
-        Assert.Equal(Behavior.Once, asset.Events[0].Flags);
-        Assert.Equal(new AssetId(0xBE00E1C8), asset.Events[0].WidgetId);
-        Assert.Equal(0x54u, asset.Events[0].ParamEvent);
-        Assert.Equal(AssetId.None, asset.Events[0].ParamWidgetId);
+        var evt = Assert.Single(asset.Events);
+        Assert.Equal(100.0f, evt.Percent);
+        Assert.Equal(Behavior.Once, evt.Flags);
+        Assert.Equal(new AssetId(0xBE00E1C8), evt.WidgetId);
+        Assert.Equal(0x54u, evt.ParamEvent);
+        Assert.Equal(AssetId.None, evt.ParamWidgetId);
     }
 
     [Fact]
@@ -162,11 +162,11 @@ public class ProgressScriptAssetTests
 
         Assert.Equal(new AssetId(0xA1667DA5), asset.Physical.BaseId);
         Assert.Equal(0x75, asset.Physical.BaseType);
-        Assert.Single(asset.Events);
-        Assert.Equal(100.0f, asset.Events[0].Percent);
-        Assert.Equal(Behavior.Once, asset.Events[0].Flags);
-        Assert.Equal(new AssetId(0xBE00E1C8), asset.Events[0].WidgetId);
-        Assert.Equal(0x54u, asset.Events[0].ParamEvent);
+        var evt = Assert.Single(asset.Events);
+        Assert.Equal(100.0f, evt.Percent);
+        Assert.Equal(Behavior.Once, evt.Flags);
+        Assert.Equal(new AssetId(0xBE00E1C8), evt.WidgetId);
+        Assert.Equal(0x54u, evt.ParamEvent);
 
         Assert.Equal(data, Write(asset));
     }

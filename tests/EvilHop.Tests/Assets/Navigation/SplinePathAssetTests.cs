@@ -311,8 +311,8 @@ public class SplinePathAssetTests
         Assert.Equal(new AssetId(0x11111111), asset.ForwardAssetIds[0]);
         Assert.Equal(new AssetId(0x22222222), asset.ForwardAssetIds[1]);
 
-        Assert.Single(asset.BackwardAssetIds);
-        Assert.Equal(new AssetId(0x33333333), asset.BackwardAssetIds[0]);
+        var backwardId = Assert.Single(asset.BackwardAssetIds);
+        Assert.Equal(new AssetId(0x33333333), backwardId);
     }
 
     [Fact]
@@ -326,10 +326,10 @@ public class SplinePathAssetTests
 
         var asset = (SplinePathAsset)Read(data);
 
-        Assert.Single(asset.Links);
-        Assert.Equal(10, asset.Links[0].SourceEvent);
-        Assert.Equal(20, asset.Links[0].DestinationEvent);
-        Assert.Equal(new AssetId(0xAABBCCDD), asset.Links[0].DestinationAssetId);
+        var link = Assert.Single(asset.Links);
+        Assert.Equal(10, link.SourceEvent);
+        Assert.Equal(20, link.DestinationEvent);
+        Assert.Equal(new AssetId(0xAABBCCDD), link.DestinationAssetId);
     }
 
     [Fact]
@@ -447,13 +447,13 @@ public class SplinePathAssetTests
         Assert.False(asset.IsExclusive);
         Assert.False(asset.HasHover);
         Assert.Equal(2, asset.ForwardAssetIds.Count);
-        Assert.Single(asset.BackwardAssetIds);
+        var backwardId = Assert.Single(asset.BackwardAssetIds);
         Assert.Equal(30.0f, asset.Speed);
         Assert.Equal(5.0f, asset.HoverTime);
         Assert.Equal(new AssetId(0x3D8A5AD9), asset.SplineId);
         Assert.Equal(new AssetId(0x1CA3208B), asset.ForwardAssetIds[0]);
         Assert.Equal(new AssetId(0x1D0A095F), asset.ForwardAssetIds[1]);
-        Assert.Equal(new AssetId(0xEC7CD0D7), asset.BackwardAssetIds[0]);
+        Assert.Equal(new AssetId(0xEC7CD0D7), backwardId);
 
         Assert.Equal(data, Write(asset));
     }

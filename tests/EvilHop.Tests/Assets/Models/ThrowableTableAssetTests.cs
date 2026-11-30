@@ -173,10 +173,9 @@ public class ThrowableTableAssetTests
         var asset = (ThrowableTableAsset)Read(data);
 
         Assert.Equal(3, asset.Version);
-        Assert.Single(asset.Rows);
+        var row = Assert.Single(asset.Rows);
         Assert.Equal(1, asset.Physical.RowCount);
 
-        var row = asset.Rows[0];
         Assert.Equal(new AssetId(0x26489B89), row.ModelId);
         Assert.Equal(1u, row.Type);
         Assert.Equal(new AssetId(0x11223344), row.ShrapnelId);
@@ -201,10 +200,9 @@ public class ThrowableTableAssetTests
         var asset = (ThrowableTableAsset)Read(data);
 
         Assert.Equal(2, asset.Version);
-        Assert.Single(asset.Rows);
+        var row = Assert.Single(asset.Rows);
         Assert.Equal(1, asset.Physical.RowCount);
 
-        var row = asset.Rows[0];
         Assert.Equal(new AssetId(0x6105C4FB), row.ModelId);
         Assert.Equal(1u, row.Type);
         Assert.Equal(AssetId.None, row.ShrapnelId);

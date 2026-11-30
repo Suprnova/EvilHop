@@ -103,8 +103,7 @@ public class DashTrackAssetTests
         Assert.Equal(0xBBBBBBBBu, asset.Physical.Unknown2);
         Assert.Equal(0xCCCCCCCCu, asset.Physical.Unknown3);
 
-        Assert.Single(asset.Triangles);
-        var triangle = asset.Triangles[0];
+        var triangle = Assert.Single(asset.Triangles);
         Assert.Equal(0, triangle.VertexA);
         Assert.Equal(1, triangle.VertexB);
         Assert.Equal(2, triangle.VertexC);

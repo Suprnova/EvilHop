@@ -139,7 +139,7 @@ public class AssetSessionTests
     [Fact]
     public void OpenAssets_WithPlatform_CommitsAsIfTheSerializerHadStatedIt()
     {
-        byte[] Committed(Archive archive, Func<Archive, AssetSession> open)
+        static byte[] Committed(Archive archive, Func<Archive, AssetSession> open)
         {
             using (open(archive)) { }
             return Save(archive);

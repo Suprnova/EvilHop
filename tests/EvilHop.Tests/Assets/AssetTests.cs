@@ -60,15 +60,15 @@ public class AssetTests
         Assert.Equal(AssetId.FromName("foo.dff", AssetType.Animation), asset.Id);
     }
 
-    public static TheoryData<Asset, AssetType> ConstructedAssets => new()
+    public static TheoryData<Type, AssetType> ConstructedAssets => new()
     {
-        { new SurfaceAsset(), AssetType.Surface },
-        { new SimpleObjectAsset(), AssetType.SimpleObject },
-        { new PlatformAsset(), AssetType.Platform },
-        { new EnvironmentAsset(), AssetType.Environment },
-        { new LightKitAsset(), AssetType.LightKit },
-        { new StaticCameraAsset(), AssetType.Camera },
-        { new PlayerAsset(), AssetType.Player }
+        { typeof(SurfaceAsset), AssetType.Surface },
+        { typeof(SimpleObjectAsset), AssetType.SimpleObject },
+        { typeof(PlatformAsset), AssetType.Platform },
+        { typeof(EnvironmentAsset), AssetType.Environment },
+        { typeof(LightKitAsset), AssetType.LightKit },
+        { typeof(StaticCameraAsset), AssetType.Camera },
+        { typeof(PlayerAsset), AssetType.Player }
     };
 
     /// <summary>
@@ -77,6 +77,6 @@ public class AssetTests
     /// </summary>
     [Theory]
     [MemberData(nameof(ConstructedAssets))]
-    public void Type_OnAConstructedAsset_IsFixedByItsClass(Asset asset, AssetType expected) =>
-        Assert.Equal(expected, asset.Type);
+    public void Type_OnAConstructedAsset_IsFixedByItsClass(Type type, AssetType expected) =>
+        Assert.Equal(expected, ((Asset)Activator.CreateInstance(type)!).Type);
 }

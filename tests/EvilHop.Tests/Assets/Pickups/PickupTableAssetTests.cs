@@ -71,14 +71,14 @@ public class PickupTableAssetTests
 
         var asset = (PickupTableAsset)Read(data);
 
-        Assert.Single(asset.Entries);
-        Assert.Equal(0xFA607BCBu, asset.Entries[0].PickupHash);
-        Assert.Equal(0xCD, asset.Entries[0].PickupType);
-        Assert.Equal(0xCD, asset.Entries[0].PickupIndex);
-        Assert.Equal(0, asset.Entries[0].Flags);
-        Assert.Equal(1u, asset.Entries[0].Quantity);
-        Assert.Equal(new AssetId(0x567CD99A), asset.Entries[0].ModelId);
-        Assert.Equal(AssetId.None, asset.Entries[0].AnimId);
+        var entry = Assert.Single(asset.Entries);
+        Assert.Equal(0xFA607BCBu, entry.PickupHash);
+        Assert.Equal(0xCD, entry.PickupType);
+        Assert.Equal(0xCD, entry.PickupIndex);
+        Assert.Equal(0, entry.Flags);
+        Assert.Equal(1u, entry.Quantity);
+        Assert.Equal(new AssetId(0x567CD99A), entry.ModelId);
+        Assert.Equal(AssetId.None, entry.AnimId);
     }
 
     [Fact]

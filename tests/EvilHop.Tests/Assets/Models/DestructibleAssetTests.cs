@@ -141,8 +141,7 @@ public class DestructibleAssetTests
         Assert.Equal(0u, asset.Physical.ExcludedHitFilter);
         Assert.Equal(0u, asset.HealthPoints);
 
-        Assert.Single(asset.States);
-        var state = asset.States[0];
+        var state = Assert.Single(asset.States);
         Assert.Equal(75u, state.Percent);
         Assert.Equal(new AssetId(0x11111111), state.ModelId);
         Assert.Equal(new AssetId(0x22222222), state.ShrapnelId);

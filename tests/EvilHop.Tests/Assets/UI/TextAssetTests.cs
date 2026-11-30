@@ -283,8 +283,7 @@ public class TextAssetTests
 
         var asset = Read(data, profile);
 
-        Assert.IsType<TextAsset>(asset);
-        var textAsset = (TextAsset)asset;
+        var textAsset = Assert.IsType<TextAsset>(asset);
         Assert.Equal("Game Test", textAsset.Text);
         Assert.Equal(data, Write(textAsset, profile));
     }

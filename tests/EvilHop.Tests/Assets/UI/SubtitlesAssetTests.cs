@@ -314,10 +314,10 @@ public class SubtitlesAssetTests
 
         var asset = (SubtitlesAsset)Read(data);
 
-        Assert.Single(asset.Links);
-        Assert.Equal(15, asset.Links[0].SourceEvent);
-        Assert.Equal(25, asset.Links[0].DestinationEvent);
-        Assert.Equal(new AssetId(0x12345678), asset.Links[0].DestinationAssetId);
+        var link = Assert.Single(asset.Links);
+        Assert.Equal(15, link.SourceEvent);
+        Assert.Equal(25, link.DestinationEvent);
+        Assert.Equal(new AssetId(0x12345678), link.DestinationAssetId);
 
         Assert.Equal(data, Write(asset));
     }
@@ -363,8 +363,8 @@ public class SubtitlesAssetTests
 
         var asset = (SubtitlesAsset)Read(data, profile);
 
-        Assert.Single(asset.Lines);
-        Assert.Equal(text, asset.Lines[0].Text);
+        var line = Assert.Single(asset.Lines);
+        Assert.Equal(text, line.Text);
 
         Assert.Equal(data, Write(asset, profile));
     }

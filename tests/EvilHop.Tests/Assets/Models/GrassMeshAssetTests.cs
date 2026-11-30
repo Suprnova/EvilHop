@@ -100,8 +100,7 @@ public class GrassMeshAssetTests
         Assert.Equal(new Vector3(0.0f, 1.0f, 0.0f), vertex.Normal);
         Assert.Equal(new Rgba(20 / 255f, 220 / 255f, 80 / 255f, 255 / 255f), vertex.Color);
 
-        Assert.Single(asset.Faces);
-        var face = asset.Faces[0];
+        var face = Assert.Single(asset.Faces);
         Assert.Equal(0, face.VertexA);
         Assert.Equal(1, face.VertexB);
         Assert.Equal(0, face.VertexC);
