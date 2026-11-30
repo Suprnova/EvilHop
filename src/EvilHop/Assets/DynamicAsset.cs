@@ -86,11 +86,12 @@ public abstract class DynamicAsset(DynamicKind kind, short version = 0) : BaseAs
             return asset;
         }
 
-        using (var body = new EndianReader(new MemoryStream(reader.ReadBytes(bodySize)), profile.Endianness))
-        {
-            DynamicCodecs.ReadBody(asset, body, profile);
-            asset.SetUnparsedTail(body.ReadRemainingBytes());
-        }
+        long bodyEnd = reader.BaseStream.Position + bodySize;
+        DynamicCodecs.ReadBody(asset, reader, profile);
+        long overrun = reader.BaseStream.Position - bodyEnd;
+        if (overrun > 0)
+            throw new InvalidDataException($"The {asset.Kind} dynamic's fields run {overrun} bytes past its body, into its links.");
+        asset.SetUnparsedTail(reader.ReadUnparsedTail((int)-overrun));
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

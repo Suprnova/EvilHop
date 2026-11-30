@@ -362,6 +362,16 @@ internal static class FieldReads
         /// Reads every remaining byte as the asset's <see cref="FieldMap.UnparsedTail"/>.
         /// </summary>
         public byte[] ReadUnparsedTail() => reader.ReadUnmodeled(FieldMap.UnparsedTail);
+
+        /// <summary>
+        /// Reads <paramref name="count"/> bytes as the asset's <see cref="FieldMap.UnparsedTail"/>, for a tail that
+        /// something follows, such as a dynamic's body before its links.
+        /// </summary>
+        public byte[] ReadUnparsedTail(int count)
+        {
+            reader.Recorder?.NameUnmodeled(FieldMap.UnparsedTail);
+            return reader.ReadBytes(count);
+        }
     }
 
     /// <summary>

@@ -14,6 +14,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Fixed
 
+- A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
+  couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was
   set.
 

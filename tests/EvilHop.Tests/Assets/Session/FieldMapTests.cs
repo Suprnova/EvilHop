@@ -23,6 +23,7 @@ public class FieldMapTests
     private const uint GroupId = 8;
     private const uint ConveyorId = 9;
     private const uint OrbitId = 10;
+    private const uint TalkBoxId = 11;
 
     private static readonly string[] BasePrefixPaths =
         ["Physical.BaseId", "Physical.BaseType", "Physical.LinkCount", "Physical.BaseFlags"];
@@ -82,6 +83,7 @@ public class FieldMapTests
 
             layer.Add(new PlatformAsset { Id = new AssetId(ConveyorId), Motion = new PlatformMotion.ConveyorBelt { Speed = 3 } });
             layer.Add(new PlatformAsset { Id = new AssetId(OrbitId), Motion = new EntityMotion.Orbit { Width = 4 } });
+            layer.Add(new TalkBoxDynamicAsset { Id = new AssetId(TalkBoxId), DialogBoxId = new AssetId(CounterId) });
         }
 
         using var stream = new MemoryStream();
@@ -335,6 +337,15 @@ public class FieldMapTests
                 ("Motion.Period.Padding", FieldSurface.Unmodeled),
             ],
             Names(map));
+    }
+
+    [Fact]
+    public void Describe_TypedDynamic_NamesItsBodyAfterItsPrefix()
+    {
+        var map = view.Describe(AssetOf(TalkBoxId));
+
+        Assert.Equal(nameof(TalkBoxDynamicAsset.DialogBoxId), map.Fields[7].Path);
+        Assert.Equal(16u, map.Fields[7].Offset);
     }
 
     [Fact]

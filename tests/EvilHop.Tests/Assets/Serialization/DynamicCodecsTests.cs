@@ -69,6 +69,10 @@ public class DynamicCodecsTests
         Assert.IsType<TestDynamicAsset>(Read(Data(TestVersion, ValueBody), BFBBSerializer.DefaultProfile.OnGameCube()));
 
     [Fact]
+    public void Read_FieldsLongerThanTheBody_ThrowsInvalidDataException() =>
+        Assert.Throws<InvalidDataException>(() => Read(Data(TestVersion, [0x00, 0x00]), BFBBSerializer.DefaultProfile.OnGameCube()));
+
+    [Fact]
     public void Read_RegisteredLayout_ReadsItsFieldsAndLinks()
     {
         var asset = (TestDynamicAsset)Read(Data(TestVersion, ValueBody), BFBBSerializer.DefaultProfile.OnGameCube());
