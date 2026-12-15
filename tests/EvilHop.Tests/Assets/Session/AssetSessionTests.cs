@@ -1,4 +1,5 @@
 using EvilHop.Assets;
+using EvilHop.Assets.Serialization;
 using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
@@ -1157,6 +1158,91 @@ public class AssetSessionTests
         var headers = dictionary.AssetTable.Headers.ToList();
 
         Assert.Equal(0x00000001u, headers.Last().Id);
+    }
+
+    private static Archive UnofficialTssm() => Archive.Load(
+        new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"))),
+        GameVersion.TSSM, Platform.GameCube);
+
+    private static byte[] WrittenAlone(Asset asset, FormatProfile profile)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new EndianWriter(stream, profile.Endianness, leaveOpen: true))
+            AssetCodecs.Write(asset, writer, profile);
+        return stream.ToArray();
+    }
+
+    /// <summary>
+    /// Commits <paramref name="archive"/> after <paramref name="edit"/>, and asserts each asset's bytes in the
+    /// data are what its codec writes for it alone, from position 0.
+    /// </summary>
+    private static void AssertCommitLaysOutWhatCodecsWriteAlone(Archive archive, Action<AssetSession> edit)
+    {
+        var session = archive.OpenAssets();
+        edit(session);
+        var assets = session.Layers.SelectMany(layer => layer.Assets).ToList();
+
+        session.Commit();
+
+        var view = archive.ReadAssets();
+        var written = view.Layers.SelectMany(layer => layer.Assets).ToDictionary(asset => asset.Id);
+        Assert.All(assets, asset =>
+            Assert.Equal(WrittenAlone(asset, archive.Serializer.Profile), view.GetBytes(written[asset.Id]).ToArray()));
+    }
+
+    // Commit writes every asset through one stream, emptied before each.
+    [Fact]
+    public void Commit_EveryAsset_LaysOutWhatItsCodecWritesAlone() =>
+        AssertCommitLaysOutWhatCodecsWriteAlone(UnofficialTssm(), session =>
+        {
+            foreach (var asset in session.Layers.SelectMany(layer => layer.Assets).OfType<PayloadAsset>().Take(3))
+                asset.LoadFrom(new MemoryStream([0x5A, 0x00, 0xC3]));
+        });
+
+    // Its padding aligns the position its codec writes at, so it pads as it would from position 0 only
+    // if the stream is emptied, not just written past, before it.
+    [Fact]
+    public void Commit_NavigationMesh_LaysOutWhatItsCodecWritesAlone() =>
+        AssertCommitLaysOutWhatCodecsWriteAlone(LoadRepaired("incredibles"), session =>
+        {
+            var mesh = Tests.Serialization.NavigationMeshAssetTests.Read(Tests.Serialization.NavigationMeshAssetTests.IncrediblesData());
+            mesh.Name = "mesh";
+            mesh.CalculateId();
+            session.Layers[0].Add(mesh);
+        });
+
+    /// <summary>A TSSM GameCube archive of one layer of <paramref name="count"/> textures, each <paramref name="size"/> bytes.</summary>
+    private static Archive WithTextures(int count, int size)
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.GameCube));
+        using (var session = archive.OpenAssets())
+        {
+            var layer = session.CreateLayer(LayerType.Texture);
+            for (int i = 0; i < count; i++)
+            {
+                var texture = new GenericPayloadAsset(AssetType.Texture) { Name = $"texture_{i}", Data = new byte[size] };
+                texture.Data.AsSpan().Fill((byte)(i + 1));
+                texture.CalculateId();
+                layer.Add(texture);
+            }
+        }
+        return Archive.Load(new MemoryStream(Save(archive)), archive.Serializer);
+    }
+
+    // Payloads are laid out once, straight into the data: no copy per payload, and no buffer that grows
+    // by doubling. A commit used to allocate six times the data.
+    [Fact]
+    public void Commit_LargePayloads_AllocatesAboutTheDataOnce()
+    {
+        const int Count = 4, Size = 1 << 20;
+        var archive = WithTextures(Count, Size);
+        var session = archive.OpenAssets();
+
+        long allocated = Allocations.Of(session.Commit);
+
+        long data = archive.Roots.OfType<AssetStream>().Single().Data.Data.Length;
+        Assert.True(data >= Count * Size);
+        Assert.True(allocated < data * 5 / 4, $"Committing {data} bytes of data allocated {allocated}.");
     }
 }
 

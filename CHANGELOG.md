@@ -34,6 +34,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Serializer.Sniff` stops 8 bytes into the asset data, as its documentation said it did, rather than reading on
   through the whole payload: sniffing `tssm.hip` reads 50 KB of its 942 KB, and a 50 MB archive no more. A
   non-seekable stream is left there rather than at its end; the result is the same.
+- `AssetSession.Commit` writes every asset through one stream, takes a payload's bytes as they are rather
+  than copying them, and lays the data out into one array allocated at its full length, filling gaps in
+  place. A commit allocates about as much as the data it writes, where it allocated six to seven times
+  that, and is about 1.5 times as fast.
 - `EndianReader` reads each number (`ReadInt16` through `ReadUInt64`, `ReadSingle`, `ReadDouble`) into a stack
   buffer rather than a new array, and so do the reads built from them (`ReadVector3`, `ReadRgba`, `ReadAssetId`
   and the like): reading numbers allocates nothing, and is about 1.5 to 2 times as fast. Loading and reading an

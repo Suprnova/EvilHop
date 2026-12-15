@@ -241,7 +241,7 @@ public sealed class AssetSession : IDisposable
 
     /// <summary>
     /// Captures the bytes between each pair of assets adjacent in the data, for
-    /// <see cref="GapBytesFor"/> to replay.
+    /// <see cref="GapFor"/> to replay.
     /// </summary>
     private static Dictionary<(AssetId Before, AssetId After), byte[]> CaptureGaps(
         List<AssetPlacement> placements, byte[] data, long dataStart)
@@ -291,13 +291,13 @@ public sealed class AssetSession : IDisposable
         var serialized = new Dictionary<AssetId, byte[]>();
         var checksums = new Dictionary<AssetId, uint>();
 
+        // One stream for every asset, emptied before each, so each still starts at position 0: some
+        // codecs align to the position they write at.
+        using var scratch = new MemoryStream();
+        using var writer = new EndianWriter(scratch, _profile.Endianness, leaveOpen: true);
         foreach (var asset in ordered)
         {
-            using var buffer = new MemoryStream();
-            using (var writer = new EndianWriter(buffer, _profile.Endianness, leaveOpen: true))
-                AssetCodecs.Write(asset, writer, _profile);
-
-            byte[] bytes = buffer.ToArray();
+            byte[] bytes = AssetCodecs.VerbatimPayloadOf(asset) ?? Serialize(asset, scratch, writer);
             serialized[asset.Id] = bytes;
             checksums[asset.Id] = Crc32Mpeg2.Compute(bytes);
         }
@@ -492,7 +492,9 @@ public sealed class AssetSession : IDisposable
 
         uint layerAlignment = DataAlignmentFor(_platform);
 
-        using var data = new MemoryStream();
+        // Laid out first, as the bytes to copy or the length to fill, so the data is allocated once
+        // at its full length: the layout is decided here alone.
+        var plan = new List<Stretch>(ordered.Count * 2);
         long position = dataStart;
 
         for (int i = 0; i < ordered.Count; i++)
@@ -507,13 +509,13 @@ public sealed class AssetSession : IDisposable
             header.Offset = bytes.Length == 0 && _originalZeroSizeOffsets.TryGetValue(asset.Id, out uint originalOffset)
                 ? originalOffset
                 : (uint)position;
-            data.Write(bytes);
+            plan.Add(new Stretch(bytes, bytes.Length));
             position += bytes.Length;
 
             if (i == ordered.Count - 1)
             {
                 header.Plus = 0;
-                data.Write(FillBytes((int)((layerAlignment - position % layerAlignment) % layerAlignment)));
+                plan.Add(new Stretch(null, (int)((layerAlignment - position % layerAlignment) % layerAlignment)));
                 continue;
             }
 
@@ -524,7 +526,7 @@ public sealed class AssetSession : IDisposable
                 header.Plus = 0;
 
                 uint layerPadding = (uint)((layerAlignment - position % layerAlignment) % layerAlignment);
-                data.Write(GapBytesFor(asset.Id, next.Id, (int)layerPadding));
+                plan.Add(GapFor(asset.Id, next.Id, (int)layerPadding));
                 position += layerPadding;
                 continue;
             }
@@ -537,26 +539,50 @@ public sealed class AssetSession : IDisposable
             uint plus = (uint)((alignment - position % alignment) % alignment);
 
             header.Plus = plus;
-            data.Write(GapBytesFor(asset.Id, next.Id, (int)plus));
+            plan.Add(GapFor(asset.Id, next.Id, (int)plus));
             position += plus;
         }
 
-        return data.ToArray();
+        long length = 0;
+        foreach (var stretch in plan) length += stretch.Length;
+        byte[] data = new byte[checked((int)length)];
+
+        int at = 0;
+        foreach (var stretch in plan)
+        {
+            var into = data.AsSpan(at, stretch.Length);
+            if (stretch.Bytes is null) into.Fill(_fillByte);
+            else stretch.Bytes.CopyTo(into);
+            at += stretch.Length;
+        }
+        return data;
     }
 
+    /// <summary>Writes <paramref name="asset"/> into <paramref name="scratch"/>, emptied first, and returns its bytes.</summary>
+    private byte[] Serialize(Asset asset, MemoryStream scratch, EndianWriter writer)
+    {
+        scratch.Position = 0;
+        scratch.SetLength(0);
+        AssetCodecs.Write(asset, writer, _profile);
+        return scratch.ToArray();
+    }
+
+    /// <summary>A stretch of <see cref="StreamData"/> data: <see cref="Bytes"/> copied, or <see cref="Length"/> bytes of fill when null.</summary>
+    private readonly record struct Stretch(byte[]? Bytes, int Length);
+
     /// <summary>
-    /// The bytes filling the gap between two adjacent assets: the originals if both ends are
-    /// unchanged and still adjacent (real gaps aren't always flat fill), otherwise flat fill.
+    /// The gap between two adjacent assets: the original bytes if both ends are unchanged and still
+    /// adjacent (real gaps aren't always flat fill), otherwise flat fill.
     /// </summary>
-    private byte[] GapBytesFor(AssetId before, AssetId after, int expectedLength)
+    private Stretch GapFor(AssetId before, AssetId after, int expectedLength)
     {
         bool unchanged = !_changedLookup.Contains(before) && !_changedLookup.Contains(after);
 
         return unchanged
             && _capturedGaps.TryGetValue((before, after), out byte[]? captured)
             && captured.Length == expectedLength
-                ? captured
-                : FillBytes(expectedLength);
+                ? new Stretch(captured, expectedLength)
+                : new Stretch(null, expectedLength);
     }
 
     private byte[] FillBytes(int length)

@@ -23,7 +23,7 @@ public class NavigationMeshAssetTests
         return (header, debug);
     }
 
-    private static Asset Read(byte[] data, FormatProfile? profile = null)
+    internal static Asset Read(byte[] data, FormatProfile? profile = null)
     {
         profile ??= IncrediblesSerializer.DefaultProfile.OnGameCube();
         var (header, debug) = HeaderFor();
@@ -89,7 +89,7 @@ public class NavigationMeshAssetTests
         ];
     }
 
-    private static byte[] IncrediblesData(int triangles = 2, int exits = 1, int objects = 1)
+    internal static byte[] IncrediblesData(int triangles = 2, int exits = 1, int objects = 1)
     {
         byte[] headers = [.. Header(1, hasCircleList: false), .. SubMeshHeader(exits, 4, triangles, objects, hasRuntimeFlags: false)];
         byte[] body = [.. headers, .. SubMeshData(headers.Length, exits, 4, triangles, objects, 1)];
