@@ -369,4 +369,88 @@ public class CreditsAssetTests
         Assert.IsNotType<CreditsAsset>(asset);
         Assert.Equal(data, asset.GetUnparsedTail().ToArray());
     }
+
+    // The first hunk of a section with no presets starts right after the 24-byte asset header and the
+    // 56-byte section header, so its header ends, and its own text may start, at absolute offset 104.
+    private const uint FirstTextOffset = 24 + 56 + 24;
+
+    /// <summary>A hunk header declaring <paramref name="size"/> bytes and the two text offsets, then <paramref name="rest"/>.</summary>
+    private static byte[] RawHunk(uint size, uint text1Offset, byte[] rest, uint text2Offset = 0) =>
+        [.. U32(size), .. U32(0), .. F32(0f), .. F32(1f), .. U32(text1Offset), .. U32(text2Offset), .. rest];
+
+    /// <summary>An unencrypted credits asset of one section with no presets, holding <paramref name="hunks"/>.</summary>
+    private static byte[] CreditsWithHunks(byte[] hunks)
+    {
+        byte[] body = Section(1f, 0, Vector2.Zero, Vector2.One, 1f, 1f, 0f, 0f, 1f, 1f, presetCount: 0, presets: [], hunks: hunks);
+        return [.. HeaderBytes(0xBEEEEEEF, 512, 0, (uint)State.NotEncrypted, 1f, 24 + (uint)body.Length), .. body];
+    }
+
+    [Fact]
+    public void Read_HunkWithItsTextInsideIt_ReadsTheText()
+    {
+        var asset = (CreditsAsset)Read(CreditsWithHunks(RawHunk(24 + 8, FirstTextOffset, PaddedText("Cast"))));
+
+        Assert.Equal("Cast", Assert.Single(Assert.Single(asset.Sections).Hunks).Text1);
+    }
+
+    // A size of 0 put the reader back at the hunk's start, reading it again forever.
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(1u)]
+    [InlineData(23u)]
+    public void Read_HunkSmallerThanItsHeader_ThrowsInvalidDataException(uint size) =>
+        Allocations.AssertThrowsWithinBudget<InvalidDataException>(() => Read(CreditsWithHunks(RawHunk(size, 0, []))));
+
+    // Below the asset header (once a negative position), in the section or hunk header, and past the hunk.
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(24u + 4)]
+    [InlineData(FirstTextOffset - 1)]
+    [InlineData(FirstTextOffset + 8)]
+    public void Read_TextStartingOutsideItsHunk_ThrowsInvalidDataException(uint text1Offset) =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read(CreditsWithHunks([.. RawHunk(24 + 8, text1Offset, PaddedText("Cast")), .. RawHunk(24 + 8, 0, new byte[8])])));
+
+    [Fact]
+    public void Read_SecondTextStartingOutsideItsHunk_ThrowsInvalidDataException() =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read(CreditsWithHunks(RawHunk(24 + 8, FirstTextOffset, PaddedText("Cast"), text2Offset: 1))));
+
+    [Fact]
+    public void Read_TextWithNoTerminatorBeforeItsHunkEnds_ThrowsInvalidDataException() =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read(CreditsWithHunks([.. RawHunk(24 + 4, FirstTextOffset, "Cast"u8.ToArray()), .. RawHunk(24, 0, [])])));
+
+    // 4,000 hunks all pointing at one 64 KB string after them: 4,000 copies of it from a 160 KB asset.
+    [Fact]
+    public void Read_ManyHunksSharingOneLongText_ThrowsInvalidDataExceptionWithoutDecodingIt()
+    {
+        const int HunkCount = 4000;
+        uint stringOffset = FirstTextOffset - 24 + 24 * HunkCount;
+        byte[] hunks = [.. Enumerable.Range(0, HunkCount).SelectMany(_ => RawHunk(24, stringOffset, [])), .. new byte[64 * 1024].Select(_ => (byte)'A'), 0, 0, 0, 0];
+
+        Allocations.AssertThrowsWithinBudget<InvalidDataException>(() => Read(CreditsWithHunks(hunks)));
+    }
+
+    [Fact]
+    public void ReadAssets_CreditsWithAZeroSizeHunk_ReadsItUntypedWithADiagnostic()
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.GameCube));
+        var credits = (CreditsAsset)Read(CreditsWithHunks(RawHunk(24 + 8, FirstTextOffset, PaddedText("Cast"))));
+        credits.Id = new AssetId(0x12345678);
+        using (var session = archive.OpenAssets())
+            session.CreateLayer(LayerType.Default).Add(credits);
+
+        using var saved = new MemoryStream();
+        archive.Save(saved);
+        byte[] bytes = saved.ToArray();
+        uint offset = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single().Offset;
+        Array.Clear(bytes, (int)offset + 24 + 56, 4); // the hunk's size
+
+        var view = Archive.Load(new MemoryStream(bytes), GameVersion.TSSM, Platform.GameCube).ReadAssets();
+
+        var asset = Assert.Single(view.Layers.SelectMany(layer => layer.Assets));
+        Assert.IsNotType<CreditsAsset>(asset);
+        Assert.Equal(credits.Id, Assert.Single(view.Diagnostics).AssetId);
+    }
 }

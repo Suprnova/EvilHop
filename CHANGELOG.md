@@ -40,6 +40,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `FormatException`. Before, an 80 KB file of 10,000 nested `PACK` headers overflowed the stack and ended the
   process. Writing a tree too deep for the thread's stack throws `InsufficientExecutionStackException` instead of
   overflowing.
+- A credits hunk smaller than its 24-byte header, or with a text outside its own bytes, fails the credits parse with
+  `InvalidDataException`, and the asset reads as untyped. Before, a hunk of size 0 was read again forever and hung
+  `ReadAssets`. Thousands of hunks could also point at one long string and decode a copy each. All 86,510 official
+  hunks are at least their header and hold their own text.
 - A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
   couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was

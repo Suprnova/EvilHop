@@ -45,13 +45,23 @@ public partial class CreditsAsset
             HunkHeaderSize + PaddedTextLength(hunk.Text1) + PaddedTextLength(hunk.Text2);
 
         /// <remarks>
-        /// <paramref name="reader"/>'s position is restored before returning; a hunk header's text offsets
-        /// are absolute.
+        /// <paramref name="reader"/> is left at the hunk's end, as its size gives it; a hunk header's text
+        /// offsets are absolute.
         /// </remarks>
+        /// <exception cref="InvalidDataException">
+        /// The hunk is smaller than its header, or a text lies outside the hunk. Every official hunk (86,510
+        /// across the corpus) is at least its header, with each text inside it, so neither ever needs reading.
+        /// A hunk of size 0 would otherwise be read again forever, and texts outside their hunk would let a
+        /// small asset decode one long string once per hunk.
+        /// </exception>
         internal static Hunk Read(EndianReader reader, FormatProfile _)
         {
             long hunkStart = reader.BaseStream.Position;
             uint hunkSize = reader.ReadUInt32();
+            if (hunkSize < HunkHeaderSize)
+                throw new InvalidDataException($"Hunk at {hunkStart} is {hunkSize} bytes, smaller than its {HunkHeaderSize}-byte header.");
+            long hunkEnd = hunkStart + hunkSize;
+
             int presetIndex = reader.ReadInt32(nameof(PresetIndex));
             float t0 = reader.ReadSingle(nameof(StartTime));
             float t1 = reader.ReadSingle(nameof(EndTime));
@@ -63,11 +73,11 @@ public partial class CreditsAsset
                 PresetIndex = presetIndex,
                 StartTime = t0,
                 EndTime = t1,
-                Text1 = ReadInlineText(reader, text1Offset),
-                Text2 = ReadInlineText(reader, text2Offset),
+                Text1 = ReadInlineText(reader, text1Offset, hunkStart + HunkHeaderSize, hunkEnd),
+                Text2 = ReadInlineText(reader, text2Offset, hunkStart + HunkHeaderSize, hunkEnd),
             };
 
-            reader.BaseStream.Position = hunkStart + hunkSize;
+            reader.BaseStream.Position = hunkEnd;
             return hunk;
         }
 
@@ -94,20 +104,31 @@ public partial class CreditsAsset
         /// <summary>
         /// Reads the null-terminated string at <paramref name="offsetFromAssetStart"/>, an absolute
         /// offset from the start of this <see cref="CreditsAsset"/>'s header (i.e. its magic number), or
-        /// <see langword="null"/> when the offset is 0.
+        /// <see langword="null"/> when the offset is 0. The string, terminator included, must lie between
+        /// <paramref name="textStart"/> and <paramref name="hunkEnd"/>, positions in <paramref name="r"/>.
         /// </summary>
-        private static string? ReadInlineText(EndianReader r, uint offsetFromAssetStart)
+        /// <exception cref="InvalidDataException">The string starts or ends outside the hunk.</exception>
+        private static string? ReadInlineText(EndianReader r, uint offsetFromAssetStart, long textStart, long hunkEnd)
         {
             if (offsetFromAssetStart == 0)
                 return null;
 
+            long position = (long)offsetFromAssetStart - HeaderSize;
+            if (position < textStart || position >= hunkEnd)
+                throw new InvalidDataException(
+                    $"Hunk text at {offsetFromAssetStart} lies outside its hunk, {textStart + HeaderSize} to {hunkEnd + HeaderSize}.");
+
             long savedPosition = r.BaseStream.Position;
-            r.BaseStream.Position = offsetFromAssetStart - HeaderSize;
+            r.BaseStream.Position = position;
 
             var bytes = new List<byte>();
             byte next;
             while ((next = r.ReadByte()) != 0)
+            {
+                if (r.BaseStream.Position >= hunkEnd)
+                    throw new InvalidDataException($"Hunk text at {offsetFromAssetStart} runs past its hunk's end, {hunkEnd + HeaderSize}.");
                 bytes.Add(next);
+            }
 
             r.BaseStream.Position = savedPosition;
             return Encoding.Latin1.GetString([.. bytes]);
