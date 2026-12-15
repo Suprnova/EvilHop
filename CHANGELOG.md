@@ -61,6 +61,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   the fields read before it as it arrived, so a 300 KB disco floor whose state offsets run backwards took 10 s to
   map, and twice as many states four times that. The map is the same: a read of bytes already read still replaces
   every field it overlaps.
+- `AssetIndex.FindByName` takes time in proportion to the assets it finds. Each asset stored under the name was
+  checked against every match before it, so 60,000 assets sharing one name took 9 s to look up; they take 40 ms.
 - A subtitles asset whose lines' texts aren't laid out one after another in its string pool, each terminated, fails
   its parse with `InvalidDataException`, so reading an archive's assets keeps it as raw bytes with a diagnostic.
   Lines sharing one string each decoded it again: a 65 KiB asset of 2,730 lines made 180 MB of text, and saving it

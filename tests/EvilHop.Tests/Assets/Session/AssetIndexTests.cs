@@ -111,6 +111,25 @@ public class AssetIndexTests
         Assert.Equal([first, second], new AssetIndex(layers).FindByName("same"));
     }
 
+    // The one whose ID is the name's hash matches twice, by ID and by stored name, and is listed once.
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(1000, 0)]
+    [InlineData(1000, 613)]
+    [InlineData(1000, 999)]
+    public void FindByName_ManyAssetsSharingTheName_ListsEachOnceInLoadOrder(int count, int hashedAt)
+    {
+        var layer = new Layer();
+        var assets = Enumerable.Range(0, count)
+            .Select(i => i == hashedAt
+                ? Named(new CounterAsset(), "same")
+                : new CounterAsset { Name = "same", Id = new AssetId(0x1000u + (uint)i) })
+            .ToList();
+        foreach (var asset in assets) layer.Add(asset);
+
+        Assert.Equal(assets, new AssetIndex([layer]).FindByName("same"));
+    }
+
     [Fact]
     public void FindByName_MorphTargetNameWithoutExtension_FindsItThroughTheTransform()
     {

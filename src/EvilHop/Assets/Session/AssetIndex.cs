@@ -104,9 +104,13 @@ public sealed class AssetIndex
             if (_byType.ContainsKey(type))
                 AddIdMatch(matches, name, AssetId.FromName(name, type));
 
+        // An asset belongs to one layer once, so the stored-name list holds each asset once: only the
+        // few ID matches can repeat one, and checking against them alone keeps many same-named assets
+        // linear, where checking each against every match so far cost their number squared.
+        int idMatches = matches.Count;
         if (_byStoredName.TryGetValue(name, out var byStoredName))
             foreach (var asset in byStoredName)
-                if (!ContainsSame(matches, asset))
+                if (!ContainsSame(matches, idMatches, asset))
                     matches.Add(asset);
 
         if (matches.Count == 0) return [];
@@ -119,14 +123,15 @@ public sealed class AssetIndex
     {
         if (_byId.TryGetValue(id, out var asset)
             && asset.Id == AssetId.FromName(name, asset.Type)
-            && !ContainsSame(matches, asset))
+            && !ContainsSame(matches, matches.Count, asset))
             matches.Add(asset);
     }
 
-    private static bool ContainsSame(List<Asset> assets, Asset asset)
+    /// <summary>Whether <paramref name="asset"/> is one of the first <paramref name="count"/> of <paramref name="assets"/>.</summary>
+    private static bool ContainsSame(List<Asset> assets, int count, Asset asset)
     {
-        foreach (var candidate in assets)
-            if (ReferenceEquals(candidate, asset)) return true;
+        for (int i = 0; i < count; i++)
+            if (ReferenceEquals(assets[i], asset)) return true;
         return false;
     }
 
