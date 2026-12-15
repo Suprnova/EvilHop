@@ -117,6 +117,11 @@ internal static class AssetReader
                     continue;
                 }
 
+                if (header.Debug.Alignment > AssetSession.MaxAlignment)
+                    read.Diagnostics.Add(new AssetDiagnostic(new AssetId(id),
+                        $"Declares an alignment of {header.Debug.Alignment} bytes, above the {AssetSession.MaxAlignment} " +
+                        $"{nameof(AssetSession)} lays out. A session can't commit until it's lowered."));
+
                 var asset = ParseOne(header, read, profile);
                 read.PlacementOf[asset] = PlacementOf(header);
                 layer.Add(asset);

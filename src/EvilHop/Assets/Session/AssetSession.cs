@@ -263,12 +263,27 @@ public sealed class AssetSession : IDisposable
     }
 
     /// <summary>
+    /// The largest <see cref="Physical.IAsset.Alignment"/> <see cref="Commit"/> lays an asset out to.
+    /// </summary>
+    /// <remarks>
+    /// EvilHop's limit, not the format's: the padding in front of an asset runs up to its alignment
+    /// less one, so an alignment an archive declares would otherwise decide how much memory a commit
+    /// allocates. Official archives never declare more than 2048.
+    /// </remarks>
+    public const int MaxAlignment = 64 * 1024;
+
+    /// <summary>
     /// Rebuilds <see cref="AssetTable"/>, <see cref="LayerTable"/>, and <see cref="StreamData"/>
     /// from the current assets and reattaches them. Calling this twice is a no-op the second time.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// An asset's <see cref="Physical.IAsset.Alignment"/> is above <see cref="MaxAlignment"/>.
+    /// Nothing is committed, and the session stays open: lower it and commit again.
+    /// </exception>
     public void Commit()
     {
         if (_committed) return;
+        ThrowIfAlignmentUnsupported();
         _committed = true;
         _archive.OpenSession = null;
 
@@ -331,6 +346,20 @@ public sealed class AssetSession : IDisposable
 
         // todo: we should be locking this block if we aren't already
         UpdatePackageCounts(headers);
+    }
+
+    /// <summary>
+    /// Throws, before <see cref="Commit"/> changes anything, for an asset whose alignment
+    /// <see cref="BuildData"/> won't lay out - see <see cref="MaxAlignment"/>.
+    /// </summary>
+    private void ThrowIfAlignmentUnsupported()
+    {
+        var asset = _layers.SelectMany(layer => layer.Assets)
+            .FirstOrDefault(asset => asset.Physical.Alignment > MaxAlignment);
+        if (asset is not null)
+            throw new InvalidOperationException(
+                $"Asset {asset.Id} declares an alignment of {asset.Physical.Alignment} bytes, above the {MaxAlignment} " +
+                $"{nameof(AssetSession)} lays out. Lower it (0 or less takes its type's default) and commit again.");
     }
 
     /// <summary>
@@ -548,6 +577,7 @@ public sealed class AssetSession : IDisposable
         return (dataStart, (int)((dataAlignment - dataStart % dataAlignment) % dataAlignment));
     }
 
-    /// <inheritdoc/>
+    /// <summary>Commits, as <see cref="Commit"/> does.</summary>
+    /// <exception cref="InvalidOperationException"><inheritdoc cref="Commit" path="/exception"/></exception>
     public void Dispose() => Commit();
 }

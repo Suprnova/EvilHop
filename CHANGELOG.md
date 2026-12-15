@@ -14,6 +14,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   spline's header or an environment's `LoldHeight` on every platform, decodes by it rather than by the platform's.
 - `EndianReader.ReadBytes(long)`, for a length a 32-bit field declares without casting it to `int`, and
   `EndianReader.SkipBytes(long)`, which passes over bytes without allocating them.
+- `AssetSession.MaxAlignment`, the largest alignment a session lays an asset out to: 64 KiB.
 
 ### Fixed
 
@@ -25,7 +26,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   parse with `InvalidDataException` and no longer passes a negative count to the reader. This covers a sound bank's
   sample count and data sizes, a cutscene header overrun, a disco floor's prefix offsets, and a navigation mesh's
   triangle count.
-
+- An asset alignment that an archive declares no longer decides how much memory a commit allocates. A 448-byte archive
+  declaring `ADBG.Alignment` 0x7FFFFFFF opened cleanly, then allocated 2 GiB of padding on `Commit`. `OpenAssets`
+  now reports an alignment above `AssetSession.MaxAlignment` as a diagnostic.
 - A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
   couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was
@@ -33,6 +36,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Breaking
 
+- `AssetSession.Commit`, and so `Dispose`, throws `InvalidOperationException` when an asset's `Physical.Alignment` is
+  above `AssetSession.MaxAlignment`. It checks before changing anything, so the session stays open: lower the
+  alignment and commit again.
 - `DynamicAsset` takes its `Kind` through its constructor, `DynamicAsset(kind, version)`, and `DynamicAsset.Kind` is no
   longer abstract; `GenericDynamicAsset` and `TalkBoxDynamicAsset` no longer override it.
 - `FieldEntry`'s constructor and `Deconstruct` gain `Endianness`.

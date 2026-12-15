@@ -648,7 +648,17 @@ public class AssetSessionTests
     /// exercises. Incredibles carries every type <see cref="AssetSession.DefaultAlignmentFor"/>
     /// special-cases, so one fixture covers all of them.
     /// </summary>
-    private static Archive IncrediblesArchiveWithSecondAsset(AssetType type, Platform platform) => LoadRepaired(
+    private static Archive IncrediblesArchiveWithSecondAsset(AssetType type, Platform platform) =>
+        IncrediblesArchiveWithSecondAsset(type, platform, alignment: -1);
+
+    /// <summary>
+    /// <see cref="IncrediblesArchiveWithSecondAsset(AssetType, Platform)"/>, with the second asset a copy
+    /// of the first's type declaring <paramref name="alignment"/>, on GameCube.
+    /// </summary>
+    private static Archive IncrediblesArchiveWithSecondAsset(int alignment) =>
+        IncrediblesArchiveWithSecondAsset(null, Platform.GameCube, alignment);
+
+    private static Archive IncrediblesArchiveWithSecondAsset(AssetType? type, Platform platform, int alignment) => LoadRepaired(
         "incredibles", new IncrediblesSerializer(IncrediblesSerializer.DefaultProfile.OnGameCube() with { Platform = platform }), dictionary =>
     {
         var originalHeader = dictionary.AssetTable.Headers.Single();
@@ -657,10 +667,10 @@ public class AssetSessionTests
         var secondHeader = new AssetHeader
         {
             Id = originalHeader.Id + 1,
-            Type = type,
+            Type = type ?? originalHeader.Type,
             Size = originalHeader.Size,
             Flags = originalHeader.Flags,
-            Debug = new AssetDebug { Name = "second", Alignment = -1 }
+            Debug = new AssetDebug { Name = "second", Alignment = alignment }
         };
         dictionary.AssetTable.Headers = [.. dictionary.AssetTable.Headers, secondHeader];
 
@@ -858,6 +868,99 @@ public class AssetSessionTests
     [InlineData(AssetType.Wireframe)]
     public void Commit_StreamingAlignmentType_Aligns2048BytesOffGameCube(AssetType type) =>
         AssertSecondAssetAligned(IncrediblesArchiveWithSecondAsset(type, Platform.Xbox), 2048);
+
+    // Every positive alignment official archives declare, and the largest a session lays out.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(16)]
+    [InlineData(32)]
+    [InlineData(2048)]
+    [InlineData(AssetSession.MaxAlignment)]
+    public void Commit_DeclaredAlignmentUpToTheMaximum_AlignsTheAssetToIt(int alignment) =>
+        AssertSecondAssetAligned(IncrediblesArchiveWithSecondAsset(alignment), (uint)alignment);
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(32)]
+    [InlineData(2048)]
+    public void Commit_DeclaredAlignment_RoundTripsByteForByte(int alignment)
+    {
+        var archive = IncrediblesArchiveWithSecondAsset(alignment);
+        using (archive.OpenAssets()) { }
+        byte[] committed = Save(archive);
+
+        var reloaded = Archive.Load(new MemoryStream(committed), SerializerFor("incredibles"));
+        using (reloaded.OpenAssets()) { }
+
+        Assert.Equal(committed, Save(reloaded));
+    }
+
+    // Non-positive alignments, including the 0xCCCCCCCC BFBB's uninitialized ones read as, take the
+    // type's default: 16 for the fixture's texture.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(unchecked((int)0xCCCCCCCC))]
+    public void Commit_NonPositiveAlignment_AlignsToTheTypesDefault(int alignment) =>
+        AssertSecondAssetAligned(IncrediblesArchiveWithSecondAsset(alignment), 16);
+
+    [Theory]
+    [InlineData(AssetSession.MaxAlignment + 1)]
+    [InlineData(0x10000000)]
+    [InlineData(int.MaxValue)]
+    public void Commit_AlignmentAboveTheMaximum_ThrowsWithoutAllocatingThePadding(int alignment)
+    {
+        var archive = IncrediblesArchiveWithSecondAsset(alignment);
+        var session = archive.OpenAssets();
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var ex = Assert.Throws<InvalidOperationException>(session.Commit);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Assert.Contains(alignment.ToString(System.Globalization.CultureInfo.InvariantCulture), ex.Message);
+    }
+
+    [Fact]
+    public void Commit_AlignmentAboveTheMaximum_LeavesTheSessionOpenToLowerItAndCommit()
+    {
+        var archive = IncrediblesArchiveWithSecondAsset(int.MaxValue);
+        var session = archive.OpenAssets();
+        Assert.Throws<InvalidOperationException>(session.Commit);
+
+        Assert.Throws<InvalidOperationException>(() => archive.ReadAssets());
+
+        session.Layers.Single().Assets.Single(a => a.Name == "second").Physical.Alignment = 32;
+        session.Commit();
+
+        var headers = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.ToList();
+        uint expectedOffset = headers[0].Offset + headers[0].Size;
+        expectedOffset += (32 - expectedOffset % 32) % 32;
+        Assert.Equal(expectedOffset, headers[1].Offset);
+    }
+
+    [Fact]
+    public void OpenAssets_AlignmentAboveTheMaximum_ReportsADiagnostic()
+    {
+        var archive = IncrediblesArchiveWithSecondAsset(int.MaxValue);
+        var secondId = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.ElementAt(1).Id;
+
+        var session = archive.OpenAssets();
+
+        var diagnostic = Assert.Single(session.Diagnostics);
+        Assert.Equal(new AssetId(secondId), diagnostic.AssetId);
+    }
+
+    [Fact]
+    public void OpenAssets_AlignmentAtTheMaximum_ReportsNoDiagnostic()
+    {
+        var archive = IncrediblesArchiveWithSecondAsset(AssetSession.MaxAlignment);
+
+        using var session = archive.OpenAssets();
+
+        Assert.Empty(session.Diagnostics);
+    }
 
     [Fact]
     public void Commit_UpdatesPackageCounts_ForTwoLayerArchive()
