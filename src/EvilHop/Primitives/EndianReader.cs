@@ -1,6 +1,7 @@
 using EvilHop.Assets;
 using EvilHop.Assets.Serialization;
 using EvilHop.Common;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -40,7 +41,7 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     /// </summary>
     private const int ChunkSize = 64 * 1024;
 
-    /// <summary>The buffer <see cref="SkipBytes"/> reads into from a stream that can't seek.</summary>
+    /// <summary>The most <see cref="SkipBytes"/> reads at a time from a stream that can't seek.</summary>
     private const int SkipBufferSize = 4 * 1024;
 
     private FieldRead Record(FieldKind kind) => new(Recorder, kind, Endianness);
@@ -88,6 +89,7 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         using var read = Record(FieldKind.Bytes);
+        if (count == 0) return;
         if (BaseStream.CanSeek)
         {
             ThrowIfPastEnd(count);
@@ -95,12 +97,20 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
             return;
         }
 
-        Span<byte> buffer = stackalloc byte[SkipBufferSize];
-        for (long skipped = 0; skipped < count;)
+        // Pooled, not on the stack: a stack buffer is cleared at every call, whatever the count.
+        byte[] buffer = ArrayPool<byte>.Shared.Rent((int)Math.Min(count, SkipBufferSize));
+        try
         {
-            int got = BaseStream.Read(buffer[..(int)Math.Min(buffer.Length, count - skipped)]);
-            if (got == 0) throw EndOfStream(count, skipped);
-            skipped += got;
+            for (long skipped = 0; skipped < count;)
+            {
+                int got = BaseStream.Read(buffer, 0, (int)Math.Min(buffer.Length, count - skipped));
+                if (got == 0) throw EndOfStream(count, skipped);
+                skipped += got;
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
     }
 

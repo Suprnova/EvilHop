@@ -77,6 +77,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Writing a camera whose kind-specific fields run past its 24-byte region, as a `Physical.Reserved` array longer than
   its layout does, throws `InvalidOperationException` rather than cutting the region off at 24 bytes. A motion or shape
   that runs past its block throws `InvalidOperationException` where it threw `OverflowException`.
+- `Serializer.Sniff` allocates 6.5 KB for `tssm.hip` where it allocated 91 KB, and no more for an archive of thousands
+  of assets than for one of ten: each block's tag and each asset's type was made a string. A stream that can seek is
+  sought past the blocks it doesn't look into, where every byte before the asset data was read, and skipping bytes of
+  a stream that can't seek no longer clears a 4 KB stack buffer each time.
 
 ### Fixed
 

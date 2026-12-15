@@ -1,3 +1,4 @@
+using EvilHop.Assets;
 using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Serialization;
@@ -449,17 +450,88 @@ public class SerializerSniffTests
         return grown;
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Sniff_RealArchive_ReadsNoFurtherThanTheDpakPeek(bool seekable)
+    [Fact]
+    public void Sniff_NonSeekableRealArchive_ReadsNoFurtherThanTheDpakPeek()
     {
-        using var stream = new ReadCountingStream(Tssm, seekable);
+        using var stream = new ReadCountingStream(Tssm, seekable: false);
 
         var result = Serializer.Sniff(stream);
 
         Assert.Equal(SniffConfidence.Resolved, result.Confidence);
         Assert.Equal(DpakContentStart(Tssm) + 8, stream.BytesRead);
+    }
+
+    // A stream that can seek is sought past each block's content the scan doesn't look at.
+    [Fact]
+    public void Sniff_SeekableRealArchive_ReadsLessThanTheBlocksBeforeTheDpakAndSniffsTheSame()
+    {
+        using var nonSeekable = new ReadCountingStream(Tssm, seekable: false);
+        using var seekable = new ReadCountingStream(Tssm, seekable: true);
+
+        var expected = Serializer.Sniff(nonSeekable);
+        var actual = Serializer.Sniff(seekable);
+
+        Assert.True(seekable.BytesRead < DpakContentStart(Tssm), $"Read {seekable.BytesRead} bytes.");
+        Assert.Equal(expected.Confidence, actual.Confidence);
+        Assert.Equal(expected.Profile, actual.Profile);
+        Assert.Equal(expected.Candidates, actual.Candidates);
+        Assert.Equal(expected.Signals.AssetTypes.Order(StringComparer.Ordinal), actual.Signals.AssetTypes.Order(StringComparer.Ordinal));
+    }
+
+    // Blocks end where their content starts plus their size, wherever in the stream the archive starts.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4096)]
+    public void Sniff_SeekableArchiveStartingPastTheStreamsStart_SniffsTheSameAndRestoresThePosition(int offset)
+    {
+        using var stream = new MemoryStream([.. new byte[offset], .. Tssm]) { Position = offset };
+
+        var expected = Serializer.Sniff(new MemoryStream(Tssm));
+        var actual = Serializer.Sniff(stream);
+
+        Assert.Equal(expected.Confidence, actual.Confidence);
+        Assert.Equal(expected.Profile, actual.Profile);
+        Assert.Equal(offset, stream.Position);
+    }
+
+    private static byte[] WithTimers(int count)
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.GameCube));
+        using (var session = archive.OpenAssets())
+        {
+            var layer = session.CreateLayer(LayerType.Default);
+            for (int i = 0; i < count; i++)
+            {
+                var timer = new TimerAsset { Name = $"timer_{i}" };
+                timer.CalculateId();
+                layer.Add(timer);
+            }
+        }
+        using var stream = new MemoryStream();
+        archive.Save(stream);
+        return stream.ToArray();
+    }
+
+    // Each block's tag and each asset's type were made a string, and each skip cleared a stack buffer.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Sniff_ManyAssetsOfOneType_AllocatesNoMoreThanFew(bool seekable)
+    {
+        byte[] few = WithTimers(10);
+        byte[] many = WithTimers(2000);
+        long Least(byte[] archive) => Enumerable.Range(0, 3).Min(_ =>
+        {
+            using var stream = new ReadCountingStream(archive, seekable);
+            return Allocations.Of(() => Serializer.Sniff(stream));
+        });
+        Least(few);
+        Least(many);
+
+        long forFew = Least(few);
+        long forMany = Least(many);
+
+        Assert.True(forMany - forFew < 1024, $"10 assets allocated {forFew} bytes, 2,000 allocated {forMany}.");
     }
 
     // 16 MB more asset data reads not a byte more, and sniffs the same.

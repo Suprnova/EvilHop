@@ -1,6 +1,7 @@
 using EvilHop.Blocks;
 using EvilHop.Primitives;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 
 namespace EvilHop.Serialization.Sniffing;
 
@@ -24,8 +25,10 @@ internal static class SniffScanner
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Sniffing is best-effort over untrusted bytes; any malformed structure must degrade to partial signals rather than throw.")]
     public static (SniffSignals Signals, bool GatePassed) Scan(Stream stream)
     {
-        using var counting = new CountingStream(stream);
-        using var reader = new EndianReader(counting, Endianness.Big, leaveOpen: true);
+        // A stream that can't seek is counted, so a block's end can be found; one that can is read
+        // as it is, so skipping a block seeks past it rather than reading it.
+        using var counting = stream.CanSeek ? null : new CountingStream(stream);
+        using var reader = new EndianReader(counting ?? stream, Endianness.Big, leaveOpen: true);
 
         bool hasHipaMagic = false;
         try
@@ -115,13 +118,15 @@ internal static class SniffScanner
 
     private static void WalkAtoc(EndianReader reader, BlockEnvelope atoc, SniffSignalsBuilder signals)
     {
+        Span<char> type = stackalloc char[TagSize];
         while (reader.BaseStream.Position < atoc.ContentEnd)
         {
             var child = ReadEnvelope(reader);
             if (child.Tag == "AHDR")
             {
                 reader.ReadUInt32(); // Id, unused
-                signals.AssetTypes.Add(Serializer.ReadTag(reader)); // Type, kept as a raw FourCC - ADBG is never entered
+                // Type, kept as a raw FourCC - ADBG is never entered. Only a type not yet seen is made a string.
+                signals.AssetTypes.GetAlternateLookup<ReadOnlySpan<char>>().Add(ReadTag(reader, type));
                 signals.AssetHeaderCount++;
             }
             SkipToEnd(reader, child);
@@ -174,9 +179,32 @@ internal static class SniffScanner
         }
     }
 
+    private const int TagSize = 4;
+
+    /// <summary>The tags of the blocks a scan looks into or past, named once rather than at every block.</summary>
+    private static readonly HashSet<string> KnownTags = new(StringComparer.Ordinal)
+    {
+        "HIPA", "PACK", "PVER", "PFLG", "PCNT", "PCRT", "PMOD", "PLAT",
+        "DICT", "ATOC", "AINF", "AHDR", "ADBG", "LTOC", "LINF", "LHDR", "LDBG",
+        "STRM", "DHDR", "DPAK",
+    };
+
+    /// <summary>Reads a 4-byte tag into <paramref name="chars"/>, without allocating.</summary>
+    /// <exception cref="EndOfStreamException">The stream ends inside the tag.</exception>
+    private static Span<char> ReadTag(EndianReader reader, Span<char> chars)
+    {
+        Span<byte> bytes = stackalloc byte[TagSize];
+        reader.BaseStream.ReadExactly(bytes);
+        Encoding.ASCII.GetChars(bytes, chars);
+        return chars;
+    }
+
     private static BlockEnvelope ReadEnvelope(EndianReader reader)
     {
-        string tag = Serializer.ReadTag(reader);
+        Span<char> chars = ReadTag(reader, stackalloc char[TagSize]);
+        string tag = KnownTags.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(chars, out string? known)
+            ? known
+            : new string(chars);
         uint size = reader.ReadUInt32();
         return new BlockEnvelope(tag, size, reader.BaseStream.Position);
     }
@@ -186,7 +214,7 @@ internal static class SniffScanner
         long remaining = envelope.ContentEnd - reader.BaseStream.Position;
         if (remaining < 0)
             throw new FormatException($"Block '{envelope.Tag}' overran its declared size.");
-        reader.SkipBytes(remaining);
+        if (remaining > 0) reader.SkipBytes(remaining);
     }
 
     private readonly record struct BlockEnvelope(string Tag, uint Size, long ContentStart)
@@ -207,7 +235,7 @@ internal static class SniffScanner
         public DateTimeOffset? Created { get; set; }
         public List<uint> LayerTypeRawValues { get; } = [];
         public List<uint> LayerDebugValues { get; } = [];
-        public HashSet<string> AssetTypes { get; } = [];
+        public HashSet<string> AssetTypes { get; } = new(StringComparer.Ordinal);
         public bool? DpakPaddingObserved { get; set; }
         public int AssetHeaderCount { get; set; }
 
