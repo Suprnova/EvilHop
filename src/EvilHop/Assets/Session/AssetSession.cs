@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.Frozen;
+using System.Runtime.InteropServices;
 
 namespace EvilHop.Assets;
 
@@ -196,13 +197,14 @@ public sealed class AssetSession : IDisposable
         var assetTable = dictionary.AssetTable;
         var layerTable = dictionary.LayerTable;
         var streamData = stream.Data;
+        byte fillByte = streamData.Padding.Length > 0 ? streamData.Padding[0] : DefaultFillByte;
 
         var session = new AssetSession(
             new SessionTarget(archive, profile, profile.Platform!.Value, package, dictionary, stream, streamData),
             new CapturedValues(
                 assetTable.Inf.Value,
                 layerTable.Inf.Value,
-                streamData.Padding.Length > 0 ? streamData.Padding[0] : DefaultFillByte,
+                fillByte,
                 // The reader always tries to parse PaddingAmount when 4+ bytes are available, so a
                 // no-field archive's fill bytes get parsed as one anyway. Comparing the parsed value
                 // against the padding actually read is what tells a real field from a false one.
@@ -211,7 +213,7 @@ public sealed class AssetSession : IDisposable
             new ChangeTracking(
                 [.. read.Placements.Select(p => p.Id)],
                 read.Checksums,
-                CaptureGaps(read.Placements, read.Data, read.DataStart),
+                CaptureGaps(read.Placements, read.Data, read.DataStart, fillByte),
                 CaptureZeroSizeOffsets(read.Placements)));
 
         assetTable.LockFields();
@@ -241,32 +243,62 @@ public sealed class AssetSession : IDisposable
 
     /// <summary>
     /// Captures the bytes between each pair of assets adjacent in the data, for
-    /// <see cref="GapFor"/> to replay.
+    /// <see cref="GapFor"/> to replay, but for a gap of nothing but <paramref name="fillByte"/>.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// A gap missing from the result is written as fill, so one that is only fill is the same left
+    /// out, and an archive's gaps nearly all are.
+    /// </para>
+    /// <para>
     /// An asset's end is summed in 64 bits: an <c>Offset</c> and <c>Size</c> that wrap in 32 would
     /// put its end back at the data's start, and each such pair would copy the whole data again. Summed
     /// whole, every gap starts past the asset before it ends, so no two gaps overlap and they hold no
     /// more than the data between them.
+    /// </para>
     /// </remarks>
     internal static Dictionary<(AssetId Before, AssetId After), byte[]> CaptureGaps(
-        List<AssetPlacement> placements, byte[] data, long dataStart)
+        List<AssetPlacement> placements, byte[] data, long dataStart, byte fillByte)
     {
         var gaps = new Dictionary<(AssetId Before, AssetId After), byte[]>();
-        var ordered = placements.OrderBy(p => p.Offset).ToList();
-        for (int i = 0; i < ordered.Count - 1; i++)
+        var all = CollectionsMarshal.AsSpan(placements);
+        int[]? order = OffsetOrder(all);
+        for (int i = 0; i < all.Length - 1; i++)
         {
-            long gapStart = (long)ordered[i].Offset + ordered[i].Size;
-            if (ordered[i + 1].Offset <= gapStart) continue;
+            ref readonly var before = ref all[order is null ? i : order[i]];
+            ref readonly var after = ref all[order is null ? i + 1 : order[i + 1]];
+            long gapStart = (long)before.Offset + before.Size;
+            if (after.Offset <= gapStart) continue;
 
             // gapStart is below the next offset here, so it fits a uint.
-            uint gapSize = (uint)(ordered[i + 1].Offset - gapStart);
+            uint gapSize = (uint)(after.Offset - gapStart);
             if (!AssetReader.TryGetRange(dataStart, data.Length, (uint)gapStart, gapSize, out var range)) continue;
 
-            gaps[(ordered[i].Id, ordered[i + 1].Id)] = data[range];
+            var gap = data.AsSpan(range);
+            if (gap.ContainsAnyExcept(fillByte)) gaps[(before.Id, after.Id)] = gap.ToArray();
         }
 
         return gaps;
+    }
+
+    /// <summary>
+    /// The indices of <paramref name="placements"/> by <c>Offset</c>, those at the same one in their
+    /// order: <see langword="null"/> when they are already in that order, as an archive's usually are.
+    /// </summary>
+    private static int[]? OffsetOrder(ReadOnlySpan<AssetPlacement> placements)
+    {
+        int i = 1;
+        while (i < placements.Length && placements[i - 1].Offset <= placements[i].Offset) i++;
+        if (i >= placements.Length) return null;
+
+        // Each key is the offset over the index, so sorting them is sorting by offset, ties in order.
+        var keys = new ulong[placements.Length];
+        for (int k = 0; k < keys.Length; k++) keys[k] = ((ulong)placements[k].Offset << 32) | (uint)k;
+        Array.Sort(keys);
+
+        var order = new int[keys.Length];
+        for (int k = 0; k < order.Length; k++) order[k] = (int)(uint)keys[k];
+        return order;
     }
 
     /// <summary>

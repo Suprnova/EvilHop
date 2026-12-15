@@ -81,6 +81,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   of assets than for one of ten: each block's tag and each asset's type was made a string. A stream that can seek is
   sought past the blocks it doesn't look into, where every byte before the asset data was read, and skipping bytes of
   a stream that can't seek no longer clears a 4 KB stack buffer each time.
+- `Archive.OpenAssets` no longer keeps a copy of each gap between assets that is only the archive's fill byte, which
+  committing writes as fill anyway, nor copies the assets to sort them when they are already in offset order: 90 KB
+  less for `tssm.hip`.
 
 ### Fixed
 

@@ -370,10 +370,12 @@ public class AssetSessionTests
         uint size = (uint)(uint.MaxValue + 1L - data.Length + wrapsTo);
         var placements = Enumerable.Range(1, count).Select(id => PlacedAt((uint)id, offset, size)).ToList();
 
-        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart);
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, Fill);
 
         Assert.Empty(gaps);
     }
+
+    private const byte Fill = 0x33;
 
     [Fact]
     public void CaptureGaps_GapBetweenTwoAssets_CapturesItsBytes()
@@ -381,11 +383,102 @@ public class AssetSessionTests
         byte[] data = [.. Enumerable.Range(0, 32).Select(i => (byte)i)];
         var placements = new List<AssetPlacement> { PlacedAt(2, GapDataStart + 20, 12), PlacedAt(1, GapDataStart, 8) };
 
-        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart);
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, Fill);
 
         var (pair, bytes) = Assert.Single(gaps);
         Assert.Equal((new AssetId(1), new AssetId(2)), pair);
         Assert.Equal(data[8..20], bytes);
+    }
+
+    /// <summary>Two assets with a 12-byte gap between them of <paramref name="gapByte"/>, but at <paramref name="oddAt"/>.</summary>
+    private static (List<AssetPlacement> Placements, byte[] Data) TwoAssetsAroundGap(byte gapByte, int oddAt = -1)
+    {
+        byte[] data = new byte[32];
+        data.AsSpan(8, 12).Fill(gapByte);
+        if (oddAt >= 0) data[8 + oddAt] = 0x00;
+        return ([PlacedAt(1, GapDataStart, 8), PlacedAt(2, GapDataStart + 20, 12)], data);
+    }
+
+    // A gap left out is written as fill, so one that is only fill needs no copy.
+    [Theory]
+    [InlineData(Fill)]
+    [InlineData(0xCD)]
+    public void CaptureGaps_GapOfOnlyTheFillByte_LeavesItOut(byte fill)
+    {
+        var (placements, data) = TwoAssetsAroundGap(fill);
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, fill);
+
+        Assert.Empty(gaps);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(11)]
+    public void CaptureGaps_FillGapWithOneOtherByte_CapturesItsBytes(int oddAt)
+    {
+        var (placements, data) = TwoAssetsAroundGap(Fill, oddAt);
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, Fill);
+
+        Assert.Equal(data[8..20], Assert.Single(gaps).Value);
+    }
+
+    [Fact]
+    public void CaptureGaps_GapOfAnotherArchivesFillByte_CapturesItsBytes()
+    {
+        var (placements, data) = TwoAssetsAroundGap(Fill);
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, 0xCD);
+
+        Assert.Equal(data[8..20], Assert.Single(gaps).Value);
+    }
+
+    // Asset 1 is empty, at asset 2's offset: whichever of the two is listed second is the one the
+    // gap after them follows, sorted or not.
+    [Theory]
+    [InlineData(new uint[] { 1, 2, 3 }, 2u)]
+    [InlineData(new uint[] { 2, 1, 3 }, 1u)]
+    [InlineData(new uint[] { 3, 1, 2 }, 2u)]
+    [InlineData(new uint[] { 3, 2, 1 }, 1u)]
+    public void CaptureGaps_AssetsAtTheSameOffset_KeepTheirListedOrder(uint[] listed, uint before)
+    {
+        byte[] data = [.. Enumerable.Range(0, 32).Select(i => (byte)i)];
+        var byId = new Dictionary<uint, AssetPlacement>
+        {
+            [1] = PlacedAt(1, GapDataStart, 0),
+            [2] = PlacedAt(2, GapDataStart, 8),
+            [3] = PlacedAt(3, GapDataStart + 20, 12),
+        };
+        var placements = listed.Select(id => byId[id]).ToList();
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart, Fill);
+
+        var (pair, bytes) = Assert.Single(gaps);
+        Assert.Equal((new AssetId(before), new AssetId(3)), pair);
+        Assert.Equal(before == 1 ? data[0..20] : data[8..20], bytes);
+    }
+
+    // Each gap of fill was copied, and the placements were copied to sort them.
+    [Fact]
+    public void CaptureGaps_ManyFillGapsInOffsetOrder_AllocatesNoMoreThanFew()
+    {
+        static (List<AssetPlacement>, byte[]) Spaced(int count)
+        {
+            byte[] data = new byte[count * 16];
+            Array.Fill(data, Fill);
+            return ([.. Enumerable.Range(0, count).Select(i => PlacedAt((uint)i + 1, GapDataStart + i * 16, 8))], data);
+        }
+        var (few, fewData) = Spaced(10);
+        var (many, manyData) = Spaced(2000);
+        long Least(List<AssetPlacement> placements, byte[] data) => Enumerable.Range(0, 3)
+            .Min(_ => Allocations.Of(() => AssetSession.CaptureGaps(placements, data, GapDataStart, Fill)));
+
+        long forFew = Least(few, fewData);
+        long forMany = Least(many, manyData);
+
+        Assert.True(forMany - forFew < 1024, $"10 assets allocated {forFew} bytes, 2,000 allocated {forMany}.");
     }
 
     // A 32-byte morph target declaring 65,535 targets of no vertices: read, it would build every one.
