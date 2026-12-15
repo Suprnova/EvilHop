@@ -157,13 +157,18 @@ internal static class SniffScanner
         while (reader.BaseStream.Position < strm.ContentEnd)
         {
             var child = ReadEnvelope(reader);
-            if (child.Tag == "DPAK" && signals.AssetHeaderCount != 0 && child.Size >= 8)
+            if (child.Tag == "DPAK")
             {
                 // Never reads the asset payload itself - just enough to see whether the padding
-                // fill run is present.
-                byte[] peek = reader.ReadBytes(8);
-                bool allPaddingFill = peek[4] == 0x33 && peek[5] == 0x33 && peek[6] == 0x33 && peek[7] == 0x33;
-                signals.DpakPaddingObserved = allPaddingFill ? true : null; // not a positive "false" - see SniffScorer
+                // fill run is present. Nothing after it is a signal, so the scan ends here.
+                if (signals.AssetHeaderCount != 0 && child.Size >= 8)
+                {
+                    Span<byte> peek = stackalloc byte[8];
+                    reader.BaseStream.ReadExactly(peek);
+                    bool allPaddingFill = peek[4] == 0x33 && peek[5] == 0x33 && peek[6] == 0x33 && peek[7] == 0x33;
+                    signals.DpakPaddingObserved = allPaddingFill ? true : null; // not a positive "false" - see SniffScorer
+                }
+                return;
             }
             SkipToEnd(reader, child);
         }

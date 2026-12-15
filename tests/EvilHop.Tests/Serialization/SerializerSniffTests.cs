@@ -407,6 +407,93 @@ public class SerializerSniffTests
 
     private static byte[] BigEndian(uint value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
 
+    /// <summary>A stream over <paramref name="bytes"/> that counts what is read from it, and may refuse to seek.</summary>
+    private sealed class ReadCountingStream(byte[] bytes, bool seekable) : MemoryStream(bytes)
+    {
+        public long BytesRead { get; private set; }
+        public override bool CanSeek => seekable && base.CanSeek;
+        // A derived MemoryStream's span reads come here too, through Stream.Read(Span<byte>).
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            int read = base.Read(buffer, offset, count);
+            BytesRead += read;
+            return read;
+        }
+        public override int ReadByte()
+        {
+            int read = base.ReadByte();
+            if (read >= 0) BytesRead++;
+            return read;
+        }
+    }
+
+    private static readonly byte[] Tssm =
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"));
+
+    /// <summary>Where <paramref name="archive"/>'s DPAK content starts: past its tag and size.</summary>
+    private static int DpakContentStart(byte[] archive) => archive.AsSpan().IndexOf("DPAK"u8) + 8;
+
+    /// <summary>
+    /// <paramref name="archive"/> with <paramref name="extra"/> bytes appended to its DPAK, which is
+    /// last, and the STRM and DPAK sizes grown to match.
+    /// </summary>
+    private static byte[] WithDpakGrownBy(byte[] archive, int extra)
+    {
+        byte[] grown = [.. archive, .. new byte[extra]];
+        foreach (var tag in new[] { "STRM"u8.ToArray(), "DPAK"u8.ToArray() })
+        {
+            var size = grown.AsSpan(grown.AsSpan().IndexOf(tag) + 4, 4);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(size,
+                System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(size) + (uint)extra);
+        }
+        return grown;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Sniff_RealArchive_ReadsNoFurtherThanTheDpakPeek(bool seekable)
+    {
+        using var stream = new ReadCountingStream(Tssm, seekable);
+
+        var result = Serializer.Sniff(stream);
+
+        Assert.Equal(SniffConfidence.Resolved, result.Confidence);
+        Assert.Equal(DpakContentStart(Tssm) + 8, stream.BytesRead);
+    }
+
+    // 16 MB more asset data reads not a byte more, and sniffs the same.
+    [Fact]
+    public void Sniff_LargerAssetData_ReadsTheSameBytesAndSniffsTheSame()
+    {
+        using var original = new ReadCountingStream(Tssm, seekable: false);
+        using var grown = new ReadCountingStream(WithDpakGrownBy(Tssm, 16 << 20), seekable: false);
+
+        var expected = Serializer.Sniff(original);
+        var actual = Serializer.Sniff(grown);
+
+        Assert.Equal(original.BytesRead, grown.BytesRead);
+        Assert.Equal(expected.Confidence, actual.Confidence);
+        Assert.Equal(expected.Profile, actual.Profile);
+        Assert.Equal(expected.Candidates, actual.Candidates);
+    }
+
+    // A DPAK declaring more than the stream holds sniffs as the whole archive does.
+    [Theory]
+    [InlineData(8)]
+    [InlineData(1000)]
+    public void Sniff_TruncatedInsideTheAssetData_SniffsAsTheWholeArchive(int dpakBytesKept)
+    {
+        byte[] truncated = Tssm[..(DpakContentStart(Tssm) + dpakBytesKept)];
+
+        var expected = Serializer.Sniff(new MemoryStream(Tssm));
+        var actual = Serializer.Sniff(new MemoryStream(truncated));
+
+        Assert.Equal(expected.Confidence, actual.Confidence);
+        Assert.Equal(expected.Profile, actual.Profile);
+        Assert.Equal(expected.Candidates, actual.Candidates);
+    }
+
     [Theory]
     [InlineData(0x08000000u)]
     [InlineData(0x7FFFFFFFu)]

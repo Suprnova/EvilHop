@@ -10,14 +10,14 @@ public static class Sniffer
 {
     /// <summary>
     /// Sniffs <paramref name="stream"/>, choosing the game by scoring. A single forward-only, budget-tracked scan, so it works
-    /// over non-seekable streams too. Never reads the asset payload itself, and never throws for
-    /// malformed input; a truncated or unrecognizable stream instead yields
-    /// <see cref="SniffConfidence.Unrecognized"/>.
+    /// over non-seekable streams too. Stops 8 bytes into the asset data (<c>DPAK</c>), so it never reads the
+    /// asset payload itself. Never throws for malformed input; a truncated or unrecognizable stream instead
+    /// yields <see cref="SniffConfidence.Unrecognized"/>.
     /// </summary>
     /// <param name="stream">
     /// The stream to sniff. Its <see cref="Stream.Position"/> is restored afterward when
-    /// <see cref="Stream.CanSeek"/> is <see langword="true"/>; a non-seekable stream is left
-    /// consumed, since those bytes can't be un-read from the real source.
+    /// <see cref="Stream.CanSeek"/> is <see langword="true"/>; a non-seekable stream is left part-read,
+    /// just past the start of its asset data, since those bytes can't be un-read from the real source.
     /// </param>
     /// <returns>The inferred <see cref="SniffResult"/>.</returns>
     public static SniffResult Sniff(Stream stream) => Sniff(stream, null);

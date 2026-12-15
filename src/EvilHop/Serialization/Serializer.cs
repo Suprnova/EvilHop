@@ -342,8 +342,8 @@ public abstract partial class Serializer
     /// </summary>
     /// <param name="stream">
     /// The stream to sniff. Its <see cref="Stream.Position"/> is restored afterward when
-    /// <see cref="Stream.CanSeek"/> is <see langword="true"/>; a non-seekable stream is left
-    /// consumed, since those bytes can't be un-read from the real source.
+    /// <see cref="Stream.CanSeek"/> is <see langword="true"/>; a non-seekable stream is left part-read,
+    /// just past the start of its asset data, since those bytes can't be un-read from the real source.
     /// </param>
     /// <returns>The inferred <see cref="SniffResult"/>.</returns>
     public static SniffResult Sniff(Stream stream) => Sniffer.Sniff(stream);

@@ -31,6 +31,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Saving an archive, and measuring where its asset data starts, as each `ReadAssets`, `OpenAssets` and `Commit`
   does, allocates the same few hundred bytes whatever the archive holds: a block's children are written by index,
   not through a boxed enumerator.
+- `Serializer.Sniff` stops 8 bytes into the asset data, as its documentation said it did, rather than reading on
+  through the whole payload: sniffing `tssm.hip` reads 50 KB of its 942 KB, and a 50 MB archive no more. A
+  non-seekable stream is left there rather than at its end; the result is the same.
 - `EndianWriter` writes a span straight to its stream. `BinaryWriter` copied each one, every number included,
   through a pooled array first; saving an archive takes about half the time.
 - `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null

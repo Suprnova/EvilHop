@@ -33,6 +33,13 @@ public class AssetReaderTests
 
     private static AssetStream StreamOf(Archive archive) => archive.Roots.OfType<AssetStream>().Single();
 
+    /// <summary>
+    /// The least <paramref name="action"/> allocates over three calls. A cost for each asset shows in every
+    /// call; once, the runtime's own work while the suite runs in parallel showed in one.
+    /// </summary>
+    private static long Least(Action action) =>
+        Enumerable.Range(0, 3).Min(_ => Allocations.Of(action));
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
@@ -62,8 +69,8 @@ public class AssetReaderTests
         AssetReader.MeasureThrough(few, StreamOf(few));
         AssetReader.MeasureThrough(many, StreamOf(many));
 
-        long forFew = Allocations.Of(() => AssetReader.MeasureThrough(few, StreamOf(few)));
-        long forMany = Allocations.Of(() => AssetReader.MeasureThrough(many, StreamOf(many)));
+        long forFew = Least(() => AssetReader.MeasureThrough(few, StreamOf(few)));
+        long forMany = Least(() => AssetReader.MeasureThrough(many, StreamOf(many)));
 
         Assert.True(forMany - forFew < 1024, $"10 assets allocated {forFew} bytes, 2,000 allocated {forMany}.");
     }
@@ -77,8 +84,8 @@ public class AssetReaderTests
         few.Save(new MemoryStream(buffer));
         many.Save(new MemoryStream(buffer));
 
-        long forFew = Allocations.Of(() => few.Save(new MemoryStream(buffer)));
-        long forMany = Allocations.Of(() => many.Save(new MemoryStream(buffer)));
+        long forFew = Least(() => few.Save(new MemoryStream(buffer)));
+        long forMany = Least(() => many.Save(new MemoryStream(buffer)));
 
         Assert.True(forMany - forFew < 1024, $"10 assets allocated {forFew} bytes, 2,000 allocated {forMany}.");
     }
