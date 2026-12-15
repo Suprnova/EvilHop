@@ -16,8 +16,22 @@ public partial class ProgressScriptAsset
     /// Shaped like a <see cref="Link"/>, but not one: it has no source event of its own (playback past
     /// <see cref="Percent"/> is what triggers it) and no <see cref="Link.CheckAssetId"/>.
     /// </remarks>
-    public sealed class ProgressEvent()
+    public sealed class ProgressEvent
     {
+        /// <summary>Creates a <see cref="ProgressEvent"/> with every field zero.</summary>
+        public ProgressEvent() => Param = RawParameter.Zeroed();
+
+        /// <summary>Reads a <see cref="ProgressEvent"/>, so it has no zeroed <see cref="Param"/> made only to be replaced.</summary>
+        private ProgressEvent(EndianReader reader)
+        {
+            reader.ReadSingle(this, static (o, v) => o.Percent = v);
+            reader.ReadInt32(this, static (o, v) => o.Flags = (Behavior)v);
+            reader.ReadAssetId(this, static (o, v) => o.WidgetId = v);
+            reader.ReadUInt32(this, static (o, v) => o.ParamEvent = v);
+            Param = RawParameter.ReadFour(reader, nameof(Param));
+            reader.ReadAssetId(this, static (o, v) => o.ParamWidgetId = v);
+        }
+
         /// <summary>
         /// The percentage, from 0 to 100, of playback this event fires at.
         /// </summary>
@@ -49,33 +63,14 @@ public partial class ProgressScriptAsset
             set => field = value.Length == 4
                 ? value
                 : throw new ArgumentException($"{nameof(Param)} must contain exactly 4 elements.", nameof(value));
-        } = ZeroedParams();
+        }
 
         /// <summary>
         /// A supplemental <see cref="AssetId"/> parameter for <see cref="ParamEvent"/>.
         /// </summary>
         public AssetId ParamWidgetId { get; set; }
 
-        private static ImmutableArray<Parameter> ZeroedParams() =>
-            [new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4])];
-
-        internal static ProgressEvent Read(EndianReader reader, FormatProfile _)
-        {
-            var evt = new ProgressEvent();
-            reader.ReadSingle(evt, static (o, v) => o.Percent = v);
-            reader.ReadInt32(evt, static (o, v) => o.Flags = (Behavior)v);
-            reader.ReadAssetId(evt, static (o, v) => o.WidgetId = v);
-            reader.ReadUInt32(evt, static (o, v) => o.ParamEvent = v);
-            evt.Param =
-            [
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[0]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[1]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[2]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[3]")),
-            ];
-            reader.ReadAssetId(evt, static (o, v) => o.ParamWidgetId = v);
-            return evt;
-        }
+        internal static ProgressEvent Read(EndianReader reader, FormatProfile _) => new(reader);
 
         internal static void Write(ProgressEvent value, EndianWriter writer, FormatProfile _)
         {

@@ -64,6 +64,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Reading assets allocates a third less: `OpenAssets` on `tssm.hip` allocates 1.70 MB where it allocated 2.59 MB,
   and `ReadAssets` 2.68 MB where it allocated 3.57 MB. Each read that assigns a member allocated a delegate, and a
   struct being read moved to the heap, even when no field map was being built. Field maps are the same.
+- Reading a `Link`, `ScriptAsset.ScriptEvent` or `ProgressScriptAsset.ProgressEvent` allocates only what it returns:
+  a link allocates 320 bytes where it allocated 856. Each was made with four zeroed parameters that the read then
+  replaced, and each parameter read copied the bytes the reader had just allocated. A new one still starts with four
+  zeroed parameters of its own.
 
 ### Fixed
 

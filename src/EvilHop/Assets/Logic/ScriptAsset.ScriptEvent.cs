@@ -17,8 +17,28 @@ public partial class ScriptAsset
     /// Shaped like a <see cref="Link"/>, but not one: it has no source event of its own (elapsed time
     /// reaching <see cref="Time"/> is what triggers it) and no <see cref="Link.CheckAssetId"/>.
     /// </remarks>
-    public sealed class ScriptEvent()
+    public sealed class ScriptEvent
     {
+        /// <summary>Creates a <see cref="ScriptEvent"/> with every field zero, <see cref="Enabled"/>.</summary>
+        public ScriptEvent() => Param = RawParameter.Zeroed();
+
+        /// <summary>Reads a <see cref="ScriptEvent"/>, so it has no zeroed <see cref="Param"/> made only to be replaced.</summary>
+        private ScriptEvent(EndianReader reader, FormatProfile profile)
+        {
+            reader.ReadSingle(this, static (o, v) => o.Time = v);
+            reader.ReadAssetId(this, static (o, v) => o.WidgetId = v);
+            reader.ReadUInt32(this, static (o, v) => o.ParamEvent = v);
+            Param = RawParameter.ReadFour(reader, nameof(Param));
+            reader.ReadAssetId(this, static (o, v) => o.ParamWidgetId = v);
+
+            bool hasEnabled = profile.Game is GameVersion.ROTU or GameVersion.Ratatouille;
+            if (hasEnabled)
+            {
+                reader.ReadByte(this, static (o, v) => o.Enabled = v != 0);
+                reader.SkipPadding(3); // always zero
+            }
+        }
+
         /// <summary>
         /// The time, in seconds, this event fires at, relative to when the script starts running.
         /// </summary>
@@ -45,7 +65,7 @@ public partial class ScriptAsset
             set => field = value.Length == 4
                 ? value
                 : throw new ArgumentException($"{nameof(Param)} must contain exactly 4 elements.", nameof(value));
-        } = ZeroedParams();
+        }
 
         /// <summary>
         /// A supplemental <see cref="AssetId"/> parameter for <see cref="ParamEvent"/>.
@@ -60,33 +80,7 @@ public partial class ScriptAsset
         /// </remarks>
         public bool Enabled { get; set; } = true;
 
-        private static ImmutableArray<Parameter> ZeroedParams() =>
-            [new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4])];
-
-        internal static ScriptEvent Read(EndianReader reader, FormatProfile profile)
-        {
-            var evt = new ScriptEvent();
-            reader.ReadSingle(evt, static (o, v) => o.Time = v);
-            reader.ReadAssetId(evt, static (o, v) => o.WidgetId = v);
-            reader.ReadUInt32(evt, static (o, v) => o.ParamEvent = v);
-            evt.Param =
-            [
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[0]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[1]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[2]")),
-                new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[3]")),
-            ];
-            reader.ReadAssetId(evt, static (o, v) => o.ParamWidgetId = v);
-
-            bool hasEnabled = profile.Game is GameVersion.ROTU or GameVersion.Ratatouille;
-            if (hasEnabled)
-            {
-                reader.ReadByte(evt, static (o, v) => o.Enabled = v != 0);
-                reader.SkipPadding(3); // always zero
-            }
-
-            return evt;
-        }
+        internal static ScriptEvent Read(EndianReader reader, FormatProfile profile) => new(reader, profile);
 
         internal static void Write(ScriptEvent value, EndianWriter writer, FormatProfile profile)
         {

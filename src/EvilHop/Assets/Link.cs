@@ -12,8 +12,25 @@ namespace EvilHop.Assets;
 /// <remarks>
 /// <seealso href="https://heavyironmodding.org/wiki/EvilEngine/Events#Links">Heavy Iron Modding documentation</seealso>
 /// </remarks>
-public sealed class Link()
+public sealed class Link
 {
+    /// <summary>Creates a <see cref="Link"/> with every field zero.</summary>
+    public Link() => Params = RawParameter.Zeroed();
+
+    /// <summary>Reads a <see cref="Link"/>, so it has no zeroed <see cref="Params"/> made only to be replaced.</summary>
+    private Link(EndianReader reader, FormatProfile profile)
+    {
+        reader.ReadInt16(this, static (o, v) => o.SourceEvent = v);
+        reader.ReadInt16(this, static (o, v) => o.DestinationEvent = v);
+        reader.ReadAssetId(this, static (o, v) => o.DestinationAssetId = v);
+        Params = RawParameter.ReadFour(reader, nameof(Params));
+        if (profile.LinkHasExtendedFields)
+        {
+            reader.ReadAssetId(this, static (o, v) => o.ParamWidgetAssetId = v);
+            reader.ReadAssetId(this, static (o, v) => o.CheckAssetId = v);
+        }
+    }
+
     /// <summary>
     /// The event on the owning <see cref="BaseAsset"/> that triggers this <see cref="Link"/>.
     /// </summary>
@@ -38,7 +55,7 @@ public sealed class Link()
         set => field = value.Length == 4
             ? value
             : throw new ArgumentException($"{nameof(Params)} must contain exactly 4 elements.", nameof(value));
-    } = ZeroedParams();
+    }
 
     /// <summary>
     /// The size, in bytes, of one <see cref="Link"/> on disk under <paramref name="profile"/>.
@@ -55,9 +72,6 @@ public sealed class Link()
     /// </summary>
     public AssetId CheckAssetId { get; set; }
 
-    private static ImmutableArray<Parameter> ZeroedParams() =>
-        [new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4]), new RawParameter(new byte[4])];
-
     /// <summary>
     /// Reads the <see cref="Link"/> at <paramref name="index"/> of its asset's
     /// <see cref="BaseAsset.Links"/> from <paramref name="reader"/>'s current position. The caller owns
@@ -66,23 +80,7 @@ public sealed class Link()
     internal static Link Read(EndianReader reader, FormatProfile profile, int index)
     {
         using var scope = reader.Field(nameof(BaseAsset.Links), index);
-        var link = new Link();
-        reader.ReadInt16(link, static (o, v) => o.SourceEvent = v);
-        reader.ReadInt16(link, static (o, v) => o.DestinationEvent = v);
-        reader.ReadAssetId(link, static (o, v) => o.DestinationAssetId = v);
-        link.Params =
-        [
-            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[0]")),
-            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[1]")),
-            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[2]")),
-            new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[3]")),
-        ];
-        if (profile.LinkHasExtendedFields)
-        {
-            reader.ReadAssetId(link, static (o, v) => o.ParamWidgetAssetId = v);
-            reader.ReadAssetId(link, static (o, v) => o.CheckAssetId = v);
-        }
-        return link;
+        return new Link(reader, profile);
     }
 
     /// <summary>Writes <paramref name="value"/> to <paramref name="writer"/>.</summary>

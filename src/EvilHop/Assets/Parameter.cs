@@ -1,6 +1,8 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 
 namespace EvilHop.Assets;
 
@@ -22,9 +24,18 @@ public abstract class Parameter
 /// <summary>
 /// A <see cref="Parameter"/> whose meaning is not yet known, storing its 4 bytes verbatim.
 /// </summary>
-/// <param name="bytes">The parameter's raw bytes. Must be exactly 4 bytes.</param>
-public sealed class RawParameter(byte[] bytes) : Parameter
+public sealed class RawParameter : Parameter
 {
+    /// <summary>
+    /// Creates a <see cref="RawParameter"/> holding a copy of <paramref name="bytes"/>.
+    /// </summary>
+    /// <param name="bytes">The parameter's raw bytes. Must be exactly 4 bytes.</param>
+    /// <exception cref="ArgumentException"><paramref name="bytes"/>' length isn't 4.</exception>
+    public RawParameter(byte[] bytes) => Bytes = [.. bytes];
+
+    /// <summary>Creates a <see cref="RawParameter"/> holding <paramref name="bytes"/> themselves.</summary>
+    private RawParameter(ImmutableArray<byte> bytes) => Bytes = bytes;
+
     /// <summary>
     /// The parameter's raw bytes. Always exactly 4 bytes.
     /// </summary>
@@ -33,7 +44,26 @@ public sealed class RawParameter(byte[] bytes) : Parameter
     {
         get;
         set => field = Validate(value);
-    } = Validate([.. bytes]);
+    }
+
+    /// <summary>Four zero bytes, shared: an <see cref="ImmutableArray{T}"/> can't change under its holders.</summary>
+    private static readonly ImmutableArray<byte> Zero = [0, 0, 0, 0];
+
+    /// <summary>Four parameters of zero, each its own, since a parameter's <see cref="Bytes"/> can be replaced.</summary>
+    internal static ImmutableArray<Parameter> Zeroed() =>
+        [new RawParameter(Zero), new RawParameter(Zero), new RawParameter(Zero), new RawParameter(Zero)];
+
+    /// <summary>
+    /// Reads four parameters, named <paramref name="name"/><c>[0]</c> to <c>[3]</c>, keeping the bytes
+    /// <paramref name="reader"/> allocates for each rather than copying them.
+    /// </summary>
+    internal static ImmutableArray<Parameter> ReadFour(EndianReader reader, string name)
+    {
+        var parameters = new Parameter[4];
+        for (int i = 0; i < parameters.Length; i++)
+            parameters[i] = new RawParameter(ImmutableCollectionsMarshal.AsImmutableArray(reader.Element(name, i).ReadBytes(4)));
+        return ImmutableCollectionsMarshal.AsImmutableArray(parameters);
+    }
 
     private static ImmutableArray<byte> Validate(ImmutableArray<byte> value) =>
         value.Length == 4

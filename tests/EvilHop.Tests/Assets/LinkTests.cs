@@ -16,6 +16,29 @@ public class LinkTests
         Assert.All(link.Params, p => Assert.IsType<RawParameter>(p));
     }
 
+    // The zeroed defaults share their bytes, so each must still be a parameter of its own.
+    [Fact]
+    public void DefaultConstructor_OneParamsBytesReplaced_LeavesTheOthersZero()
+    {
+        var link = new Link();
+
+        ((RawParameter)link.Params[1]).Bytes = [0xDE, 0xAD, 0xBE, 0xEF];
+
+        Assert.Equal(4, link.Params.Distinct().Count());
+        Assert.Equal<byte>([0, 0, 0, 0], ((RawParameter)link.Params[0]).Bytes);
+        Assert.Equal<byte>([0, 0, 0, 0], ((RawParameter)link.Params[2]).Bytes);
+        Assert.Equal<byte>([0, 0, 0, 0], ((RawParameter)link.Params[3]).Bytes);
+    }
+
+    [Fact]
+    public void DefaultConstructor_SecondLink_SharesNoParamWithTheFirst()
+    {
+        var first = new Link();
+        var second = new Link();
+
+        Assert.Empty(first.Params.Intersect(second.Params));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
