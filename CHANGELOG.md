@@ -53,6 +53,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   them than the archive's asset data holds, before reading any. Each asset copies, checksums and parses its own
   bytes, so 500 assets over one 64 KiB range made 32 MB of a 94 KB archive, and committing it wrote them all out.
   Every official archive claims no more than its data, even the n100f prototype archives whose textures overlap.
+- `OpenAssets` works out where each asset ends in 64 bits when it keeps the bytes between assets. An asset whose
+  `Offset` plus `Size` passed 4 GiB wrapped back to the data's start, and each adjacent pair of such assets kept
+  its own copy of the data: 500 of them made 32 MB of a 92 KB archive. Such an asset claims no bytes, so the
+  check above passed it. The bytes kept between assets now total no more than the data.
 - A subtitles asset whose lines' texts aren't laid out one after another in its string pool, each terminated, fails
   its parse with `InvalidDataException`, so reading an archive's assets keeps it as raw bytes with a diagnostic.
   Lines sharing one string each decoded it again: a 65 KiB asset of 2,730 lines made 180 MB of text, and saving it

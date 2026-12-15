@@ -352,6 +352,42 @@ public class AssetSessionTests
         Assert.Contains("declares bytes outside DPAK", diagnostic.Message, StringComparison.Ordinal);
     }
 
+    private const long GapDataStart = 0x800;
+
+    private static AssetPlacement PlacedAt(uint id, long offset, uint size) =>
+        new(new AssetId(id), (uint)offset, size, 0, AssetType.MorphTarget);
+
+    // Each asset's Offset + Size wraps past 4 GiB to wrapsTo bytes into the data: summed in 32 bits,
+    // every adjacent pair would copy the data from there again, 32 MB out of a 92 KB archive.
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(500, 0)]
+    [InlineData(500, 24)]
+    public void CaptureGaps_AssetsWhoseEndsWrapPast4GiB_CapturesNoGaps(int count, int wrapsTo)
+    {
+        byte[] data = new byte[64];
+        long offset = GapDataStart + data.Length;
+        uint size = (uint)(uint.MaxValue + 1L - data.Length + wrapsTo);
+        var placements = Enumerable.Range(1, count).Select(id => PlacedAt((uint)id, offset, size)).ToList();
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart);
+
+        Assert.Empty(gaps);
+    }
+
+    [Fact]
+    public void CaptureGaps_GapBetweenTwoAssets_CapturesItsBytes()
+    {
+        byte[] data = [.. Enumerable.Range(0, 32).Select(i => (byte)i)];
+        var placements = new List<AssetPlacement> { PlacedAt(2, GapDataStart + 20, 12), PlacedAt(1, GapDataStart, 8) };
+
+        var gaps = AssetSession.CaptureGaps(placements, data, GapDataStart);
+
+        var (pair, bytes) = Assert.Single(gaps);
+        Assert.Equal((new AssetId(1), new AssetId(2)), pair);
+        Assert.Equal(data[8..20], bytes);
+    }
+
     // A 32-byte morph target declaring 65,535 targets of no vertices: read, it would build every one.
     [Fact]
     public void OpenAssets_MorphTargetOfTargetsWithNoVertices_KeepsItsBytesWithADiagnostic()

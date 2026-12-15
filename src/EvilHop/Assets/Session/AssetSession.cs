@@ -243,18 +243,25 @@ public sealed class AssetSession : IDisposable
     /// Captures the bytes between each pair of assets adjacent in the data, for
     /// <see cref="GapFor"/> to replay.
     /// </summary>
-    private static Dictionary<(AssetId Before, AssetId After), byte[]> CaptureGaps(
+    /// <remarks>
+    /// An asset's end is summed in 64 bits: an <c>Offset</c> and <c>Size</c> that wrap in 32 would
+    /// put its end back at the data's start, and each such pair would copy the whole data again. Summed
+    /// whole, every gap starts past the asset before it ends, so no two gaps overlap and they hold no
+    /// more than the data between them.
+    /// </remarks>
+    internal static Dictionary<(AssetId Before, AssetId After), byte[]> CaptureGaps(
         List<AssetPlacement> placements, byte[] data, long dataStart)
     {
         var gaps = new Dictionary<(AssetId Before, AssetId After), byte[]>();
         var ordered = placements.OrderBy(p => p.Offset).ToList();
         for (int i = 0; i < ordered.Count - 1; i++)
         {
-            uint gapStart = ordered[i].Offset + ordered[i].Size;
+            long gapStart = (long)ordered[i].Offset + ordered[i].Size;
             if (ordered[i + 1].Offset <= gapStart) continue;
 
-            uint gapSize = ordered[i + 1].Offset - gapStart;
-            if (!AssetReader.TryGetRange(dataStart, data.Length, gapStart, gapSize, out var range)) continue;
+            // gapStart is below the next offset here, so it fits a uint.
+            uint gapSize = (uint)(ordered[i + 1].Offset - gapStart);
+            if (!AssetReader.TryGetRange(dataStart, data.Length, (uint)gapStart, gapSize, out var range)) continue;
 
             gaps[(ordered[i].Id, ordered[i + 1].Id)] = data[range];
         }
