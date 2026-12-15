@@ -48,10 +48,10 @@ public sealed class PointerDynamicAsset() : DynamicAsset(DynamicKind.Pointer, ve
 
     internal static void Read(PointerDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadSingle(v => asset.Yaw = v);
-        reader.ReadSingle(v => asset.Pitch = v);
-        reader.ReadSingle(v => asset.Roll = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadSingle(asset, static (o, v) => o.Yaw = v);
+        reader.ReadSingle(asset, static (o, v) => o.Pitch = v);
+        reader.ReadSingle(asset, static (o, v) => o.Roll = v);
     }
 
     internal static void Write(PointerDynamicAsset asset, EndianWriter writer, FormatProfile _)

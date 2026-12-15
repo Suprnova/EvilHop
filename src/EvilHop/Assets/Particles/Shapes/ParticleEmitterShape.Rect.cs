@@ -21,8 +21,8 @@ public partial class ParticleEmitterShape
         internal static Rectangle Read(EndianReader reader, FormatProfile _)
         {
             var value = new Rectangle();
-            reader.ReadSingle(v => value.XLength = v);
-            reader.ReadSingle(v => value.ZLength = v);
+            reader.ReadSingle(value, static (o, v) => o.XLength = v);
+            reader.ReadSingle(value, static (o, v) => o.ZLength = v);
             return value;
         }
 

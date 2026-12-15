@@ -45,12 +45,12 @@ public partial class UIMotionCommand
         internal static new Scale Read(EndianReader reader, FormatProfile _)
         {
             var value = new Scale();
-            reader.ReadSingle(v => value.AmountX = v);
-            reader.ReadSingle(v => value.AmountY = v);
-            reader.ReadByte(v => value.CenterPivot = v != 0);
+            reader.ReadSingle(value, static (o, v) => o.AmountX = v);
+            reader.ReadSingle(value, static (o, v) => o.AmountY = v);
+            reader.ReadByte(value, static (o, v) => o.CenterPivot = v != 0);
             reader.SkipPadding(3); // padding, always zero
-            reader.ReadSingle(v => value.CenterOffsetX = v);
-            reader.ReadSingle(v => value.CenterOffsetY = v);
+            reader.ReadSingle(value, static (o, v) => o.CenterOffsetX = v);
+            reader.ReadSingle(value, static (o, v) => o.CenterOffsetY = v);
             return value;
         }
 

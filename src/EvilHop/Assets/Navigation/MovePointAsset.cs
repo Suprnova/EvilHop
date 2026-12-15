@@ -87,19 +87,19 @@ public sealed partial class MovePointAsset() : BaseAsset(AssetType.MovePoint, ba
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadUInt16(v => asset.Weight = v);
-        reader.ReadByte(v => asset.Kind = (PathKind)v);
-        reader.ReadByte(v => asset.Role = (BezierRole)v);
-        reader.ReadByte(v => asset.Physical.FlagsProps = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadUInt16(asset, static (o, v) => o.Weight = v);
+        reader.ReadByte(asset, static (o, v) => o.Kind = (PathKind)v);
+        reader.ReadByte(asset, static (o, v) => o.Role = (BezierRole)v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.FlagsProps = v);
         reader.SkipPadding(1); // pad, always zero
         int numPoints = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.NumPoints));
-        reader.ReadSingle(v => asset.Delay = v);
+        reader.ReadSingle(asset, static (o, v) => o.Delay = v);
 
         if (profile.Game is not GameVersion.N100F)
         {
-            reader.ReadSingle(v => asset.ZoneRadius = v);
-            reader.ReadSingle(v => asset.ArenaRadius = v);
+            reader.ReadSingle(asset, static (o, v) => o.ZoneRadius = v);
+            reader.ReadSingle(asset, static (o, v) => o.ArenaRadius = v);
         }
 
         for (int i = 0; i < numPoints; i++)

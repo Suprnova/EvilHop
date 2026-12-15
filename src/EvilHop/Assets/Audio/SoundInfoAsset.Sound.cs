@@ -37,11 +37,11 @@ public partial class SoundInfoAsset
         internal static Sound Read(EndianReader reader, FormatProfile _)
         {
             var value = new Sound();
-            reader.ReadAssetId(v => value.SoundAssetId = v);
-            reader.ReadByte(v => value.Flags = (Identity)v);
-            reader.ReadByte(v => value.SampleIndex = v);
-            reader.ReadByte(v => value.SoundBankIndex = v);
-            reader.ReadByte(v => value.SoundInfoIndex = v);
+            reader.ReadAssetId(value, static (o, v) => o.SoundAssetId = v);
+            reader.ReadByte(value, static (o, v) => o.Flags = (Identity)v);
+            reader.ReadByte(value, static (o, v) => o.SampleIndex = v);
+            reader.ReadByte(value, static (o, v) => o.SoundBankIndex = v);
+            reader.ReadByte(value, static (o, v) => o.SoundInfoIndex = v);
             return value;
         }
 

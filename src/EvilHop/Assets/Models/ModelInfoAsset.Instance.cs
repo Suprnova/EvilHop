@@ -48,14 +48,14 @@ public partial class ModelInfoAsset
         internal static Instance Read(EndianReader reader, FormatProfile _)
         {
             var value = new Instance();
-            reader.ReadAssetId(v => value.ModelId = v);
-            reader.ReadUInt16(v => value.Flags = v);
-            reader.ReadByte(v => value.Parent = v);
-            reader.ReadByte(v => value.Bone = v);
-            reader.ReadVector3(v => value.Right = v);
-            reader.ReadVector3(v => value.Up = v);
-            reader.ReadVector3(v => value.At = v);
-            reader.ReadVector3(v => value.Position = v);
+            reader.ReadAssetId(value, static (o, v) => o.ModelId = v);
+            reader.ReadUInt16(value, static (o, v) => o.Flags = v);
+            reader.ReadByte(value, static (o, v) => o.Parent = v);
+            reader.ReadByte(value, static (o, v) => o.Bone = v);
+            reader.ReadVector3(value, static (o, v) => o.Right = v);
+            reader.ReadVector3(value, static (o, v) => o.Up = v);
+            reader.ReadVector3(value, static (o, v) => o.At = v);
+            reader.ReadVector3(value, static (o, v) => o.Position = v);
             return value;
         }
 

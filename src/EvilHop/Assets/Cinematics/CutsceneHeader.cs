@@ -49,16 +49,16 @@ internal interface ICutsceneHeader
         reader = HeaderReader(reader, profile);
 
         reader.ReadUInt32(); // Magic
-        reader.ReadAssetId(v => header.Physical.AssetId = v);
-        reader.ReadUInt32(v => header.Physical.NumData = v);
-        reader.ReadUInt32(v => header.Physical.NumTime = v);
-        reader.ReadUInt32(v => header.Physical.MaxModel = v);
-        reader.ReadUInt32(v => header.Physical.MaxBufEven = v);
-        reader.ReadUInt32(v => header.Physical.MaxBufOdd = v);
-        reader.ReadUInt32(v => header.Physical.HeaderSize = v);
-        reader.ReadUInt32(v => header.Physical.VisCount = v);
-        reader.ReadUInt32(v => header.Physical.VisSize = v);
-        reader.ReadUInt32(v => header.Physical.BreakCount = v);
+        reader.ReadAssetId(header, static (o, v) => o.Physical.AssetId = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.NumData = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.NumTime = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.MaxModel = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.MaxBufEven = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.MaxBufOdd = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.HeaderSize = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.VisCount = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.VisSize = v);
+        reader.ReadUInt32(header, static (o, v) => o.Physical.BreakCount = v);
         reader.SkipPadding(4); // padding, always zero
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles)

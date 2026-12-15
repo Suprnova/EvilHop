@@ -105,26 +105,26 @@ public partial class PickupTypesAsset
         internal static Entry Read(EndianReader reader, FormatProfile profile)
         {
             var entry = new Entry();
-            reader.ReadAssetId(v => entry.TypeHash = v);
-            reader.ReadAssetId(v => entry.ModelId = v);
+            reader.ReadAssetId(entry, static (o, v) => o.TypeHash = v);
+            reader.ReadAssetId(entry, static (o, v) => o.ModelId = v);
 
             if (profile.PickupTypesHasPulseFields)
             {
-                reader.ReadAssetId(v => entry.PulseModelId = v);
-                reader.ReadSingle(v => entry.PulseTime = v);
-                reader.ReadSingle(v => entry.PulseAddScale = v);
-                reader.ReadSingle(v => entry.PulseMoveDown = v);
-                reader.ReadRgb(v => entry.ColorMultiplier = v);
+                reader.ReadAssetId(entry, static (o, v) => o.PulseModelId = v);
+                reader.ReadSingle(entry, static (o, v) => o.PulseTime = v);
+                reader.ReadSingle(entry, static (o, v) => o.PulseAddScale = v);
+                reader.ReadSingle(entry, static (o, v) => o.PulseMoveDown = v);
+                reader.ReadRgb(entry, static (o, v) => o.ColorMultiplier = v);
             }
 
-            reader.ReadUInt32(v => entry.Color = v);
-            reader.ReadAssetId(v => entry.FlyingSoundGroupId = v);
-            reader.ReadAssetId(v => entry.UsedSoundGroupId = v);
-            reader.ReadAssetId(v => entry.CantUseSoundGroupId = v);
-            reader.ReadByte(v => entry.HealthGain = v);
-            reader.ReadByte(v => entry.PowerGain = v);
-            reader.ReadByte(v => entry.SaveFlag = v);
-            reader.ReadSByte(v => entry.Initialized = v);
+            reader.ReadUInt32(entry, static (o, v) => o.Color = v);
+            reader.ReadAssetId(entry, static (o, v) => o.FlyingSoundGroupId = v);
+            reader.ReadAssetId(entry, static (o, v) => o.UsedSoundGroupId = v);
+            reader.ReadAssetId(entry, static (o, v) => o.CantUseSoundGroupId = v);
+            reader.ReadByte(entry, static (o, v) => o.HealthGain = v);
+            reader.ReadByte(entry, static (o, v) => o.PowerGain = v);
+            reader.ReadByte(entry, static (o, v) => o.SaveFlag = v);
+            reader.ReadSByte(entry, static (o, v) => o.Initialized = v);
 
             return entry;
         }

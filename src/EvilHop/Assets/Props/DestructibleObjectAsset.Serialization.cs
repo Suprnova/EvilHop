@@ -15,28 +15,28 @@ public sealed partial class DestructibleObjectAsset
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadSingle(v => asset.AnimationSpeed = v);
-        reader.ReadUInt32(v => asset.InitialAnimationState = v);
-        reader.ReadUInt32(v => asset.Health = v);
-        reader.ReadAssetId(v => asset.SpawnItemId = v);
-        reader.ReadUInt32(v => asset.HitFlags = (DamageSource)v);
-        reader.ReadByte(v => asset.CollisionType = v);
-        reader.ReadByte(v => asset.FxType = (Effect)v);
+        reader.ReadSingle(asset, static (o, v) => o.AnimationSpeed = v);
+        reader.ReadUInt32(asset, static (o, v) => o.InitialAnimationState = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Health = v);
+        reader.ReadAssetId(asset, static (o, v) => o.SpawnItemId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.HitFlags = (DamageSource)v);
+        reader.ReadByte(asset, static (o, v) => o.CollisionType = v);
+        reader.ReadByte(asset, static (o, v) => o.FxType = (Effect)v);
         reader.SkipPadding(2); // padding, always zero
-        reader.ReadSingle(v => asset.BlastRadius = v);
-        reader.ReadSingle(v => asset.BlastStrength = v);
+        reader.ReadSingle(asset, static (o, v) => o.BlastRadius = v);
+        reader.ReadSingle(asset, static (o, v) => o.BlastStrength = v);
 
         if (profile.Game is GameVersion.BFBB)
         {
-            reader.ReadAssetId(v => asset.DestroyShrapnelId = v);
-            reader.ReadAssetId(v => asset.HitShrapnelId = v);
-            reader.ReadAssetId(v => asset.DestroySfxId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.DestroyShrapnelId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.HitShrapnelId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.DestroySfxId = v);
 
             if (profile.DestructibleObjectHasSwapEffects)
             {
-                reader.ReadAssetId(v => asset.HitSfxId = v);
-                reader.ReadAssetId(v => asset.HitModelId = v);
-                reader.ReadAssetId(v => asset.DestroyModelId = v);
+                reader.ReadAssetId(asset, static (o, v) => o.HitSfxId = v);
+                reader.ReadAssetId(asset, static (o, v) => o.HitModelId = v);
+                reader.ReadAssetId(asset, static (o, v) => o.DestroyModelId = v);
             }
         }
 

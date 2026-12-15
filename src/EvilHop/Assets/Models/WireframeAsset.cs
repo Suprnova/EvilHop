@@ -82,8 +82,8 @@ public sealed class WireframeAsset() : Asset(AssetType.Wireframe), Physical.IWir
         uint size = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Size));
         uint vertexCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
         uint lineCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.LineCount));
-        reader.ReadUInt32(v => asset.Physical.VerticesPointer = v);
-        reader.ReadUInt32(v => asset.Physical.LinesPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.VerticesPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.LinesPointer = v);
 
         for (uint i = 0; i < vertexCount; i++)
             asset.Vertices.Add(reader.Element(nameof(asset.Vertices), asset.Vertices.Count).ReadVector3());

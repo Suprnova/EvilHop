@@ -94,18 +94,18 @@ public sealed partial class DuplicatorAsset() : BaseAsset(AssetType.Duplicator, 
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt16(v => asset.InitialSpawn = v);
-        reader.ReadUInt16(v => asset.MaxInGame = v);
-        reader.ReadUInt16(v => asset.MaxToSpawn = v);
+        reader.ReadUInt16(asset, static (o, v) => o.InitialSpawn = v);
+        reader.ReadUInt16(asset, static (o, v) => o.MaxInGame = v);
+        reader.ReadUInt16(asset, static (o, v) => o.MaxToSpawn = v);
         reader.SkipPadding(2); // padding, always zero
-        reader.ReadSingle(v => asset.SpawnRate = v);
+        reader.ReadSingle(asset, static (o, v) => o.SpawnRate = v);
         using (reader.Field(PhysicalPrefix + nameof(asset.Physical.Avatar))) asset.Physical.Avatar = Avatar.Read(reader, profile);
 
         // TemplateLinkCount derives from LinkCount, which derives from Links - reassigned once both are read.
-        reader.ReadAssetId(v => asset.Physical.TemplateBaseId = v);
-        reader.ReadByte(v => asset.Physical.TemplateBaseType = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.TemplateBaseId = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.TemplateBaseType = v);
         byte templateLinkCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.TemplateLinkCount));
-        reader.ReadInt16(v => asset.Physical.TemplateBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.TemplateBaseFlags = (BaseAssetFlags)v);
         using (reader.Field(nameof(asset.Template))) asset.Template = Villain.Read(reader, profile);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

@@ -37,7 +37,7 @@ public sealed class MarkerAsset() : Asset(AssetType.Marker)
     {
         var asset = new MarkerAsset();
         AssetFields.Populate(asset, header, debug);
-        reader.ReadVector3(v => asset.Position = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;
     }

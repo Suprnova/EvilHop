@@ -58,8 +58,8 @@ public sealed partial class LightKitAsset() : Asset(AssetType.LightKit), Physica
         var asset = new LightKitAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
-        reader.ReadAssetId(v => asset.GroupId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
+        reader.ReadAssetId(asset, static (o, v) => o.GroupId = v);
         uint lightCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.LightCount));
         reader.SkipRuntime(4, "LightList");
 

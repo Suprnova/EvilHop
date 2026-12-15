@@ -58,10 +58,10 @@ public sealed class SoundEffectAsset() : BaseAsset(AssetType.SoundEffect, baseTy
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadAssetId(v => asset.SoundGroupId = v);
-        reader.ReadAssetId(v => asset.AttachId = v);
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadUInt32(v => asset.Physical.SoundFlags = (Behavior)v);
+        reader.ReadAssetId(asset, static (o, v) => o.SoundGroupId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AttachId = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.SoundFlags = (Behavior)v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

@@ -85,14 +85,14 @@ public sealed class TriggerAsset() : EntityAsset(AssetType.Trigger, baseType: 0x
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadVector3(v => asset.TriggerPosition0 = v);
-        reader.ReadVector3(v => asset.TriggerPosition1 = v);
-        reader.ReadVector3(v => asset.Physical.TriggerPosition2 = v);
-        reader.ReadVector3(v => asset.Physical.TriggerPosition3 = v);
+        reader.ReadVector3(asset, static (o, v) => o.TriggerPosition0 = v);
+        reader.ReadVector3(asset, static (o, v) => o.TriggerPosition1 = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.TriggerPosition2 = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.TriggerPosition3 = v);
         if (profile.TriggerHasDirectionAndFlags)
         {
-            reader.ReadVector3(v => asset.Direction = v);
-            reader.ReadUInt32(v => asset.Flags = (Behavior)v);
+            reader.ReadVector3(asset, static (o, v) => o.Direction = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

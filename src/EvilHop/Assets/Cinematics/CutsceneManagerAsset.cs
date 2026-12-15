@@ -71,12 +71,12 @@ public sealed class CutsceneManagerAsset() : BaseAsset(AssetType.CutsceneManager
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadAssetId(v => asset.CutsceneId = v);
-        reader.ReadUInt32(v => asset.Physical.ManagerFlags = v);
-        reader.ReadSingle(v => asset.InterpSpeed = v);
+        reader.ReadAssetId(asset, static (o, v) => o.CutsceneId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.ManagerFlags = v);
+        reader.ReadSingle(asset, static (o, v) => o.InterpSpeed = v);
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles)
-            reader.ReadAssetId(v => asset.SubtitlesId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.SubtitlesId = v);
 
         var startTimes = new float[EmitterCueSlotCount];
         for (int i = 0; i < EmitterCueSlotCount; i++)
@@ -98,7 +98,7 @@ public sealed class CutsceneManagerAsset() : BaseAsset(AssetType.CutsceneManager
                     StartTime = startTimes[i],
                     EndTime = endTimes[i],
                 };
-                reader.ReadAssetId(v => cue.EmitterId = v);
+                reader.ReadAssetId(ref cue, static (ref o, v) => o.EmitterId = v);
                 cues[i] = cue;
             }
         }

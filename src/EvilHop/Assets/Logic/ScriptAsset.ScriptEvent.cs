@@ -66,9 +66,9 @@ public partial class ScriptAsset
         internal static ScriptEvent Read(EndianReader reader, FormatProfile profile)
         {
             var evt = new ScriptEvent();
-            reader.ReadSingle(v => evt.Time = v);
-            reader.ReadAssetId(v => evt.WidgetId = v);
-            reader.ReadUInt32(v => evt.ParamEvent = v);
+            reader.ReadSingle(evt, static (o, v) => o.Time = v);
+            reader.ReadAssetId(evt, static (o, v) => o.WidgetId = v);
+            reader.ReadUInt32(evt, static (o, v) => o.ParamEvent = v);
             evt.Param =
             [
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[0]")),
@@ -76,12 +76,12 @@ public partial class ScriptAsset
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[2]")),
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[3]")),
             ];
-            reader.ReadAssetId(v => evt.ParamWidgetId = v);
+            reader.ReadAssetId(evt, static (o, v) => o.ParamWidgetId = v);
 
             bool hasEnabled = profile.Game is GameVersion.ROTU or GameVersion.Ratatouille;
             if (hasEnabled)
             {
-                reader.ReadByte(v => evt.Enabled = v != 0);
+                reader.ReadByte(evt, static (o, v) => o.Enabled = v != 0);
                 reader.SkipPadding(3); // always zero
             }
 

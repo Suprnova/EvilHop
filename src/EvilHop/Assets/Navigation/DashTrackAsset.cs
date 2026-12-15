@@ -83,11 +83,11 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
 
         int vertexCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
         int triangleCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.TriangleCount));
-        reader.ReadInt32(v => asset.LandableStart = v);
-        reader.ReadInt32(v => asset.LeavableStart = v);
-        reader.ReadUInt32(v => asset.Physical.Unknown1 = v);
-        reader.ReadUInt32(v => asset.Physical.Unknown2 = v);
-        reader.ReadUInt32(v => asset.Physical.Unknown3 = v);
+        reader.ReadInt32(asset, static (o, v) => o.LandableStart = v);
+        reader.ReadInt32(asset, static (o, v) => o.LeavableStart = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Unknown1 = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Unknown2 = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Unknown3 = v);
 
         for (int i = 0; i < vertexCount; i++)
             asset.Vertices.Add(reader.Element(nameof(asset.Vertices), asset.Vertices.Count).ReadVector3());
@@ -149,9 +149,9 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
         internal static Portal Read(EndianReader reader, FormatProfile _)
         {
             var value = new Portal();
-            reader.ReadUInt16(v => value.Neighbor0 = v);
-            reader.ReadUInt16(v => value.Neighbor1 = v);
-            reader.ReadUInt16(v => value.Neighbor2 = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.Neighbor0 = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.Neighbor1 = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.Neighbor2 = v);
             return value;
         }
 

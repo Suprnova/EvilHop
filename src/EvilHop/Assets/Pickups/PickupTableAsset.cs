@@ -53,7 +53,7 @@ public sealed partial class PickupTableAsset() : Asset(AssetType.PickupTable), P
         var asset = new PickupTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
         uint entryCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.EntryCount));
         for (uint i = 0; i < entryCount; i++)
             using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));

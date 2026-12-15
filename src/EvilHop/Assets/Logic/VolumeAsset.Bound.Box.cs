@@ -26,8 +26,8 @@ public sealed partial class VolumeAsset
             internal static new Box Read(EndianReader reader, FormatProfile _)
             {
                 var value = new Box();
-                reader.ReadVector3(v => value.Upper = v);
-                reader.ReadVector3(v => value.Lower = v);
+                reader.ReadVector3(value, static (o, v) => o.Upper = v);
+                reader.ReadVector3(value, static (o, v) => o.Lower = v);
                 return value;
             }
 

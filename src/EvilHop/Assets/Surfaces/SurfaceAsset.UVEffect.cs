@@ -81,18 +81,18 @@ public partial class SurfaceAsset
         internal static UVEffect Read(EndianReader reader, FormatProfile profile)
         {
             var uvfx = new UVEffect();
-            reader.ReadInt32(v => uvfx.Mode = (AnimationMode)v);
-            reader.ReadSingle(v => uvfx.Rotation = v);
-            reader.ReadSingle(v => uvfx.RotationSpeed = v);
-            reader.ReadVector3(v => uvfx.Translation = v);
-            reader.ReadVector3(v => uvfx.TranslationSpeed = v);
-            reader.ReadVector3(v => uvfx.Scale = v);
-            reader.ReadVector3(v => uvfx.ScaleSpeed = v);
+            reader.ReadInt32(uvfx, static (o, v) => o.Mode = (AnimationMode)v);
+            reader.ReadSingle(uvfx, static (o, v) => o.Rotation = v);
+            reader.ReadSingle(uvfx, static (o, v) => o.RotationSpeed = v);
+            reader.ReadVector3(uvfx, static (o, v) => o.Translation = v);
+            reader.ReadVector3(uvfx, static (o, v) => o.TranslationSpeed = v);
+            reader.ReadVector3(uvfx, static (o, v) => o.Scale = v);
+            reader.ReadVector3(uvfx, static (o, v) => o.ScaleSpeed = v);
             if (profile.Game is not GameVersion.N100F)
             {
-                reader.ReadVector3(v => uvfx.Min = v);
-                reader.ReadVector3(v => uvfx.Max = v);
-                reader.ReadVector3(v => uvfx.MinMaxSpeed = v);
+                reader.ReadVector3(uvfx, static (o, v) => o.Min = v);
+                reader.ReadVector3(uvfx, static (o, v) => o.Max = v);
+                reader.ReadVector3(uvfx, static (o, v) => o.MinMaxSpeed = v);
             }
             return uvfx;
         }

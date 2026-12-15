@@ -41,9 +41,9 @@ public partial class EntityMotion
         internal static new MovePoint Read(EndianReader reader, FormatProfile _)
         {
             var motion = new MovePoint();
-            reader.ReadUInt32(v => motion.Pause = (PauseBehavior)v);
-            reader.ReadAssetId(v => motion.MovePointId = v);
-            reader.ReadSingle(v => motion.Speed = v);
+            reader.ReadUInt32(motion, static (o, v) => o.Pause = (PauseBehavior)v);
+            reader.ReadAssetId(motion, static (o, v) => o.MovePointId = v);
+            reader.ReadSingle(motion, static (o, v) => o.Speed = v);
             return motion;
         }
 

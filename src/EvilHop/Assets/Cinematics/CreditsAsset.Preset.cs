@@ -50,10 +50,10 @@ public partial class CreditsAsset
         internal static Preset Read(EndianReader reader, FormatProfile profile)
         {
             var preset = new Preset();
-            reader.ReadUInt16(v => preset.Index = v);
-            reader.ReadUInt16(v => preset.Alignment = (Alignment)v);
-            reader.ReadSingle(v => preset.Delay = v);
-            reader.ReadSingle(v => preset.InnerSpacing = v);
+            reader.ReadUInt16(preset, static (o, v) => o.Index = v);
+            reader.ReadUInt16(preset, static (o, v) => o.Alignment = (Alignment)v);
+            reader.ReadSingle(preset, static (o, v) => o.Delay = v);
+            reader.ReadSingle(preset, static (o, v) => o.InnerSpacing = v);
 
             if (preset.Alignment is Alignment.Texture)
                 for (int i = 0; i < 2; i++)

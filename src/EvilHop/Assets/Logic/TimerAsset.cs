@@ -47,8 +47,8 @@ public sealed class TimerAsset() : BaseAsset(AssetType.Timer, baseType: 0x0E)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadSingle(v => asset.Seconds = v);
-        if (profile.Game is not GameVersion.N100F && profile.TimerHasRandomRange) reader.ReadSingle(v => asset.RandomRange = v);
+        reader.ReadSingle(asset, static (o, v) => o.Seconds = v);
+        if (profile.Game is not GameVersion.N100F && profile.TimerHasRandomRange) reader.ReadSingle(asset, static (o, v) => o.RandomRange = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

@@ -42,13 +42,13 @@ public sealed class RaceTimerDynamicAsset() : DynamicAsset(DynamicKind.RaceTimer
 
     internal static void Read(RaceTimerDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadByte(v => asset.Physical.CountDown = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.CountDown = v);
         reader.SkipPadding(3);
-        reader.ReadInt32(v => asset.Physical.StartTime = v);
-        reader.ReadInt32(v => asset.Physical.VictoryTime = v);
-        reader.ReadSingle(v => asset.Physical.WarnTime1 = v);
-        reader.ReadSingle(v => asset.Physical.WarnTime2 = v);
-        reader.ReadSingle(v => asset.Physical.WarnTime3 = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.StartTime = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.VictoryTime = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.WarnTime1 = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.WarnTime2 = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.WarnTime3 = v);
     }
 
     internal static void Write(RaceTimerDynamicAsset asset, EndianWriter writer, FormatProfile _)

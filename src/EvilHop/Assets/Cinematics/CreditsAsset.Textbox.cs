@@ -41,11 +41,11 @@ public partial class CreditsAsset
         internal static Textbox Read(EndianReader reader, FormatProfile _)
         {
             var textbox = new Textbox();
-            reader.ReadUInt32(v => textbox.Font = v);
-            reader.ReadRgba32(v => textbox.Color = v);
-            reader.ReadVector2(v => textbox.CharSize = v);
-            reader.ReadVector2(v => textbox.CharSpacing = v);
-            reader.ReadVector2(v => textbox.Size = v);
+            reader.ReadUInt32(textbox, static (o, v) => o.Font = v);
+            reader.ReadRgba32(textbox, static (o, v) => o.Color = v);
+            reader.ReadVector2(textbox, static (o, v) => o.CharSize = v);
+            reader.ReadVector2(textbox, static (o, v) => o.CharSpacing = v);
+            reader.ReadVector2(textbox, static (o, v) => o.Size = v);
             return textbox;
         }
 

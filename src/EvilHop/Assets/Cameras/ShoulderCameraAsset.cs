@@ -37,11 +37,11 @@ public sealed class ShoulderCameraAsset() : CameraAsset, Physical.IShoulderCamer
     internal static ShoulderCameraAsset Read(EndianReader reader, FormatProfile _)
     {
         var value = new ShoulderCameraAsset();
-        reader.ReadSingle(v => value.Distance = v);
-        reader.ReadSingle(v => value.Height = v);
-        reader.ReadSingle(v => value.RealignSpeed = v);
-        reader.ReadSingle(v => value.RealignDelay = v);
-        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
+        reader.ReadSingle(value, static (o, v) => o.Distance = v);
+        reader.ReadSingle(value, static (o, v) => o.Height = v);
+        reader.ReadSingle(value, static (o, v) => o.RealignSpeed = v);
+        reader.ReadSingle(value, static (o, v) => o.RealignDelay = v);
+        reader.ReadBytes(ReservedSize, value, static (o, v) => o.Physical.Reserved = v);
         return value;
     }
 

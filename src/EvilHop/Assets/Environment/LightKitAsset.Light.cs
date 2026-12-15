@@ -72,19 +72,19 @@ public partial class LightKitAsset
         internal static Light Read(EndianReader reader, FormatProfile _)
         {
             var light = new Light();
-            reader.ReadUInt32(v => light.Type = (Shape)v);
-            reader.ReadRgba(v => light.Color = v);
-            reader.ReadVector3(v => light.Right = v);
+            reader.ReadUInt32(light, static (o, v) => o.Type = (Shape)v);
+            reader.ReadRgba(light, static (o, v) => o.Color = v);
+            reader.ReadVector3(light, static (o, v) => o.Right = v);
 
             reader.SkipPadding(4); // Right's homogeneous component; always 0
-            reader.ReadVector3(v => light.Up = v);
+            reader.ReadVector3(light, static (o, v) => o.Up = v);
             reader.SkipPadding(4); // Up's homogeneous component; always 0
-            reader.ReadVector3(v => light.At = v);
+            reader.ReadVector3(light, static (o, v) => o.At = v);
             reader.SkipPadding(4); // At's homogeneous component; always 0
-            reader.ReadVector3(v => light.Position = v);
-            reader.ReadSingle(v => light.PositionW = v);
-            reader.ReadSingle(v => light.Radius = v);
-            reader.ReadSingle(v => light.Angle = v);
+            reader.ReadVector3(light, static (o, v) => o.Position = v);
+            reader.ReadSingle(light, static (o, v) => o.PositionW = v);
+            reader.ReadSingle(light, static (o, v) => o.Radius = v);
+            reader.ReadSingle(light, static (o, v) => o.Angle = v);
             reader.SkipRuntime(4, "PlatLight");
 
             return light;

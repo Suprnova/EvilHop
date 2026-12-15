@@ -51,13 +51,13 @@ public partial class AttackTableAsset
         internal static Transition Read(EndianReader reader, FormatProfile _)
         {
             var value = new Transition();
-            reader.ReadUInt32(v => value.SourceState = v);
-            reader.ReadUInt32(v => value.DestinationState = v);
-            reader.ReadSingle(v => value.SourceTime = v);
-            reader.ReadSingle(v => value.ThroughTime = v);
-            reader.ReadSingle(v => value.DestinationTime = v);
-            reader.ReadSingle(v => value.BlendTime = v);
-            reader.ReadUInt32(v => value.Flags = v);
+            reader.ReadUInt32(value, static (o, v) => o.SourceState = v);
+            reader.ReadUInt32(value, static (o, v) => o.DestinationState = v);
+            reader.ReadSingle(value, static (o, v) => o.SourceTime = v);
+            reader.ReadSingle(value, static (o, v) => o.ThroughTime = v);
+            reader.ReadSingle(value, static (o, v) => o.DestinationTime = v);
+            reader.ReadSingle(value, static (o, v) => o.BlendTime = v);
+            reader.ReadUInt32(value, static (o, v) => o.Flags = v);
             return value;
         }
 

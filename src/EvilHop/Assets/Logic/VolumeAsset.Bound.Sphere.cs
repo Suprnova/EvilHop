@@ -22,7 +22,7 @@ public sealed partial class VolumeAsset
             internal static new Sphere Read(EndianReader reader, FormatProfile _)
             {
                 var sphere = new Sphere();
-                reader.ReadSingle(v => sphere.Radius = v);
+                reader.ReadSingle(sphere, static (o, v) => o.Radius = v);
                 return sphere;
             }
 

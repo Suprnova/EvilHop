@@ -113,21 +113,21 @@ public sealed partial class ButtonAsset() : EntityAsset(AssetType.Button, baseTy
 
         if (profile.Game == GameVersion.N100F)
         {
-            reader.ReadUInt32(v => asset.Activation = (ActivationMethod)v);
-            reader.ReadInt32(v => asset.Physical.InitialState = v);
-            reader.ReadInt32(v => asset.AutoReset = v != 0);
-            reader.ReadInt32(v => asset.Physical.SpringButtBounce = v);
-            reader.ReadByte(v => asset.Physical.ButtonFlags = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Activation = (ActivationMethod)v);
+            reader.ReadInt32(asset, static (o, v) => o.Physical.InitialState = v);
+            reader.ReadInt32(asset, static (o, v) => o.AutoReset = v != 0);
+            reader.ReadInt32(asset, static (o, v) => o.Physical.SpringButtBounce = v);
+            reader.ReadByte(asset, static (o, v) => o.Physical.ButtonFlags = v);
             reader.SkipPadding(3); // padding, always zero
         }
         else
         {
-            reader.ReadAssetId(v => asset.PressedModelId = v);
-            reader.ReadUInt32(v => asset.Kind = (ButtonKind)v);
-            reader.ReadInt32(v => asset.Physical.InitialState = v);
-            reader.ReadInt32(v => asset.AutoReset = v != 0);
-            reader.ReadSingle(v => asset.ResetDelay = v);
-            reader.ReadUInt32(v => asset.ActivatedBy = (Activators)v);
+            reader.ReadAssetId(asset, static (o, v) => o.PressedModelId = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Kind = (ButtonKind)v);
+            reader.ReadInt32(asset, static (o, v) => o.Physical.InitialState = v);
+            reader.ReadInt32(asset, static (o, v) => o.AutoReset = v != 0);
+            reader.ReadSingle(asset, static (o, v) => o.ResetDelay = v);
+            reader.ReadUInt32(asset, static (o, v) => o.ActivatedBy = (Activators)v);
         }
         using (reader.Field(nameof(asset.Motion)))
             asset.Motion = (EntityMotion.Mechanism)EntityMotion.Read(reader, profile);

@@ -45,12 +45,12 @@ public partial class SurfaceAsset
         internal static MaterialEffect Read(EndianReader reader, FormatProfile _)
         {
             var value = new MaterialEffect();
-            reader.ReadUInt32(v => value.Flags = (MaterialFlags)v);
-            reader.ReadAssetId(v => value.BumpMapId = v);
-            reader.ReadAssetId(v => value.EnvMapId = v);
-            reader.ReadSingle(v => value.Shininess = v);
-            reader.ReadSingle(v => value.Bumpiness = v);
-            reader.ReadAssetId(v => value.DualMapId = v);
+            reader.ReadUInt32(value, static (o, v) => o.Flags = (MaterialFlags)v);
+            reader.ReadAssetId(value, static (o, v) => o.BumpMapId = v);
+            reader.ReadAssetId(value, static (o, v) => o.EnvMapId = v);
+            reader.ReadSingle(value, static (o, v) => o.Shininess = v);
+            reader.ReadSingle(value, static (o, v) => o.Bumpiness = v);
+            reader.ReadAssetId(value, static (o, v) => o.DualMapId = v);
             return value;
         }
 

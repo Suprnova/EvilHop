@@ -71,13 +71,13 @@ public sealed partial class MorphTargetAsset() : Asset(AssetType.MorphTarget), P
         var asset = new MorphTargetAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
         ushort targetCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.TargetCount));
         ushort vertexCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.VertexCount));
-        reader.ReadUInt32(v => asset.Physical.MorphFlags = v);
-        reader.ReadSingle(v => asset.Scale = v);
-        reader.ReadVector3(v => asset.Center = v);
-        reader.ReadSingle(v => asset.Radius = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.MorphFlags = v);
+        reader.ReadSingle(asset, static (o, v) => o.Scale = v);
+        reader.ReadVector3(asset, static (o, v) => o.Center = v);
+        reader.ReadSingle(asset, static (o, v) => o.Radius = v);
 
         // A target of no vertices takes no bytes, so the stream can't bound how many are read: a 32-byte
         // asset could build 65,535 of them. It morphs nothing, and no official morph target (132 across

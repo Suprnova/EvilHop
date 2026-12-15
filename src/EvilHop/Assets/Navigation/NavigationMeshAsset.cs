@@ -68,9 +68,9 @@ public sealed partial class NavigationMeshAsset() : BaseAsset(AssetType.Navigati
         BaseAssetPrefix.Read(asset, reader);
 
         int subMeshCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.SubMeshCount));
-        reader.ReadUInt32(v => asset.Physical.SubMeshesPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.SubMeshesPointer = v);
         if (profile.Game is not GameVersion.Incredibles)
-            reader.ReadUInt32(v => asset.Physical.CircleList = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Physical.CircleList = v);
 
         for (int i = 0; i < subMeshCount; i++)
             using (reader.Field(nameof(asset.SubMeshes), asset.SubMeshes.Count)) asset.SubMeshes.Add(SubMesh.ReadHeader(reader, profile));

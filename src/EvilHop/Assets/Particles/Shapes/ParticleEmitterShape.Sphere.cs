@@ -19,7 +19,7 @@ public partial class ParticleEmitterShape
         internal static Sphere Read(EndianReader reader, FormatProfile _)
         {
             var value = new Sphere();
-            reader.ReadSingle(v => value.Radius = v);
+            reader.ReadSingle(value, static (o, v) => o.Radius = v);
             return value;
         }
 

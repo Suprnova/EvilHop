@@ -81,18 +81,18 @@ public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt32(v => asset.Physical.PlayedMask = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.PlayedMask = v);
         byte entryCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.EntryCount));
-        reader.ReadByte(v => asset.Physical.SetBits = v);
-        reader.ReadSByte(v => asset.MaxPlays = v);
-        reader.ReadByte(v => asset.Priority = v);
-        reader.ReadByte(v => asset.Physical.SoundGroupFlags = v);
-        reader.ReadByte(v => asset.Physical.SoundCategory = v);
-        reader.ReadByte(v => asset.Physical.PlayRule = v);
-        reader.ReadByte(v => asset.Physical.InfoPad0 = v);
-        reader.ReadSingle(v => asset.InnerRadius = v);
-        reader.ReadSingle(v => asset.OuterRadius = v);
-        reader.ReadUInt32(v => asset.Physical.GroupNamePointer = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.SetBits = v);
+        reader.ReadSByte(asset, static (o, v) => o.MaxPlays = v);
+        reader.ReadByte(asset, static (o, v) => o.Priority = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.SoundGroupFlags = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.SoundCategory = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.PlayRule = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.InfoPad0 = v);
+        reader.ReadSingle(asset, static (o, v) => o.InnerRadius = v);
+        reader.ReadSingle(asset, static (o, v) => o.OuterRadius = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.GroupNamePointer = v);
 
         for (int i = 0; i < entryCount; i++)
             using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
@@ -150,10 +150,10 @@ public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadAssetId(v => value.SoundId = v);
-            reader.ReadSingle(v => value.Volume = v);
-            reader.ReadSingle(v => value.MinPitchMultiplier = v);
-            reader.ReadSingle(v => value.MaxPitchMultiplier = v);
+            reader.ReadAssetId(value, static (o, v) => o.SoundId = v);
+            reader.ReadSingle(value, static (o, v) => o.Volume = v);
+            reader.ReadSingle(value, static (o, v) => o.MinPitchMultiplier = v);
+            reader.ReadSingle(value, static (o, v) => o.MaxPitchMultiplier = v);
             return value;
         }
 

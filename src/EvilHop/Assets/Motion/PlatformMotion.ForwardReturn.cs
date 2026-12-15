@@ -28,10 +28,10 @@ public partial class PlatformMotion
         internal static ForwardReturn Read(EndianReader reader, FormatProfile _)
         {
             var motion = new ForwardReturn();
-            reader.ReadSingle(v => motion.ForwardSpeed = v);
-            reader.ReadSingle(v => motion.ReturnSpeed = v);
-            reader.ReadSingle(v => motion.ReturnDelay = v);
-            reader.ReadSingle(v => motion.PostReturnDelay = v);
+            reader.ReadSingle(motion, static (o, v) => o.ForwardSpeed = v);
+            reader.ReadSingle(motion, static (o, v) => o.ReturnSpeed = v);
+            reader.ReadSingle(motion, static (o, v) => o.ReturnDelay = v);
+            reader.ReadSingle(motion, static (o, v) => o.PostReturnDelay = v);
             return motion;
         }
 

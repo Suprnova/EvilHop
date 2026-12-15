@@ -25,8 +25,8 @@ public sealed partial class VolumeAsset
             internal static new Cylinder Read(EndianReader reader, FormatProfile _)
             {
                 var value = new Cylinder();
-                reader.ReadSingle(v => value.Radius = v);
-                reader.ReadSingle(v => value.Height = v);
+                reader.ReadSingle(value, static (o, v) => o.Radius = v);
+                reader.ReadSingle(value, static (o, v) => o.Height = v);
                 return value;
             }
 

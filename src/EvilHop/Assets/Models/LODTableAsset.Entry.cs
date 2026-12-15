@@ -65,16 +65,16 @@ public partial class LODTableAsset
         internal static Entry Read(EndianReader reader, FormatProfile profile)
         {
             var entry = new Entry();
-            reader.ReadAssetId(v => entry.BaseModelId = v);
-            reader.ReadSingle(v => entry.NoRenderDistance = v);
+            reader.ReadAssetId(entry, static (o, v) => o.BaseModelId = v);
+            reader.ReadSingle(entry, static (o, v) => o.NoRenderDistance = v);
             if (profile.Game is not GameVersion.BFBB)
-                reader.ReadUInt32(v => entry.Flags = v);
-            reader.ReadAssetId(v => entry.Lod1ModelId = v);
-            reader.ReadAssetId(v => entry.Lod2ModelId = v);
-            reader.ReadAssetId(v => entry.Lod3ModelId = v);
-            reader.ReadSingle(v => entry.Lod1Distance = v);
-            reader.ReadSingle(v => entry.Lod2Distance = v);
-            reader.ReadSingle(v => entry.Lod3Distance = v);
+                reader.ReadUInt32(entry, static (o, v) => o.Flags = v);
+            reader.ReadAssetId(entry, static (o, v) => o.Lod1ModelId = v);
+            reader.ReadAssetId(entry, static (o, v) => o.Lod2ModelId = v);
+            reader.ReadAssetId(entry, static (o, v) => o.Lod3ModelId = v);
+            reader.ReadSingle(entry, static (o, v) => o.Lod1Distance = v);
+            reader.ReadSingle(entry, static (o, v) => o.Lod2Distance = v);
+            reader.ReadSingle(entry, static (o, v) => o.Lod3Distance = v);
             return entry;
         }
 

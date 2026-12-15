@@ -27,8 +27,8 @@ public sealed class StaticCameraAsset() : CameraAsset, Physical.IStaticCameraAss
     internal static StaticCameraAsset Read(EndianReader reader, FormatProfile _)
     {
         var value = new StaticCameraAsset();
-        reader.ReadUInt32(v => value.Physical.Unused = v);
-        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
+        reader.ReadUInt32(value, static (o, v) => o.Physical.Unused = v);
+        reader.ReadBytes(ReservedSize, value, static (o, v) => o.Physical.Reserved = v);
         return value;
     }
 

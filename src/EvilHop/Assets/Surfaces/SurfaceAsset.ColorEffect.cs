@@ -30,9 +30,9 @@ public partial class SurfaceAsset
         internal static ColorEffect Read(EndianReader reader, FormatProfile _)
         {
             var value = new ColorEffect();
-            reader.ReadUInt16(v => value.Flags = (ColorFlags)v);
-            reader.ReadUInt16(v => value.Mode = v);
-            reader.ReadSingle(v => value.Speed = v);
+            reader.ReadUInt16(value, static (o, v) => o.Flags = (ColorFlags)v);
+            reader.ReadUInt16(value, static (o, v) => o.Mode = v);
+            reader.ReadSingle(value, static (o, v) => o.Speed = v);
             return value;
         }
 

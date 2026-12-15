@@ -40,13 +40,13 @@ public partial class ThrowableTableAsset
         internal static Entry Read(EndianReader reader, FormatProfile _, int version)
         {
             var row = new Entry();
-            reader.ReadAssetId(v => row.ModelId = v);
-            reader.ReadUInt32(v => row.Type = v);
-            reader.ReadAssetId(v => row.ShrapnelId = v);
-            reader.ReadInt32(v => row.Damage = v);
+            reader.ReadAssetId(row, static (o, v) => o.ModelId = v);
+            reader.ReadUInt32(row, static (o, v) => o.Type = v);
+            reader.ReadAssetId(row, static (o, v) => o.ShrapnelId = v);
+            reader.ReadInt32(row, static (o, v) => o.Damage = v);
             if (version >= 3)
             {
-                reader.ReadSingle(v => row.DamageRadius = v);
+                reader.ReadSingle(row, static (o, v) => o.DamageRadius = v);
             }
             return row;
         }

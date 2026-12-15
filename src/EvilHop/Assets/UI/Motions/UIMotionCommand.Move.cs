@@ -26,8 +26,8 @@ public partial class UIMotionCommand
         internal static new Move Read(EndianReader reader, FormatProfile _)
         {
             var value = new Move();
-            reader.ReadSingle(v => value.DistanceX = v);
-            reader.ReadSingle(v => value.DistanceY = v);
+            reader.ReadSingle(value, static (o, v) => o.DistanceX = v);
+            reader.ReadSingle(value, static (o, v) => o.DistanceY = v);
             return value;
         }
 

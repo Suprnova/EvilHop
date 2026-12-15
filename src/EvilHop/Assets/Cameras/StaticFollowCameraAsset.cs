@@ -28,8 +28,8 @@ public sealed class StaticFollowCameraAsset() : CameraAsset, Physical.IStaticFol
     internal static StaticFollowCameraAsset Read(EndianReader reader, FormatProfile _)
     {
         var value = new StaticFollowCameraAsset();
-        reader.ReadSingle(v => value.RubberBand = v);
-        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
+        reader.ReadSingle(value, static (o, v) => o.RubberBand = v);
+        reader.ReadBytes(ReservedSize, value, static (o, v) => o.Physical.Reserved = v);
         return value;
     }
 

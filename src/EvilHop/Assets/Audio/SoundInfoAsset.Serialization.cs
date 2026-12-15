@@ -44,7 +44,7 @@ public sealed partial class SoundInfoAsset
 
     private static void ReadHeaderTable(SoundInfoAsset asset, EndianReader reader, FormatProfile profile)
     {
-        if (HasSoundInfoId(profile)) reader.ReadAssetId(v => asset.Physical.SoundInfoId = v);
+        if (HasSoundInfoId(profile)) reader.ReadAssetId(asset, static (o, v) => o.Physical.SoundInfoId = v);
         int effectCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.EffectCount));
         if (profile.Platform is Platform.GameCube) reader.SkipPadding(4); // padding, always 0xCDCDCDCD
         int streamCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.StreamCount));
@@ -78,7 +78,7 @@ public sealed partial class SoundInfoAsset
 
     private static void ReadFsb3(SoundInfoAsset asset, EndianReader reader, FormatProfile profile)
     {
-        reader.ReadAssetId(v => asset.Physical.SoundInfoId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.SoundInfoId = v);
         uint footerOffset = reader.ReadUInt32(); // relative to the end of this header
         reader.SkipRuntime(4, "FMusicMod");
         reader.SkipRuntime(4, "FSBFileArray");

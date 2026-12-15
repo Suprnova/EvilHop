@@ -45,12 +45,12 @@ public sealed partial class TalkBoxDynamicAsset
         internal static AutoWaitSettings Read(EndianReader reader, FormatProfile _)
         {
             var value = new AutoWaitSettings();
-            reader.ReadByte(v => value.WaitsForTime = v != 0);
-            reader.ReadByte(v => value.WaitsForPrompt = v != 0);
-            reader.ReadByte(v => value.WaitsForSound = v != 0);
-            reader.ReadByte(v => value.WaitsForEvent = v != 0);
-            reader.ReadSingle(v => value.Delay = v);
-            reader.ReadInt32(v => value.EventIndex = v);
+            reader.ReadByte(value, static (o, v) => o.WaitsForTime = v != 0);
+            reader.ReadByte(value, static (o, v) => o.WaitsForPrompt = v != 0);
+            reader.ReadByte(value, static (o, v) => o.WaitsForSound = v != 0);
+            reader.ReadByte(value, static (o, v) => o.WaitsForEvent = v != 0);
+            reader.ReadSingle(value, static (o, v) => o.Delay = v);
+            reader.ReadInt32(value, static (o, v) => o.EventIndex = v);
             return value;
         }
 

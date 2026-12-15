@@ -47,12 +47,12 @@ public sealed class TeleportDynamicAsset() : DynamicAsset(DynamicKind.Teleport, 
 
     internal static void Read(TeleportDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
-        reader.ReadAssetId(v => asset.MarkerId = v);
-        reader.ReadUInt32(v => asset.Physical.Opened = v);
-        reader.ReadUInt32(v => asset.LaunchAngle = v);
+        reader.ReadAssetId(asset, static (o, v) => o.MarkerId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Opened = v);
+        reader.ReadUInt32(asset, static (o, v) => o.LaunchAngle = v);
         if ((profile.Game, asset.Physical.Version) is (GameVersion.BFBB, 2))
-            reader.ReadUInt32(v => asset.Physical.CameraAngle = v);
-        reader.ReadAssetId(v => asset.TargetId = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Physical.CameraAngle = v);
+        reader.ReadAssetId(asset, static (o, v) => o.TargetId = v);
     }
 
     internal static void Write(TeleportDynamicAsset asset, EndianWriter writer, FormatProfile profile)

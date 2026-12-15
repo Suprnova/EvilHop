@@ -105,7 +105,7 @@ public sealed class PlatformAsset() : EntityAsset(AssetType.Platform, baseType: 
         byte subtype = asset.Physical.Subtype;
         var platformType = (PlatformType)reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.PlatformType));
         reader.SkipPadding(1);
-        reader.ReadUInt16(v => asset.Physical.PlatformFlags = (Behavior)v);
+        reader.ReadUInt16(asset, static (o, v) => o.Physical.PlatformFlags = (Behavior)v);
 
         if (platformType <= PlatformType.Pendulum)
         {

@@ -26,7 +26,7 @@ public sealed class FlythroughDynamicAsset() : DynamicAsset(DynamicKind.Flythrou
     };
 
     internal static void Read(FlythroughDynamicAsset asset, EndianReader reader, FormatProfile _) =>
-        reader.ReadAssetId(v => asset.FlyId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.FlyId = v);
 
     internal static void Write(FlythroughDynamicAsset asset, EndianWriter writer, FormatProfile _) =>
         writer.Write(asset.FlyId);

@@ -87,12 +87,12 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         var asset = new CreditsAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
-        reader.ReadUInt32(v => asset.Physical.Version = v);
-        reader.ReadAssetId(v => asset.Physical.CreditsId = v);
-        reader.ReadUInt32(v => asset.Physical.State = (State)v);
-        reader.ReadSingle(v => asset.Duration = v);
-        reader.ReadUInt32(v => asset.Physical.TotalSize = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Version = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.CreditsId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.State = (State)v);
+        reader.ReadSingle(asset, static (o, v) => o.Duration = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.TotalSize = v);
 
         byte[] body = reader.ReadRemainingBytes();
         if (asset.Physical.State is State.Encrypted)

@@ -23,10 +23,10 @@ public sealed class ParticleColorInterpolation
 
     internal static ParticleColorInterpolation Read(EndianReader reader, FormatProfile profile) => new()
     {
-        Red = reader.Field(nameof(Red), r => ParticleInterpolation.Read(r, profile)),
-        Green = reader.Field(nameof(Green), r => ParticleInterpolation.Read(r, profile)),
-        Blue = reader.Field(nameof(Blue), r => ParticleInterpolation.Read(r, profile)),
-        Alpha = reader.Field(nameof(Alpha), r => ParticleInterpolation.Read(r, profile)),
+        Red = reader.Field(nameof(Red), profile, static (r, p) => ParticleInterpolation.Read(r, p)),
+        Green = reader.Field(nameof(Green), profile, static (r, p) => ParticleInterpolation.Read(r, p)),
+        Blue = reader.Field(nameof(Blue), profile, static (r, p) => ParticleInterpolation.Read(r, p)),
+        Alpha = reader.Field(nameof(Alpha), profile, static (r, p) => ParticleInterpolation.Read(r, p)),
     };
 
     internal static void Write(ParticleColorInterpolation color, EndianWriter writer, FormatProfile profile)

@@ -100,20 +100,20 @@ public sealed class SplinePathAsset() : BaseAsset(AssetType.SplinePath, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(v => asset.Physical.IsExclusive = v);
-        reader.ReadByte(v => asset.Physical.Used = v);
-        reader.ReadByte(v => asset.Physical.HasHover = v);
-        reader.ReadByte(v => asset.Physical.Pad0 = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.IsExclusive = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.Used = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.HasHover = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.Pad0 = v);
 
         ushort forwardCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.ForwardCount));
         ushort backwardCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.BackwardCount));
 
-        reader.ReadSingle(v => asset.Speed = v);
-        reader.ReadSingle(v => asset.HoverTime = v);
-        reader.ReadVector3(v => asset.HoverPoint = v);
-        reader.ReadAssetId(v => asset.SplineId = v);
-        reader.ReadUInt32(v => asset.Physical.ForwardIdsPointer = v);
-        reader.ReadUInt32(v => asset.Physical.BackwardIdsPointer = v);
+        reader.ReadSingle(asset, static (o, v) => o.Speed = v);
+        reader.ReadSingle(asset, static (o, v) => o.HoverTime = v);
+        reader.ReadVector3(asset, static (o, v) => o.HoverPoint = v);
+        reader.ReadAssetId(asset, static (o, v) => o.SplineId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.ForwardIdsPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.BackwardIdsPointer = v);
 
         for (int i = 0; i < forwardCount; i++)
             asset.ForwardAssetIds.Add(reader.Element(nameof(asset.ForwardAssetIds), asset.ForwardAssetIds.Count).ReadAssetId());

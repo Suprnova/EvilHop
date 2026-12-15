@@ -31,10 +31,10 @@ public partial class AttackTableAsset
         internal static HitBone Read(EndianReader reader, FormatProfile _)
         {
             var hitBone = new HitBone();
-            reader.ReadUInt16(v => hitBone.Bone = v);
+            reader.ReadUInt16(hitBone, static (o, v) => o.Bone = v);
             reader.SkipPadding(2); // padding, always zero
-            reader.ReadVector3(v => hitBone.Offset = v);
-            reader.ReadInt16(v => hitBone.Atomic = v);
+            reader.ReadVector3(hitBone, static (o, v) => o.Offset = v);
+            reader.ReadInt16(hitBone, static (o, v) => o.Atomic = v);
             reader.SkipPadding(2); // padding, always zero
             return hitBone;
         }

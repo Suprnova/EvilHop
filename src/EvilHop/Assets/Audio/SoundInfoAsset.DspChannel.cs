@@ -46,13 +46,13 @@ public partial class SoundInfoAsset
         {
             var channel = new DspChannel();
             for (int i = 0; i < channel.Coefficients.Count; i++) channel.Coefficients[i] = reader.Element(nameof(channel.Coefficients), i).ReadInt16();
-            reader.ReadUInt16(v => channel.Gain = v);
-            reader.ReadUInt16(v => channel.PredictorScale = v);
-            reader.ReadInt16(v => channel.History1 = v);
-            reader.ReadInt16(v => channel.History2 = v);
-            reader.ReadUInt16(v => channel.LoopPredictorScale = v);
-            reader.ReadInt16(v => channel.LoopHistory1 = v);
-            reader.ReadInt16(v => channel.LoopHistory2 = v);
+            reader.ReadUInt16(channel, static (o, v) => o.Gain = v);
+            reader.ReadUInt16(channel, static (o, v) => o.PredictorScale = v);
+            reader.ReadInt16(channel, static (o, v) => o.History1 = v);
+            reader.ReadInt16(channel, static (o, v) => o.History2 = v);
+            reader.ReadUInt16(channel, static (o, v) => o.LoopPredictorScale = v);
+            reader.ReadInt16(channel, static (o, v) => o.LoopHistory1 = v);
+            reader.ReadInt16(channel, static (o, v) => o.LoopHistory2 = v);
             return channel;
         }
 

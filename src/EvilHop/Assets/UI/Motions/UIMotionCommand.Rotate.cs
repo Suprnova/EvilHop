@@ -28,9 +28,9 @@ public partial class UIMotionCommand
         internal static new Rotate Read(EndianReader reader, FormatProfile _)
         {
             var value = new Rotate();
-            reader.ReadSingle(v => value.Rotation = v);
-            reader.ReadSingle(v => value.CenterOffsetX = v);
-            reader.ReadSingle(v => value.CenterOffsetY = v);
+            reader.ReadSingle(value, static (o, v) => o.Rotation = v);
+            reader.ReadSingle(value, static (o, v) => o.CenterOffsetX = v);
+            reader.ReadSingle(value, static (o, v) => o.CenterOffsetY = v);
             return value;
         }
 

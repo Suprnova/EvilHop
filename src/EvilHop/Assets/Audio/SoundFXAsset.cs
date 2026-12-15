@@ -99,18 +99,18 @@ public sealed class SoundFXAsset() : BaseAsset(AssetType.SoundFX, baseType: 0x13
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt16(v => asset.Physical.SFXFlags = (Behavior)v);
-        reader.ReadUInt16(v => asset.Frequency = v);
-        reader.ReadSingle(v => asset.FrequencyMultiplier = v);
-        reader.ReadAssetId(v => asset.SoundId = v);
-        reader.ReadAssetId(v => asset.AttachId = v);
-        reader.ReadByte(v => asset.Physical.LoopCount = v);
-        reader.ReadByte(v => asset.Priority = v);
-        reader.ReadByte(v => asset.Volume = v);
+        reader.ReadUInt16(asset, static (o, v) => o.Physical.SFXFlags = (Behavior)v);
+        reader.ReadUInt16(asset, static (o, v) => o.Frequency = v);
+        reader.ReadSingle(asset, static (o, v) => o.FrequencyMultiplier = v);
+        reader.ReadAssetId(asset, static (o, v) => o.SoundId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AttachId = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.LoopCount = v);
+        reader.ReadByte(asset, static (o, v) => o.Priority = v);
+        reader.ReadByte(asset, static (o, v) => o.Volume = v);
         reader.SkipPadding(1); // padding, always zero
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadSingle(v => asset.InnerRadius = v);
-        reader.ReadSingle(v => asset.OuterRadius = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadSingle(asset, static (o, v) => o.InnerRadius = v);
+        reader.ReadSingle(asset, static (o, v) => o.OuterRadius = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

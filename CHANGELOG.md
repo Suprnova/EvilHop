@@ -61,6 +61,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   end, rather than writing a placeholder size and seeking back to fill it in. Saving `tssm.hip` sought 2,638 times,
   and each seek flushed the stream, so a `FileStream` wrote every block on its own. The stream no longer needs to
   support seeking, and a block that can't be written throws before any of its root is written.
+- Reading assets allocates a third less: `OpenAssets` on `tssm.hip` allocates 1.70 MB where it allocated 2.59 MB,
+  and `ReadAssets` 2.68 MB where it allocated 3.57 MB. Each read that assigns a member allocated a delegate, and a
+  struct being read moved to the heap, even when no field map was being built. Field maps are the same.
 
 ### Fixed
 

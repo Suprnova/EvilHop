@@ -45,11 +45,11 @@ public sealed class BusStopDynamicAsset() : DynamicAsset(DynamicKind.BusStop, ve
 
     internal static void Read(BusStopDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadAssetId(v => asset.MarkerId = v);
-        reader.ReadUInt32(v => asset.Physical.Character = v);
-        reader.ReadAssetId(v => asset.CameraId = v);
-        reader.ReadAssetId(v => asset.BusId = v);
-        reader.ReadSingle(v => asset.Physical.Delay = v);
+        reader.ReadAssetId(asset, static (o, v) => o.MarkerId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Character = v);
+        reader.ReadAssetId(asset, static (o, v) => o.CameraId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.BusId = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.Delay = v);
     }
 
     internal static void Write(BusStopDynamicAsset asset, EndianWriter writer, FormatProfile _)

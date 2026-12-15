@@ -63,14 +63,14 @@ public sealed class ZipLineAsset() : BaseAsset(AssetType.ZipLine, baseType: 0x40
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(v => asset.Physical.DismountType = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.DismountType = v);
         reader.SkipPadding(3); // padding, always zero
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadSingle(v => asset.HangLength = v);
-        reader.ReadAssetId(v => asset.SplineId = v);
-        reader.ReadAssetId(v => asset.BoundEntityId = v);
-        reader.ReadSingle(v => asset.Speed = v);
-        reader.ReadUInt32(v => asset.Physical.ZipLineFlags = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadSingle(asset, static (o, v) => o.HangLength = v);
+        reader.ReadAssetId(asset, static (o, v) => o.SplineId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.BoundEntityId = v);
+        reader.ReadSingle(asset, static (o, v) => o.Speed = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.ZipLineFlags = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

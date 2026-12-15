@@ -26,8 +26,8 @@ public partial class UIMotionCommand
         internal static new Brightness Read(EndianReader reader, FormatProfile _)
         {
             var value = new Brightness();
-            reader.ReadByte(v => value.StartBrightness = v);
-            reader.ReadByte(v => value.EndBrightness = v);
+            reader.ReadByte(value, static (o, v) => o.StartBrightness = v);
+            reader.ReadByte(value, static (o, v) => o.EndBrightness = v);
             reader.SkipPadding(2); // padding, always zero
             return value;
         }

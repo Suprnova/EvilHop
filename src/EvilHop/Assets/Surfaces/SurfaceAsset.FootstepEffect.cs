@@ -39,10 +39,10 @@ public partial class SurfaceAsset
         internal static FootstepEffect Read(EndianReader reader, FormatProfile _)
         {
             var value = new FootstepEffect();
-            reader.ReadAssetId(v => value.ParticleEmitter = v);
-            reader.ReadAssetId(v => value.Sound = v);
-            reader.ReadAssetId(v => value.Texture = v);
-            reader.ReadSingle(v => value.Duration = v);
+            reader.ReadAssetId(value, static (o, v) => o.ParticleEmitter = v);
+            reader.ReadAssetId(value, static (o, v) => o.Sound = v);
+            reader.ReadAssetId(value, static (o, v) => o.Texture = v);
+            reader.ReadSingle(value, static (o, v) => o.Duration = v);
             return value;
         }
 

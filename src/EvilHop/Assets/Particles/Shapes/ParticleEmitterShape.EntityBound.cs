@@ -29,12 +29,12 @@ public partial class ParticleEmitterShape
         internal static EntityBound Read(EndianReader reader, FormatProfile _)
         {
             var shape = new EntityBound();
-            reader.ReadByte(v => shape.Flags = v);
-            reader.ReadByte(v => shape.AttachType = v);
+            reader.ReadByte(shape, static (o, v) => o.Flags = v);
+            reader.ReadByte(shape, static (o, v) => o.AttachType = v);
             reader.SkipPadding(1); // pad1, always zero
             reader.SkipPadding(1); // pad2, always zero
-            reader.ReadSingle(v => shape.Expand = v);
-            reader.ReadSingle(v => shape.Deflection = v);
+            reader.ReadSingle(shape, static (o, v) => o.Expand = v);
+            reader.ReadSingle(shape, static (o, v) => o.Deflection = v);
             return shape;
         }
 

@@ -121,10 +121,10 @@ public sealed class SimpleObjectAsset() : EntityAsset(AssetType.SimpleObject, ba
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadSingle(v => asset.Physical.AnimationSpeed = v);
-        reader.ReadUInt32(v => asset.Physical.InitialAnimationState = v);
-        reader.ReadByte(v => asset.Physical.Collision = (CollisionKind)v);
-        reader.ReadByte(v => asset.Physical.SimpleFlags = (Behavior)v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.AnimationSpeed = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.InitialAnimationState = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.Collision = (CollisionKind)v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.SimpleFlags = (Behavior)v);
         reader.SkipPadding(2); // always zero
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

@@ -35,11 +35,11 @@ public sealed partial class ParticleInterpolation
     internal static ParticleInterpolation Read(EndianReader reader, FormatProfile _)
     {
         var value = new ParticleInterpolation();
-        reader.ReadSingle(v => value.Start = v);
-        reader.ReadSingle(v => value.End = v);
-        reader.ReadUInt32(v => value.Mode = (InterpolationMode)v);
-        reader.ReadSingle(v => value.Frequency = v);
-        reader.ReadSingle(v => value.InverseFrequency = v);
+        reader.ReadSingle(value, static (o, v) => o.Start = v);
+        reader.ReadSingle(value, static (o, v) => o.End = v);
+        reader.ReadUInt32(value, static (o, v) => o.Mode = (InterpolationMode)v);
+        reader.ReadSingle(value, static (o, v) => o.Frequency = v);
+        reader.ReadSingle(value, static (o, v) => o.InverseFrequency = v);
         return value;
     }
 

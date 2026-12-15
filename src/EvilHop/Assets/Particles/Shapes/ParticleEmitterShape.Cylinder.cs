@@ -25,9 +25,9 @@ public partial class ParticleEmitterShape
         internal static Cylinder Read(EndianReader reader, FormatProfile _)
         {
             var value = new Cylinder();
-            reader.ReadSingle(v => value.Height = v);
-            reader.ReadSingle(v => value.Radius = v);
-            reader.ReadSingle(v => value.Deflection = v);
+            reader.ReadSingle(value, static (o, v) => o.Height = v);
+            reader.ReadSingle(value, static (o, v) => o.Radius = v);
+            reader.ReadSingle(value, static (o, v) => o.Deflection = v);
             return value;
         }
 

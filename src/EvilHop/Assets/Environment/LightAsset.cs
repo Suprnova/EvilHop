@@ -59,16 +59,16 @@ public sealed class LightAsset() : BaseAsset(AssetType.Light, baseType: 0x25)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(v => asset.Kind = (Shape)v);
-        reader.ReadByte(v => asset.Effect = (Pattern)v);
+        reader.ReadByte(asset, static (o, v) => o.Kind = (Shape)v);
+        reader.ReadByte(asset, static (o, v) => o.Effect = (Pattern)v);
         reader.SkipPadding(2); // padding, always zero
-        reader.ReadUInt32(v => asset.Flags = (Behavior)v);
-        reader.ReadRgba(v => asset.Color = v);
-        reader.ReadVector3(v => asset.Direction = v);
-        reader.ReadSingle(v => asset.ConeAngle = v);
-        reader.ReadVector3(v => asset.Position = v);
-        reader.ReadSingle(v => asset.Radius = v);
-        reader.ReadAssetId(v => asset.AttachedEntityId = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadRgba(asset, static (o, v) => o.Color = v);
+        reader.ReadVector3(asset, static (o, v) => o.Direction = v);
+        reader.ReadSingle(asset, static (o, v) => o.ConeAngle = v);
+        reader.ReadVector3(asset, static (o, v) => o.Position = v);
+        reader.ReadSingle(asset, static (o, v) => o.Radius = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AttachedEntityId = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

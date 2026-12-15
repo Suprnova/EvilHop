@@ -23,8 +23,8 @@ public partial class PlatformMotion
         internal static Falling Read(EndianReader reader, FormatProfile _)
         {
             var motion = new Falling();
-            reader.ReadSingle(v => motion.Speed = v);
-            reader.ReadAssetId(v => motion.BustModelId = v);
+            reader.ReadSingle(motion, static (o, v) => o.Speed = v);
+            reader.ReadAssetId(motion, static (o, v) => o.BustModelId = v);
             return motion;
         }
 

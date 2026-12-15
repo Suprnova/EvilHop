@@ -47,13 +47,13 @@ public partial class PlatformMotion
         internal static TeeterTotter Read(EndianReader reader, FormatProfile profile)
         {
             var motion = new TeeterTotter();
-            reader.ReadSingle(v => motion.InitialTilt = v);
-            reader.ReadSingle(v => motion.MaxTilt = v);
-            reader.ReadSingle(v => motion.InverseMass = v);
+            reader.ReadSingle(motion, static (o, v) => o.InitialTilt = v);
+            reader.ReadSingle(motion, static (o, v) => o.MaxTilt = v);
+            reader.ReadSingle(motion, static (o, v) => o.InverseMass = v);
             if (HasSoundGroups(profile.Game))
             {
-                reader.ReadAssetId(v => motion.CreakSoundGroupId = v);
-                reader.ReadAssetId(v => motion.EndSoundGroupId = v);
+                reader.ReadAssetId(motion, static (o, v) => o.CreakSoundGroupId = v);
+                reader.ReadAssetId(motion, static (o, v) => o.EndSoundGroupId = v);
             }
             return motion;
         }

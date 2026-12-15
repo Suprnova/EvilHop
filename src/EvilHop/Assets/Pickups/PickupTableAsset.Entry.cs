@@ -51,13 +51,13 @@ public partial class PickupTableAsset
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadUInt32(v => value.PickupHash = v);
-            reader.ReadByte(v => value.PickupType = v);
-            reader.ReadByte(v => value.PickupIndex = v);
-            reader.ReadUInt16(v => value.Flags = v);
-            reader.ReadUInt32(v => value.Quantity = v);
-            reader.ReadAssetId(v => value.ModelId = v);
-            reader.ReadAssetId(v => value.AnimId = v);
+            reader.ReadUInt32(value, static (o, v) => o.PickupHash = v);
+            reader.ReadByte(value, static (o, v) => o.PickupType = v);
+            reader.ReadByte(value, static (o, v) => o.PickupIndex = v);
+            reader.ReadUInt16(value, static (o, v) => o.Flags = v);
+            reader.ReadUInt32(value, static (o, v) => o.Quantity = v);
+            reader.ReadAssetId(value, static (o, v) => o.ModelId = v);
+            reader.ReadAssetId(value, static (o, v) => o.AnimId = v);
             return value;
         }
 

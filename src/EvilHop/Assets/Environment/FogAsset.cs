@@ -71,13 +71,13 @@ public sealed class FogAsset() : BaseAsset(AssetType.Fog, baseType: 0x24), Physi
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadRgba32(v => asset.BackgroundColor = v);
-        reader.ReadRgba32(v => asset.Color = v);
-        reader.ReadSingle(v => asset.Density = v);
-        reader.ReadSingle(v => asset.StartDistance = v);
-        reader.ReadSingle(v => asset.StopDistance = v);
-        reader.ReadSingle(v => asset.TransitionTime = v);
-        reader.ReadByte(v => asset.Physical.FogType = v);
+        reader.ReadRgba32(asset, static (o, v) => o.BackgroundColor = v);
+        reader.ReadRgba32(asset, static (o, v) => o.Color = v);
+        reader.ReadSingle(asset, static (o, v) => o.Density = v);
+        reader.ReadSingle(asset, static (o, v) => o.StartDistance = v);
+        reader.ReadSingle(asset, static (o, v) => o.StopDistance = v);
+        reader.ReadSingle(asset, static (o, v) => o.TransitionTime = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.FogType = v);
         reader.SkipPadding(3); // padding, always zero
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

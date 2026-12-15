@@ -37,11 +37,11 @@ public partial class EntityMotion
         internal static new Spline Read(EndianReader reader, FormatProfile profile)
         {
             var motion = new Spline();
-            reader.ReadAssetId(v => motion.SplineId = v);
+            reader.ReadAssetId(motion, static (o, v) => o.SplineId = v);
             if (IsBFBBOrEarlier(profile.Game)) return motion;
 
-            reader.ReadSingle(v => motion.Speed = v);
-            reader.ReadSingle(v => motion.LeanModifier = v);
+            reader.ReadSingle(motion, static (o, v) => o.Speed = v);
+            reader.ReadSingle(motion, static (o, v) => o.LeanModifier = v);
             return motion;
         }
 

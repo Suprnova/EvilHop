@@ -113,20 +113,20 @@ public sealed partial class NavigationMeshAsset
         internal static SubMesh ReadHeader(EndianReader reader, FormatProfile profile)
         {
             var value = new SubMesh();
-            reader.ReadUInt32(v => value.Pointers[0] = v);
-            reader.ReadUInt32(v => value.Pointers[1] = v);
-            reader.ReadUInt32(v => value.Pointers[2] = v);
-            reader.ReadUInt32(v => value.Pointers[3] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[0] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[1] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[2] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[3] = v);
             value._exitCount = reader.ReadInt32($"{nameof(Exits)}.Length");
-            reader.ReadUInt32(v => value.Pointers[4] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[4] = v);
             value._vertexCount = reader.ReadInt32($"{nameof(Vertices)}.Length");
-            reader.ReadUInt32(v => value.Pointers[5] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[5] = v);
             value._triangleCount = reader.ReadInt32($"{nameof(Triangles)}.Length");
-            reader.ReadUInt32(v => value.Pointers[6] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[6] = v);
             value._objectCount = reader.ReadInt32($"{nameof(Objects)}.Length");
-            reader.ReadUInt32(v => value.Pointers[7] = v);
+            reader.ReadUInt32(value, static (o, v) => o.Pointers[7] = v);
             if (profile.Game is not GameVersion.Incredibles)
-                reader.ReadUInt32(v => value.RuntimeFlags = v);
+                reader.ReadUInt32(value, static (o, v) => o.RuntimeFlags = v);
             return value;
         }
 
@@ -136,8 +136,8 @@ public sealed partial class NavigationMeshAsset
         internal static void ReadData(EndianReader reader, FormatProfile profile, SubMesh value, int subMeshCount)
         {
             int n = value._triangleCount;
-            reader.ReadBytes(((long)n * n + 3) >> 2, v => value.PortalLookup = v);
-            reader.ReadBytes(n * 3L, v => value.Portal = v);
+            reader.ReadBytes(((long)n * n + 3) >> 2, value, static (o, v) => o.PortalLookup = v);
+            reader.ReadBytes(n * 3L, value, static (o, v) => o.Portal = v);
             reader.SkipPadding(PaddingAt(reader.BaseStream.Position)); // padding, always zero
 
             value.EdgeShift = new float[n * 3];
@@ -153,7 +153,7 @@ public sealed partial class NavigationMeshAsset
             for (int i = 0; i < value._objectCount; i++)
                 value.Objects.Add(reader.Element(nameof(value.Objects), value.Objects.Count).ReadAssetId());
 
-            reader.ReadBytes(subMeshCount, v => value.LevelTwoRouteExits = v);
+            reader.ReadBytes(subMeshCount, value, static (o, v) => o.LevelTwoRouteExits = v);
         }
 
         /// <summary>

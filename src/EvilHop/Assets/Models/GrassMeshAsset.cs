@@ -63,8 +63,8 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
 
         int vertexCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.VertexCount));
         int faceCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.FaceCount));
-        reader.ReadVector3(v => asset.MinBounds = v);
-        reader.ReadVector3(v => asset.MaxBounds = v);
+        reader.ReadVector3(asset, static (o, v) => o.MinBounds = v);
+        reader.ReadVector3(asset, static (o, v) => o.MaxBounds = v);
 
         for (int i = 0; i < vertexCount; i++)
             using (reader.Field(nameof(asset.Vertices), asset.Vertices.Count)) asset.Vertices.Add(Vertex.Read(reader, profile));
@@ -113,10 +113,10 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
         internal static Vertex Read(EndianReader reader, FormatProfile _)
         {
             var value = new Vertex();
-            reader.ReadVector3(v => value.Position = v);
-            reader.ReadSingle(v => value.Height = v);
-            reader.ReadVector3(v => value.Normal = v);
-            reader.ReadRgba32(v => value.Color = v);
+            reader.ReadVector3(ref value, static (ref o, v) => o.Position = v);
+            reader.ReadSingle(ref value, static (ref o, v) => o.Height = v);
+            reader.ReadVector3(ref value, static (ref o, v) => o.Normal = v);
+            reader.ReadRgba32(ref value, static (ref o, v) => o.Color = v);
             return value;
         }
 
@@ -147,9 +147,9 @@ public sealed class GrassMeshAsset() : BaseAsset(AssetType.GrassMesh, baseType: 
         internal static Face Read(EndianReader reader, FormatProfile _)
         {
             var value = new Face();
-            reader.ReadUInt16(v => value.VertexA = v);
-            reader.ReadUInt16(v => value.VertexB = v);
-            reader.ReadUInt16(v => value.VertexC = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexA = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexB = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexC = v);
             return value;
         }
 

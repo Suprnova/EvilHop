@@ -29,10 +29,10 @@ public partial class EntityMotion
         internal static new Orbit Read(EndianReader reader, FormatProfile _)
         {
             var motion = new Orbit();
-            reader.ReadVector3(v => motion.Center = v);
-            reader.ReadSingle(v => motion.Width = v);
-            reader.ReadSingle(v => motion.Height = v);
-            reader.ReadSingle(v => motion.Period = v);
+            reader.ReadVector3(motion, static (o, v) => o.Center = v);
+            reader.ReadSingle(motion, static (o, v) => o.Width = v);
+            reader.ReadSingle(motion, static (o, v) => o.Height = v);
+            reader.ReadSingle(motion, static (o, v) => o.Period = v);
             return motion;
         }
 

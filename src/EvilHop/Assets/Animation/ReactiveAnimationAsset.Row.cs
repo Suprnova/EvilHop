@@ -95,21 +95,21 @@ public partial class ReactiveAnimationAsset
         internal static Row Read(EndianReader reader, FormatProfile _)
         {
             var value = new Row();
-            reader.ReadAssetId(v => value.StaticModelId = v);
-            reader.ReadAssetId(v => value.BoundModelId = v);
-            reader.ReadSingle(v => value.LodDistance = v);
-            reader.ReadAssetId(v => value.IdleAnimationId = v);
-            reader.ReadAssetId(v => value.MoveThroughAnimationId = v);
-            reader.ReadAssetId(v => value.HitAnimationId = v);
-            reader.ReadAssetId(v => value.IdleSoundGroupId = v);
-            reader.ReadAssetId(v => value.MoveThroughSoundGroupId = v);
-            reader.ReadAssetId(v => value.HitSoundGroupId = v);
-            reader.ReadAssetId(v => value.BurntModelId = v);
-            reader.ReadAssetId(v => value.BurnAnimationId = v);
-            reader.ReadSingle(v => value.BurnFuel = v);
-            reader.ReadSingle(v => value.BurnFlameSize = v);
-            reader.ReadSingle(v => value.BurnEmitScale = v);
-            reader.ReadSingle(v => value.MoveThroughRadius = v);
+            reader.ReadAssetId(value, static (o, v) => o.StaticModelId = v);
+            reader.ReadAssetId(value, static (o, v) => o.BoundModelId = v);
+            reader.ReadSingle(value, static (o, v) => o.LodDistance = v);
+            reader.ReadAssetId(value, static (o, v) => o.IdleAnimationId = v);
+            reader.ReadAssetId(value, static (o, v) => o.MoveThroughAnimationId = v);
+            reader.ReadAssetId(value, static (o, v) => o.HitAnimationId = v);
+            reader.ReadAssetId(value, static (o, v) => o.IdleSoundGroupId = v);
+            reader.ReadAssetId(value, static (o, v) => o.MoveThroughSoundGroupId = v);
+            reader.ReadAssetId(value, static (o, v) => o.HitSoundGroupId = v);
+            reader.ReadAssetId(value, static (o, v) => o.BurntModelId = v);
+            reader.ReadAssetId(value, static (o, v) => o.BurnAnimationId = v);
+            reader.ReadSingle(value, static (o, v) => o.BurnFuel = v);
+            reader.ReadSingle(value, static (o, v) => o.BurnFlameSize = v);
+            reader.ReadSingle(value, static (o, v) => o.BurnEmitScale = v);
+            reader.ReadSingle(value, static (o, v) => o.MoveThroughRadius = v);
             return value;
         }
 

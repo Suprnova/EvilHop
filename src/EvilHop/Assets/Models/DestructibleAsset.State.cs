@@ -84,18 +84,18 @@ public partial class DestructibleAsset
         internal static State Read(EndianReader reader, FormatProfile _)
         {
             var state = new State();
-            reader.ReadUInt32(v => state.Percent = v);
-            reader.ReadAssetId(v => state.ModelId = v);
-            reader.ReadAssetId(v => state.ShrapnelId = v);
-            reader.ReadAssetId(v => state.HitShrapnelId = v);
-            reader.ReadAssetId(v => state.IdleSoundGroupId = v);
-            reader.ReadAssetId(v => state.FxSoundGroupId = v);
-            reader.ReadAssetId(v => state.HitSoundGroupId = v);
-            reader.ReadAssetId(v => state.SwitchFxSoundGroupId = v);
-            reader.ReadAssetId(v => state.SwitchHitSoundGroupId = v);
-            reader.ReadAssetId(v => state.HitRumbleId = v);
-            reader.ReadAssetId(v => state.SwitchRumbleId = v);
-            reader.ReadUInt32(v => state.FxFlags = v);
+            reader.ReadUInt32(state, static (o, v) => o.Percent = v);
+            reader.ReadAssetId(state, static (o, v) => o.ModelId = v);
+            reader.ReadAssetId(state, static (o, v) => o.ShrapnelId = v);
+            reader.ReadAssetId(state, static (o, v) => o.HitShrapnelId = v);
+            reader.ReadAssetId(state, static (o, v) => o.IdleSoundGroupId = v);
+            reader.ReadAssetId(state, static (o, v) => o.FxSoundGroupId = v);
+            reader.ReadAssetId(state, static (o, v) => o.HitSoundGroupId = v);
+            reader.ReadAssetId(state, static (o, v) => o.SwitchFxSoundGroupId = v);
+            reader.ReadAssetId(state, static (o, v) => o.SwitchHitSoundGroupId = v);
+            reader.ReadAssetId(state, static (o, v) => o.HitRumbleId = v);
+            reader.ReadAssetId(state, static (o, v) => o.SwitchRumbleId = v);
+            reader.ReadUInt32(state, static (o, v) => o.FxFlags = v);
 
             uint animationCount = reader.ReadUInt32($"{nameof(state.AnimationIds)}.Length");
             for (int j = 0; j < animationCount; j++)

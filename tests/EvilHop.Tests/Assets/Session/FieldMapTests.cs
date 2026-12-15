@@ -535,13 +535,19 @@ public class FieldMapTests
         public byte[] Data { get; set; } = [];
     }
 
+    private struct BytesStruct
+    {
+        public byte[] Data { get; set; }
+    }
+
     public static TheoryData<Action<EndianReader>> NegativeLengthReads => new()
     {
         r => r.ReadBytes(-1L, "Data"),
+        r => r.ReadBytes(int.MinValue, new BytesHolder(), static (o, v) => o.Data = v),
         r =>
         {
-            var holder = new BytesHolder();
-            r.ReadBytes(int.MinValue, v => holder.Data = v);
+            var holder = new BytesStruct();
+            r.ReadBytes(-1L, ref holder, static (ref o, v) => o.Data = v);
         },
         r => r.SkipPadding(-4),
         r => r.SkipRuntime(-1, "Handle"),

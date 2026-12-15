@@ -96,12 +96,12 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         var asset = new AnimationAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
-        reader.ReadUInt32(v => asset.Physical.AnimationFlags = v);
-        reader.ReadUInt16(v => asset.Physical.BoneCount = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.AnimationFlags = v);
+        reader.ReadUInt16(asset, static (o, v) => o.Physical.BoneCount = v);
         ushort timeCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.TimeCount));
         uint keyCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.KeyCount));
-        reader.ReadVector3(v => asset.Scale = v);
+        reader.ReadVector3(asset, static (o, v) => o.Scale = v);
 
         for (uint i = 0; i < keyCount; i++) using (reader.Field(nameof(asset.Keys), asset.Keys.Count)) asset.Keys.Add(Key.Read(reader, profile));
 
@@ -156,7 +156,7 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         internal static Key Read(EndianReader reader, FormatProfile _)
         {
             var key = new Key();
-            reader.ReadUInt16(v => key.TimeIndex = v);
+            reader.ReadUInt16(key, static (o, v) => o.TimeIndex = v);
             using (reader.Field(nameof(Quat)))
             {
                 key.Quat = new FixedQuaternion(

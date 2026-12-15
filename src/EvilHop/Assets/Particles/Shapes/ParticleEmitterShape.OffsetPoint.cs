@@ -18,7 +18,7 @@ public partial class ParticleEmitterShape
         internal static OffsetPoint Read(EndianReader reader, FormatProfile _)
         {
             var value = new OffsetPoint();
-            reader.ReadVector3(v => value.Offset = v);
+            reader.ReadVector3(value, static (o, v) => o.Offset = v);
             return value;
         }
 

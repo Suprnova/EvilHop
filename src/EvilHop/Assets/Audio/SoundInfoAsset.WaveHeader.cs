@@ -60,17 +60,17 @@ public partial class SoundInfoAsset
         internal static new WaveHeader Read(EndianReader reader, FormatProfile _)
         {
             var header = new WaveHeader();
-            reader.ReadUInt16(v => header.Format = (WaveFormat)v);
-            reader.ReadUInt16(v => header.ChannelCount = v);
-            reader.ReadUInt32(v => header.SampleRate = v);
-            reader.ReadUInt32(v => header.AverageBytesPerSecond = v);
-            reader.ReadUInt16(v => header.BlockAlign = v);
-            reader.ReadUInt16(v => header.BitsPerSample = v);
-            reader.ReadUInt16(v => header.ExtraSize = v);
-            reader.ReadUInt16(v => header.SamplesPerBlock = v);
-            reader.ReadUInt32(v => header.DataSize = v);
-            reader.ReadAssetId(v => header.SoundAssetId = v);
-            reader.ReadUInt32(v => header.Playback = (PlaybackMode)v);
+            reader.ReadUInt16(header, static (o, v) => o.Format = (WaveFormat)v);
+            reader.ReadUInt16(header, static (o, v) => o.ChannelCount = v);
+            reader.ReadUInt32(header, static (o, v) => o.SampleRate = v);
+            reader.ReadUInt32(header, static (o, v) => o.AverageBytesPerSecond = v);
+            reader.ReadUInt16(header, static (o, v) => o.BlockAlign = v);
+            reader.ReadUInt16(header, static (o, v) => o.BitsPerSample = v);
+            reader.ReadUInt16(header, static (o, v) => o.ExtraSize = v);
+            reader.ReadUInt16(header, static (o, v) => o.SamplesPerBlock = v);
+            reader.ReadUInt32(header, static (o, v) => o.DataSize = v);
+            reader.ReadAssetId(header, static (o, v) => o.SoundAssetId = v);
+            reader.ReadUInt32(header, static (o, v) => o.Playback = (PlaybackMode)v);
             reader.SkipPadding(12); // 12 bytes of padding, always zero
             return header;
         }

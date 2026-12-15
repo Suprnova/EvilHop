@@ -57,17 +57,17 @@ public sealed class RingDynamicAsset() : DynamicAsset(DynamicKind.Ring, version:
 
     internal static void Read(RingDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadVector3(v => asset.Physical.Location = v);
-        reader.ReadVector3(v => asset.Physical.Direction = v);
-        reader.ReadVector3(v => asset.Physical.Offset = v);
-        reader.ReadVector3(v => asset.Physical.Scale = v);
-        reader.ReadUInt32(v => asset.Physical.TriggerBoundsType = v);
-        reader.ReadSingle(v => asset.Physical.Radius = v);
-        reader.ReadSingle(v => asset.Physical.Width = v);
-        reader.ReadSingle(v => asset.Physical.Height = v);
-        reader.ReadSingle(v => asset.Physical.TimeOut = v);
-        reader.ReadSingle(v => asset.Physical.WarningTime = v);
-        reader.ReadAssetId(v => asset.Physical.DrivenById = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.Location = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.Direction = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.Offset = v);
+        reader.ReadVector3(asset, static (o, v) => o.Physical.Scale = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.TriggerBoundsType = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.Radius = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.Width = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.Height = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.TimeOut = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.WarningTime = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.DrivenById = v);
     }
 
     internal static void Write(RingDynamicAsset asset, EndianWriter writer, FormatProfile _)

@@ -27,8 +27,8 @@ public partial class UIMotionCommand
         internal static new UVScroll Read(EndianReader reader, FormatProfile _)
         {
             var value = new UVScroll();
-            reader.ReadSingle(v => value.AmountU = v);
-            reader.ReadSingle(v => value.AmountV = v);
+            reader.ReadSingle(value, static (o, v) => o.AmountU = v);
+            reader.ReadSingle(value, static (o, v) => o.AmountV = v);
             return value;
         }
 

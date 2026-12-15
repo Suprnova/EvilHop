@@ -18,7 +18,7 @@ public partial class ParticleEmitterShape
         internal static Volume Read(EndianReader reader, FormatProfile _)
         {
             var value = new Volume();
-            reader.ReadAssetId(v => value.VolumeId = v);
+            reader.ReadAssetId(value, static (o, v) => o.VolumeId = v);
             return value;
         }
 

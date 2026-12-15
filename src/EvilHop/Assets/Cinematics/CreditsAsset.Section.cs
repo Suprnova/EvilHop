@@ -86,16 +86,16 @@ public partial class CreditsAsset
             uint creditsSize = reader.ReadUInt32();
 
             var section = new Section();
-            reader.ReadSingle(v => section.Duration = v);
-            reader.ReadUInt32(v => section.Flags = v);
-            reader.ReadVector2(v => section.Start = v);
-            reader.ReadVector2(v => section.End = v);
-            reader.ReadSingle(v => section.ScrollRate = v);
-            reader.ReadSingle(v => section.Lifetime = v);
-            reader.ReadSingle(v => section.FadeInStart = v);
-            reader.ReadSingle(v => section.FadeInEnd = v);
-            reader.ReadSingle(v => section.FadeOutStart = v);
-            reader.ReadSingle(v => section.FadeOutEnd = v);
+            reader.ReadSingle(section, static (o, v) => o.Duration = v);
+            reader.ReadUInt32(section, static (o, v) => o.Flags = v);
+            reader.ReadVector2(section, static (o, v) => o.Start = v);
+            reader.ReadVector2(section, static (o, v) => o.End = v);
+            reader.ReadSingle(section, static (o, v) => o.ScrollRate = v);
+            reader.ReadSingle(section, static (o, v) => o.Lifetime = v);
+            reader.ReadSingle(section, static (o, v) => o.FadeInStart = v);
+            reader.ReadSingle(section, static (o, v) => o.FadeInEnd = v);
+            reader.ReadSingle(section, static (o, v) => o.FadeOutStart = v);
+            reader.ReadSingle(section, static (o, v) => o.FadeOutEnd = v);
 
             uint numPresets = reader.ReadUInt32($"{nameof(section.Presets)}.Length");
             for (uint i = 0; i < numPresets; i++)

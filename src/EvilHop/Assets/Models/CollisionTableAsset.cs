@@ -98,9 +98,9 @@ public sealed class CollisionTableAsset() : Asset(AssetType.CollisionTable), Phy
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadAssetId(v => value.ModelId = v);
-            reader.ReadAssetId(v => value.CollisionModelId = v);
-            reader.ReadAssetId(v => value.CameraCollisionModelId = v);
+            reader.ReadAssetId(ref value, static (ref o, v) => o.ModelId = v);
+            reader.ReadAssetId(ref value, static (ref o, v) => o.CollisionModelId = v);
+            reader.ReadAssetId(ref value, static (ref o, v) => o.CameraCollisionModelId = v);
             return value;
         }
 

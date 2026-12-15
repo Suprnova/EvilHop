@@ -37,13 +37,13 @@ public partial class FlyAsset
         internal static Key Read(EndianReader reader, FormatProfile _)
         {
             var value = new Key();
-            reader.ReadInt32(v => value.Frame = v);
-            reader.ReadVector3(v => value.Right = v);
-            reader.ReadVector3(v => value.Up = v);
-            reader.ReadVector3(v => value.At = v);
-            reader.ReadVector3(v => value.Position = v);
-            reader.ReadVector2(v => value.Aperture = v);
-            reader.ReadSingle(v => value.FocalLength = v);
+            reader.ReadInt32(value, static (o, v) => o.Frame = v);
+            reader.ReadVector3(value, static (o, v) => o.Right = v);
+            reader.ReadVector3(value, static (o, v) => o.Up = v);
+            reader.ReadVector3(value, static (o, v) => o.At = v);
+            reader.ReadVector3(value, static (o, v) => o.Position = v);
+            reader.ReadVector2(value, static (o, v) => o.Aperture = v);
+            reader.ReadSingle(value, static (o, v) => o.FocalLength = v);
             return value;
         }
 

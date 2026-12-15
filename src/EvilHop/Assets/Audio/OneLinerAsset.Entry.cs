@@ -75,24 +75,24 @@ public partial class OneLinerAsset
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var entry = new Entry();
-            reader.ReadAssetId(v => entry.SoundGroupId = v);
-            reader.ReadSingle(v => entry.SoundStartDelay = v);
-            reader.ReadSingle(v => entry.TimeSpan = v);
-            reader.ReadSingle(v => entry.TimeLastPlayed = v);
-            reader.ReadUInt32(v => entry.NumPlays = v);
-            reader.ReadSingle(v => entry.DelayBetweenPlays = v);
-            reader.ReadSingle(v => entry.Probability = v);
-            reader.ReadSingle(v => entry.DefaultDuration = v);
-            reader.ReadSingle(v => entry.LastDuration = v);
-            reader.ReadUInt32(v => entry.MaxPlays = v);
+            reader.ReadAssetId(entry, static (o, v) => o.SoundGroupId = v);
+            reader.ReadSingle(entry, static (o, v) => o.SoundStartDelay = v);
+            reader.ReadSingle(entry, static (o, v) => o.TimeSpan = v);
+            reader.ReadSingle(entry, static (o, v) => o.TimeLastPlayed = v);
+            reader.ReadUInt32(entry, static (o, v) => o.NumPlays = v);
+            reader.ReadSingle(entry, static (o, v) => o.DelayBetweenPlays = v);
+            reader.ReadSingle(entry, static (o, v) => o.Probability = v);
+            reader.ReadSingle(entry, static (o, v) => o.DefaultDuration = v);
+            reader.ReadSingle(entry, static (o, v) => o.LastDuration = v);
+            reader.ReadUInt32(entry, static (o, v) => o.MaxPlays = v);
             reader.SkipRuntime(4, "SoundGroupHandle"); // m_soundGroupHandle
             reader.SkipRuntime(4, "OLManager"); // m_pOLManager, a back-pointer
-            reader.ReadInt16(v => entry.EventType = v);
-            reader.ReadInt16(v => entry.PlaysInMusicChannel = v != 0);
+            reader.ReadInt16(entry, static (o, v) => o.EventType = v);
+            reader.ReadInt16(entry, static (o, v) => o.PlaysInMusicChannel = v != 0);
             reader.SkipRuntime(4, "Data"); // m_pData, the per-PlayerType data
-            reader.ReadInt32(v => entry.Kind = (PlayerKind)v);
-            reader.ReadInt32(v => entry.FirstParam = v);
-            reader.ReadSingle(v => entry.SecondParam = v);
+            reader.ReadInt32(entry, static (o, v) => o.Kind = (PlayerKind)v);
+            reader.ReadInt32(entry, static (o, v) => o.FirstParam = v);
+            reader.ReadSingle(entry, static (o, v) => o.SecondParam = v);
             return entry;
         }
 

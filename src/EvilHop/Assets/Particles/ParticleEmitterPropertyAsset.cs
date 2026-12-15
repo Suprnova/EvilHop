@@ -73,7 +73,7 @@ public sealed partial class ParticleEmitterPropertyAsset() : BaseAsset(AssetType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadAssetId(v => asset.ParSysId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.ParSysId = v);
         using (reader.Field(nameof(asset.Rate))) asset.Rate = ParticleInterpolation.Read(reader, profile);
         using (reader.Field(nameof(asset.Life))) asset.Life = ParticleInterpolation.Read(reader, profile);
         using (reader.Field(nameof(asset.SizeBirth))) asset.SizeBirth = ParticleInterpolation.Read(reader, profile);
@@ -82,9 +82,9 @@ public sealed partial class ParticleEmitterPropertyAsset() : BaseAsset(AssetType
         using (reader.Field(nameof(asset.ColorDeath))) asset.ColorDeath = ParticleColorInterpolation.Read(reader, profile);
         using (reader.Field(nameof(asset.VelocityScale))) asset.VelocityScale = ParticleInterpolation.Read(reader, profile);
         using (reader.Field(nameof(asset.VelocityAngle))) asset.VelocityAngle = ParticleInterpolation.Read(reader, profile);
-        reader.ReadVector3(v => asset.Velocity = v);
-        reader.ReadInt32(v => asset.EmitLimit = v);
-        reader.ReadSingle(v => asset.EmitLimitResetTime = v);
+        reader.ReadVector3(asset, static (o, v) => o.Velocity = v);
+        reader.ReadInt32(asset, static (o, v) => o.EmitLimit = v);
+        reader.ReadSingle(asset, static (o, v) => o.EmitLimitResetTime = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

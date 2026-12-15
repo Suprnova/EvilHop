@@ -53,7 +53,7 @@ public sealed partial class PickupTypesAsset() : BaseAsset(AssetType.PickupTypes
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadInt32(v => asset.Version = v);
+        reader.ReadInt32(asset, static (o, v) => o.Version = v);
         int rowCount = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.RowCount));
         for (int i = 0; i < rowCount; i++)
             using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));

@@ -40,12 +40,12 @@ public partial class UIMotionCommand
         internal static new AbsoluteScale Read(EndianReader reader, FormatProfile _)
         {
             var value = new AbsoluteScale();
-            reader.ReadSingle(v => value.StartX = v);
-            reader.ReadSingle(v => value.StartY = v);
-            reader.ReadSingle(v => value.EndX = v);
-            reader.ReadSingle(v => value.EndY = v);
-            reader.ReadByte(v => value.CenterPivot = v != 0);
-            reader.ReadByte(v => value.TextScale = v);
+            reader.ReadSingle(value, static (o, v) => o.StartX = v);
+            reader.ReadSingle(value, static (o, v) => o.StartY = v);
+            reader.ReadSingle(value, static (o, v) => o.EndX = v);
+            reader.ReadSingle(value, static (o, v) => o.EndY = v);
+            reader.ReadByte(value, static (o, v) => o.CenterPivot = v != 0);
+            reader.ReadByte(value, static (o, v) => o.TextScale = v);
             reader.SkipPadding(2); // padding, always zero
             return value;
         }

@@ -44,10 +44,10 @@ public sealed class SceneSettingsAsset() : BaseAsset(AssetType.SceneSettings, ba
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadInt16(v => asset.Physical.Unknown1 = v);
-        reader.ReadInt16(v => asset.Physical.Unknown2 = v);
-        reader.ReadInt16(v => asset.Physical.Unknown3 = v);
-        reader.ReadInt16(v => asset.Physical.Unknown4 = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Unknown1 = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Unknown2 = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Unknown3 = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Unknown4 = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

@@ -87,9 +87,9 @@ public sealed partial class SimpleShadowTableAsset() : Asset(AssetType.SimpleSha
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadAssetId(v => value.ModelId = v);
-            reader.ReadAssetId(v => value.ShadowModelId = v);
-            reader.ReadUInt32(v => value.Unknown = v);
+            reader.ReadAssetId(ref value, static (ref o, v) => o.ModelId = v);
+            reader.ReadAssetId(ref value, static (ref o, v) => o.ShadowModelId = v);
+            reader.ReadUInt32(ref value, static (ref o, v) => o.Unknown = v);
             return value;
         }
 

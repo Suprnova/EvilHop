@@ -15,37 +15,37 @@ public sealed partial class BoulderAsset
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadSingle(v => asset.Gravity = v);
-        reader.ReadSingle(v => asset.Mass = v);
-        reader.ReadSingle(v => asset.Bounce = v);
-        reader.ReadSingle(v => asset.Friction = v);
-        if (profile.Game is GameVersion.BFBB) reader.ReadSingle(v => asset.StaticFriction = v);
-        reader.ReadSingle(v => asset.MaxVelocity = v);
-        reader.ReadSingle(v => asset.MaxAngularVelocity = v);
-        reader.ReadSingle(v => asset.Stickiness = v);
-        reader.ReadSingle(v => asset.BounceDamping = v);
-        reader.ReadUInt32(v => asset.Flags = (Behavior)v);
-        reader.ReadSingle(v => asset.KillTimer = v);
-        reader.ReadUInt32(v => asset.Hitpoints = v);
-        reader.ReadAssetId(v => asset.BounceSoundId = v);
-        if (profile.Game is GameVersion.BFBB) reader.ReadSingle(v => asset.Volume = v);
-        reader.ReadSingle(v => asset.MinSoundVelocity = v);
-        if (profile.BoulderHasSoundFalloff) reader.ReadSingle(v => asset.MaxSoundVelocity = v);
+        reader.ReadSingle(asset, static (o, v) => o.Gravity = v);
+        reader.ReadSingle(asset, static (o, v) => o.Mass = v);
+        reader.ReadSingle(asset, static (o, v) => o.Bounce = v);
+        reader.ReadSingle(asset, static (o, v) => o.Friction = v);
+        if (profile.Game is GameVersion.BFBB) reader.ReadSingle(asset, static (o, v) => o.StaticFriction = v);
+        reader.ReadSingle(asset, static (o, v) => o.MaxVelocity = v);
+        reader.ReadSingle(asset, static (o, v) => o.MaxAngularVelocity = v);
+        reader.ReadSingle(asset, static (o, v) => o.Stickiness = v);
+        reader.ReadSingle(asset, static (o, v) => o.BounceDamping = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadSingle(asset, static (o, v) => o.KillTimer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Hitpoints = v);
+        reader.ReadAssetId(asset, static (o, v) => o.BounceSoundId = v);
+        if (profile.Game is GameVersion.BFBB) reader.ReadSingle(asset, static (o, v) => o.Volume = v);
+        reader.ReadSingle(asset, static (o, v) => o.MinSoundVelocity = v);
+        if (profile.BoulderHasSoundFalloff) reader.ReadSingle(asset, static (o, v) => o.MaxSoundVelocity = v);
 
         if (profile.Game is GameVersion.BFBB)
         {
             if (profile.BoulderHasSoundFalloff)
             {
-                reader.ReadSingle(v => asset.InnerRadius = v);
-                reader.ReadSingle(v => asset.OuterRadius = v);
+                reader.ReadSingle(asset, static (o, v) => o.InnerRadius = v);
+                reader.ReadSingle(asset, static (o, v) => o.OuterRadius = v);
             }
         }
         else
         {
-            reader.ReadSingle(v => asset.SoundRadius = v);
+            reader.ReadSingle(asset, static (o, v) => o.SoundRadius = v);
             reader.SkipPadding(3); // padding, always zero
-            reader.ReadByte(v => asset.BoneIndex = v);
-            if (profile.Game is GameVersion.ROTU) reader.ReadSingle(v => asset.InitialNonCollideTime = v);
+            reader.ReadByte(asset, static (o, v) => o.BoneIndex = v);
+            if (profile.Game is GameVersion.ROTU) reader.ReadSingle(asset, static (o, v) => o.InitialNonCollideTime = v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

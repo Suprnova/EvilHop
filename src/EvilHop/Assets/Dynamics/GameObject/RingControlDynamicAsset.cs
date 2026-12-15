@@ -63,11 +63,11 @@ public sealed class RingControlDynamicAsset() : DynamicAsset(DynamicKind.RingCon
 
     internal static void Read(RingControlDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadInt32(v => asset.Physical.Player = v);
-        reader.ReadAssetId(v => asset.Physical.ModelForRings = v);
-        reader.ReadSingle(v => asset.Physical.DefaultWarningTime = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.Player = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.ModelForRings = v);
+        reader.ReadSingle(asset, static (o, v) => o.Physical.DefaultWarningTime = v);
         uint ringCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.RingCount));
-        reader.ReadUInt32(v => asset.Physical.NotUsedOffset = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.NotUsedOffset = v);
         asset.Physical.Sounds =
         [
             reader.ReadAssetId($"{PhysicalPrefix}{nameof(asset.Physical.Sounds)}[0]"),
@@ -75,7 +75,7 @@ public sealed class RingControlDynamicAsset() : DynamicAsset(DynamicKind.RingCon
             reader.ReadAssetId($"{PhysicalPrefix}{nameof(asset.Physical.Sounds)}[2]"),
             reader.ReadAssetId($"{PhysicalPrefix}{nameof(asset.Physical.Sounds)}[3]"),
         ];
-        reader.ReadUInt32(v => asset.Physical.NumNextRingsToShow = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.NumNextRingsToShow = v);
 
         for (uint i = 0; i < ringCount; i++)
             asset.Rings.Add(reader.Element(nameof(asset.Rings), (int)i).ReadAssetId());

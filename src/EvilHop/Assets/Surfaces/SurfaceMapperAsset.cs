@@ -56,7 +56,7 @@ public sealed class SurfaceMapperAsset() : Asset(AssetType.SurfaceMapper), Physi
         var asset = new SurfaceMapperAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadAssetId(v => asset.Physical.SelfId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.SelfId = v);
         uint count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
 
         for (int i = 0; i < count; i++)
@@ -100,8 +100,8 @@ public sealed class SurfaceMapperAsset() : Asset(AssetType.SurfaceMapper), Physi
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadAssetId(v => value.SurfaceId = v);
-            reader.ReadUInt32(v => value.MaterialIndex = v);
+            reader.ReadAssetId(value, static (o, v) => o.SurfaceId = v);
+            reader.ReadUInt32(value, static (o, v) => o.MaterialIndex = v);
             return value;
         }
 

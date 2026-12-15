@@ -449,10 +449,14 @@ every GameCube profile (`.OnGameCube()`). `AssetId` is a `readonly record struct
 compute one from a name (only relevant to `Asset.CalculateId()`, not to a codec).
 
 **Every read is named**, through the overloads in `FieldReads.cs`, so `AssetView.Describe` can say
-which field sits at each byte. A read that assigns a member takes the assignment as a setter and is
-named for that member: `reader.ReadSingle(v => asset.Gravity = v)`, `reader.ReadByte(v =>
-asset.Physical.Mode = (Mode)v)`, `reader.ReadByte(v => asset.Enabled = v != 0)`. Build nested types with
-a bare constructor and setter reads, not an object initializer. Where there is no member to assign,
+which field sits at each byte. A read that assigns a member takes the object and a `static` setter and
+is named for that member: `reader.ReadSingle(asset, static (o, v) => o.Gravity = v)`,
+`reader.ReadByte(asset, static (o, v) => o.Physical.Mode = (Mode)v)`, `reader.ReadByte(asset, static (o,
+v) => o.Enabled = v != 0)`. A struct goes by `ref`: `reader.ReadUInt16(ref value, static (ref o, v) =>
+o.VertexA = v)`. The setter must be `static`, or naming throws: one that captures allocates a delegate
+at every read. Build nested types with a bare constructor and setter reads, not an object initializer.
+A `Field`/`Element` read that needs the profile passes it, `reader.Field(nameof(Red), profile, static
+(r, p) => ParticleInterpolation.Read(r, p))`. Where there is no member to assign,
 name the read with `nameof`: a count read into a local (`reader.ReadUInt16(PhysicalPrefix +
 nameof(asset.Physical.ItemCount))`), an element of a fixed-length array (`reader.ReadBytes(4,
 $"{nameof(Params)}[0]")`), or an element of a list read in a loop (`reader.Element(nameof(asset.Items),
@@ -720,7 +724,7 @@ internal static FooAsset Read(EndianReader reader, AssetHeader header, AssetDebu
     BaseAssetPrefix.Read(asset, reader);           // shared 8-byte header
     EntityAssetPrefix.Read(asset, reader, profile); // if entity
 
-    reader.ReadSingle(v => asset.Gravity = v);     // named for the member it assigns
+    reader.ReadSingle(asset, static (o, v) => o.Gravity = v); // named for the member it assigns
 
     for (var i = 0; i < asset.Physical.LinkCount; i++)
         asset.Links.Add(Link.Read(reader, profile, i));

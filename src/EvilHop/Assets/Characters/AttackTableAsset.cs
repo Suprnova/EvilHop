@@ -156,9 +156,9 @@ public sealed partial class AttackTableAsset() : Asset(AssetType.AttackTable), P
         internal static Section Read(EndianReader reader, FormatProfile _)
         {
             var value = new Section();
-            reader.ReadUInt32(v => value.SectionId = v);
-            reader.ReadUInt16(v => value.Start = v);
-            reader.ReadUInt16(v => value.Count = v);
+            reader.ReadUInt32(value, static (o, v) => o.SectionId = v);
+            reader.ReadUInt16(value, static (o, v) => o.Start = v);
+            reader.ReadUInt16(value, static (o, v) => o.Count = v);
             return value;
         }
 

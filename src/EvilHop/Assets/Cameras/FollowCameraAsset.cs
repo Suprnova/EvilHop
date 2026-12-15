@@ -35,12 +35,12 @@ public class FollowCameraAsset() : CameraAsset
 
     private protected static T ReadFields<T>(T value, EndianReader reader) where T : FollowCameraAsset
     {
-        reader.ReadSingle(v => value.Rotation = v);
-        reader.ReadSingle(v => value.Distance = v);
-        reader.ReadSingle(v => value.Height = v);
-        reader.ReadSingle(v => value.RubberBand = v);
-        reader.ReadSingle(v => value.StartSpeed = v);
-        reader.ReadSingle(v => value.EndSpeed = v);
+        reader.ReadSingle(value, static (o, v) => o.Rotation = v);
+        reader.ReadSingle(value, static (o, v) => o.Distance = v);
+        reader.ReadSingle(value, static (o, v) => o.Height = v);
+        reader.ReadSingle(value, static (o, v) => o.RubberBand = v);
+        reader.ReadSingle(value, static (o, v) => o.StartSpeed = v);
+        reader.ReadSingle(value, static (o, v) => o.EndSpeed = v);
         return value;
     }
 

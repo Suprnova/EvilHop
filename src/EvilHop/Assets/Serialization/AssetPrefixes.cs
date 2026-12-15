@@ -18,10 +18,10 @@ internal static class BaseAssetPrefix
     /// </summary>
     public static void Read(BaseAsset asset, EndianReader reader)
     {
-        reader.ReadAssetId(v => asset.Physical.BaseId = v);
-        reader.ReadByte(v => asset.Physical.BaseType = v);
-        reader.ReadByte(v => asset.Physical.LinkCount = v);
-        reader.ReadInt16(v => asset.Physical.BaseFlags = (BaseAssetFlags)v);
+        reader.ReadAssetId(asset, static (o, v) => o.Physical.BaseId = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.BaseType = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.LinkCount = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.BaseFlags = (BaseAssetFlags)v);
     }
 
     /// <summary>
@@ -53,25 +53,25 @@ internal static class EntityAssetPrefix
     /// </param>
     public static void Read(IEntity entity, EndianReader reader, FormatProfile profile)
     {
-        reader.ReadByte(v => entity.EntityFlags = (EntityFlags)v);
-        reader.ReadByte(v => entity.Physical.Subtype = v);
-        reader.ReadByte(v => entity.Physical.PFlags = v);
-        reader.ReadByte(v => entity.Physical.CollisionFlags = (CollisionFlags)v);
+        reader.ReadByte(entity, static (o, v) => o.EntityFlags = (EntityFlags)v);
+        reader.ReadByte(entity, static (o, v) => o.Physical.Subtype = v);
+        reader.ReadByte(entity, static (o, v) => o.Physical.PFlags = v);
+        reader.ReadByte(entity, static (o, v) => o.Physical.CollisionFlags = (CollisionFlags)v);
 
         // Read and discarded, never modelled - it is always zero where it exists.
         if (profile.EntityHasPadding) reader.SkipPadding(4);
 
-        if (profile.EntityHasExtendedFields) reader.ReadAssetId(v => entity.Physical.SurfaceId = v);
-        reader.ReadVector3(v => entity.Angle = v);
-        reader.ReadVector3(v => entity.Position = v);
-        reader.ReadVector3(v => entity.Scale = v);
+        if (profile.EntityHasExtendedFields) reader.ReadAssetId(entity, static (o, v) => o.Physical.SurfaceId = v);
+        reader.ReadVector3(entity, static (o, v) => o.Angle = v);
+        reader.ReadVector3(entity, static (o, v) => o.Position = v);
+        reader.ReadVector3(entity, static (o, v) => o.Scale = v);
         if (profile.EntityHasExtendedFields)
         {
-            reader.ReadRgba(v => entity.ColorMultiplier = v);
-            reader.ReadSingle(v => entity.Physical.SeeThroughSpeed = v);
+            reader.ReadRgba(entity, static (o, v) => o.ColorMultiplier = v);
+            reader.ReadSingle(entity, static (o, v) => o.Physical.SeeThroughSpeed = v);
         }
-        reader.ReadAssetId(v => entity.Physical.ModelId = v);
-        if (profile.EntityHasExtendedFields) reader.ReadAssetId(v => entity.Physical.AnimListId = v);
+        reader.ReadAssetId(entity, static (o, v) => o.Physical.ModelId = v);
+        if (profile.EntityHasExtendedFields) reader.ReadAssetId(entity, static (o, v) => o.Physical.AnimListId = v);
     }
 
     /// <summary>
@@ -138,9 +138,9 @@ internal static class DynamicAssetPrefix
     /// </summary>
     public static void Read(DynamicAsset asset, EndianReader reader)
     {
-        reader.ReadUInt32(v => asset.Physical.Kind = (DynamicKind)v);
-        reader.ReadInt16(v => asset.Physical.Version = v);
-        reader.ReadInt16(v => asset.Physical.Handle = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Kind = (DynamicKind)v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Version = v);
+        reader.ReadInt16(asset, static (o, v) => o.Physical.Handle = v);
     }
 
     /// <summary>

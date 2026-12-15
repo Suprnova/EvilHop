@@ -93,7 +93,8 @@ instead of failing the whole archive to load.
   the `UnparsedTail`.
 - **Named read** - a codec's read through
   [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs) that names the field it reads for
-  the field map: by the member its setter assigns (`reader.ReadSingle(v => asset.Seconds = v)`), or
+  the field map: by the member its static setter assigns
+  (`reader.ReadSingle(asset, static (o, v) => o.Seconds = v)`), or
   by a name built with `nameof` where there is no member to assign.
 - **Diagnostic** - a non-fatal problem recorded on `AssetSession.Diagnostics` or
   `AssetView.Diagnostics` when an asset fails to parse and is degraded to its generic form instead of

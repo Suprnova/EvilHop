@@ -46,12 +46,12 @@ public partial class CreditsAsset
         internal static Texture Read(EndianReader reader, FormatProfile _)
         {
             var texture = new Texture();
-            reader.ReadAssetId(v => texture.TextureId = v);
-            reader.ReadRgba32(v => texture.Color = v);
-            reader.ReadVector2(v => texture.Position = v);
-            reader.ReadVector2(v => texture.Size = v);
-            reader.ReadUInt32(v => texture.Handle = v);
-            reader.ReadUInt32(v => texture.Padding = v);
+            reader.ReadAssetId(texture, static (o, v) => o.TextureId = v);
+            reader.ReadRgba32(texture, static (o, v) => o.Color = v);
+            reader.ReadVector2(texture, static (o, v) => o.Position = v);
+            reader.ReadVector2(texture, static (o, v) => o.Size = v);
+            reader.ReadUInt32(texture, static (o, v) => o.Handle = v);
+            reader.ReadUInt32(texture, static (o, v) => o.Padding = v);
             return texture;
         }
 

@@ -44,16 +44,16 @@ public partial class CameraCurveAsset
         internal static Bead Read(EndianReader reader, FormatProfile _)
         {
             var value = new Bead();
-            reader.ReadSingle(v => value.CurveU1 = v);
-            reader.ReadSingle(v => value.CurveU2 = v);
-            reader.ReadSingle(v => value.DistanceAdjust = v);
-            reader.ReadSingle(v => value.PitchOffset = v);
-            reader.ReadSingle(v => value.TargetRadius = v);
-            reader.ReadSingle(v => value.TargetMarginAngle = v);
-            reader.ReadSingle(v => value.LeadOffset = v);
-            reader.ReadSingle(v => value.YOffset = v);
-            reader.ReadSingle(v => value.NearWallAdjust = v);
-            reader.ReadSingle(v => value.FarWallAdjust = v);
+            reader.ReadSingle(value, static (o, v) => o.CurveU1 = v);
+            reader.ReadSingle(value, static (o, v) => o.CurveU2 = v);
+            reader.ReadSingle(value, static (o, v) => o.DistanceAdjust = v);
+            reader.ReadSingle(value, static (o, v) => o.PitchOffset = v);
+            reader.ReadSingle(value, static (o, v) => o.TargetRadius = v);
+            reader.ReadSingle(value, static (o, v) => o.TargetMarginAngle = v);
+            reader.ReadSingle(value, static (o, v) => o.LeadOffset = v);
+            reader.ReadSingle(value, static (o, v) => o.YOffset = v);
+            reader.ReadSingle(value, static (o, v) => o.NearWallAdjust = v);
+            reader.ReadSingle(value, static (o, v) => o.FarWallAdjust = v);
             return value;
         }
 

@@ -34,12 +34,12 @@ public partial class DashTrackAsset
         internal static Triangle Read(EndianReader reader, FormatProfile _)
         {
             var value = new Triangle();
-            reader.ReadUInt16(v => value.VertexA = v);
-            reader.ReadUInt16(v => value.VertexB = v);
-            reader.ReadUInt16(v => value.VertexC = v);
-            reader.ReadUInt16(v => value.Flags = v);
-            reader.ReadVector3(v => value.U = v);
-            reader.ReadVector3(v => value.V = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexA = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexB = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.VertexC = v);
+            reader.ReadUInt16(ref value, static (ref o, v) => o.Flags = v);
+            reader.ReadVector3(ref value, static (ref o, v) => o.U = v);
+            reader.ReadVector3(ref value, static (ref o, v) => o.V = v);
             return value;
         }
 

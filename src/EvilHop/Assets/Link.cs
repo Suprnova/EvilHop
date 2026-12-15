@@ -67,9 +67,9 @@ public sealed class Link()
     {
         using var scope = reader.Field(nameof(BaseAsset.Links), index);
         var link = new Link();
-        reader.ReadInt16(v => link.SourceEvent = v);
-        reader.ReadInt16(v => link.DestinationEvent = v);
-        reader.ReadAssetId(v => link.DestinationAssetId = v);
+        reader.ReadInt16(link, static (o, v) => o.SourceEvent = v);
+        reader.ReadInt16(link, static (o, v) => o.DestinationEvent = v);
+        reader.ReadAssetId(link, static (o, v) => o.DestinationAssetId = v);
         link.Params =
         [
             new RawParameter(reader.ReadBytes(4, $"{nameof(Params)}[0]")),
@@ -79,8 +79,8 @@ public sealed class Link()
         ];
         if (profile.LinkHasExtendedFields)
         {
-            reader.ReadAssetId(v => link.ParamWidgetAssetId = v);
-            reader.ReadAssetId(v => link.CheckAssetId = v);
+            reader.ReadAssetId(link, static (o, v) => o.ParamWidgetAssetId = v);
+            reader.ReadAssetId(link, static (o, v) => o.CheckAssetId = v);
         }
         return link;
     }

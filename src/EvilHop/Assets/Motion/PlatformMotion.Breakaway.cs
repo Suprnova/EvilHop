@@ -53,18 +53,18 @@ public partial class PlatformMotion
         {
             var game = profile.Game;
             var motion = new Breakaway();
-            reader.ReadSingle(v => motion.BreakDelay = v);
+            reader.ReadSingle(motion, static (o, v) => o.BreakDelay = v);
             if (IsBFBBOrEarlier(game))
             {
-                reader.ReadAssetId(v => motion.BustModelId = v);
-                reader.ReadSingle(v => motion.ResetDelay = v);
-                if (game is GameVersion.BFBB) reader.ReadUInt32(v => motion.BreakFlags = (BreakawayBehavior)v);
+                reader.ReadAssetId(motion, static (o, v) => o.BustModelId = v);
+                reader.ReadSingle(motion, static (o, v) => o.ResetDelay = v);
+                if (game is GameVersion.BFBB) reader.ReadUInt32(motion, static (o, v) => o.BreakFlags = (BreakawayBehavior)v);
             }
             else
             {
-                reader.ReadSingle(v => motion.ResetDelay = v);
-                reader.ReadUInt32(v => motion.BreakFlags = (BreakawayBehavior)v);
-                reader.ReadSingle(v => motion.CollisionOffTime = v);
+                reader.ReadSingle(motion, static (o, v) => o.ResetDelay = v);
+                reader.ReadUInt32(motion, static (o, v) => o.BreakFlags = (BreakawayBehavior)v);
+                reader.ReadSingle(motion, static (o, v) => o.CollisionOffTime = v);
             }
             return motion;
         }

@@ -223,10 +223,13 @@ each outermost read, so the map is what the codec consumes by construction. It r
 and caches per asset; with no recorder, a read pays one null check.
 
 Each read names its field, through [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs).
-A read that assigns a member takes the assignment as a setter, `reader.ReadSingle(v => asset.Seconds = v)`,
-and is named for that member from the setter's own source text, which `[CallerArgumentExpression]`
-passes along: the member is written once, the compiler checks it, and a physical member needs no
-prefix. A read with no member to assign (a count, an element of a list, a type byte read before its
+A read that assigns a member takes the object and the assignment as a static setter,
+`reader.ReadSingle(asset, static (o, v) => o.Seconds = v)`, and is named for that member from the
+setter's own source text, which `[CallerArgumentExpression]` passes along: the member is written once,
+the compiler checks it, and a physical member needs no prefix. The setter is static so it captures
+nothing and the compiler makes its delegate once; a setter capturing `asset` allocated a delegate at
+every read, whether or not a map was being built, and naming refuses one that isn't static. A struct is
+passed by `ref`. A read with no member to assign (a count, an element of a list, a type byte read before its
 object exists) names itself with `nameof`. A test resolves every named field of its fixtures to a
 member, by the same paths the index's references use, and checks that its bytes decode to the
 member's value.

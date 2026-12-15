@@ -92,8 +92,8 @@ public partial class SoundInfoAsset
             reader.ReadInt32(); // total sample header size, derived from Samples on write
             reader.ReadInt32(); // total data size, ditto
             var bank = new SoundBank();
-            reader.ReadUInt32(v => bank.Version = v);
-            reader.ReadUInt32(v => bank.Mode = (BankMode)v);
+            reader.ReadUInt32(bank, static (o, v) => o.Version = v);
+            reader.ReadUInt32(bank, static (o, v) => o.Mode = (BankMode)v);
 
             // grown per header read, not sized from sampleCount, so a count the bank can't back
             // runs out of stream instead of allocating

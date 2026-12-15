@@ -97,11 +97,11 @@ public sealed class SplineAsset() : BaseAsset(AssetType.Spline, baseType: 0x49),
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader.WithEndianness(HeaderEndianness(profile, reader.Endianness)));
 
-        reader.ReadInt32(v => asset.Degree = v);
+        reader.ReadInt32(asset, static (o, v) => o.Degree = v);
         int knotMaxIndex = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.KnotMaxIndex));
         int controlPointMaxIndex = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.ControlPointMaxIndex));
-        reader.ReadUInt32(v => asset.Physical.KnotsPointer = v);
-        reader.ReadUInt32(v => asset.Physical.ControlPointsPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.KnotsPointer = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.ControlPointsPointer = v);
 
         for (int i = 0; i <= controlPointMaxIndex; i++)
             asset.ControlPoints.Add(reader.Element(nameof(asset.ControlPoints), asset.ControlPoints.Count).ReadVector3());

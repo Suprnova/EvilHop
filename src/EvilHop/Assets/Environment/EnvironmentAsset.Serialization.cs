@@ -17,32 +17,32 @@ public sealed partial class EnvironmentAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadAssetId(v => asset.BspId = v);
-        reader.ReadAssetId(v => asset.StartCameraId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.BspId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.StartCameraId = v);
 
         if (profile.EnvironmentHasExtendedFields)
         {
-            reader.ReadUInt32(v => asset.Climate = (Weather)v);
-            reader.ReadSingle(v => asset.ClimateStrengthMin = v);
-            reader.ReadSingle(v => asset.ClimateStrengthMax = v);
-            reader.ReadAssetId(v => asset.BspLightKitId = v);
-            reader.ReadAssetId(v => asset.ObjectLightKitId = v);
-            reader.ReadUInt32(v => asset.Physical.EnvironmentFlags = v);
-            reader.ReadAssetId(v => asset.BspCollisionId = v);
-            reader.ReadAssetId(v => asset.BspFxId = v);
-            reader.ReadAssetId(v => asset.BspCameraId = v);
-            reader.ReadAssetId(v => asset.BspMapperId = v);
-            reader.ReadAssetId(v => asset.BspMapperCollisionId = v);
-            reader.ReadAssetId(v => asset.BspMapperFxId = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Climate = (Weather)v);
+            reader.ReadSingle(asset, static (o, v) => o.ClimateStrengthMin = v);
+            reader.ReadSingle(asset, static (o, v) => o.ClimateStrengthMax = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspLightKitId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.ObjectLightKitId = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Physical.EnvironmentFlags = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspCollisionId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspFxId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspCameraId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspMapperId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspMapperCollisionId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BspMapperFxId = v);
         }
 
         if (profile.Game is not GameVersion.N100F)
-            reader.WithEndianness(Endianness.Little).ReadSingle(v => asset.Physical.LoldHeight = v);
+            reader.WithEndianness(Endianness.Little).ReadSingle(asset, static (o, v) => o.Physical.LoldHeight = v);
 
         if (profile.Game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU or GameVersion.Ratatouille)
         {
-            reader.ReadVector3(v => asset.MinBounds = v);
-            reader.ReadVector3(v => asset.MaxBounds = v);
+            reader.ReadVector3(asset, static (o, v) => o.MinBounds = v);
+            reader.ReadVector3(asset, static (o, v) => o.MaxBounds = v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

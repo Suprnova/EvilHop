@@ -35,12 +35,12 @@ public partial class EntityMotion
         internal static new ExtendRetract Read(EndianReader reader, FormatProfile _)
         {
             var motion = new ExtendRetract();
-            reader.ReadVector3(v => motion.RetractPosition = v);
-            reader.ReadVector3(v => motion.ExtendOffset = v);
-            reader.ReadSingle(v => motion.ExtendTime = v);
-            reader.ReadSingle(v => motion.ExtendWaitTime = v);
-            reader.ReadSingle(v => motion.RetractTime = v);
-            reader.ReadSingle(v => motion.RetractWaitTime = v);
+            reader.ReadVector3(motion, static (o, v) => o.RetractPosition = v);
+            reader.ReadVector3(motion, static (o, v) => o.ExtendOffset = v);
+            reader.ReadSingle(motion, static (o, v) => o.ExtendTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.ExtendWaitTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.RetractTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.RetractWaitTime = v);
             return motion;
         }
 

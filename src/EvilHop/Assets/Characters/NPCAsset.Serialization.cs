@@ -18,39 +18,39 @@ public sealed partial class NPCAsset
         // TODO: Partial implementation - N100F Prototype fields not yet parsed
         if (profile.NPCHasExtendedFields)
         {
-            reader.ReadSingle(v => asset.ActivateRadius = v);
-            reader.ReadSingle(v => asset.ActivateFOV = v);
-            reader.ReadSingle(v => asset.DetectHeight = v);
-            reader.ReadSingle(v => asset.DetectHeightOffset = v);
-            reader.ReadSingle(v => asset.SpeedMovement = v);
-            reader.ReadSingle(v => asset.SpeedPursue = v);
-            reader.ReadSingle(v => asset.SpeedTurn = v);
-            reader.ReadSingle(v => asset.PursuitRange = v);
-            reader.ReadInt16(v => asset.DazedDuration = v);
-            reader.ReadInt16(v => asset.GloatDuration = v);
-            reader.ReadInt16(v => asset.GummedDuration = v);
-            reader.ReadInt16(v => asset.BubbleDuration = v);
-            reader.ReadByte(v => asset.Hitpoints = v);
-            reader.ReadByte(v => asset.BehaviorState = v);
+            reader.ReadSingle(asset, static (o, v) => o.ActivateRadius = v);
+            reader.ReadSingle(asset, static (o, v) => o.ActivateFOV = v);
+            reader.ReadSingle(asset, static (o, v) => o.DetectHeight = v);
+            reader.ReadSingle(asset, static (o, v) => o.DetectHeightOffset = v);
+            reader.ReadSingle(asset, static (o, v) => o.SpeedMovement = v);
+            reader.ReadSingle(asset, static (o, v) => o.SpeedPursue = v);
+            reader.ReadSingle(asset, static (o, v) => o.SpeedTurn = v);
+            reader.ReadSingle(asset, static (o, v) => o.PursuitRange = v);
+            reader.ReadInt16(asset, static (o, v) => o.DazedDuration = v);
+            reader.ReadInt16(asset, static (o, v) => o.GloatDuration = v);
+            reader.ReadInt16(asset, static (o, v) => o.GummedDuration = v);
+            reader.ReadInt16(asset, static (o, v) => o.BubbleDuration = v);
+            reader.ReadByte(asset, static (o, v) => o.Hitpoints = v);
+            reader.ReadByte(asset, static (o, v) => o.BehaviorState = v);
             reader.SkipPadding(2); // pad, always zero
-            reader.ReadUInt32(v => asset.Physical.VillFlags = v);
-            reader.ReadSingle(v => asset.LobSpeed = v);
-            reader.ReadSingle(v => asset.LobDurReload = v);
-            reader.ReadSingle(v => asset.LobRange = v);
-            reader.ReadUInt32(v => asset.LobSalvo = v);
-            reader.ReadAssetId(v => asset.ProjectileTypeId = v);
-            reader.ReadAssetId(v => asset.BullseyeId = v);
-            reader.ReadSingle(v => asset.LobArcness = v);
-            reader.ReadSingle(v => asset.LobHeavy = v);
-            reader.ReadSingle(v => asset.ExtenderRange = v);
-            reader.ReadSingle(v => asset.ExtenderWidth = v);
-            reader.ReadSingle(v => asset.ExtenderDuration = v);
-            reader.ReadSingle(v => asset.ExtenderRate = v);
-            reader.ReadSingle(v => asset.ExtenderReloadTime = v);
-            reader.ReadAssetId(v => asset.MovePointId = v);
-            reader.ReadAssetId(v => asset.Physical.PathAssetId = v);
-            reader.ReadInt32(v => asset.MinPlayerPowerups = v);
-            reader.ReadInt32(v => asset.MinGameDifficulty = v);
+            reader.ReadUInt32(asset, static (o, v) => o.Physical.VillFlags = v);
+            reader.ReadSingle(asset, static (o, v) => o.LobSpeed = v);
+            reader.ReadSingle(asset, static (o, v) => o.LobDurReload = v);
+            reader.ReadSingle(asset, static (o, v) => o.LobRange = v);
+            reader.ReadUInt32(asset, static (o, v) => o.LobSalvo = v);
+            reader.ReadAssetId(asset, static (o, v) => o.ProjectileTypeId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BullseyeId = v);
+            reader.ReadSingle(asset, static (o, v) => o.LobArcness = v);
+            reader.ReadSingle(asset, static (o, v) => o.LobHeavy = v);
+            reader.ReadSingle(asset, static (o, v) => o.ExtenderRange = v);
+            reader.ReadSingle(asset, static (o, v) => o.ExtenderWidth = v);
+            reader.ReadSingle(asset, static (o, v) => o.ExtenderDuration = v);
+            reader.ReadSingle(asset, static (o, v) => o.ExtenderRate = v);
+            reader.ReadSingle(asset, static (o, v) => o.ExtenderReloadTime = v);
+            reader.ReadAssetId(asset, static (o, v) => o.MovePointId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.Physical.PathAssetId = v);
+            reader.ReadInt32(asset, static (o, v) => o.MinPlayerPowerups = v);
+            reader.ReadInt32(asset, static (o, v) => o.MinGameDifficulty = v);
 
             for (var i = 0; i < asset.Physical.LinkCount; i++)
                 asset.Links.Add(Link.Read(reader, profile, i));

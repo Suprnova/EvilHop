@@ -40,12 +40,12 @@ public partial class ShrapnelAsset
         internal static Fragment Read(EndianReader reader, FormatProfile profile)
         {
             var value = new Fragment();
-            reader.ReadUInt32(v => value.Kind = (FragmentKind)v);
-            reader.ReadAssetId(v => value.Id = v);
-            reader.ReadAssetId(v => value.ParentId0 = v);
-            reader.ReadAssetId(v => value.ParentId1 = v);
-            reader.ReadSingle(v => value.Lifetime = v);
-            reader.ReadSingle(v => value.Delay = v);
+            reader.ReadUInt32(value, static (o, v) => o.Kind = (FragmentKind)v);
+            reader.ReadAssetId(value, static (o, v) => o.Id = v);
+            reader.ReadAssetId(value, static (o, v) => o.ParentId0 = v);
+            reader.ReadAssetId(value, static (o, v) => o.ParentId1 = v);
+            reader.ReadSingle(value, static (o, v) => o.Lifetime = v);
+            reader.ReadSingle(value, static (o, v) => o.Delay = v);
 
             int totalFragSize = value.Kind == FragmentKind.Inactive
                 ? GetInactiveFragSize(profile.Game, value.Id.Value)
@@ -55,7 +55,7 @@ public partial class ShrapnelAsset
                 throw new InvalidDataException($"Unknown or unsupported fragment type {(uint)value.Kind} under {profile.Game}.");
             }
 
-            reader.ReadBytes(totalFragSize - 24, v => value.Data = v);
+            reader.ReadBytes(totalFragSize - 24, value, static (o, v) => o.Data = v);
             return value;
         }
 

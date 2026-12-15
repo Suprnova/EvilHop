@@ -24,9 +24,9 @@ public partial class ParticleEmitterShape
         internal static Line Read(EndianReader reader, FormatProfile _)
         {
             var value = new Line();
-            reader.ReadVector3(v => value.Position1 = v);
-            reader.ReadVector3(v => value.Position2 = v);
-            reader.ReadSingle(v => value.Radius = v);
+            reader.ReadVector3(value, static (o, v) => o.Position1 = v);
+            reader.ReadVector3(value, static (o, v) => o.Position2 = v);
+            reader.ReadSingle(value, static (o, v) => o.Radius = v);
             return value;
         }
 

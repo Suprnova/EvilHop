@@ -6,15 +6,21 @@ using System.Runtime.CompilerServices;
 
 namespace EvilHop.Assets.Serialization;
 
+/// <summary>Assigns <paramref name="value"/> to a member of the struct <paramref name="target"/>.</summary>
+internal delegate void RefAction<TTarget, in T>(ref TTarget target, T value) where TTarget : struct;
+
 /// <summary>
 /// Reads that name the field they read, for <see cref="FieldMap"/>. Each costs a null check when no
-/// map is being built.
+/// map is being built, and allocates nothing more than the read it names.
 /// </summary>
 /// <remarks>
-/// A read that assigns a member takes a setter, <c>reader.ReadSingle(v => asset.Seconds = v)</c>,
-/// and is named for the member it assigns: the compiler passes the setter's source text, and the
-/// path is what follows its variable (<c>Physical.Loop</c> for <c>v => asset.Physical.Loop = v</c>),
-/// parsed only when a map is being built. A read into a local, or into an element of a list, takes
+/// A read that assigns a member takes the object and a static setter,
+/// <c>reader.ReadSingle(asset, static (o, v) => o.Seconds = v)</c>, and is named for the member it
+/// assigns: the compiler passes the setter's source text, and the path is what follows its first
+/// parameter (<c>Physical.Loop</c> for <c>static (o, v) => o.Physical.Loop = v</c>), parsed only when a
+/// map is being built. The setter is static so that it captures nothing: the compiler makes its delegate
+/// once, where a setter capturing the object would allocate one at every read. A struct is passed
+/// <see langword="ref"/>, <c>static (ref o, v) => o.Seconds = v</c>. A read into a local, or into an element of a list, takes
 /// its name built with <see langword="nameof"/>: a member of a <c>Physical</c> surface under
 /// <see cref="PhysicalPrefix"/>. A nested type's reads are named inside a <c>Field</c> scope, which
 /// prefixes the member's or element's path.
@@ -58,22 +64,24 @@ internal static class FieldReads
         }
 
         /// <summary>
-        /// Reads the nested value of the member <paramref name="name"/> with <paramref name="read"/>, inside its scope,
-        /// where a <c>Field(name)</c> scope can't wrap the read, such as in an initializer.
+        /// Reads the nested value of the member <paramref name="name"/> with <paramref name="read"/>, passing it
+        /// <paramref name="arg"/>, inside its scope, where a <c>Field(name)</c> scope can't wrap the read, such
+        /// as in an initializer. <paramref name="arg"/> keeps <paramref name="read"/> from capturing it.
         /// </summary>
-        public T Field<T>(string name, Func<EndianReader, T> read)
+        public T Field<T, TArg>(string name, TArg arg, Func<EndianReader, TArg, T> read)
         {
-            using (reader.Field(name)) return read(reader);
+            using (reader.Field(name)) return read(reader, arg);
         }
 
         /// <summary>
         /// Reads the nested element at <paramref name="index"/> of <paramref name="name"/> with <paramref name="read"/>,
-        /// inside its scope, where a <c>Field(name, index)</c> scope can't wrap the read, such as in a
-        /// collection expression.
+        /// passing it <paramref name="arg"/>, inside its scope, where a <c>Field(name, index)</c> scope can't wrap
+        /// the read, such as in a collection expression. <paramref name="arg"/> keeps <paramref name="read"/> from
+        /// capturing it.
         /// </summary>
-        public T Element<T>(string name, int index, Func<EndianReader, T> read)
+        public T Element<T, TArg>(string name, int index, TArg arg, Func<EndianReader, TArg, T> read)
         {
-            using (reader.Field(name, index)) return read(reader);
+            using (reader.Field(name, index)) return read(reader, arg);
         }
 
         /// <summary>Reads <paramref name="name"/> with <see cref="EndianReader.ReadByte"/>.</summary>
@@ -184,155 +192,337 @@ internal static class FieldReads
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadByte"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadByte"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadByte(Action<byte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadByte<TTarget>(TTarget target, Action<TTarget, byte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadByte());
+            set(target, reader.ReadByte());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadSByte"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadByte"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadSByte(Action<sbyte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadByte<TTarget>(ref TTarget target, RefAction<TTarget, byte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadSByte());
+            set(ref target, reader.ReadByte());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadInt16"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadSByte"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadInt16(Action<short> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadSByte<TTarget>(TTarget target, Action<TTarget, sbyte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadInt16());
+            set(target, reader.ReadSByte());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadUInt16"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadSByte"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadUInt16(Action<ushort> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadSByte<TTarget>(ref TTarget target, RefAction<TTarget, sbyte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadUInt16());
+            set(ref target, reader.ReadSByte());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadInt32"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadInt16"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadInt32(Action<int> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadInt16<TTarget>(TTarget target, Action<TTarget, short> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadInt32());
+            set(target, reader.ReadInt16());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadUInt32"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadInt16"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadUInt32(Action<uint> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadInt16<TTarget>(ref TTarget target, RefAction<TTarget, short> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadUInt32());
+            set(ref target, reader.ReadInt16());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadSingle"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadUInt16"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadSingle(Action<float> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadUInt16<TTarget>(TTarget target, Action<TTarget, ushort> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadSingle());
+            set(target, reader.ReadUInt16());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadVector2"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadUInt16"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadVector2(Action<Vector2> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadUInt16<TTarget>(ref TTarget target, RefAction<TTarget, ushort> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadVector2());
+            set(ref target, reader.ReadUInt16());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadVector3"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadInt32"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadVector3(Action<Vector3> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadInt32<TTarget>(TTarget target, Action<TTarget, int> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadVector3());
+            set(target, reader.ReadInt32());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadRgb"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadInt32"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadRgb(Action<Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadInt32<TTarget>(ref TTarget target, RefAction<TTarget, int> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadRgb());
+            set(ref target, reader.ReadInt32());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadRgb24"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadUInt32"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadRgb24(Action<Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadUInt32<TTarget>(TTarget target, Action<TTarget, uint> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadRgb24());
+            set(target, reader.ReadUInt32());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadRgba"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadUInt32"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadRgba(Action<Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadUInt32<TTarget>(ref TTarget target, RefAction<TTarget, uint> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadRgba());
+            set(ref target, reader.ReadUInt32());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadRgba32"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadSingle"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadRgba32(Action<Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadSingle<TTarget>(TTarget target, Action<TTarget, float> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadRgba32());
+            set(target, reader.ReadSingle());
         }
 
         /// <summary>
-        /// Reads with <see cref="EndianReader.ReadAssetId"/> into the member <paramref name="set"/>
-        /// assigns, named for that member.
+        /// Reads with <see cref="EndianReader.ReadSingle"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
         /// </summary>
-        public void ReadAssetId(Action<AssetId> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadSingle<TTarget>(ref TTarget target, RefAction<TTarget, float> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
         {
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadAssetId());
+            set(ref target, reader.ReadSingle());
         }
 
         /// <summary>
-        /// Reads <paramref name="count"/> bytes into the member <paramref name="set"/> assigns, named
-        /// for that member.
+        /// Reads with <see cref="EndianReader.ReadVector2"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadVector2<TTarget>(TTarget target, Action<TTarget, Vector2> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadVector2());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadVector2"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadVector2<TTarget>(ref TTarget target, RefAction<TTarget, Vector2> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadVector2());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadVector3"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadVector3<TTarget>(TTarget target, Action<TTarget, Vector3> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadVector3());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadVector3"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadVector3<TTarget>(ref TTarget target, RefAction<TTarget, Vector3> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadVector3());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgb"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgb<TTarget>(TTarget target, Action<TTarget, Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadRgb());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgb"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgb<TTarget>(ref TTarget target, RefAction<TTarget, Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadRgb());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgb24"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgb24<TTarget>(TTarget target, Action<TTarget, Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadRgb24());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgb24"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgb24<TTarget>(ref TTarget target, RefAction<TTarget, Rgb> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadRgb24());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgba"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgba<TTarget>(TTarget target, Action<TTarget, Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadRgba());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgba"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgba<TTarget>(ref TTarget target, RefAction<TTarget, Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadRgba());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgba32"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgba32<TTarget>(TTarget target, Action<TTarget, Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadRgba32());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadRgba32"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadRgba32<TTarget>(ref TTarget target, RefAction<TTarget, Rgba> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadRgba32());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadAssetId"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadAssetId<TTarget>(TTarget target, Action<TTarget, AssetId> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(target, reader.ReadAssetId());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadAssetId"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadAssetId<TTarget>(ref TTarget target, RefAction<TTarget, AssetId> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadAssetId());
+        }
+
+        /// <summary>
+        /// Reads <paramref name="count"/> bytes into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
         /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
-        public void ReadBytes(long count, Action<byte[]> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        public void ReadBytes<TTarget>(long count, TTarget target, Action<TTarget, byte[]> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
         {
             if (count < 0) throw NegativeLength(count, SetterPath(setter));
             reader.Recorder?.Name(SetterPath(setter));
-            set(reader.ReadBytes(count));
+            set(target, reader.ReadBytes(count));
+        }
+
+        /// <summary>
+        /// Reads <paramref name="count"/> bytes into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public void ReadBytes<TTarget>(long count, ref TTarget target, RefAction<TTarget, byte[]> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+        {
+            if (count < 0) throw NegativeLength(count, SetterPath(setter));
+            reader.Recorder?.Name(SetterPath(setter));
+            set(ref target, reader.ReadBytes(count));
         }
 
         /// <summary>
@@ -400,17 +590,22 @@ internal static class FieldReads
 
     /// <summary>
     /// The path of the member a setter lambda assigns, from its source text:
-    /// <c>v => asset.Physical.Loop = v != 0</c> is <c>Physical.Loop</c>.
+    /// <c>static (o, v) => o.Physical.Loop = v != 0</c> is <c>Physical.Loop</c>.
     /// </summary>
     /// <remarks>Parsed once per setter: one that throws isn't kept, so it throws again.</remarks>
     /// <exception cref="ArgumentException">
-    /// <paramref name="setter"/> isn't a lambda assigning a member of a variable, or the member is a private field.
+    /// <paramref name="setter"/> isn't a static lambda assigning a member of a variable, or the member is a
+    /// private field.
     /// </exception>
     internal static string SetterPath(string setter) => SetterPaths.GetOrAdd(setter, ParseSetterPath);
 
     /// <inheritdoc cref="SetterPath"/>
     private static string ParseSetterPath(string setter)
     {
+        // A lambda that captures nothing is cached whether or not it says so, but one that says so can't
+        // start capturing without failing to compile.
+        if (!setter.StartsWith("static ", StringComparison.Ordinal))
+            throw new ArgumentException($"'{setter}' isn't static, so it can capture and allocate at every read.", nameof(setter));
         int arrow = setter.IndexOf("=>", StringComparison.Ordinal);
         int assign = arrow < 0 ? -1 : setter.IndexOf(" = ", arrow, StringComparison.Ordinal);
         string target = assign < 0 ? "" : setter[(arrow + 2)..assign].Trim();

@@ -15,32 +15,32 @@ public sealed partial class UIFontAsset
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadUInt32(v => asset.Flags = (UIFlags)v);
-        reader.ReadUInt16(v => asset.Width = v);
-        reader.ReadUInt16(v => asset.Height = v);
-        reader.ReadAssetId(v => asset.TextureId = v);
-        reader.ReadVector2(v => asset.TopLeftUV = v);
-        reader.ReadVector2(v => asset.TopRightUV = v);
-        reader.ReadVector2(v => asset.BottomRightUV = v);
-        reader.ReadVector2(v => asset.BottomLeftUV = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Flags = (UIFlags)v);
+        reader.ReadUInt16(asset, static (o, v) => o.Width = v);
+        reader.ReadUInt16(asset, static (o, v) => o.Height = v);
+        reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
+        reader.ReadVector2(asset, static (o, v) => o.TopLeftUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.TopRightUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.BottomRightUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.BottomLeftUV = v);
 
-        reader.ReadUInt16(v => asset.FontFlags = (Behavior)v);
-        reader.ReadByte(v => asset.Mode = (FormattingMode)v);
-        reader.ReadByte(v => asset.FontId = v);
-        reader.ReadAssetId(v => asset.TextId = v);
-        reader.ReadRgba32(v => asset.BackdropColor = v);
-        reader.ReadRgba32(v => asset.Color = v);
-        reader.ReadInt16(v => asset.InsetTop = v);
-        reader.ReadInt16(v => asset.InsetBottom = v);
-        reader.ReadInt16(v => asset.InsetLeft = v);
-        reader.ReadInt16(v => asset.InsetRight = v);
-        reader.ReadInt16(v => asset.SpaceX = v);
-        reader.ReadInt16(v => asset.SpaceY = v);
-        reader.ReadInt16(v => asset.CharacterWidth = v);
-        reader.ReadInt16(v => asset.CharacterHeight = v);
+        reader.ReadUInt16(asset, static (o, v) => o.FontFlags = (Behavior)v);
+        reader.ReadByte(asset, static (o, v) => o.Mode = (FormattingMode)v);
+        reader.ReadByte(asset, static (o, v) => o.FontId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.TextId = v);
+        reader.ReadRgba32(asset, static (o, v) => o.BackdropColor = v);
+        reader.ReadRgba32(asset, static (o, v) => o.Color = v);
+        reader.ReadInt16(asset, static (o, v) => o.InsetTop = v);
+        reader.ReadInt16(asset, static (o, v) => o.InsetBottom = v);
+        reader.ReadInt16(asset, static (o, v) => o.InsetLeft = v);
+        reader.ReadInt16(asset, static (o, v) => o.InsetRight = v);
+        reader.ReadInt16(asset, static (o, v) => o.SpaceX = v);
+        reader.ReadInt16(asset, static (o, v) => o.SpaceY = v);
+        reader.ReadInt16(asset, static (o, v) => o.CharacterWidth = v);
+        reader.ReadInt16(asset, static (o, v) => o.CharacterHeight = v);
 
         if (profile.Game == GameVersion.BFBB)
-            reader.ReadUInt32(v => asset.MaxHeight = v);
+            reader.ReadUInt32(asset, static (o, v) => o.MaxHeight = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

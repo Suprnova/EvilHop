@@ -82,16 +82,16 @@ public sealed class ProjectileAsset() : BaseAsset(AssetType.Projectile, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadInt32(v => asset.EffectType = v);
-        reader.ReadAssetId(v => asset.ModelId = v);
-        reader.ReadAssetId(v => asset.AnimId = v);
-        reader.ReadAssetId(v => asset.AtRestModelId = v);
-        reader.ReadAssetId(v => asset.AtRestAnimId = v);
-        reader.ReadInt32(v => asset.Physical.DestructEnabled = v);
-        reader.ReadSingle(v => asset.DestructTime = v);
-        reader.ReadSingle(v => asset.DestructDistance = v);
-        reader.ReadInt32(v => asset.Physical.Oriented = v);
-        reader.ReadBytes(ReservedSize, v => asset.Physical.Reserved = v);
+        reader.ReadInt32(asset, static (o, v) => o.EffectType = v);
+        reader.ReadAssetId(asset, static (o, v) => o.ModelId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AnimId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AtRestModelId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AtRestAnimId = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.DestructEnabled = v);
+        reader.ReadSingle(asset, static (o, v) => o.DestructTime = v);
+        reader.ReadSingle(asset, static (o, v) => o.DestructDistance = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.Oriented = v);
+        reader.ReadBytes(ReservedSize, asset, static (o, v) => o.Physical.Reserved = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

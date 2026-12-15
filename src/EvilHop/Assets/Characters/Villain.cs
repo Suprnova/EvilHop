@@ -44,19 +44,19 @@ internal interface IVillain
     /// </summary>
     internal static void ReadVillain(EndianReader reader, FormatProfile profile, IVillain villain)
     {
-        reader.ReadInt32(v => villain.NpcFlags = v);
-        reader.ReadAssetId(v => villain.NpcModelId = v);
-        reader.ReadAssetId(v => villain.NpcSettingsId = v);
-        reader.ReadAssetId(v => villain.MovePointId = v);
+        reader.ReadInt32(villain, static (o, v) => o.NpcFlags = v);
+        reader.ReadAssetId(villain, static (o, v) => o.NpcModelId = v);
+        reader.ReadAssetId(villain, static (o, v) => o.NpcSettingsId = v);
+        reader.ReadAssetId(villain, static (o, v) => o.MovePointId = v);
 
-        reader.ReadAssetId(v => villain.TaskWidgetPrimeId = v);
+        reader.ReadAssetId(villain, static (o, v) => o.TaskWidgetPrimeId = v);
         if (profile.VillainHasTaskWidgetSecondId)
-            reader.ReadAssetId(v => villain.TaskWidgetSecondId = v);
+            reader.ReadAssetId(villain, static (o, v) => o.TaskWidgetSecondId = v);
 
         if (profile.Game is GameVersion.Incredibles)
         {
-            reader.ReadAssetId(v => villain.NavigationMeshId = v);
-            reader.ReadAssetId(v => villain.SettingsId = v);
+            reader.ReadAssetId(villain, static (o, v) => o.NavigationMeshId = v);
+            reader.ReadAssetId(villain, static (o, v) => o.SettingsId = v);
         }
     }
 

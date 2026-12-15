@@ -62,10 +62,10 @@ public partial class ProgressScriptAsset
         internal static ProgressEvent Read(EndianReader reader, FormatProfile _)
         {
             var evt = new ProgressEvent();
-            reader.ReadSingle(v => evt.Percent = v);
-            reader.ReadInt32(v => evt.Flags = (Behavior)v);
-            reader.ReadAssetId(v => evt.WidgetId = v);
-            reader.ReadUInt32(v => evt.ParamEvent = v);
+            reader.ReadSingle(evt, static (o, v) => o.Percent = v);
+            reader.ReadInt32(evt, static (o, v) => o.Flags = (Behavior)v);
+            reader.ReadAssetId(evt, static (o, v) => o.WidgetId = v);
+            reader.ReadUInt32(evt, static (o, v) => o.ParamEvent = v);
             evt.Param =
             [
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[0]")),
@@ -73,7 +73,7 @@ public partial class ProgressScriptAsset
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[2]")),
                 new RawParameter(reader.ReadBytes(4, $"{nameof(Param)}[3]")),
             ];
-            reader.ReadAssetId(v => evt.ParamWidgetId = v);
+            reader.ReadAssetId(evt, static (o, v) => o.ParamWidgetId = v);
             return evt;
         }
 

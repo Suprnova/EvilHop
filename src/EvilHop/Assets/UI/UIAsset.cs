@@ -76,14 +76,14 @@ public sealed class UIAsset() : EntityAsset(AssetType.UI, baseType: 0x20), IHasS
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadUInt32(v => asset.Flags = (UIFlags)v);
-        reader.ReadUInt16(v => asset.Width = v);
-        reader.ReadUInt16(v => asset.Height = v);
-        reader.ReadAssetId(v => asset.TextureId = v);
-        reader.ReadVector2(v => asset.TopLeftUV = v);
-        reader.ReadVector2(v => asset.TopRightUV = v);
-        reader.ReadVector2(v => asset.BottomRightUV = v);
-        reader.ReadVector2(v => asset.BottomLeftUV = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Flags = (UIFlags)v);
+        reader.ReadUInt16(asset, static (o, v) => o.Width = v);
+        reader.ReadUInt16(asset, static (o, v) => o.Height = v);
+        reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
+        reader.ReadVector2(asset, static (o, v) => o.TopLeftUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.TopRightUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.BottomRightUV = v);
+        reader.ReadVector2(asset, static (o, v) => o.BottomLeftUV = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

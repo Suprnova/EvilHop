@@ -26,8 +26,8 @@ public partial class UIMotionCommand
         internal static new Opacity Read(EndianReader reader, FormatProfile _)
         {
             var value = new Opacity();
-            reader.ReadByte(v => value.StartOpacity = v);
-            reader.ReadByte(v => value.EndOpacity = v);
+            reader.ReadByte(value, static (o, v) => o.StartOpacity = v);
+            reader.ReadByte(value, static (o, v) => o.EndOpacity = v);
             reader.SkipPadding(2); // padding, always zero
             return value;
         }

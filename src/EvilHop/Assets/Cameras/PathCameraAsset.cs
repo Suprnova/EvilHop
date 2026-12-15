@@ -36,10 +36,10 @@ public sealed class PathCameraAsset() : CameraAsset, Physical.IPathCameraAsset
     internal static PathCameraAsset Read(EndianReader reader, FormatProfile _)
     {
         var value = new PathCameraAsset();
-        reader.ReadAssetId(v => value.PathId = v);
-        reader.ReadSingle(v => value.TimeEnd = v);
-        reader.ReadSingle(v => value.TimeDelay = v);
-        reader.ReadBytes(ReservedSize, v => value.Physical.Reserved = v);
+        reader.ReadAssetId(value, static (o, v) => o.PathId = v);
+        reader.ReadSingle(value, static (o, v) => o.TimeEnd = v);
+        reader.ReadSingle(value, static (o, v) => o.TimeDelay = v);
+        reader.ReadBytes(ReservedSize, value, static (o, v) => o.Physical.Reserved = v);
         return value;
     }
 

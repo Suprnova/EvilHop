@@ -73,12 +73,12 @@ public sealed class TaskBoxDynamicAsset() : DynamicAsset(DynamicKind.TaskBox, ve
 
     internal static void Read(TaskBoxDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadByte(v => asset.MakesPersistent = v != 0);
-        reader.ReadByte(v => asset.Loop = v != 0);
-        reader.ReadByte(v => asset.StartsEnabled = v != 0);
-        reader.ReadByte(v => asset.Retry = v != 0);
-        reader.ReadAssetId(v => asset.TalkBoxId = v);
-        reader.ReadAssetId(v => asset.NextTaskId = v);
+        reader.ReadByte(asset, static (o, v) => o.MakesPersistent = v != 0);
+        reader.ReadByte(asset, static (o, v) => o.Loop = v != 0);
+        reader.ReadByte(asset, static (o, v) => o.StartsEnabled = v != 0);
+        reader.ReadByte(asset, static (o, v) => o.Retry = v != 0);
+        reader.ReadAssetId(asset, static (o, v) => o.TalkBoxId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.NextTaskId = v);
         asset.Stages =
         [
             reader.ReadAssetId($"{nameof(Stages)}[0]"),

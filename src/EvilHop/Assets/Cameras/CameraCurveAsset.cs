@@ -74,14 +74,14 @@ public sealed partial class CameraCurveAsset() : BaseAsset(AssetType.CameraCurve
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(v => asset.Physical.Version = v);
+        reader.ReadByte(asset, static (o, v) => o.Physical.Version = v);
         reader.SkipPadding(3); // padding, always zero
-        reader.ReadInt32(v => asset.CameraType = (CameraKind)v);
-        reader.ReadUInt32(v => asset.Physical.CameraFlags = v);
-        reader.ReadInt32(v => asset.TransitionType = (CameraTransitionKind)v);
-        reader.ReadSingle(v => asset.TransitionTime = v);
-        reader.ReadAssetId(v => asset.CurveId1 = v);
-        reader.ReadAssetId(v => asset.CurveId2 = v);
+        reader.ReadInt32(asset, static (o, v) => o.CameraType = (CameraKind)v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.CameraFlags = v);
+        reader.ReadInt32(asset, static (o, v) => o.TransitionType = (CameraTransitionKind)v);
+        reader.ReadSingle(asset, static (o, v) => o.TransitionTime = v);
+        reader.ReadAssetId(asset, static (o, v) => o.CurveId1 = v);
+        reader.ReadAssetId(asset, static (o, v) => o.CurveId2 = v);
 
         int numBeads = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.NumBeads));
         for (int i = 0; i < numBeads; i++)

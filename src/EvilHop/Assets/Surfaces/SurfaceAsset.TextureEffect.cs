@@ -37,9 +37,9 @@ public partial class SurfaceAsset
         {
             var value = new TextureEffect();
             reader.SkipPadding(2); // padding, always zero
-            reader.ReadUInt16(v => value.Mode = (AnimationMode)v);
-            reader.ReadAssetId(v => value.Group = v);
-            reader.ReadSingle(v => value.Speed = v);
+            reader.ReadUInt16(value, static (o, v) => o.Mode = (AnimationMode)v);
+            reader.ReadAssetId(value, static (o, v) => o.Group = v);
+            reader.ReadSingle(value, static (o, v) => o.Speed = v);
             return value;
         }
 

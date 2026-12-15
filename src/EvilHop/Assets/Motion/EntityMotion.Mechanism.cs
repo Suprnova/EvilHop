@@ -75,30 +75,30 @@ public partial class EntityMotion
         internal static new Mechanism Read(EndianReader reader, FormatProfile profile)
         {
             var motion = new Mechanism();
-            reader.ReadByte(v => motion.Movement = (Sequence)v);
-            reader.ReadByte(v => motion.Loop = (LoopBehavior)v);
-            reader.ReadByte(v => motion.SlideAxis = (Axis)v);
-            reader.ReadByte(v => motion.RotateAxis = (Axis)v);
+            reader.ReadByte(motion, static (o, v) => o.Movement = (Sequence)v);
+            reader.ReadByte(motion, static (o, v) => o.Loop = (LoopBehavior)v);
+            reader.ReadByte(motion, static (o, v) => o.SlideAxis = (Axis)v);
+            reader.ReadByte(motion, static (o, v) => o.RotateAxis = (Axis)v);
             if (!IsBFBBOrEarlier(profile.Game))
             {
-                reader.ReadByte(v => motion.ScaleAxis = v);
+                reader.ReadByte(motion, static (o, v) => o.ScaleAxis = v);
                 reader.SkipPadding(3);
             }
 
-            reader.ReadSingle(v => motion.SlideDistance = v);
-            reader.ReadSingle(v => motion.SlideTime = v);
-            reader.ReadSingle(v => motion.SlideAccelTime = v);
-            reader.ReadSingle(v => motion.SlideDecelTime = v);
-            reader.ReadSingle(v => motion.RotateDistance = v);
-            reader.ReadSingle(v => motion.RotateTime = v);
-            reader.ReadSingle(v => motion.RotateAccelTime = v);
-            reader.ReadSingle(v => motion.RotateDecelTime = v);
-            reader.ReadSingle(v => motion.ReturnDelay = v);
-            reader.ReadSingle(v => motion.PostReturnDelay = v);
+            reader.ReadSingle(motion, static (o, v) => o.SlideDistance = v);
+            reader.ReadSingle(motion, static (o, v) => o.SlideTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.SlideAccelTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.SlideDecelTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.RotateDistance = v);
+            reader.ReadSingle(motion, static (o, v) => o.RotateTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.RotateAccelTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.RotateDecelTime = v);
+            reader.ReadSingle(motion, static (o, v) => o.ReturnDelay = v);
+            reader.ReadSingle(motion, static (o, v) => o.PostReturnDelay = v);
             if (IsBFBBOrEarlier(profile.Game)) return motion;
 
-            reader.ReadSingle(v => motion.ScaleAmount = v);
-            reader.ReadSingle(v => motion.ScaleDuration = v);
+            reader.ReadSingle(motion, static (o, v) => o.ScaleAmount = v);
+            reader.ReadSingle(motion, static (o, v) => o.ScaleDuration = v);
             return motion;
         }
 

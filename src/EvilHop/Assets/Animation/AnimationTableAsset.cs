@@ -88,7 +88,7 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         uint rawCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.RawCount));
         uint fileCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.FileCount));
         uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));
-        reader.ReadUInt32(v => asset.ConstructFunc = v);
+        reader.ReadUInt32(asset, static (o, v) => o.ConstructFunc = v);
 
         for (uint i = 0; i < rawCount; i++) asset.Raw.Add(reader.Element(nameof(asset.Raw), asset.Raw.Count).ReadAssetId());
 

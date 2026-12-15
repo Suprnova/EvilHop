@@ -29,9 +29,9 @@ public partial class ParticleEmitterShape
         internal static Circle Read(EndianReader reader, FormatProfile profile)
         {
             var shape = new Circle();
-            reader.ReadSingle(v => shape.Radius = v);
-            reader.ReadSingle(v => shape.Deflection = v);
-            if (profile.Game is not GameVersion.N100F) reader.ReadVector3(v => shape.Direction = v);
+            reader.ReadSingle(shape, static (o, v) => o.Radius = v);
+            reader.ReadSingle(shape, static (o, v) => o.Deflection = v);
+            if (profile.Game is not GameVersion.N100F) reader.ReadVector3(shape, static (o, v) => o.Direction = v);
             return shape;
         }
 

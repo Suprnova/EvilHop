@@ -78,19 +78,19 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadInt32(v => asset.Physical.SystemType = v);
-        reader.ReadAssetId(v => asset.ParentId = v);
-        reader.ReadAssetId(v => asset.TextureId = v);
-        reader.ReadByte(v => asset.Flags = (Behavior)v);
-        reader.ReadByte(v => asset.Priority = v);
-        reader.ReadUInt16(v => asset.MaxParticles = v);
-        reader.ReadByte(v => asset.RenderFunction = (RenderingFunction)v);
-        reader.ReadByte(v => asset.SourceBlend = (RwBlendFunction)(byte)(v + 1));
-        reader.ReadByte(v => asset.DestinationBlend = (RwBlendFunction)(byte)(v + 1));
-        reader.ReadByte(v => asset.Physical.CommandCount = v);
+        reader.ReadInt32(asset, static (o, v) => o.Physical.SystemType = v);
+        reader.ReadAssetId(asset, static (o, v) => o.ParentId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
+        reader.ReadByte(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadByte(asset, static (o, v) => o.Priority = v);
+        reader.ReadUInt16(asset, static (o, v) => o.MaxParticles = v);
+        reader.ReadByte(asset, static (o, v) => o.RenderFunction = (RenderingFunction)v);
+        reader.ReadByte(asset, static (o, v) => o.SourceBlend = (RwBlendFunction)(byte)(v + 1));
+        reader.ReadByte(asset, static (o, v) => o.DestinationBlend = (RwBlendFunction)(byte)(v + 1));
+        reader.ReadByte(asset, static (o, v) => o.Physical.CommandCount = v);
 
         int commandDataSize = reader.ReadInt32($"{PhysicalPrefix}{nameof(asset.Physical.CommandData)}.Length");
-        reader.ReadBytes(commandDataSize, v => asset.Physical.CommandData = v);
+        reader.ReadBytes(commandDataSize, asset, static (o, v) => o.Physical.CommandData = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

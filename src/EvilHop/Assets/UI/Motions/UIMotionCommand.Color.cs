@@ -26,8 +26,8 @@ public partial class UIMotionCommand
         internal static new Color Read(EndianReader reader, FormatProfile _)
         {
             var value = new Color();
-            reader.ReadRgb24(v => value.StartColor = v);
-            reader.ReadRgb24(v => value.EndColor = v);
+            reader.ReadRgb24(value, static (o, v) => o.StartColor = v);
+            reader.ReadRgb24(value, static (o, v) => o.EndColor = v);
             reader.SkipPadding(2); // padding, always zero
             return value;
         }

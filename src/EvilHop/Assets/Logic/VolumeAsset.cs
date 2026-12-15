@@ -59,7 +59,7 @@ public sealed partial class VolumeAsset() : BaseAsset(AssetType.Volume, baseType
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt32(v => asset.Physical.VolumeFlags = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.VolumeFlags = v);
         if (profile.Game is not GameVersion.N100F)
             reader.SkipRuntime(QuickCullSize, "QuickCull");
         using (reader.Field(nameof(asset.Shape))) asset.Shape = Bound.Read(reader, profile);
@@ -67,9 +67,9 @@ public sealed partial class VolumeAsset() : BaseAsset(AssetType.Volume, baseType
         if (profile.Game is GameVersion.N100F)
             reader.SkipPadding(12); // padding, always zero
 
-        reader.ReadSingle(v => asset.Rotation = v);
-        reader.ReadSingle(v => asset.PivotX = v);
-        reader.ReadSingle(v => asset.PivotZ = v);
+        reader.ReadSingle(asset, static (o, v) => o.Rotation = v);
+        reader.ReadSingle(asset, static (o, v) => o.PivotX = v);
+        reader.ReadSingle(asset, static (o, v) => o.PivotZ = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

@@ -34,13 +34,13 @@ public partial class EntityMotion
         internal static new Pendulum Read(EndianReader reader, FormatProfile _)
         {
             var motion = new Pendulum();
-            reader.ReadByte(v => motion.PendulumFlags = v);
-            reader.ReadByte(v => motion.Plane = v);
+            reader.ReadByte(motion, static (o, v) => o.PendulumFlags = v);
+            reader.ReadByte(motion, static (o, v) => o.Plane = v);
             reader.SkipPadding(2);
-            reader.ReadSingle(v => motion.Length = v);
-            reader.ReadSingle(v => motion.Range = v);
-            reader.ReadSingle(v => motion.Period = v);
-            reader.ReadSingle(v => motion.Phase = v);
+            reader.ReadSingle(motion, static (o, v) => o.Length = v);
+            reader.ReadSingle(motion, static (o, v) => o.Range = v);
+            reader.ReadSingle(motion, static (o, v) => o.Period = v);
+            reader.ReadSingle(motion, static (o, v) => o.Phase = v);
             return motion;
         }
 

@@ -14,51 +14,51 @@ public sealed partial class ParticleEmitterAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(v => asset.Flags = (Behavior)v);
-        reader.ReadByte(v => asset.Kind = (ShapeKind)v);
+        reader.ReadByte(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadByte(asset, static (o, v) => o.Kind = (ShapeKind)v);
 
         if (profile.Game is GameVersion.N100F)
         {
-            reader.ReadByte(v => asset.InlineProperties.Count = v);
-            reader.ReadByte(v => asset.InlineProperties.CountVariation = v);
-            reader.ReadSingle(v => asset.InlineProperties.Interval = v);
+            reader.ReadByte(asset, static (o, v) => o.InlineProperties.Count = v);
+            reader.ReadByte(asset, static (o, v) => o.InlineProperties.CountVariation = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.Interval = v);
         }
         else
         {
             reader.SkipPadding(2); // pad, always zero
-            reader.ReadAssetId(v => asset.PropId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.PropId = v);
         }
 
         using (reader.Field(nameof(asset.Shape))) asset.Shape = ParticleEmitterShape.Read(reader, profile, asset.Kind);
-        reader.ReadAssetId(v => asset.AttachToId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AttachToId = v);
 
         if (profile.Game is GameVersion.N100F)
         {
-            reader.ReadAssetId(v => asset.InlineProperties.ParSysId = v);
-            reader.ReadVector3(v => asset.Position = v);
-            reader.ReadVector3(v => asset.Velocity = v);
-            reader.ReadSingle(v => asset.VelocityAngleVariation = v);
-            reader.ReadRgba32(v => asset.InlineProperties.ColorBirth = v);
-            reader.ReadRgba32(v => asset.InlineProperties.ColorDeath = v);
-            reader.ReadSingle(v => asset.InlineProperties.SizeBirth = v);
-            reader.ReadSingle(v => asset.InlineProperties.SizeBirthVariation = v);
-            reader.ReadSingle(v => asset.InlineProperties.SizeDeath = v);
-            reader.ReadSingle(v => asset.InlineProperties.Life = v);
-            reader.ReadSingle(v => asset.InlineProperties.LifeVariation = v);
+            reader.ReadAssetId(asset, static (o, v) => o.InlineProperties.ParSysId = v);
+            reader.ReadVector3(asset, static (o, v) => o.Position = v);
+            reader.ReadVector3(asset, static (o, v) => o.Velocity = v);
+            reader.ReadSingle(asset, static (o, v) => o.VelocityAngleVariation = v);
+            reader.ReadRgba32(asset, static (o, v) => o.InlineProperties.ColorBirth = v);
+            reader.ReadRgba32(asset, static (o, v) => o.InlineProperties.ColorDeath = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.SizeBirth = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.SizeBirthVariation = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.SizeDeath = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.Life = v);
+            reader.ReadSingle(asset, static (o, v) => o.InlineProperties.LifeVariation = v);
             reader.SkipPadding(2); // pad_emit, always zero
-            reader.ReadByte(v => asset.CullMode = v);
+            reader.ReadByte(asset, static (o, v) => o.CullMode = v);
             reader.SkipPadding(1); // alignment padding, always zero
-            reader.ReadSingle(v => asset.CullDistanceSquared = v);
-            reader.ReadByte(v => asset.InlineProperties.MaxEmit = v);
+            reader.ReadSingle(asset, static (o, v) => o.CullDistanceSquared = v);
+            reader.ReadByte(asset, static (o, v) => o.InlineProperties.MaxEmit = v);
             reader.SkipPadding(3); // trailing alignment padding, always zero
         }
         else
         {
-            reader.ReadVector3(v => asset.Position = v);
-            reader.ReadVector3(v => asset.Velocity = v);
-            reader.ReadSingle(v => asset.VelocityAngleVariation = v);
-            reader.ReadUInt32(v => asset.CullMode = v);
-            reader.ReadSingle(v => asset.CullDistanceSquared = v);
+            reader.ReadVector3(asset, static (o, v) => o.Position = v);
+            reader.ReadVector3(asset, static (o, v) => o.Velocity = v);
+            reader.ReadSingle(asset, static (o, v) => o.VelocityAngleVariation = v);
+            reader.ReadUInt32(asset, static (o, v) => o.CullMode = v);
+            reader.ReadSingle(asset, static (o, v) => o.CullDistanceSquared = v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

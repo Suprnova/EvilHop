@@ -21,7 +21,7 @@ public partial class PlatformMotion
         internal static ConveyorBelt Read(EndianReader reader, FormatProfile _)
         {
             var motion = new ConveyorBelt();
-            reader.ReadSingle(v => motion.Speed = v);
+            reader.ReadSingle(motion, static (o, v) => o.Speed = v);
             return motion;
         }
 

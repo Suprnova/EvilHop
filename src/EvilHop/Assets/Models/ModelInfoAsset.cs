@@ -73,14 +73,14 @@ public sealed partial class ModelInfoAsset() : Asset(AssetType.ModelInfo), Physi
         var asset = new ModelInfoAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(v => asset.Physical.Magic = v);
+        reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
         uint modelInstanceCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.ModelInstanceCount));
-        reader.ReadAssetId(v => asset.AnimTableId = v);
+        reader.ReadAssetId(asset, static (o, v) => o.AnimTableId = v);
 
         if (profile.Game is not GameVersion.N100F)
         {
-            reader.ReadAssetId(v => asset.CombatId = v);
-            reader.ReadAssetId(v => asset.BrainId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.CombatId = v);
+            reader.ReadAssetId(asset, static (o, v) => o.BrainId = v);
         }
 
         for (int i = 0; i < modelInstanceCount; i++)

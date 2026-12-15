@@ -63,16 +63,16 @@ public partial class AnimationTableAsset
         internal static State Read(EndianReader reader, FormatProfile profile)
         {
             var state = new State();
-            reader.ReadUInt32(v => state.StateId = v);
-            reader.ReadUInt32(v => state.FileIndex = v);
-            reader.ReadUInt32(v => state.EffectCount = v);
-            reader.ReadUInt32(v => state.EffectOffset = v);
+            reader.ReadUInt32(state, static (o, v) => o.StateId = v);
+            reader.ReadUInt32(state, static (o, v) => o.FileIndex = v);
+            reader.ReadUInt32(state, static (o, v) => o.EffectCount = v);
+            reader.ReadUInt32(state, static (o, v) => o.EffectOffset = v);
             if (profile.AnimationTableHasStateSpeed)
-                reader.ReadSingle(v => state.Speed = v);
+                reader.ReadSingle(state, static (o, v) => o.Speed = v);
             if (profile.Game != GameVersion.N100F)
             {
-                reader.ReadUInt32(v => state.SubStateId = v);
-                reader.ReadUInt32(v => state.SubStateCount = v);
+                reader.ReadUInt32(state, static (o, v) => o.SubStateId = v);
+                reader.ReadUInt32(state, static (o, v) => o.SubStateCount = v);
             }
             return state;
         }
