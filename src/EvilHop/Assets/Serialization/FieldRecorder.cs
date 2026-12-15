@@ -19,6 +19,7 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
 
     private readonly List<FieldEntry> _reads = [];
     private bool _inOrder = true;
+    /// <summary>Each open scope's path, the scopes before it joined in: a field's path is the innermost's and its name.</summary>
     private readonly List<string> _scopes = [];
     private int _depth;
     private (string Path, FieldSurface Surface)? _next;
@@ -42,7 +43,7 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
         _next = (_lastPath is null ? PathOf(Padding) : $"{_lastPath}.{Padding}", FieldSurface.Unmodeled);
 
     /// <summary>Opens the scope <paramref name="segment"/>: a member, or an element <c>name[index]</c>.</summary>
-    public void Push(string segment) => _scopes.Add(segment);
+    public void Push(string segment) => _scopes.Add(PathOf(segment));
 
     /// <summary>Closes the innermost scope.</summary>
     public void Pop() => _scopes.RemoveAt(_scopes.Count - 1);
@@ -91,10 +92,16 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
         return new FieldMap(fields, length);
     }
 
-    private string PathOf(string name) => _scopes.Count == 0 ? name : $"{string.Join('.', _scopes)}.{name}";
+    private string PathOf(string name) => _scopes.Count == 0 ? name : $"{_scopes[^1]}.{name}";
 
-    private static FieldSurface SurfaceOf(string path) =>
-        path.Split('.').Contains(nameof(Physical)) ? FieldSurface.Physical : FieldSurface.Logical;
+    /// <summary>Physical when a segment of <paramref name="path"/> is <c>Physical</c> exactly, logical otherwise.</summary>
+    private static FieldSurface SurfaceOf(string path)
+    {
+        var span = path.AsSpan();
+        foreach (var segment in span.Split('.'))
+            if (span[segment].SequenceEqual(nameof(Physical))) return FieldSurface.Physical;
+        return FieldSurface.Logical;
+    }
 
     /// <summary>
     /// The reads no later read overlaps, in offset order: a read of bytes already read replaces every

@@ -1,5 +1,6 @@
 using EvilHop.Common;
 using EvilHop.Primitives;
+using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
@@ -392,13 +393,23 @@ internal static class FieldReads
         new($"{name} has a negative length, {count}.");
 
     /// <summary>
+    /// Each setter's path, parsed once. A setter is source text the compiler passes, so there are as
+    /// many as there are reads in the codecs, and a map built reads them again for every field.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, string> SetterPaths = new(StringComparer.Ordinal);
+
+    /// <summary>
     /// The path of the member a setter lambda assigns, from its source text:
     /// <c>v => asset.Physical.Loop = v != 0</c> is <c>Physical.Loop</c>.
     /// </summary>
+    /// <remarks>Parsed once per setter: one that throws isn't kept, so it throws again.</remarks>
     /// <exception cref="ArgumentException">
     /// <paramref name="setter"/> isn't a lambda assigning a member of a variable, or the member is a private field.
     /// </exception>
-    internal static string SetterPath(string setter)
+    internal static string SetterPath(string setter) => SetterPaths.GetOrAdd(setter, ParseSetterPath);
+
+    /// <inheritdoc cref="SetterPath"/>
+    private static string ParseSetterPath(string setter)
     {
         int arrow = setter.IndexOf("=>", StringComparison.Ordinal);
         int assign = arrow < 0 ? -1 : setter.IndexOf(" = ", arrow, StringComparison.Ordinal);

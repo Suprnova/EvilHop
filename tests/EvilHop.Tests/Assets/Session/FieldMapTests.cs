@@ -621,6 +621,52 @@ public class FieldMapTests
             Names(recorder.Build(6)));
     }
 
+    // A field is physical only when a whole segment of its path is "Physical", in a scope or in its name.
+    public static TheoryData<string[], string, string, FieldSurface> ScopedNames => new()
+    {
+        { [], "Physical", "Physical", FieldSurface.Physical },
+        { [], "PhysicalFlags", "PhysicalFlags", FieldSurface.Logical },
+        { ["Physical"], "Loop", "Physical.Loop", FieldSurface.Physical },
+        { ["Physical[0]"], "Loop", "Physical[0].Loop", FieldSurface.Logical },
+        { ["Events[3]", "Inner"], "Physical.Delay", "Events[3].Inner.Physical.Delay", FieldSurface.Physical },
+        { ["Outer", "Inner[2]"], "Value", "Outer.Inner[2].Value", FieldSurface.Logical },
+    };
+
+    [Theory]
+    [MemberData(nameof(ScopedNames))]
+    public void Recorder_NameInScopes_IsTheScopesJoinedWithItOnItsSurface(string[] scopes, string name, string path, FieldSurface surface)
+    {
+        using var stream = new MemoryStream(new byte[2]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        foreach (string scope in scopes) recorder.Push(scope);
+        recorder.Name(name);
+        reader.ReadInt16();
+
+        Assert.Equal([(path, surface)], Names(recorder.Build(2)));
+    }
+
+    [Fact]
+    public void Recorder_ScopeClosed_NamesLaterReadsUnderTheScopesStillOpen()
+    {
+        using var stream = new MemoryStream(new byte[6]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        recorder.Push("Outer");
+        recorder.Push("Inner[1]");
+        reader.ReadInt16("First");
+        recorder.Pop();
+        reader.ReadInt16("Second");
+        recorder.Pop();
+        reader.ReadInt16("Third");
+
+        Assert.Equal(
+            [("Outer.Inner[1].First", FieldSurface.Logical), ("Outer.Second", FieldSurface.Logical), ("Third", FieldSurface.Logical)],
+            Names(recorder.Build(6)));
+    }
+
     [Fact]
     public void Recorder_PaddingBeforeAnyField_IsNamedPadding()
     {

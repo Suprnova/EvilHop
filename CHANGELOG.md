@@ -54,6 +54,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   each sound bank was copied whole, then each sample copied out of that and copied again. Writing one streams each
   bank straight out instead of buffering every bank first, where it allocated four times its audio. The bytes read
   and written are the same.
+- `AssetView.Describe` allocates less than half as much: mapping every asset of `tssm.hip` allocates 4.8 MB where it
+  allocated 11.6 MB. Each read that assigns a member parsed the member's path out of its setter's source text again,
+  and each field's path was rebuilt and split again to find its surface. The maps are the same.
 
 ### Fixed
 
