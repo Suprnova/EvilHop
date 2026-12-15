@@ -107,8 +107,10 @@ public sealed partial class SoundInfoAsset
         for (int i = 0; i < soundBankCount; i++)
         {
             uint end = i + 1 < soundBankCount ? bankOffsets[i + 1] : footerOffset;
+            long size = (long)end - bankOffsets[i];
+            if (size < 0) throw new InvalidDataException($"Sound bank {i} ends at {end}, before it starts at {bankOffsets[i]}.");
             reader.BaseStream.Position = headerEnd + bankOffsets[i];
-            asset.SoundBanks.Add(ReadPaddedBank(reader.ReadBytes((int)(end - bankOffsets[i]))));
+            asset.SoundBanks.Add(ReadPaddedBank(reader.ReadBytes(size)));
         }
 
         asset.Physical.SoundBankCount = asset.SoundBanks.Count;

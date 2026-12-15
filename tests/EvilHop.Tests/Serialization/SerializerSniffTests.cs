@@ -404,4 +404,50 @@ public class SerializerSniffTests
 
         Assert.Equal(0, stream.Position);
     }
+
+    private static long AllocatedBy(Action action)
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        action();
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    private static byte[] BigEndian(uint value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
+
+    [Theory]
+    [InlineData(0x08000000u)]
+    [InlineData(0x7FFFFFFFu)]
+    [InlineData(uint.MaxValue)]
+    public void Sniff_PackChildDeclaringMoreThanTheStreamHolds_ReturnsWithoutAllocatingIt(uint size)
+    {
+        // HIPA, then a PACK and its one child both declaring far more than the 24 bytes there are
+        byte[] bytes = [.. "HIPA"u8, .. BigEndian(0), .. "PACK"u8, .. BigEndian(size), .. "XXXX"u8, .. BigEndian(size)];
+        SniffResult? result = null;
+
+        long allocated = AllocatedBy(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
+
+        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Assert.True(result!.Signals.HasHipaMagic);
+    }
+
+    [Theory]
+    [InlineData(0x02000000u)]
+    [InlineData(0x7FFFFFFFu)]
+    [InlineData(uint.MaxValue)]
+    public void Sniff_LayerDeclaringMoreAssetsThanTheStreamHolds_ReturnsWithoutAllocatingThem(uint assetCount)
+    {
+        const uint Huge = 0x7FFFFFFF;
+        byte[] bytes =
+        [
+            .. "HIPA"u8, .. BigEndian(0), .. "PACK"u8, .. BigEndian(0),
+            .. "DICT"u8, .. BigEndian(Huge), .. "LTOC"u8, .. BigEndian(Huge),
+            .. "LHDR"u8, .. BigEndian(Huge), .. BigEndian(7), .. BigEndian(assetCount),
+        ];
+        SniffResult? result = null;
+
+        long allocated = AllocatedBy(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
+
+        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Assert.Equal([7u], result!.Signals.LayerTypeRawValues);
+    }
 }

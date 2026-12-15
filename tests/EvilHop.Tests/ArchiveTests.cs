@@ -64,4 +64,20 @@ public class ArchiveTests
         Assert.Equal(GameVersion.N100F, archive.Serializer.Profile.Game);
         Assert.Equal(platform, archive.Serializer.Profile.Platform);
     }
+
+    // A 12-byte DPAK declaring nearly 2 GiB, or a size that is negative when cast to int.
+    [Theory]
+    [InlineData(0x7FFFFFC0u)]
+    [InlineData(0x80000000u)]
+    [InlineData(uint.MaxValue)]
+    public void Load_DpakDeclaringMoreThanTheStreamHolds_ThrowsEndOfStreamExceptionWithoutAllocatingIt(uint size)
+    {
+        byte[] dpak = [.. "DPAK"u8, (byte)(size >> 24), (byte)(size >> 16), (byte)(size >> 8), (byte)size, 0, 0, 0, 0];
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.Throws<EndOfStreamException>(() => Archive.Load(new MemoryStream(dpak), GameVersion.BFBB));
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+    }
 }

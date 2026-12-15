@@ -87,18 +87,23 @@ public partial class SoundInfoAsset
             var bigEndian = reader.WithEndianness(Endianness.Big);
 
             int sampleCount = reader.ReadInt32($"{nameof(Samples)}.Length");
+            if (sampleCount < 0) throw new InvalidDataException($"The bank declares {sampleCount} samples.");
             reader.ReadInt32(); // total sample header size, derived from Samples on write
             reader.ReadInt32(); // total data size, ditto
             var bank = new SoundBank();
             reader.ReadUInt32(v => bank.Version = v);
             reader.ReadUInt32(v => bank.Mode = (BankMode)v);
 
-            var dataSizes = new int[sampleCount];
+            // grown per header read, not sized from sampleCount, so a count the bank can't back
+            // runs out of stream instead of allocating
+            var dataSizes = new List<int>();
             for (int i = 0; i < sampleCount; i++)
             {
+                int dataSize;
                 bank.Samples.Add(i > 0 && bank.Mode.HasFlag(BankMode.BasicHeaders)
-                    ? Sample.ReadBasicHeader(reader, bigEndian, bank.Samples[0], out dataSizes[i])
-                    : Sample.ReadFullHeader(reader, bigEndian, out dataSizes[i]));
+                    ? Sample.ReadBasicHeader(reader, bigEndian, bank.Samples[0], out dataSize)
+                    : Sample.ReadFullHeader(reader, bigEndian, out dataSize));
+                dataSizes.Add(dataSize);
             }
 
             for (int i = 0; i < sampleCount; i++)

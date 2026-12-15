@@ -12,8 +12,19 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   the game's field (`Entries[3].SoundGroupHandle`, `LightList`) instead of mapping as padding.
 - `FieldEntry.Endianness`: the byte order each field is read in. A field a codec reads in a fixed order, such as a
   spline's header or an environment's `LoldHeight` on every platform, decodes by it rather than by the platform's.
+- `EndianReader.ReadBytes(long)`, for a length a 32-bit field declares without casting it to `int`, and
+  `EndianReader.SkipBytes(long)`, which passes over bytes without allocating them.
 
 ### Fixed
+
+- A length that a stream declares but doesn't hold no longer allocates that many bytes. A 12-byte DPAK declaring
+  2 GiB made `Archive.Load` throw `OutOfMemoryException` instead of `EndOfStreamException`. A 24-byte stream made
+  `Sniffer.Sniff` allocate 128 MiB. A read longer than 64 KiB now checks a seekable stream for that many bytes first,
+  and reads any other stream a chunk at a time. The sniffer and the asset codecs skip padding instead of reading it.
+- A length that an asset's bytes give as negative, or that comes out negative from its offsets, fails that asset's
+  parse with `InvalidDataException` and no longer passes a negative count to the reader. This covers a sound bank's
+  sample count and data sizes, a cutscene header overrun, a disco floor's prefix offsets, and a navigation mesh's
+  triangle count.
 
 - A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
   couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.

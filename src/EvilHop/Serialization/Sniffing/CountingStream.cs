@@ -2,7 +2,7 @@ namespace EvilHop.Serialization.Sniffing;
 
 /// <summary>
 /// A forward-only <see cref="Stream"/> wrapper that tracks bytes read as <see cref="Position"/>, so
-/// <see cref="SniffScanner"/> can budget-track blocks with <see cref="BinaryReader.ReadBytes(int)"/>
+/// <see cref="SniffScanner"/> can budget-track blocks with <see cref="EvilHop.Primitives.EndianReader.SkipBytes"/>
 /// instead of relying on the underlying stream's own <see cref="Stream.Position"/> - works whether or
 /// not that stream supports seeking.
 /// </summary>

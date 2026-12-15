@@ -467,6 +467,53 @@ public class FieldMapTests
     }
 
     [Fact]
+    public void Recorder_SkippedPaddingAndRuntimeSlots_AreRecordedAsTheBytesTheySkip()
+    {
+        using var stream = new MemoryStream(new byte[12]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        reader.ReadUInt32("Count");
+        reader.SkipPadding(4);
+        reader.SkipRuntime(4, "Handle");
+
+        Assert.Equal(
+            [
+                new FieldEntry(0, 4, "Count", FieldSurface.Logical, FieldKind.U32, Endianness.Big),
+                new FieldEntry(4, 4, "Count.Padding", FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big),
+                new FieldEntry(8, 4, "Handle", FieldSurface.Runtime, FieldKind.Bytes, Endianness.Big),
+            ],
+            recorder.Build(12).Fields);
+    }
+
+    private sealed class BytesHolder
+    {
+        public byte[] Data { get; set; } = [];
+    }
+
+    public static TheoryData<Action<EndianReader>> NegativeLengthReads => new()
+    {
+        r => r.ReadBytes(-1L, "Data"),
+        r =>
+        {
+            var holder = new BytesHolder();
+            r.ReadBytes(int.MinValue, v => holder.Data = v);
+        },
+        r => r.SkipPadding(-4),
+        r => r.SkipRuntime(-1, "Handle"),
+        r => r.ReadUnparsedTail(-1L),
+    };
+
+    [Theory]
+    [MemberData(nameof(NegativeLengthReads))]
+    public void NamedRead_NegativeLength_ThrowsInvalidDataException(Action<EndianReader> read)
+    {
+        using var reader = new EndianReader(new MemoryStream(new byte[8]), Endianness.Big);
+
+        Assert.Throws<InvalidDataException>(() => read(reader));
+    }
+
+    [Fact]
     public void Recorder_BytesPassedOver_AreUnread()
     {
         using var stream = new MemoryStream(new byte[8]);

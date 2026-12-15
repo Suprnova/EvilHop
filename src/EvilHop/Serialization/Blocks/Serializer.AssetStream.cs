@@ -29,7 +29,7 @@ public partial class Serializer
     {
         if (!Profile.StreamDataHasPaddingField || size < 4)
         {
-            block.Data = reader.ReadBytes((int)size);
+            block.Data = reader.ReadBytes(size);
             return;
         }
 
@@ -40,8 +40,8 @@ public partial class Serializer
         uint remaining = size - 4;
         uint paddingToRead = Math.Min(paddingAmount, remaining);
 
-        block.Padding = reader.ReadBytes((int)paddingToRead);
-        block.Data = reader.ReadBytes((int)(remaining - paddingToRead));
+        block.Padding = reader.ReadBytes(paddingToRead);
+        block.Data = reader.ReadBytes(remaining - paddingToRead);
     }
 
     /// <summary>

@@ -40,6 +40,8 @@ EvilHop.Assets.FieldEntry.Endianness.get -> EvilHop.Primitives.Endianness
 EvilHop.Assets.FieldEntry.Endianness.init -> void
 EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind, EvilHop.Primitives.Endianness Endianness) -> void
 EvilHop.Assets.FieldSurface.Runtime = 3 -> EvilHop.Assets.FieldSurface
+EvilHop.Primitives.EndianReader.ReadBytes(long count) -> byte[]!
+EvilHop.Primitives.EndianReader.SkipBytes(long count) -> void
 override EvilHop.Assets.AnimationAsset.FixedQuaternion.GetHashCode() -> int
 override EvilHop.Assets.AnimationAsset.FixedVector3.GetHashCode() -> int
 static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator !=(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool

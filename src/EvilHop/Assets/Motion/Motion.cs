@@ -48,7 +48,7 @@ public abstract class Motion
     {
         long rest = start + size - reader.BaseStream.Position;
         if (rest < 0) throw new InvalidDataException($"A motion's fields ran {-rest} bytes past its {size}-byte block.");
-        reader.SkipPadding((int)rest);
+        reader.SkipPadding(rest);
     }
 
     /// <summary>

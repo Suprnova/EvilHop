@@ -137,7 +137,7 @@ internal static class SniffScanner
             {
                 signals.LayerTypeRawValues.Add(reader.ReadUInt32());
                 uint assetCount = reader.ReadUInt32();
-                reader.ReadBytes(checked((int)(assetCount * 4))); // discard the asset ids
+                reader.SkipBytes(assetCount * 4L); // the asset ids
 
                 var ldbg = ReadEnvelope(reader);
                 if (ldbg.Tag == "LDBG")
@@ -181,8 +181,7 @@ internal static class SniffScanner
         long remaining = envelope.ContentEnd - reader.BaseStream.Position;
         if (remaining < 0)
             throw new FormatException($"Block '{envelope.Tag}' overran its declared size.");
-        if (remaining > 0)
-            reader.ReadBytes((int)remaining);
+        reader.SkipBytes(remaining);
     }
 
     private readonly record struct BlockEnvelope(string Tag, uint Size, long ContentStart)

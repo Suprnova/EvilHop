@@ -57,13 +57,13 @@ public sealed partial class DiscoFloorAsset
         // one) - reading the whole slice, rather than stopping at the null terminator, is what lets
         // its trailing padding be captured for a byte-exact rewrite.
         reader.BaseStream.Position = bodyStart + offPrefixOffset;
-        asset._rawOffPrefix = reader.ReadBytes((int)(transitionPrefixOffset - offPrefixOffset), nameof(asset.OffPrefix));
+        asset._rawOffPrefix = reader.ReadBytes((long)transitionPrefixOffset - offPrefixOffset, nameof(asset.OffPrefix));
         asset.OffPrefix = DecodeNullTerminated(asset._rawOffPrefix);
 
-        asset._rawTransitionPrefix = reader.ReadBytes((int)(onPrefixOffset - transitionPrefixOffset), nameof(asset.TransitionPrefix));
+        asset._rawTransitionPrefix = reader.ReadBytes((long)onPrefixOffset - transitionPrefixOffset, nameof(asset.TransitionPrefix));
         asset.TransitionPrefix = DecodeNullTerminated(asset._rawTransitionPrefix);
 
-        asset._rawOnPrefix = reader.ReadBytes((int)(statesOffset - onPrefixOffset), nameof(asset.OnPrefix));
+        asset._rawOnPrefix = reader.ReadBytes((long)statesOffset - onPrefixOffset, nameof(asset.OnPrefix));
         asset.OnPrefix = DecodeNullTerminated(asset._rawOnPrefix);
 
         int maskByteSize = State.MaskByteSize(tileCount);
@@ -87,7 +87,7 @@ public sealed partial class DiscoFloorAsset
 
         reader.BaseStream.Position = bodyStart + maxOffsetTouched;
         long alignedEnd = (maxOffsetTouched + 3) & ~3L;
-        asset._rawTrailingPadding = reader.ReadBytes((int)(alignedEnd - maxOffsetTouched));
+        asset._rawTrailingPadding = reader.ReadBytes(alignedEnd - maxOffsetTouched);
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;

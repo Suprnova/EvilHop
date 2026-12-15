@@ -34,21 +34,115 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
         ? this
         : new(BaseStream, endianness, leaveOpen: true) { Recorder = Recorder };
 
+    /// <summary>
+    /// The most bytes a read allocates before checking that the stream holds them, and the step a read
+    /// from a stream that can't seek grows by.
+    /// </summary>
+    private const int ChunkSize = 64 * 1024;
+
+    /// <summary>The buffer <see cref="SkipBytes"/> reads into from a stream that can't seek.</summary>
+    private const int SkipBufferSize = 4 * 1024;
+
     private FieldRead Record(FieldKind kind) => new(Recorder, kind, Endianness);
+
+    /// <inheritdoc cref="ReadBytes(long)"/>
+    public override byte[] ReadBytes(int count) => ReadBytes((long)count);
 
     /// <summary>
     /// Reads <paramref name="count"/> bytes, throwing <see cref="EndOfStreamException"/> instead of
     /// silently returning fewer if the stream runs out first - every multi-byte read in this class,
     /// and every codec that reads a fixed-size field, goes through this.
     /// </summary>
-    public override byte[] ReadBytes(int count)
+    /// <remarks>
+    /// <paramref name="count"/> is often a length the stream itself declares, so a read of more than 64 KiB
+    /// allocates only what the stream holds: a seekable stream is checked for <paramref name="count"/>
+    /// bytes before anything is allocated, and any other stream is read in growing chunks.
+    /// </remarks>
+    /// <param name="count">The number of bytes to read.</param>
+    /// <returns>The <paramref name="count"/> bytes read.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="count"/> bytes.</exception>
+    /// <exception cref="InvalidDataException"><paramref name="count"/> is more than one array can hold.</exception>
+    public byte[] ReadBytes(long count)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
         using var read = Record(FieldKind.Bytes);
-        byte[] bytes = base.ReadBytes(count);
-        return bytes.Length == count
-            ? bytes
-            : throw new EndOfStreamException($"Expected to read {count} bytes, but only {bytes.Length} remained in the stream.");
+        if (count <= ChunkSize) return ReadExactly((int)count);
+
+        if (!BaseStream.CanSeek) return ReadChunked(count);
+
+        ThrowIfPastEnd(count);
+        return count <= Array.MaxLength ? ReadExactly((int)count) : throw TooLong(count);
     }
+
+    /// <summary>
+    /// Reads past <paramref name="count"/> bytes without keeping them: a seekable stream seeks, any other
+    /// is read through a small buffer, so no length allocates its own size.
+    /// </summary>
+    /// <remarks>Recorded as one <see cref="FieldKind.Bytes"/> field, as <see cref="ReadBytes(long)"/> would be.</remarks>
+    /// <param name="count">The number of bytes to skip.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="count"/> bytes.</exception>
+    public void SkipBytes(long count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        using var read = Record(FieldKind.Bytes);
+        if (BaseStream.CanSeek)
+        {
+            ThrowIfPastEnd(count);
+            BaseStream.Seek(count, SeekOrigin.Current);
+            return;
+        }
+
+        Span<byte> buffer = stackalloc byte[SkipBufferSize];
+        for (long skipped = 0; skipped < count;)
+        {
+            int got = BaseStream.Read(buffer[..(int)Math.Min(buffer.Length, count - skipped)]);
+            if (got == 0) throw EndOfStream(count, skipped);
+            skipped += got;
+        }
+    }
+
+    private byte[] ReadExactly(int count)
+    {
+        byte[] bytes = base.ReadBytes(count);
+        return bytes.Length == count ? bytes : throw EndOfStream(count, bytes.Length);
+    }
+
+    /// <summary>
+    /// Reads <paramref name="count"/> bytes into a buffer that at most doubles what has been read so far,
+    /// so a stream that ends early has cost about what it held.
+    /// </summary>
+    private byte[] ReadChunked(long count)
+    {
+        byte[] bytes = new byte[ChunkSize];
+        int filled = 0;
+        while (filled < count)
+        {
+            if (filled == bytes.Length)
+            {
+                if (bytes.Length == Array.MaxLength) throw TooLong(count);
+                Array.Resize(ref bytes, (int)Math.Min(Math.Min(count, Array.MaxLength), 2L * bytes.Length));
+            }
+            int got = BaseStream.Read(bytes, filled, bytes.Length - filled);
+            if (got == 0) throw EndOfStream(count, filled);
+            filled += got;
+        }
+        return bytes;
+    }
+
+    /// <summary>Throws when a seekable stream holds fewer than <paramref name="count"/> bytes past its position.</summary>
+    private void ThrowIfPastEnd(long count)
+    {
+        if (!BaseStream.CanSeek) return;
+        long remaining = Math.Max(0, BaseStream.Length - BaseStream.Position);
+        if (count > remaining) throw EndOfStream(count, remaining);
+    }
+
+    private static EndOfStreamException EndOfStream(long count, long remaining) =>
+        new($"Expected to read {count} bytes, but only {remaining} remained in the stream.");
+
+    private static InvalidDataException TooLong(long count) => new($"Can't read {count} bytes into one array.");
 
     /// <inheritdoc/>
     public override byte ReadByte()
@@ -174,5 +268,5 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     }
 
     /// <summary>Reads every byte remaining between the current position and the end of the stream.</summary>
-    public byte[] ReadRemainingBytes() => ReadBytes((int)(BaseStream.Length - BaseStream.Position));
+    public byte[] ReadRemainingBytes() => ReadBytes(BaseStream.Length - BaseStream.Position);
 }

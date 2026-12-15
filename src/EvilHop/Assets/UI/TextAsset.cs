@@ -53,7 +53,7 @@ public sealed class TextAsset() : Asset(AssetType.Text), Physical.ITextAsset
 
         uint rawLength = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Length));
         uint length = profile.Game is GameVersion.N100F && rawLength > 0 ? rawLength - 1 : rawLength;
-        byte[] textBytes = reader.ReadBytes((int)length, nameof(asset.Text));
+        byte[] textBytes = reader.ReadBytes(length, nameof(asset.Text));
         asset.Text = Encoding.Latin1.GetString(textBytes);
         asset.Physical.Length = length;
 

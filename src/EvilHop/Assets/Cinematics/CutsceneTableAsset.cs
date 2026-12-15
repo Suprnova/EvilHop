@@ -65,8 +65,10 @@ public sealed class CutsceneTableAsset() : Asset(AssetType.CutsceneTable), Physi
             {
                 long start = reader.BaseStream.Position;
                 ICutsceneHeader.ReadHeader(entry, reader, profile);
-                int consumed = (int)(reader.BaseStream.Position - start);
-                entry.SetUnparsedTail(reader.ReadBytes((int)entry.Physical.HeaderSize - consumed));
+                long tail = entry.Physical.HeaderSize - (reader.BaseStream.Position - start);
+                if (tail < 0)
+                    throw new InvalidDataException($"Cutscene {i}'s fields run {-tail} bytes past its {entry.Physical.HeaderSize}-byte header.");
+                entry.SetUnparsedTail(reader.ReadBytes(tail));
             }
             asset.Cutscenes.Add(entry);
         }

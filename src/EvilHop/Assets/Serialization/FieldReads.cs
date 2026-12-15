@@ -174,8 +174,10 @@ internal static class FieldReads
         }
 
         /// <summary>Reads <paramref name="count"/> bytes as <paramref name="name"/>.</summary>
-        public byte[] ReadBytes(int count, string name)
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public byte[] ReadBytes(long count, string name)
         {
+            if (count < 0) throw NegativeLength(count, name);
             reader.Recorder?.Name(name);
             return reader.ReadBytes(count);
         }
@@ -324,29 +326,35 @@ internal static class FieldReads
         /// Reads <paramref name="count"/> bytes into the member <paramref name="set"/> assigns, named
         /// for that member.
         /// </summary>
-        public void ReadBytes(int count, Action<byte[]> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public void ReadBytes(long count, Action<byte[]> set, [CallerArgumentExpression(nameof(set))] string setter = "")
         {
+            if (count < 0) throw NegativeLength(count, SetterPath(setter));
             reader.Recorder?.Name(SetterPath(setter));
             set(reader.ReadBytes(count));
         }
 
         /// <summary>
-        /// Reads and discards <paramref name="count"/> bytes of padding, named for the field before it.
+        /// Skips <paramref name="count"/> bytes of padding, named for the field before it.
         /// </summary>
-        public void SkipPadding(int count)
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public void SkipPadding(long count)
         {
+            if (count < 0) throw NegativeLength(count, "Padding");
             reader.Recorder?.NamePadding();
-            reader.ReadBytes(count);
+            reader.SkipBytes(count);
         }
 
         /// <summary>
-        /// Reads and discards <paramref name="count"/> bytes the game fills in at load time, a pointer, handle or
+        /// Skips <paramref name="count"/> bytes the game fills in at load time, a pointer, handle or
         /// cache stored as zero, named <paramref name="name"/> on the <see cref="FieldSurface.Runtime"/> surface.
         /// </summary>
-        public void SkipRuntime(int count, string name)
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public void SkipRuntime(long count, string name)
         {
+            if (count < 0) throw NegativeLength(count, name);
             reader.Recorder?.NameRuntime(name);
-            reader.ReadBytes(count);
+            reader.SkipBytes(count);
         }
 
         /// <summary>
@@ -367,12 +375,21 @@ internal static class FieldReads
         /// Reads <paramref name="count"/> bytes as the asset's <see cref="FieldMap.UnparsedTail"/>, for a tail that
         /// something follows, such as a dynamic's body before its links.
         /// </summary>
-        public byte[] ReadUnparsedTail(int count)
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public byte[] ReadUnparsedTail(long count)
         {
+            if (count < 0) throw NegativeLength(count, FieldMap.UnparsedTail);
             reader.Recorder?.NameUnmodeled(FieldMap.UnparsedTail);
             return reader.ReadBytes(count);
         }
     }
+
+    /// <summary>
+    /// A length below zero, which a codec reads or works out from the asset's own bytes: bad data, where
+    /// <see cref="EndianReader"/>'s <see cref="ArgumentOutOfRangeException"/> would blame the caller.
+    /// </summary>
+    private static InvalidDataException NegativeLength(long count, string name) =>
+        new($"{name} has a negative length, {count}.");
 
     /// <summary>
     /// The path of the member a setter lambda assigns, from its source text:

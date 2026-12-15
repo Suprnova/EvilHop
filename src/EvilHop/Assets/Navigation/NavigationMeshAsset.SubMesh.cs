@@ -136,8 +136,8 @@ public sealed partial class NavigationMeshAsset
         internal static void ReadData(EndianReader reader, FormatProfile profile, SubMesh value, int subMeshCount)
         {
             int n = value._triangleCount;
-            reader.ReadBytes((n * n + 3) >> 2, v => value.PortalLookup = v);
-            reader.ReadBytes(n * 3, v => value.Portal = v);
+            reader.ReadBytes(((long)n * n + 3) >> 2, v => value.PortalLookup = v);
+            reader.ReadBytes(n * 3L, v => value.Portal = v);
             reader.SkipPadding(PaddingAt(reader.BaseStream.Position)); // padding, always zero
 
             value.EdgeShift = new float[n * 3];
