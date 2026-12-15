@@ -37,6 +37,10 @@ public class AssetSessionTests
     /// (e.g. a <see cref="LayerHeader"/>'s <see cref="LayerHeader.AssetIds"/>) is still reflected in
     /// the recomputed data start.
     /// </summary>
+    /// <remarks>
+    /// An asset <paramref name="mutate"/> adds gets bytes of its own, a copy of the fixture's data
+    /// appended after it: reading refuses assets that claim more bytes between them than the data holds.
+    /// </remarks>
     private static Archive LoadRepaired(string game, Serializer serializer, Action<Dictionary>? mutate = null)
     {
         byte[] bytes = File.ReadAllBytes(
@@ -45,11 +49,25 @@ public class AssetSessionTests
         var archive = Archive.Load(new MemoryStream(bytes), serializer);
         var streamData = archive.Roots.OfType<AssetStream>().Single().Data;
         var dictionary = archive.Roots.OfType<Dictionary>().Single();
+        var fixtureHeaders = dictionary.AssetTable.Headers.ToHashSet();
         mutate?.Invoke(dictionary);
 
         uint dataStart = (uint)(Save(archive).Length - streamData.Data.Length);
+        byte[] fixtureData = streamData.Data;
+        var data = new List<byte>(fixtureData);
         foreach (var header in dictionary.AssetTable.Headers)
-            header.Offset = dataStart;
+        {
+            if (fixtureHeaders.Contains(header) || header.Size == 0)
+            {
+                header.Offset = dataStart;
+                continue;
+            }
+
+            header.Offset = dataStart + (uint)data.Count;
+            data.AddRange(fixtureData.Take((int)header.Size));
+            data.AddRange(new byte[Math.Max(0, (int)header.Size - fixtureData.Length)]);
+        }
+        streamData.Data = [.. data];
 
         return archive;
     }
@@ -232,6 +250,106 @@ public class AssetSessionTests
 
         var diagnostic = Assert.Single(session.Diagnostics);
         Assert.Equal(new AssetId(assetId), diagnostic.AssetId);
+    }
+
+    /// <summary>
+    /// The <paramref name="game"/> fixture with assets of its one asset's type added to its one layer, each
+    /// <c>(Size, At)</c> that <paramref name="added"/> gives, from the fixture asset's size and the data's
+    /// length, claiming <c>Size</c> bytes from <c>At</c> bytes into the data. The fixture's own asset stays
+    /// at the data's start, resized to <paramref name="fixtureSize"/> when given.
+    /// </summary>
+    private static Archive WithAssetsClaiming(string game, Func<uint, int, (uint Size, uint At)[]> added, uint? fixtureSize = null)
+    {
+        byte[] bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", game, "minimal.hip"));
+        var archive = Archive.Load(new MemoryStream(bytes), SerializerFor(game));
+        var dictionary = archive.Roots.OfType<Dictionary>().Single();
+        var streamData = archive.Roots.OfType<AssetStream>().Single().Data;
+        var fixture = dictionary.AssetTable.Headers.Single();
+        var layer = dictionary.LayerTable.Headers.Single();
+        if (fixtureSize is { } size) fixture.Size = size;
+
+        var claims = added(fixture.Size, streamData.Data.Length)
+            .Select((claim, i) => (Header: new AssetHeader
+            {
+                Id = fixture.Id + 1 + (uint)i,
+                Type = fixture.Type,
+                Size = claim.Size,
+                Flags = fixture.Flags,
+                Debug = new AssetDebug { Name = $"added_{i}" }
+            }, claim.At))
+            .ToList();
+        dictionary.AssetTable.Headers = [fixture, .. claims.Select(claim => claim.Header)];
+        layer.AssetIds = [.. layer.AssetIds, .. claims.Select(claim => claim.Header.Id)];
+        layer.AssetCount = (uint)layer.AssetIds.Count();
+
+        uint dataStart = (uint)(Save(archive).Length - streamData.Data.Length);
+        fixture.Offset = dataStart;
+        foreach (var (header, at) in claims) header.Offset = dataStart + at;
+        return archive;
+    }
+
+    public static TheoryData<string> AssetReads => [nameof(Archive.ReadAssets), nameof(Archive.OpenAssets)];
+
+    private static void ReadAssetsBy(Archive archive, string read)
+    {
+        if (read == nameof(Archive.ReadAssets)) archive.ReadAssets();
+        else archive.OpenAssets().Dispose();
+    }
+
+    // Each asset read copies, checksums and parses its own bytes, so 500 assets over one range would cost it 500 times.
+    [Theory]
+    [MemberData(nameof(AssetReads))]
+    public void ReadOrOpenAssets_AssetsClaimingMoreThanTheData_ThrowsWithoutReadingThem(string read)
+    {
+        uint fixtureSize = 0;
+        int dataLength = 0;
+        var archive = WithAssetsClaiming("n100f", (size, length) =>
+        {
+            (fixtureSize, dataLength) = (size, length);
+            return [.. Enumerable.Repeat((size, 0u), 500)];
+        });
+
+        var ex = Allocations.AssertThrowsWithinBudget<InvalidDataException>(() => ReadAssetsBy(archive, read));
+
+        Assert.Equal($"The assets the layers list claim {501L * fixtureSize} bytes, more than the {dataLength} bytes of asset data.", ex.Message);
+    }
+
+    // The session isn't opened, so its blocks stay attached and the archive reads, and refuses, as before.
+    [Fact]
+    public void OpenAssets_AssetsClaimingMoreThanTheData_LeavesTheArchiveAsItWas()
+    {
+        var archive = WithAssetsClaiming("n100f", (size, _) => [(size, 0u)]);
+        byte[] before = Save(archive);
+
+        Assert.Throws<InvalidDataException>(archive.OpenAssets);
+
+        Assert.Equal(before, Save(archive));
+        Assert.Throws<InvalidDataException>(archive.ReadAssets);
+    }
+
+    // As textures do in five n100f prototype archives: they overlap, but claim no more than the data between them.
+    [Theory]
+    [MemberData(nameof(AssetReads))]
+    public void ReadOrOpenAssets_AssetsOverlappingWithinTheData_ReadsThem(string read)
+    {
+        const uint Half = 8;
+        var archive = WithAssetsClaiming("n100f", (_, _) => [(Half, Half / 2)], fixtureSize: Half);
+
+        ReadAssetsBy(archive, read);
+
+        Assert.Equal(2, archive.ReadAssets().Layers.Single().Assets.Count);
+    }
+
+    // It isn't read, so it costs nothing: it's degraded to empty, as before.
+    [Fact]
+    public void ReadAssets_AssetDeclaringBytesPastTheData_IsntCounted()
+    {
+        var archive = WithAssetsClaiming("n100f", (_, length) => [((uint)length * 4, 0u)]);
+
+        var view = archive.ReadAssets();
+
+        var diagnostic = Assert.Single(view.Diagnostics);
+        Assert.Contains("declares bytes outside DPAK", diagnostic.Message, StringComparison.Ordinal);
     }
 
     // A 32-byte morph target declaring 65,535 targets of no vertices: read, it would build every one.

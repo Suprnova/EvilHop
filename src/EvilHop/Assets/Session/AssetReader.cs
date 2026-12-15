@@ -70,6 +70,9 @@ internal static class AssetReader
     /// <exception cref="InvalidOperationException">
     /// Thrown when a session owns <paramref name="archive"/>'s assets: their blocks are detached.
     /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// Thrown when the assets the layers list claim more bytes between them than the data holds.
+    /// </exception>
     internal static AssetRead Read(Archive archive, FormatProfile profile)
     {
         if (archive.OpenSession is not null)
@@ -92,6 +95,8 @@ internal static class AssetReader
 
         var byId = new Dictionary<uint, AssetHeader>();
         foreach (var header in headers) byId.TryAdd(header.Id, header);
+
+        ThrowIfAssetsClaimMoreThanTheData(dictionary.LayerTable.Headers, byId, read.DataStart, data.Length);
 
         var seen = new HashSet<uint>();
 
@@ -131,6 +136,38 @@ internal static class AssetReader
         }
 
         return read;
+    }
+
+    /// <summary>
+    /// Throws when the assets <paramref name="layers"/> list claim more bytes between them than the
+    /// <paramref name="dataLength"/> bytes of data hold.
+    /// </summary>
+    /// <remarks>
+    /// Each asset read copies, checksums and parses its own bytes, so assets claiming the same bytes
+    /// would each cost them again: 500 headers over one 64 KiB range made 32 MB of a 94 KB archive.
+    /// Assets are counted as they're read: each listed id once, and only one with bytes, all inside
+    /// the data. Every official archive claims no more than its data, even the five n100f prototype
+    /// archives whose textures partly overlap, which claim 96 to 98% of theirs.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">The assets claim more bytes than the data holds.</exception>
+    private static void ThrowIfAssetsClaimMoreThanTheData(
+        IEnumerable<LayerHeader> layers, Dictionary<uint, AssetHeader> byId, long dataStart, int dataLength)
+    {
+        var counted = new HashSet<uint>();
+        long claimed = 0;
+        foreach (var layer in layers)
+        {
+            foreach (uint id in layer.AssetIds)
+            {
+                if (byId.TryGetValue(id, out var header) && counted.Add(id) && header.Size > 0
+                    && TryGetRange(dataStart, dataLength, header.Offset, header.Size, out _))
+                    claimed += header.Size;
+            }
+        }
+
+        if (claimed > dataLength)
+            throw new InvalidDataException(
+                $"The assets the layers list claim {claimed} bytes, more than the {dataLength} bytes of asset data.");
     }
 
     private static AssetPlacement PlacementOf(AssetHeader header) =>

@@ -49,6 +49,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Fixed
 
+- `ReadAssets` and `OpenAssets` throw `InvalidDataException` when the assets the layers list claim more bytes between
+  them than the archive's asset data holds, before reading any. Each asset copies, checksums and parses its own
+  bytes, so 500 assets over one 64 KiB range made 32 MB of a 94 KB archive, and committing it wrote them all out.
+  Every official archive claims no more than its data, even the n100f prototype archives whose textures overlap.
 - A subtitles asset whose lines' texts aren't laid out one after another in its string pool, each terminated, fails
   its parse with `InvalidDataException`, so reading an archive's assets keeps it as raw bytes with a diagnostic.
   Lines sharing one string each decoded it again: a 65 KiB asset of 2,730 lines made 180 MB of text, and saving it

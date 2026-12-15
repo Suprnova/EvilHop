@@ -114,6 +114,9 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     /// Thrown when <see cref="Serializer"/> states no platform; use <see cref="OpenAssets(Platform)"/> to supply one.
     /// Also thrown while another session is open and hasn't committed.
     /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// Thrown when the assets the layers list claim more bytes between them than the archive's asset data holds.
+    /// </exception>
     public AssetSession OpenAssets() => AssetSession.Open(this, null);
 
     /// <summary>
@@ -126,6 +129,9 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     /// Thrown when <see cref="Serializer"/> already states a different platform; a stated platform is never overridden.
     /// Also thrown while another session is open and hasn't committed.
     /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// Thrown when the assets the layers list claim more bytes between them than the archive's asset data holds.
+    /// </exception>
     public AssetSession OpenAssets(Platform platform) => AssetSession.Open(this, platform);
 
     /// <summary>
@@ -136,6 +142,9 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     /// <exception cref="InvalidOperationException">
     /// Thrown when <see cref="Serializer"/> states no platform; use <see cref="ReadAssets(Platform)"/> to supply one.
     /// Also thrown while a session is open and hasn't committed.
+    /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// Thrown when the assets the layers list claim more bytes between them than the archive's asset data holds.
     /// </exception>
     public AssetView ReadAssets() => AssetView.Read(this, null);
 
@@ -148,6 +157,9 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     /// <exception cref="InvalidOperationException">
     /// Thrown when <see cref="Serializer"/> already states a different platform; a stated platform is never overridden.
     /// Also thrown while a session is open and hasn't committed.
+    /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// Thrown when the assets the layers list claim more bytes between them than the archive's asset data holds.
     /// </exception>
     public AssetView ReadAssets(Platform platform) => AssetView.Read(this, platform);
 }
