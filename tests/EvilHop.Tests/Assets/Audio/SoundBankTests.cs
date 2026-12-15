@@ -215,6 +215,36 @@ public class SoundBankTests
         Assert.All(written[length..], b => Assert.Equal(0xCD, b));
     }
 
+    // Every remainder mod 32 of the bank's length, so 0 and 31 bytes of gap among them.
+    public static TheoryData<int> DataLengthsForEveryGap => [.. Enumerable.Range(0, 32)];
+
+    [Theory]
+    [MemberData(nameof(DataLengthsForEveryGap))]
+    public void PaddedLength_IsTheBanksLengthRoundedUpTo32(int dataLength)
+    {
+        var bank = Load(Bank(2,
+            [FullHeader("first", 14, FirstData.Length, 0, 13, MonoGcAdpcm, 32000, DspChannelBytes(0x24)),
+             BasicHeader(7, dataLength, DspChannelBytes(0x44))],
+            [FirstData, new byte[dataLength]]));
+        int length = Save(bank).Length;
+
+        Assert.Equal((length + 31) / 32 * 32, SoundBank.PaddedLength(bank));
+    }
+
+    [Theory]
+    [MemberData(nameof(DataLengthsForEveryGap))]
+    public void WritePadded_WritesTheBankThenItsGap(int dataLength)
+    {
+        var bank = Load(Bank(0, [FullHeader("only", 14, dataLength, 0, 13, MonoGcAdpcm, 32000, DspChannelBytes(0x24))], [new byte[dataLength]]));
+        bank.Padding = [.. Enumerable.Repeat((byte)0xCD, 64)];
+        byte[] saved = Save(bank);
+
+        byte[] written = SoundBank.WritePadded(bank);
+
+        Assert.Equal(saved, written[..saved.Length]);
+        Assert.Equal(Enumerable.Repeat((byte)0xCD, written.Length - saved.Length), written[saved.Length..]);
+    }
+
     // "FSB3", the sample count, then the four header fields after it zeroed, and no samples.
     private static byte[] BankDeclaring(int sampleCount) => [.. "FSB3"u8, .. Little(sampleCount), .. new byte[16]];
 

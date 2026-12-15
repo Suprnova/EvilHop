@@ -50,6 +50,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   nothing: they looked children up through LINQ, 88 bytes a call. `BlockChildren.Clear` and the `Headers` setters of
   `AssetTable` and `LayerTable` remove children in one pass without copying them: removing each from the front cost
   the number of children squared, 11 ms for 5,000 headers.
+- Reading a GameCube sound info asset from TSSM on allocates its audio once, where it allocated three times as much:
+  each sound bank was copied whole, then each sample copied out of that and copied again. Writing one streams each
+  bank straight out instead of buffering every bank first, where it allocated four times its audio. The bytes read
+  and written are the same.
 
 ### Fixed
 

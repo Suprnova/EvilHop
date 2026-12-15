@@ -325,6 +325,72 @@ public class SoundInfoAssetTests
         Assert.Equal(data, Write(Read(data, profile), profile));
     }
 
+    private const int AudioLength = 1024 * 1024;
+
+    /// <summary>A one-sample bank of <paramref name="dataLength"/> audio bytes declaring <paramref name="declaredLength"/>, zero-padded to 32 bytes.</summary>
+    private static byte[] BankOfAudio(int dataLength, int? declaredLength = null)
+    {
+        byte[] bank = Tests.Assets.Audio.SoundBankTests.Bank(0,
+            [Tests.Assets.Audio.SoundBankTests.FullHeader("audio", 14, declaredLength ?? dataLength, 0, 13, 0x02001021, 32000,
+                Tests.Assets.Audio.SoundBankTests.DspChannelBytes(0x24))],
+            [new byte[dataLength]]);
+        return [.. bank, .. new byte[(32 - bank.Length % 32) % 32]];
+    }
+
+    // Each bank was copied whole, then each sample read out of the copy and copied again: three times its audio.
+    [Fact]
+    public void Read_Fsb3_AllocatesItsAudioOnce()
+    {
+        byte[] data = Fsb3Data([BankOfAudio(AudioLength)], [SoundBankEntry(0x11111111, 0, 0, 0, 0)], []);
+        var profile = TSSMSerializer.DefaultProfile.OnGameCube();
+        Read(data, profile);
+
+        long allocated = Allocations.Of(() => Read(data, profile));
+
+        Assert.InRange(allocated, AudioLength, AudioLength + 64 * 1024);
+    }
+
+    // Each bank was written to a growing buffer and copied out of it before any was written.
+    [Fact]
+    public void Write_Fsb3_WritesItsAudioWithoutBufferingIt()
+    {
+        var profile = TSSMSerializer.DefaultProfile.OnGameCube();
+        var asset = Read(Fsb3Data([BankOfAudio(AudioLength)], [SoundBankEntry(0x11111111, 0, 0, 0, 0)], []), profile);
+        byte[] buffer = new byte[2 * AudioLength];
+        void WriteToBuffer()
+        {
+            using var writer = new EndianWriter(new MemoryStream(buffer), profile.Endianness);
+            AssetCodecs.Write(asset, writer, profile);
+        }
+        WriteToBuffer();
+
+        long allocated = Allocations.Of(WriteToBuffer);
+
+        Assert.InRange(allocated, 0, 64 * 1024);
+    }
+
+    // The bank's one sample declares 64 more bytes than it holds, and the next bank holds them.
+    [Fact]
+    public void Read_Fsb3SampleRunningPastItsBank_ThrowsEndOfStreamException()
+    {
+        byte[] data = Fsb3Data([BankOfAudio(8, declaredLength: 72), BankOfAudio(256)], [], []);
+
+        Assert.Throws<EndOfStreamException>(() => Read(data, TSSMSerializer.DefaultProfile.OnGameCube()));
+    }
+
+    [Fact]
+    public void Describe_Fsb3_MapsEachBankAsOneField()
+    {
+        byte[] first = BankOfAudio(8), second = BankOfAudio(256);
+        byte[] data = Fsb3Data([first, second], [], []);
+        const uint HeaderLength = 32;
+
+        var map = AssetReader.Describe(data, Range.All, AssetType.SoundInfo, TSSMSerializer.DefaultProfile.OnGameCube());
+
+        Assert.Contains(new FieldEntry(HeaderLength, (uint)first.Length, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.Bytes, Endianness.Big), map.Fields);
+        Assert.Contains(new FieldEntry(HeaderLength + (uint)first.Length, (uint)second.Length, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.Bytes, Endianness.Big), map.Fields);
+    }
+
     private static readonly FormatProfile XboxProfile = TSSMSerializer.DefaultProfile.OnGameCube() with { Platform = Platform.Xbox };
 
     private static readonly FormatProfile PS2Profile = BFBBSerializer.DefaultProfile.OnGameCube() with { Platform = Platform.PlayStation2 };

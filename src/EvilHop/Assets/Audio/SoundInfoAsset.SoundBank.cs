@@ -3,6 +3,7 @@ using EvilHop.Primitives;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 
 namespace EvilHop.Assets;
 
@@ -108,7 +109,8 @@ public partial class SoundInfoAsset
 
             for (int i = 0; i < sampleCount; i++)
                 using (reader.Field(nameof(bank.Samples), i))
-                    bank.Samples[i].Data = [.. reader.ReadBytes(dataSizes[i], nameof(Sample.Data))];
+                    // the array is this read's own, so it becomes the data as it is, not copied again
+                    bank.Samples[i].Data = ImmutableCollectionsMarshal.AsImmutableArray(reader.ReadBytes(dataSizes[i], nameof(Sample.Data)));
 
             return bank;
         }
@@ -119,38 +121,79 @@ public partial class SoundInfoAsset
         internal static void Write(SoundBank value, EndianWriter writer)
         {
             var bigEndian = new EndianWriter(writer.BaseStream, Endianness.Big, leaveOpen: true);
-            bool basic = value.Mode.HasFlag(BankMode.BasicHeaders);
 
             writer.Write(Magic);
             writer.Write(value.Samples.Count);
-            writer.Write(value.Samples.Select((sample, i) => IsBasic(i) ? Sample.BasicHeaderLength(sample) : Sample.FullHeaderLength(sample)).Sum());
-            writer.Write(value.Samples.Sum(sample => sample.Data.Length));
+            writer.Write(SampleHeadersLength(value));
+            writer.Write(DataLength(value));
             writer.Write(value.Version);
             writer.Write((uint)value.Mode);
 
             for (int i = 0; i < value.Samples.Count; i++)
             {
-                if (IsBasic(i)) Sample.WriteBasicHeader(value.Samples[i], writer, bigEndian);
+                if (IsBasic(value, i)) Sample.WriteBasicHeader(value.Samples[i], writer, bigEndian);
                 else Sample.WriteFullHeader(value.Samples[i], writer, bigEndian);
             }
 
             foreach (var sample in value.Samples) writer.Write(sample.Data.AsSpan());
+        }
 
-            bool IsBasic(int index) => basic && index > 0;
+        /// <summary>The bytes before the sample headers: magic, sample count, both lengths, version and mode.</summary>
+        private const int HeaderLength = 24;
+
+        /// <summary>The bytes <see cref="Write"/> writes for <paramref name="value"/>.</summary>
+        private static long Length(SoundBank value) => HeaderLength + (long)SampleHeadersLength(value) + DataLength(value);
+
+        private static bool IsBasic(SoundBank value, int index) => index > 0 && value.Mode.HasFlag(BankMode.BasicHeaders);
+
+        private static int SampleHeadersLength(SoundBank value)
+        {
+            int length = 0;
+            for (int i = 0; i < value.Samples.Count; i++)
+                length = checked(length + (IsBasic(value, i) ? Sample.BasicHeaderLength(value.Samples[i]) : Sample.FullHeaderLength(value.Samples[i])));
+            return length;
+        }
+
+        private static int DataLength(SoundBank value)
+        {
+            int length = 0;
+            foreach (var sample in value.Samples) length = checked(length + sample.Data.Length);
+            return length;
+        }
+
+        /// <summary>The bytes <see cref="Padding"/> fills after a bank of <paramref name="length"/> bytes: up to the next 32-byte boundary.</summary>
+        private static int GapAfter(long length) => (int)((32 - length % 32) % 32);
+
+        /// <summary>The bytes <see cref="WritePadded(SoundBank, EndianWriter)"/> writes for <paramref name="value"/>.</summary>
+        internal static long PaddedLength(SoundBank value)
+        {
+            long length = Length(value);
+            return length + GapAfter(length);
         }
 
         /// <summary>Writes this bank followed by its <see cref="Padding"/>, sized to end on a 32-byte boundary.</summary>
+        /// <param name="value">The bank to write.</param>
+        /// <param name="writer">A <see cref="Endianness.Little"/> writer.</param>
+        internal static void WritePadded(SoundBank value, EndianWriter writer)
+        {
+            Write(value, writer);
+
+            int gap = GapAfter(Length(value));
+            var padding = value.Padding.AsSpan();
+            int kept = Math.Min(gap, padding.Length);
+            writer.Write(padding[..kept]);
+            Span<byte> zeros = stackalloc byte[32];
+            writer.Write(zeros[..(gap - kept)]);
+        }
+
+        /// <inheritdoc cref="WritePadded(SoundBank, EndianWriter)"/>
+        /// <returns>The bytes written.</returns>
         internal static byte[] WritePadded(SoundBank value)
         {
-            using var stream = new MemoryStream();
-            using (var writer = new EndianWriter(stream, Endianness.Little, leaveOpen: true))
-                Write(value, writer);
-
-            int gap = (32 - (int)(stream.Length % 32)) % 32;
-            var padding = value.Padding.AsSpan();
-            stream.Write(padding[..Math.Min(gap, padding.Length)]);
-            stream.Write(new byte[Math.Max(0, gap - padding.Length)]);
-            return stream.ToArray();
+            byte[] bytes = new byte[PaddedLength(value)];
+            using var writer = new EndianWriter(new MemoryStream(bytes), Endianness.Little);
+            WritePadded(value, writer);
+            return bytes;
         }
     }
 

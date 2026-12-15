@@ -3,6 +3,8 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using static EvilHop.Assets.Serialization.FieldReads;
 using static EvilHop.Assets.SoundInfoAsset.Sound;
 
@@ -109,8 +111,10 @@ public sealed partial class SoundInfoAsset
             uint end = i + 1 < soundBankCount ? bankOffsets[i + 1] : footerOffset;
             long size = (long)end - bankOffsets[i];
             if (size < 0) throw new InvalidDataException($"Sound bank {i} ends at {end}, before it starts at {bankOffsets[i]}.");
-            reader.BaseStream.Position = headerEnd + bankOffsets[i];
-            asset.SoundBanks.Add(ReadPaddedBank(reader.ReadBytes(size)));
+            long bankStart = headerEnd + bankOffsets[i];
+            reader.BaseStream.Position = bankStart;
+            reader.SkipBytes(size); // maps the bank as one field, and checks the asset holds it
+            asset.SoundBanks.Add(ReadPaddedBank(reader.BaseStream, bankStart, size));
         }
 
         asset.Physical.SoundBankCount = asset.SoundBanks.Count;
@@ -121,23 +125,34 @@ public sealed partial class SoundInfoAsset
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
     }
 
-    private static SoundBank ReadPaddedBank(byte[] bytes)
+    /// <summary>
+    /// The bank in the <paramref name="size"/> bytes of <paramref name="stream"/> from
+    /// <paramref name="start"/>, with the bytes after it to <paramref name="size"/> as its padding.
+    /// </summary>
+    /// <remarks>
+    /// Read in place through a window over those bytes, which keeps the bank's reads inside them as a
+    /// copy of them would: a bank holds an asset's audio, often most of its megabytes.
+    /// </remarks>
+    private static SoundBank ReadPaddedBank(Stream stream, long start, long size)
     {
-        using var reader = new EndianReader(new MemoryStream(bytes), Endianness.Little);
+        using var window = new StreamWindow(stream, start, size);
+        using var reader = new EndianReader(window, Endianness.Little, leaveOpen: true);
         var bank = SoundBank.Read(reader);
-        bank.Padding = [.. reader.ReadRemainingBytes()];
+        bank.Padding = ImmutableCollectionsMarshal.AsImmutableArray(reader.ReadRemainingBytes());
         return bank;
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Thin, non-owning wrapper over the caller's own stream.")]
     private static void WriteFsb3(SoundInfoAsset asset, EndianWriter writer, FormatProfile profile)
     {
-        var banks = asset.SoundBanks.Select(SoundBank.WritePadded).ToList();
-        var bankOffsets = new uint[banks.Count];
+        // Each bank's length follows from its samples, so the offsets the header needs are known before
+        // any bank is written, and each is written straight out rather than buffered first.
+        var bankOffsets = new uint[asset.SoundBanks.Count];
         uint footerOffset = 0;
-        for (int i = 0; i < banks.Count; i++)
+        for (int i = 0; i < bankOffsets.Length; i++)
         {
             bankOffsets[i] = footerOffset;
-            footerOffset += (uint)banks[i].Length;
+            footerOffset += (uint)SoundBank.PaddedLength(asset.SoundBanks[i]);
         }
 
         writer.Write(asset.Physical.SoundInfoId);
@@ -149,7 +164,8 @@ public sealed partial class SoundInfoAsset
         writer.Write((byte)asset.Physical.SoundBankCount);
         writer.Write((byte)asset.Physical.CutsceneCount);
 
-        foreach (byte[] bank in banks) writer.Write(bank);
+        var littleEndian = new EndianWriter(writer.BaseStream, Endianness.Little, leaveOpen: true);
+        foreach (var bank in asset.SoundBanks) SoundBank.WritePadded(bank, littleEndian);
 
         foreach (uint offset in bankOffsets) writer.Write(offset);
         foreach (var sound in asset.Sounds) Sound.Write(sound, writer, profile);
