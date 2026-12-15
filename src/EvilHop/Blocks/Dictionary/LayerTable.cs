@@ -34,7 +34,7 @@ public class LayerTable : Block
             ArgumentNullException.ThrowIfNull(value, nameof(value));
             EnsureFieldsUnlocked();
 
-            foreach (var header in GetChildren<LayerHeader>().ToList()) Children.Remove(header);
+            Children.RemoveAll<LayerHeader>();
             foreach (var header in value) Children.Add(header);
         }
     }

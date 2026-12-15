@@ -46,6 +46,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   through a pooled array first; saving an archive takes about half the time.
 - `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null
   byte should be. A plain `BinaryReader` returned the string; an `EndianReader` already threw.
+- `Block.GetChild` and the typed properties built on it, such as `AssetHeader.Debug` and `AssetTable.Inf`, allocate
+  nothing: they looked children up through LINQ, 88 bytes a call. `BlockChildren.Clear` and the `Headers` setters of
+  `AssetTable` and `LayerTable` remove children in one pass without copying them: removing each from the front cost
+  the number of children squared, 11 ms for 5,000 headers.
 
 ### Fixed
 

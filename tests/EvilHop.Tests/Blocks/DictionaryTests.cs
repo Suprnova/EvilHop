@@ -129,6 +129,20 @@ public class DictionaryTests
         Assert.Null(original.Parent);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(500)]
+    public void AssetTable_Headers_Setter_KeepsTheInfFirst(int replaced)
+    {
+        var atoc = new AssetTable { Inf = new AssetInf() };
+        for (int i = 0; i < replaced; i++) atoc.Children.Add(new AssetHeader());
+        var replacement = new AssetHeader();
+
+        atoc.Headers = [replacement];
+
+        Assert.Equal<Block>([atoc.Inf, replacement], atoc.Children);
+    }
+
     [Fact]
     public void AssetTable_Headers_Setter_WhenLocked_ThrowsInvalidOperationException()
     {
@@ -267,6 +281,20 @@ public class DictionaryTests
         ltoc.Headers = [];
 
         Assert.Null(original.Parent);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(500)]
+    public void LayerTable_Headers_Setter_KeepsTheInfFirst(int replaced)
+    {
+        var ltoc = new LayerTable { Inf = new LayerInf() };
+        for (int i = 0; i < replaced; i++) ltoc.Children.Add(new LayerHeader());
+        var replacement = new LayerHeader();
+
+        ltoc.Headers = [replacement];
+
+        Assert.Equal<Block>([ltoc.Inf, replacement], ltoc.Children);
     }
 
     [Fact]

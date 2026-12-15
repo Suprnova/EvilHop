@@ -88,6 +88,51 @@ public class BlockTests
     }
 
     [Fact]
+    public void GetChild_NoMatchingChildren_ReturnsNull()
+    {
+        testBlock.Children.Add(new OtherTestBlock());
+
+        Assert.Null(testBlock.GetChild<TestBlock>());
+    }
+
+    [Fact]
+    public void GetChild_SeveralMatchingChildren_ReturnsTheFirst()
+    {
+        var first = new TestBlock();
+        testBlock.Children.Add(new OtherTestBlock());
+        testBlock.Children.Add(first);
+        testBlock.Children.Add(new TestBlock());
+
+        Assert.Same(first, testBlock.GetChild<TestBlock>());
+    }
+
+    [Fact]
+    public void GetChild_AllocatesNothing()
+    {
+        testBlock.Children.Add(new OtherTestBlock());
+        testBlock.Children.Add(new TestBlock());
+        testBlock.GetChild<TestBlock>();
+
+        Assert.Equal(0, Allocations.Of(() => testBlock.GetChild<TestBlock>()));
+    }
+
+    [Fact]
+    public void LockFieldsAndUnlockFields_AllocateNothing()
+    {
+        var child = new TestBlock();
+        child.Children.Add(new TestBlock());
+        testBlock.Children.Add(child);
+        testBlock.LockFields();
+        testBlock.UnlockFields();
+
+        Assert.Equal(0, Allocations.Of(() =>
+        {
+            testBlock.LockFields();
+            testBlock.UnlockFields();
+        }));
+    }
+
+    [Fact]
     public void SetChild_NoExistingChild_AddsValueToChildren()
     {
         var value = new TestBlock();

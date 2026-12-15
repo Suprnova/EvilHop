@@ -90,7 +90,32 @@ public class BlockChildren(Block parent) : IReadOnlyList<Block>
     /// <summary>
     /// Removes all child <see cref="Block"/> objects from the collection.
     /// </summary>
-    public void Clear() => children.ToList().ForEach(child => Remove(child));
+    public void Clear()
+    {
+        foreach (var child in children) child.Parent = null;
+        children.Clear();
+    }
+
+    /// <summary>
+    /// Removes every child <see cref="Block"/> of type <typeparamref name="T"/>, keeping the others in
+    /// their order.
+    /// </summary>
+    /// <remarks>
+    /// One pass that moves each kept child down over the removed ones: removing them one at a time
+    /// from the front would shift every child after each, costing their number squared.
+    /// </remarks>
+    /// <typeparam name="T">The type of <see cref="Block"/> to remove.</typeparam>
+    internal void RemoveAll<T>() where T : Block
+    {
+        int kept = 0;
+        for (int i = 0; i < children.Count; i++)
+        {
+            var child = children[i];
+            if (child is T) child.Parent = null;
+            else children[kept++] = child;
+        }
+        children.RemoveRange(kept, children.Count - kept);
+    }
 
     /// <summary>
     /// Searches for the specified child <see cref="Block"/> and returns the zero-based index of

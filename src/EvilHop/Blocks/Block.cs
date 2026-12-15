@@ -45,7 +45,15 @@ public abstract class Block
     /// </summary>
     /// <typeparam name="T">The type of <see cref="Block"/> to be found.</typeparam>
     /// <returns>The first occurrence of a <see cref="Block"/> of type <typeparamref name="T"/>.</returns>
-    public T? GetChild<T>() where T : Block => Children.OfType<T>().FirstOrDefault();
+    public T? GetChild<T>() where T : Block
+    {
+        // By index, as every walk over Children here is: its enumerator is an interface, so a foreach
+        // or a LINQ query would allocate one per call, and typed properties such as AssetHeader.Debug
+        // call this once per read.
+        for (int i = 0; i < Children.Count; i++)
+            if (Children[i] is T child) return child;
+        return null;
+    }
 
     /// <summary>
     /// Searches this <see cref="Block"/>'s immediate children for all children of the specified type
@@ -94,7 +102,7 @@ public abstract class Block
     internal void LockFields()
     {
         AreBlockFieldsLocked = true;
-        foreach (var child in Children) child.LockFields();
+        for (int i = 0; i < Children.Count; i++) Children[i].LockFields();
     }
 
     /// <summary>
@@ -105,7 +113,7 @@ public abstract class Block
     internal void UnlockFields()
     {
         AreBlockFieldsLocked = false;
-        foreach (var child in Children) child.UnlockFields();
+        for (int i = 0; i < Children.Count; i++) Children[i].UnlockFields();
     }
 
     /// <summary>

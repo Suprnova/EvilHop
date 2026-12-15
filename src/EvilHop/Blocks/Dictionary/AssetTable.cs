@@ -34,7 +34,7 @@ public class AssetTable : Block
             ArgumentNullException.ThrowIfNull(value, nameof(value));
             EnsureFieldsUnlocked();
 
-            foreach (var header in GetChildren<AssetHeader>().ToList()) Children.Remove(header);
+            Children.RemoveAll<AssetHeader>();
             foreach (var header in value) Children.Add(header);
         }
     }

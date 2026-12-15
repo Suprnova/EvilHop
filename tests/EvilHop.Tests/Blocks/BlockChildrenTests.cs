@@ -329,6 +329,60 @@ public class BlockChildrenTests
     }
 
     [Theory]
+    [InlineData(17)]
+    [InlineData(38)]
+    public void Clear_AllocatesNothing(int initialCount)
+    {
+        AddChildren(initialCount);
+        new BlockChildren(new TestBlock()).Clear();
+
+        Assert.Equal(0, Allocations.Of(blockChildren.Clear));
+    }
+
+    /// <summary>Adds a <see cref="TestBlock"/> where <paramref name="pattern"/> has a T and an <see cref="OtherTestBlock"/> where it has an O.</summary>
+    private List<Block> AddMixed(string pattern)
+    {
+        List<Block> added = [.. pattern.Select(kind => kind == 'T' ? (Block)new TestBlock() : new OtherTestBlock())];
+        foreach (var child in added) blockChildren.Add(child);
+        return added;
+    }
+
+    [Theory]
+    [InlineData("TTOTO")]
+    [InlineData("OTTTO")]
+    [InlineData("TTTT")]
+    [InlineData("OOO")]
+    public void RemoveAll_MixedChildren_KeepsTheOthersInOrder(string pattern)
+    {
+        var added = AddMixed(pattern);
+
+        blockChildren.RemoveAll<TestBlock>();
+
+        Assert.Equal(added.Where(child => child is OtherTestBlock), blockChildren);
+    }
+
+    [Theory]
+    [InlineData("TTOTO")]
+    [InlineData("OTTTO")]
+    public void RemoveAll_MixedChildren_ClearsOnlyTheRemovedParents(string pattern)
+    {
+        var added = AddMixed(pattern);
+
+        blockChildren.RemoveAll<TestBlock>();
+
+        Assert.All(added, child => Assert.Equal(child is OtherTestBlock ? parent : null, child.Parent));
+    }
+
+    [Fact]
+    public void RemoveAll_AllocatesNothing()
+    {
+        AddMixed("TOTTOT");
+        new BlockChildren(new TestBlock()).RemoveAll<TestBlock>();
+
+        Assert.Equal(0, Allocations.Of(blockChildren.RemoveAll<TestBlock>));
+    }
+
+    [Theory]
     [InlineData(0, 0)]
     [InlineData(17, 0)]
     [InlineData(17, 14)]
