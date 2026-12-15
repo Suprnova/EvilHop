@@ -26,6 +26,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   only built for an ID it reports, rather than for every value walked.
 - Reading and writing an archive allocates no block tags or temporary string buffers: loading one allocates about
   a sixth less, and saving one about a third as much.
+- `Crc32Mpeg2.Compute` folds in eight bytes at a time (slicing-by-8), about 4 times as fast, with the same results.
+  Reading an archive's assets checksums each one, and committing a session checksums each one again.
 - `EndianWriter` writes a span straight to its stream. `BinaryWriter` copied each one, every number included,
   through a pooled array first; saving an archive takes about half the time.
 - `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null
