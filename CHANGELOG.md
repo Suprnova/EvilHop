@@ -57,6 +57,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetView.Describe` allocates less than half as much: mapping every asset of `tssm.hip` allocates 4.8 MB where it
   allocated 11.6 MB. Each read that assigns a member parsed the member's path out of its setter's source text again,
   and each field's path was rebuilt and split again to find its surface. The maps are the same.
+- `Archive.Save` and `Serializer.Write` measure each block before writing it and then write the archive start to
+  end, rather than writing a placeholder size and seeking back to fill it in. Saving `tssm.hip` sought 2,638 times,
+  and each seek flushed the stream, so a `FileStream` wrote every block on its own. The stream no longer needs to
+  support seeking, and a block that can't be written throws before any of its root is written.
 
 ### Fixed
 

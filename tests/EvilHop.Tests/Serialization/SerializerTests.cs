@@ -22,13 +22,77 @@ public class SerializerTests
         protected internal override string Tag => "ZZZZ";
     }
 
+    // Each block is measured before it's written, so nothing seeks back to fill in a size.
     [Fact]
-    public void Write_NonSeekableStream_ThrowsArgumentException()
+    public void Write_NonSeekableStream_WritesTheArchive()
     {
+        byte[] bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"));
+        var archive = Archive.Load(new MemoryStream(bytes), GameVersion.TSSM, Platform.GameCube);
         using var stream = new NonSeekableStream();
 
-        var ex = Assert.Throws<ArgumentException>(() => new TestSerializer().Write(stream, []));
-        Assert.Contains("seeking", ex.Message);
+        archive.Save(stream);
+
+        Assert.Equal(bytes, stream.ToArray());
+    }
+
+    /// <summary>A <see cref="MemoryStream"/> that counts the seeks and flushes made on it.</summary>
+    private sealed class OperationCountingStream : MemoryStream
+    {
+        public int Seeks { get; private set; }
+        public int Flushes { get; private set; }
+
+        public override long Position
+        {
+            get => base.Position;
+            set
+            {
+                Seeks++;
+                base.Position = value;
+            }
+        }
+
+        public override long Seek(long offset, SeekOrigin loc)
+        {
+            Seeks++;
+            return base.Seek(offset, loc);
+        }
+
+        public override void Flush()
+        {
+            Flushes++;
+            base.Flush();
+        }
+    }
+
+    // A block's size was backpatched: a seek back and forth and five flushes a block, each a write of
+    // its own to a FileStream.
+    [Fact]
+    public void Write_RealArchive_WritesItStraightThroughWithoutSeekingOrFlushingPerBlock()
+    {
+        byte[] bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"));
+        var archive = Archive.Load(new MemoryStream(bytes), GameVersion.TSSM, Platform.GameCube);
+        using var stream = new OperationCountingStream();
+
+        archive.Save(stream);
+
+        Assert.Equal(bytes, stream.ToArray());
+        Assert.Equal(0, stream.Seeks);
+        Assert.InRange(stream.Flushes, 0, 1);
+    }
+
+    // The tree is measured before any of it is written, so a block that can't be written stops it all.
+    [Fact]
+    public void Write_UnregisteredTagDeepInTheTree_ThrowsFormatExceptionWritingNothing()
+    {
+        var serializer = new TestSerializer();
+        var root = serializer.CreateBlock<Package>();
+        root.Children.Add(serializer.CreateBlock<PackageVersion>());
+        root.Children.Add(new UnregisteredBlock());
+        using var stream = new MemoryStream();
+
+        Assert.Throws<FormatException>(() => serializer.Write(stream, [root]));
+
+        Assert.Empty(stream.ToArray());
     }
 
     [Fact]
@@ -164,13 +228,15 @@ public class SerializerTests
         }
 
         Exception? thrown = null;
+        using var stream = new MemoryStream();
         var thread = new Thread(
-            () => thrown = Record.Exception(() => serializer.Write(new MemoryStream(), [root])),
+            () => thrown = Record.Exception(() => serializer.Write(stream, [root])),
             maxStackSize: 256 * 1024);
         thread.Start();
         thread.Join();
 
         Assert.IsType<InsufficientExecutionStackException>(thrown);
+        Assert.Empty(stream.ToArray());
     }
 
     [Fact]

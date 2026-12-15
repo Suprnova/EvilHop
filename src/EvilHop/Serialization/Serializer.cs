@@ -2,6 +2,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization.Sniffing;
+using System.Buffers;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -192,23 +193,21 @@ public abstract partial class Serializer
     /// <paramref name="stream"/> before returning.
     /// </summary>
     /// <param name="stream">
-    /// The stream to write the archive to. Must support seeking, so each block's <c>Size</c> field
-    /// can be backpatched once its content length is known.
+    /// The stream to write the archive to. It is written from start to end, never sought, so it need
+    /// not support seeking.
     /// </param>
     /// <param name="roots">The ordered list of root <see cref="Block"/>s to write.</param>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="stream"/> does not support seeking.</exception>
-    /// <exception cref="FormatException">Thrown when a block has no registered handler.</exception>
+    /// <exception cref="FormatException">
+    /// Thrown when a block has no registered handler. The roots before its own are already written.
+    /// </exception>
     /// <exception cref="InsufficientExecutionStackException">
-    /// Thrown when blocks nest too deep to write on this thread's stack.
+    /// Thrown when blocks nest too deep to write on this thread's stack. The roots before its own are
+    /// already written.
     /// </exception>
     public void Write(Stream stream, IEnumerable<Block> roots)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(roots);
-
-        if (!stream.CanSeek)
-            throw new ArgumentException(
-                "The destination stream must support seeking, to backpatch each block's Size field.", nameof(stream));
 
         using var writer = new EndianWriter(stream, Endianness.Big);
         foreach (var root in roots)
@@ -216,59 +215,155 @@ public abstract partial class Serializer
     }
 
     /// <summary>
-    /// Writes <paramref name="roots"/> to <paramref name="stream"/> as <see cref="Write"/> does, stopping
-    /// after <paramref name="last"/>; <paramref name="last"/> is written after them all if it isn't one.
+    /// The length of <paramref name="roots"/> as <see cref="Write"/> writes them, through
+    /// <paramref name="last"/>; <paramref name="last"/> is counted after them all if it isn't one.
     /// </summary>
-    internal void WriteThrough(Stream stream, IReadOnlyList<Block> roots, Block last)
+    internal long MeasureThrough(IReadOnlyList<Block> roots, Block last)
     {
-        using var writer = new EndianWriter(stream, Endianness.Big);
-        for (int i = 0; i < roots.Count; i++)
+        using var counter = new LengthCounter();
+        using var writer = new EndianWriter(counter, Endianness.Big);
+        uint[] sizes = ArrayPool<uint>.Shared.Rent(InitialBlockCount);
+        try
         {
-            if (ReferenceEquals(roots[i], last)) break;
-            WriteBlock(writer, roots[i]);
+            for (int i = 0; i < roots.Count && !ReferenceEquals(roots[i], last); i++)
+            {
+                int count = 0;
+                Measure(roots[i], writer, counter, ref sizes, ref count);
+            }
+            int lastCount = 0;
+            Measure(last, writer, counter, ref sizes, ref lastCount);
+            return counter.Length;
         }
-        WriteBlock(writer, last);
+        finally
+        {
+            ArrayPool<uint>.Shared.Return(sizes);
+        }
     }
 
     /// <summary>
     /// Writes one block, including its children, to the current position of <paramref name="writer"/>.
     /// </summary>
+    /// <remarks>
+    /// Each block's <c>Size</c> comes before its content, so the tree is measured first and then written
+    /// straight through. Writing a placeholder and seeking back to fill it in would flush the stream at
+    /// every block: <see cref="BinaryWriter.BaseStream"/> flushes when read, and a seek flushes a
+    /// buffered stream, so a <see cref="FileStream"/> wrote each block on its own.
+    /// </remarks>
     /// <param name="writer">The writer to write the block to.</param>
     /// <param name="block">The <see cref="Block"/> to write, including its children.</param>
-    /// <exception cref="FormatException">Thrown when the block's tag has no registered handler.</exception>
+    /// <exception cref="FormatException">
+    /// Thrown when a block's tag has no registered handler. Nothing is written.
+    /// </exception>
     /// <exception cref="InsufficientExecutionStackException">
     /// Thrown when <paramref name="block"/>'s children nest too deep to write on this thread's stack.
-    /// Writing doesn't hold a tree to <see cref="MaxBlockDepth"/>; this stops a tree built tens of thousands
-    /// of levels deep from ending the process.
+    /// Nothing is written. Writing doesn't hold a tree to <see cref="MaxBlockDepth"/>; this stops a tree
+    /// built tens of thousands of levels deep from ending the process.
     /// </exception>
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "Dispatch internal; only ever called by Read/Write with values they just built.")]
     protected void WriteBlock(EndianWriter writer, Block block)
     {
+        using var counter = new LengthCounter();
+        using var measurer = new EndianWriter(counter, writer.Endianness);
+        uint[] sizes = ArrayPool<uint>.Shared.Rent(InitialBlockCount);
+        try
+        {
+            int count = 0;
+            Measure(block, measurer, counter, ref sizes, ref count);
+            int next = 0;
+            WriteMeasured(writer, block, sizes, ref next);
+        }
+        finally
+        {
+            ArrayPool<uint>.Shared.Return(sizes);
+        }
+    }
+
+    /// <summary>The blocks the first array of sizes holds: more than an archive's roots have, short of a big one's.</summary>
+    private const int InitialBlockCount = 256;
+
+    /// <summary>
+    /// Writes <paramref name="block"/> and its children to <paramref name="writer"/> over
+    /// <paramref name="counter"/>, recording each one's content size in <paramref name="sizes"/> in the
+    /// order <see cref="WriteMeasured"/> writes them, from <paramref name="count"/>.
+    /// </summary>
+    private void Measure(Block block, EndianWriter writer, LengthCounter counter, ref uint[] sizes, ref int count)
+    {
         RuntimeHelpers.EnsureSufficientExecutionStack();
-        if (!_handlers.TryGetValue(block.Tag, out var handler))
-            throw new FormatException($"Unknown block tag '{block.Tag}'.");
+        var handler = HandlerFor(block);
 
-        // A registered tag is a block type's own, and so ASCII; one of another length is written as it encodes.
-        Span<byte> tagBytes = stackalloc byte[TagSize];
-        if (block.Tag.Length == TagSize && Encoding.ASCII.TryGetBytes(block.Tag, tagBytes, out _))
-            writer.Write(tagBytes);
-        else
-            writer.Write(Encoding.ASCII.GetBytes(block.Tag));
+        WriteTag(writer, block.Tag);
+        writer.Write(0u);
+        long contentStart = counter.Length;
 
-        long sizePosition = writer.BaseStream.Position;
-        writer.Write(0u); // placeholder, backpatched below
-        long contentStart = writer.BaseStream.Position;
+        int index = count++;
+        if (index == sizes.Length)
+        {
+            uint[] grown = ArrayPool<uint>.Shared.Rent(sizes.Length * 2);
+            sizes.CopyTo(grown, 0);
+            ArrayPool<uint>.Shared.Return(sizes);
+            sizes = grown;
+        }
 
         handler.WriteFields?.Invoke(writer, block);
         // By index: BlockChildren's enumerator is an interface, so a foreach would allocate one per block.
         var children = block.Children;
         for (int i = 0; i < children.Count; i++)
-            WriteBlock(writer, children[i]);
+            Measure(children[i], writer, counter, ref sizes, ref count);
 
-        long contentEnd = writer.BaseStream.Position;
-        writer.BaseStream.Position = sizePosition;
-        writer.Write((uint)(contentEnd - contentStart));
-        writer.BaseStream.Position = contentEnd;
+        sizes[index] = (uint)(counter.Length - contentStart);
+    }
+
+    /// <summary>Writes <paramref name="block"/> and its children with the sizes <see cref="Measure"/> recorded, from <paramref name="next"/>.</summary>
+    private void WriteMeasured(EndianWriter writer, Block block, uint[] sizes, ref int next)
+    {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
+        var handler = HandlerFor(block);
+
+        WriteTag(writer, block.Tag);
+        writer.Write(sizes[next++]);
+
+        handler.WriteFields?.Invoke(writer, block);
+        var children = block.Children;
+        for (int i = 0; i < children.Count; i++)
+            WriteMeasured(writer, children[i], sizes, ref next);
+    }
+
+    private BlockHandler HandlerFor(Block block) =>
+        _handlers.TryGetValue(block.Tag, out var handler) ? handler : throw new FormatException($"Unknown block tag '{block.Tag}'.");
+
+    private static void WriteTag(EndianWriter writer, string tag)
+    {
+        // A registered tag is a block type's own, and so ASCII; one of another length is written as it encodes.
+        Span<byte> tagBytes = stackalloc byte[TagSize];
+        if (tag.Length == TagSize && Encoding.ASCII.TryGetBytes(tag, tagBytes, out _))
+            writer.Write(tagBytes);
+        else
+            writer.Write(Encoding.ASCII.GetBytes(tag));
+    }
+
+    /// <summary>A write-only <see cref="Stream"/> that counts the bytes written to it without keeping them.</summary>
+    private sealed class LengthCounter : Stream
+    {
+        private long _length;
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _length;
+
+        public override long Position
+        {
+            get => _length;
+            set => throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count) => _length += count;
+        public override void Write(ReadOnlySpan<byte> buffer) => _length += buffer.Length;
+        public override void WriteByte(byte value) => _length++;
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
     }
 
     /// <summary>

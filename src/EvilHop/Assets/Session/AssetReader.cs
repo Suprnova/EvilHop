@@ -277,60 +277,6 @@ internal static class AssetReader
     /// <see cref="StreamData"/>'s data ends where <paramref name="stream"/> does, not where the
     /// archive does: a <see cref="HIPB"/> can follow it.
     /// </remarks>
-    internal static long MeasureThrough(Archive archive, AssetStream stream)
-    {
-        using var counter = new LengthMeasuringStream();
-        archive.Serializer.WriteThrough(counter, archive.Roots, stream);
-        return counter.Length;
-    }
-
-    /// <summary>
-    /// A write-only <see cref="Stream"/> that records how many bytes pass through it without
-    /// keeping them. Seekable, because <see cref="Serializer"/> backpatches each block's size field.
-    /// </summary>
-    private sealed class LengthMeasuringStream : Stream
-    {
-        private long _position;
-        private long _length;
-
-        public override bool CanRead => false;
-        public override bool CanSeek => true;
-        public override bool CanWrite => true;
-        public override long Length => _length;
-
-        public override long Position
-        {
-            get => _position;
-            set => _position = value;
-        }
-
-        public override void Write(byte[] buffer, int offset, int count) =>
-            Advance(count);
-
-        public override void Write(ReadOnlySpan<byte> buffer) =>
-            Advance(buffer.Length);
-
-        public override void WriteByte(byte value) => Advance(1);
-
-        private void Advance(int count)
-        {
-            _position += count;
-            if (_position > _length) _length = _position;
-        }
-
-        public override long Seek(long offset, SeekOrigin origin)
-        {
-            _position = origin switch
-            {
-                SeekOrigin.Begin => offset,
-                SeekOrigin.Current => _position + offset,
-                _ => _length + offset
-            };
-            return _position;
-        }
-
-        public override void SetLength(long value) => _length = value;
-        public override void Flush() { }
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-    }
+    internal static long MeasureThrough(Archive archive, AssetStream stream) =>
+        archive.Serializer.MeasureThrough(archive.Roots, stream);
 }
