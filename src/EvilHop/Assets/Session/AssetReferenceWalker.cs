@@ -2,6 +2,7 @@ using EvilHop.Common;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Text;
 
 namespace EvilHop.Assets;
 
@@ -31,31 +32,64 @@ internal static class AssetReferenceWalker
     /// Calls <paramref name="found"/> with the member path and value of every asset ID
     /// <paramref name="asset"/> names, in member order.
     /// </summary>
-    internal static void Walk(Asset asset, Action<string, AssetId> found) => WalkObject(asset, "", found);
+    internal static void Walk(Asset asset, Action<string, AssetId> found) => new Walker(found).WalkObject(asset);
 
-    private static void WalkObject(object value, string prefix, Action<string, AssetId> found)
+    /// <summary>
+    /// One walk. The path to the current value is kept as its parts, and only joined into a string for
+    /// an ID it reports: most values walked are <see cref="AssetId.None"/> or hold none.
+    /// </summary>
+    private sealed class Walker(Action<string, AssetId> found)
     {
-        foreach (var member in MembersOf(value.GetType()))
-            WalkValue(member.Property.GetValue(value), prefix + member.Path, found);
-    }
+        // A member path, or with no path, an index into the collection before it.
+        private readonly List<(string? Member, int Index)> _path = [];
+        private readonly StringBuilder _joined = new();
 
-    private static void WalkValue(object? value, string path, Action<string, AssetId> found)
-    {
-        switch (value)
+        public void WalkObject(object value)
         {
-            case null:
-                return;
-            case AssetId id:
-                if (id != AssetId.None) found(path, id);
-                return;
-            case IEnumerable items:
-                int index = 0;
-                foreach (object? item in items)
-                    WalkValue(item, $"{path}[{index++}]", found);
-                return;
-            default:
-                WalkObject(value, path + ".", found);
-                return;
+            foreach (var member in MembersOf(value.GetType()))
+            {
+                _path.Add((member.Path, 0));
+                WalkValue(member.Property.GetValue(value));
+                _path.RemoveAt(_path.Count - 1);
+            }
+        }
+
+        private void WalkValue(object? value)
+        {
+            switch (value)
+            {
+                case null:
+                    return;
+                case AssetId id:
+                    if (id != AssetId.None) found(Path(), id);
+                    return;
+                case IEnumerable items:
+                    int index = 0;
+                    foreach (object? item in items)
+                    {
+                        _path.Add((null, index++));
+                        WalkValue(item);
+                        _path.RemoveAt(_path.Count - 1);
+                    }
+                    return;
+                default:
+                    WalkObject(value);
+                    return;
+            }
+        }
+
+        /// <summary>The path to the current value, as <c>Links[2].DestinationAssetId</c>.</summary>
+        private string Path()
+        {
+            _joined.Clear();
+            foreach (var (member, index) in _path)
+            {
+                if (member is null)
+                    _joined.Append('[').Append(index).Append(']');
+                else
+                    (_joined.Length == 0 ? _joined : _joined.Append('.')).Append(member);
+            }
+            return _joined.ToString();
         }
     }
 

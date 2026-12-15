@@ -29,6 +29,13 @@ public readonly record struct AssetId(uint Value)
     public static AssetId FromName(string name, AssetType type) =>
         new(BKDRHash.Calculate(TransformName(name, type)));
 
+    /// <summary>
+    /// The types whose IDs hash a transformed name; every other type hashes the name as given. Kept in
+    /// step with <see cref="TransformName"/>.
+    /// </summary>
+    internal static readonly IReadOnlyList<AssetType> NameTransformingTypes =
+        [AssetType.Animation, AssetType.DestructibleAsset, AssetType.MorphTarget];
+
     private static string TransformName(string name, AssetType type) => type switch
     {
         AssetType.Animation => Path.ChangeExtension(name, ".anm"),

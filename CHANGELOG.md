@@ -17,6 +17,14 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetSession.MaxAlignment`, the largest alignment a session lays an asset out to: 64 KiB.
 - `Serializer.MaxBlockDepth`, the deepest blocks may nest when read: 32. Official archives nest 4 deep.
 
+### Changed
+
+- `AssetIndex.FindByName` hashes a name once, plus once for each name-transforming type in the view, rather than
+  once per type, and allocates about 30 times less: 0.6 µs a call instead of 2.8.
+- `BKDRHash.Calculate` hashes an ASCII name without allocating, in about half the time.
+- Building `AssetView.Index` allocates about half as much for assets with many links. A reference's member path is
+  only built for an ID it reports, rather than for every value walked.
+
 ### Fixed
 
 - A length that a stream declares but doesn't hold no longer allocates that many bytes. A 12-byte DPAK declaring

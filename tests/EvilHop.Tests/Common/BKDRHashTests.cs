@@ -28,4 +28,38 @@ public class BKDRHashTests
     [InlineData("foobar", "foo\0\0bar\0")]
     public void Calculate_StrayNullTerminators_DoesNotAffectHash(string name, string nameWithNulls) =>
         Assert.Equal(BKDRHash.Calculate(name), BKDRHash.Calculate(nameWithNulls));
+
+    [Fact]
+    public void Calculate_Empty_ReturnsZero() =>
+        Assert.Equal(0u, BKDRHash.Calculate(""));
+
+    [Fact]
+    public void Calculate_Null_ThrowsArgumentNullException() =>
+        Assert.Throws<ArgumentNullException>(() => BKDRHash.Calculate(null!));
+
+    /// <summary>The hash as it was first written: over the bytes ASCII encoding gives the string.</summary>
+    private static uint EncodedHash(string str)
+    {
+        uint hash = 0;
+        foreach (byte encoded in System.Text.Encoding.ASCII.GetBytes(str))
+        {
+            byte b = (byte)(encoded - (encoded & (encoded >> 1) & 0x20));
+            hash = b == 0 ? hash : (hash * 131) + b;
+        }
+        return hash;
+    }
+
+    // ASCII hashed from its characters, the rest through the encoder: each must match the encoded bytes.
+    [Theory]
+    [InlineData("\u007F")]
+    [InlineData("~`{|}_@^")]
+    [InlineData("café_01")]
+    [InlineData("\u0080")]
+    [InlineData("ÿ")]
+    [InlineData("中文")]
+    [InlineData("a😀b")]
+    [InlineData("a\uD83Db")]
+    [InlineData("a\uDE00b\0")]
+    public void Calculate_AnyCharacters_MatchesTheHashOfTheirAsciiEncoding(string str) =>
+        Assert.Equal(EncodedHash(str), BKDRHash.Calculate(str));
 }

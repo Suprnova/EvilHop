@@ -35,15 +35,21 @@ public readonly record struct AssetReference(Asset Source, int Layer, int Index,
 /// </remarks>
 public sealed class AssetIndex
 {
-    private readonly Dictionary<AssetId, Asset> _byId = [];
-    private readonly Dictionary<string, List<Asset>> _byStoredName = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<AssetId, Asset> _byId;
+    private readonly Dictionary<string, List<Asset>> _byStoredName;
     private readonly Dictionary<AssetType, List<Asset>> _byType = [];
-    private readonly Dictionary<Asset, int> _loadOrder = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Asset, List<AssetReference>> _from = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Asset, int> _loadOrder;
+    private readonly Dictionary<Asset, IReadOnlyList<AssetReference>> _from;
     private readonly Dictionary<AssetId, List<AssetReference>> _to = [];
 
     internal AssetIndex(IReadOnlyList<Layer> layers)
     {
+        int count = layers.Sum(layer => layer.Assets.Count);
+        _byId = new(count);
+        _byStoredName = new(count, StringComparer.OrdinalIgnoreCase);
+        _loadOrder = new(count, ReferenceEqualityComparer.Instance);
+        _from = new(count, ReferenceEqualityComparer.Instance);
+
         for (int layer = 0; layer < layers.Count; layer++)
         {
             var assets = layers[layer].Assets;
@@ -55,14 +61,14 @@ public sealed class AssetIndex
                 AddTo(_byStoredName, asset.Name, asset);
                 AddTo(_byType, asset.Type, asset);
 
-                var from = new List<AssetReference>();
+                List<AssetReference>? from = null;
                 AssetReferenceWalker.Walk(asset, (field, target) =>
                 {
                     var reference = new AssetReference(asset, layer, index, field, target);
-                    from.Add(reference);
+                    (from ??= []).Add(reference);
                     AddTo(_to, target, reference);
                 });
-                _from[asset] = from;
+                _from[asset] = from ?? (IReadOnlyList<AssetReference>)[];
             }
         }
     }
@@ -90,13 +96,38 @@ public sealed class AssetIndex
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        var byId = _byType.Keys
-            .Select(type => Find(AssetId.FromName(name, type)))
-            .OfType<Asset>()
-            .Where(asset => asset.Id == AssetId.FromName(name, asset.Type));
-        var byStoredName = _byStoredName.GetValueOrDefault(name) ?? [];
+        // Every type but a few hashes the name as given, so one hash covers them; each name-transforming
+        // type of the view adds its own. An asset found keeps its place only if its own type gives its ID.
+        var matches = new List<Asset>();
+        AddIdMatch(matches, name, AssetId.FromName(name));
+        foreach (var type in AssetId.NameTransformingTypes)
+            if (_byType.ContainsKey(type))
+                AddIdMatch(matches, name, AssetId.FromName(name, type));
 
-        return [.. byId.Concat(byStoredName).Distinct(ReferenceEqualityComparer.Instance).Cast<Asset>().OrderBy(asset => _loadOrder[asset])];
+        if (_byStoredName.TryGetValue(name, out var byStoredName))
+            foreach (var asset in byStoredName)
+                if (!ContainsSame(matches, asset))
+                    matches.Add(asset);
+
+        if (matches.Count == 0) return [];
+        if (matches.Count > 1)
+            matches.Sort((a, b) => _loadOrder[a].CompareTo(_loadOrder[b]));
+        return matches;
+    }
+
+    private void AddIdMatch(List<Asset> matches, string name, AssetId id)
+    {
+        if (_byId.TryGetValue(id, out var asset)
+            && asset.Id == AssetId.FromName(name, asset.Type)
+            && !ContainsSame(matches, asset))
+            matches.Add(asset);
+    }
+
+    private static bool ContainsSame(List<Asset> assets, Asset asset)
+    {
+        foreach (var candidate in assets)
+            if (ReferenceEquals(candidate, asset)) return true;
+        return false;
     }
 
     /// <summary>

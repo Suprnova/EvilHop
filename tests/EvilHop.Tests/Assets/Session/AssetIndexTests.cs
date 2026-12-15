@@ -112,6 +112,47 @@ public class AssetIndexTests
     }
 
     [Fact]
+    public void FindByName_MorphTargetNameWithoutExtension_FindsItThroughTheTransform()
+    {
+        var morph = Named(new MorphTargetAsset(), "face");
+        var layer = new Layer();
+        layer.Add(morph);
+
+        Assert.Equal([morph], new AssetIndex([layer]).FindByName("face"));
+    }
+
+    // "jump" hashes as itself for the Counter and as "jump.anm" for the Animation, so it names both.
+    [Fact]
+    public void FindByName_NameEachTypeHashesDifferently_FindsEveryAssetInLoadOrder()
+    {
+        var animation = Named(new AnimationAsset(), "jump");
+        var counter = Named(new CounterAsset(), "jump");
+        var layers = new[] { new Layer(), new Layer() };
+        layers[0].Add(animation);
+        layers[1].Add(counter);
+        var index = new AssetIndex(layers);
+
+        Assert.Equal([animation, counter], index.FindByName("jump"));
+        Assert.Equal([animation], index.FindByName("jump.anm"));
+    }
+
+    // The Counter's ID is the hash an Animation would give "jump", but a Counter doesn't transform its name.
+    [Fact]
+    public void FindByName_IdOnlyAnotherTypesTransformGives_IsNotAMatch()
+    {
+        var counter = new CounterAsset { Name = "other", Id = AssetId.FromName("jump", AssetType.Animation) };
+        var layer = new Layer();
+        layer.Add(counter);
+        layer.Add(Named(new AnimationAsset(), "run"));
+
+        Assert.Empty(new AssetIndex([layer]).FindByName("jump"));
+    }
+
+    [Fact]
+    public void FindByName_Null_ThrowsArgumentNullException() =>
+        Assert.Throws<ArgumentNullException>(() => Fixture().Index.FindByName(null!));
+
+    [Fact]
     public void OfType_ReturnsEveryAssetOfTheTypeInLoadOrder()
     {
         var (index, counter, _, _, _) = Fixture();

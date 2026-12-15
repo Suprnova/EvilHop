@@ -49,6 +49,16 @@ public class AssetIdTests
     }
 
     [Fact]
+    public void FromName_EveryTypeButTheNameTransformingOnes_HashesTheNameAsGiven()
+    {
+        foreach (var type in Enum.GetValues<AssetType>())
+        {
+            bool transforms = AssetId.FromName("foo.dff", type) != AssetId.FromName("foo.dff");
+            Assert.Equal(AssetId.NameTransformingTypes.Contains(type), transforms);
+        }
+    }
+
+    [Fact]
     public void FromName_UnrecognizedType_PassesNameThroughUnchanged() =>
         Assert.Equal(AssetId.FromName("foo"), AssetId.FromName("foo", AssetType.Trigger));
 

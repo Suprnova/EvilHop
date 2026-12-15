@@ -19,19 +19,34 @@ public static class BKDRHash
     /// </remarks>
     /// <param name="str">The <see langword="string"/> to calculate the hash of.</param>
     /// <returns>The calculated hash.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="str"/> is <see langword="null"/>.</exception>
     public static uint Calculate(string str)
     {
-        uint seed = 131, hash = 0;
-        byte[] bytes = [.. Encoding.ASCII.GetBytes(str)];
+        ArgumentNullException.ThrowIfNull(str);
 
-        for (int i = 0; i < bytes.Length; i++)
-        {
-            byte b = bytes[i];
-            b = (byte)(b - (b & (b >> 1) & 0x20));
+        // A non-ASCII character is hashed as the byte ASCII encoding gives it, so it goes through the encoder;
+        // an ASCII string, nearly every name, is hashed straight from its characters.
+        if (!Ascii.IsValid(str))
+            return Calculate(Encoding.ASCII.GetBytes(str));
 
-            hash = b == 0 ? hash : (hash * seed) + b;
-        }
-
+        uint hash = 0;
+        foreach (char c in str)
+            hash = Step(hash, (byte)c);
         return hash;
+    }
+
+    private static uint Calculate(ReadOnlySpan<byte> bytes)
+    {
+        uint hash = 0;
+        foreach (byte b in bytes)
+            hash = Step(hash, b);
+        return hash;
+    }
+
+    private static uint Step(uint hash, byte b)
+    {
+        const uint Seed = 131;
+        b = (byte)(b - (b & (b >> 1) & 0x20));
+        return b == 0 ? hash : (hash * Seed) + b;
     }
 }
