@@ -79,6 +79,12 @@ public sealed partial class MorphTargetAsset() : Asset(AssetType.MorphTarget), P
         reader.ReadVector3(v => asset.Center = v);
         reader.ReadSingle(v => asset.Radius = v);
 
+        // A target of no vertices takes no bytes, so the stream can't bound how many are read: a 32-byte
+        // asset could build 65,535 of them. It morphs nothing, and no official morph target (132 across
+        // the corpus) has one.
+        if (targetCount > 0 && vertexCount == 0)
+            throw new InvalidDataException($"The morph target declares {targetCount} targets of no vertices.");
+
         int elementSize = asset.Scale == 0f ? 4 : 2;
         long rawSize = (long)vertexCount * 3 * elementSize;
         int paddingSize = (int)((rawSize + 15) / 16 * 16 - rawSize);

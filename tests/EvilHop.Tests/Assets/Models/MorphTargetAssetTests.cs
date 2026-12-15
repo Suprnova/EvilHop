@@ -145,6 +145,31 @@ public class MorphTargetAssetTests
         Assert.Equal(data, Write(Read(data, profile), profile));
     }
 
+    // A target of no vertices takes no bytes, so nothing in the stream would bound how many are read.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(ushort.MaxValue)]
+    public void Read_TargetsOfNoVertices_ThrowsInvalidDataException(ushort targetCount)
+    {
+        byte[] data = Header(targetCount, 0, 0, Scale, Vector3.Zero, 0.0f);
+
+        var ex = Assert.Throws<InvalidDataException>(() => Read(data, N100FSerializer.DefaultProfile.OnGameCube()));
+
+        Assert.Equal($"The morph target declares {targetCount} targets of no vertices.", ex.Message);
+    }
+
+    [Fact]
+    public void Read_ThenWrite_MorphTargetWithVerticesButNoTargets_ReproducesInputBytes()
+    {
+        byte[] data = Header(0, 2, 0, Scale, Vector3.Zero, 0.0f);
+        var profile = N100FSerializer.DefaultProfile.OnGameCube();
+
+        var asset = (MorphTargetAsset)Read(data, profile);
+
+        Assert.Empty(asset.Targets);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
     [Fact]
     public void Read_ThenWrite_MorphTargetWithUnparsedTail_ReproducesInputBytes()
     {

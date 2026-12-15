@@ -234,6 +234,32 @@ public class AssetSessionTests
         Assert.Equal(new AssetId(assetId), diagnostic.AssetId);
     }
 
+    // A 32-byte morph target declaring 65,535 targets of no vertices: read, it would build every one.
+    [Fact]
+    public void OpenAssets_MorphTargetOfTargetsWithNoVertices_KeepsItsBytesWithADiagnostic()
+    {
+        byte[] morphBytes = [.. "MPH1"u8, 0xFF, 0xFF, 0x00, 0x00, .. new byte[24]];
+        var archive = LoadRepaired("n100f");
+        var morph = new GenericAsset(AssetType.MorphTarget) { Name = "morph" };
+        morph.SetUnparsedTail(morphBytes);
+        morph.CalculateId();
+        using (var session = archive.OpenAssets())
+            session.Layers[0].Add(morph);
+        byte[] saved = Save(archive);
+        var reloaded = Archive.Load(new MemoryStream(saved), SerializerFor("n100f"));
+
+        using (var session = reloaded.OpenAssets())
+        {
+            var diagnostic = Assert.Single(session.Diagnostics);
+            Assert.Equal(morph.Id, diagnostic.AssetId);
+            Assert.Contains("65535 targets of no vertices", diagnostic.Message, StringComparison.Ordinal);
+            var read = session.Layers.SelectMany(layer => layer.Assets).Single(asset => asset.Id == morph.Id);
+            Assert.IsNotType<MorphTargetAsset>(read);
+            Assert.Equal(morphBytes, read.GetUnparsedTail().ToArray());
+        }
+        Assert.Equal(saved, Save(reloaded));
+    }
+
     /// <summary>
     /// Real archives exist whose stored checksum disagrees with their own asset data. A session that
     /// changed nothing must write that disagreement back untouched rather than correcting it.

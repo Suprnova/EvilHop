@@ -49,6 +49,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Fixed
 
+- A morph target declaring targets but no vertices fails its parse with `InvalidDataException`, so reading an
+  archive's assets keeps it as raw bytes with a diagnostic. Its targets took no bytes, so a 32-byte asset could
+  build 65,535 of them. No official morph target has one.
 - A length that a stream declares but doesn't hold no longer allocates that many bytes. A 12-byte DPAK declaring
   2 GiB made `Archive.Load` throw `OutOfMemoryException` instead of `EndOfStreamException`. A 24-byte stream made
   `Sniffer.Sniff` allocate 128 MiB. A read longer than 64 KiB now checks a seekable stream for that many bytes first,
