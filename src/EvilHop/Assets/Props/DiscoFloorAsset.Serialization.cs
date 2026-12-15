@@ -70,11 +70,14 @@ public sealed partial class DiscoFloorAsset
         long maxOffsetTouched = statesOffset + 4L * stateCount;
 
         reader.BaseStream.Position = bodyStart + statesOffset;
-        var stateOffsets = new uint[stateCount];
-        for (int i = 0; i < stateCount; i++)
-            stateOffsets[i] = reader.ReadUInt32();
+        // grown per offset read, not sized from stateCount, so a count the asset can't back runs out
+        // of stream instead of allocating
+        var stateOffsets = new List<uint>();
+        for (uint i = 0; i < stateCount; i++)
+            stateOffsets.Add(reader.ReadUInt32());
+        ThrowIfMasksOverlap(stateOffsets, maskByteSize);
 
-        for (int i = 0; i < stateCount; i++)
+        for (int i = 0; i < stateOffsets.Count; i++)
         {
             reader.BaseStream.Position = bodyStart + stateOffsets[i];
             using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile, tileCount));
@@ -91,6 +94,26 @@ public sealed partial class DiscoFloorAsset
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;
+    }
+
+    /// <summary>
+    /// Throws when two states' masks share bytes. Every official disco floor (186 across the corpus) lays
+    /// its masks out back to back, one per state, and <see cref="Write"/> does the same, so a shared mask
+    /// couldn't be written back. It would also let a small asset build a full tile list per state from
+    /// one large mask, costing its size squared.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Two states' masks overlap.</exception>
+    private static void ThrowIfMasksOverlap(List<uint> stateOffsets, int maskByteSize)
+    {
+        if (maskByteSize == 0) return; // no tiles: every mask is empty, and empty masks can't overlap
+
+        var sorted = stateOffsets.Order().ToList();
+        for (int i = 1; i < sorted.Count; i++)
+        {
+            if (sorted[i] < (long)sorted[i - 1] + maskByteSize)
+                throw new InvalidDataException(
+                    $"State masks at {sorted[i - 1]} and {sorted[i]} overlap: each is {maskByteSize} bytes.");
+        }
     }
 
     internal static void Write(DiscoFloorAsset asset, EndianWriter writer, FormatProfile profile)

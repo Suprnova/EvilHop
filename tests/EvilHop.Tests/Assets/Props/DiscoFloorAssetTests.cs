@@ -440,4 +440,65 @@ public class DiscoFloorAssetTests
 
         Assert.Equal(3u, asset.Physical.StateCount);
     }
+
+    [Theory]
+    [InlineData(0x1FFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData(uint.MaxValue)]
+    public void Read_MoreStatesThanTheAssetHolds_ThrowsEndOfStreamExceptionWithoutAllocatingThem(uint stateCount)
+    {
+        byte[] data = SampleData();
+        U32(stateCount).CopyTo(data, 40); // states_size, after the prefix and eight 4-byte fields
+
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Read(data));
+    }
+
+    /// <summary>
+    /// A disco floor with no prefixes and <paramref name="tileCount"/> tiles, whose states point at
+    /// <paramref name="maskOffsets"/>, each relative to the masks' start, followed by
+    /// <paramref name="maskBytes"/> bytes of masks.
+    /// </summary>
+    private static byte[] FloorWithMasksAt(uint tileCount, uint[] maskOffsets, int maskBytes)
+    {
+        const uint StatesOffset = 36; // right after the nine 4-byte fields
+        uint masksStart = StatesOffset + 4 * (uint)maskOffsets.Length;
+        return
+        [
+            .. Prefix(),
+            .. U32(0), .. F32(0f), .. F32(0f),
+            .. U32(StatesOffset), .. U32(StatesOffset), .. U32(StatesOffset), // empty prefixes
+            .. U32(tileCount),
+            .. U32(StatesOffset),
+            .. U32((uint)maskOffsets.Length),
+            .. maskOffsets.SelectMany(offset => U32(masksStart + offset)),
+            .. new byte[(maskBytes + 3) & ~3],
+        ];
+    }
+
+    // 2,000 states all reading one 1,000-byte mask of 4,000 tiles: a tile list per state from a 9 KB asset.
+    [Fact]
+    public void Read_ManyStatesSharingOneMask_ThrowsInvalidDataExceptionWithoutBuildingTheirTiles() =>
+        Allocations.AssertThrowsWithinBudget<InvalidDataException>(() =>
+            Read(FloorWithMasksAt(4000, new uint[2000], maskBytes: 1000)));
+
+    [Fact]
+    public void Read_MasksOverlappingByOneByte_ThrowsInvalidDataException() =>
+        Assert.Throws<InvalidDataException>(() => Read(FloorWithMasksAt(8, [0, 1], maskBytes: 3)));
+
+    [Fact]
+    public void Read_MasksBackToBack_ReadsEveryState()
+    {
+        var asset = (DiscoFloorAsset)Read(FloorWithMasksAt(8, [0, 2, 4], maskBytes: 6));
+
+        Assert.Equal(3, asset.States.Count);
+        Assert.All(asset.States, state => Assert.Equal(8, state.Tiles.Count));
+    }
+
+    [Fact]
+    public void Read_StatesWithNoTilesSharingAnOffset_ReadsEveryState()
+    {
+        var asset = (DiscoFloorAsset)Read(FloorWithMasksAt(0, [0, 0, 0], maskBytes: 0));
+
+        Assert.Equal(3, asset.States.Count);
+    }
 }

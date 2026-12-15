@@ -204,4 +204,17 @@ public class JawDataTableAssetTests
 
         Assert.Equal(3, asset.Physical.Count);
     }
+
+    [Theory]
+    [InlineData(0x1FFFFFFF)]
+    [InlineData(int.MaxValue)]
+    public void Read_MoreEntriesThanTheTableHolds_ThrowsEndOfStreamExceptionWithoutAllocatingThem(int count) =>
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() =>
+            Read([.. Count(count), .. DirectoryEntry(0x11111111, 0, 4)], BFBBSerializer.DefaultProfile.OnGameCube()));
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void Read_NegativeCount_ThrowsInvalidDataException(int count) =>
+        Assert.Throws<InvalidDataException>(() => Read(Count(count), BFBBSerializer.DefaultProfile.OnGameCube()));
 }

@@ -122,10 +122,12 @@ public partial class Serializer
         uint assetCount = reader.ReadUInt32();
         block.AssetCount = assetCount;
 
-        var assetIds = new uint[assetCount];
-        for (int i = 0; i < assetCount; i++)
-            assetIds[i] = reader.ReadUInt32();
-        block.AssetIds = assetIds;
+        // grown per id read, not sized from assetCount, so a count the block can't back runs out of
+        // stream instead of allocating
+        var assetIds = new List<uint>();
+        for (uint i = 0; i < assetCount; i++)
+            assetIds.Add(reader.ReadUInt32());
+        block.AssetIds = assetIds.ToArray();
     }
 
     /// <summary>

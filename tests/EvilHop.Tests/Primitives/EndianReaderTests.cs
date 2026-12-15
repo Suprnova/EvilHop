@@ -133,18 +133,8 @@ public class EndianReaderTests
         public override bool CanSeek => false;
     }
 
-    /// <summary>Little more than the exception: far under any length these tests declare.</summary>
-    private const long AllocationBudget = 1024 * 1024;
-
     private static EndianReader Reader(byte[] bytes, bool seekable) =>
         new(seekable ? new MemoryStream(bytes) : new ForwardOnlyStream(bytes), Endianness.Big);
-
-    private static long AllocatedBy(Action action)
-    {
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        action();
-        return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
 
     // Past the 64 KiB a read allocates before checking, the largest positive int, and a length a
     // 32-bit size field gives when it is cast to int unchecked (0x80000000 is negative as int).
@@ -168,9 +158,7 @@ public class EndianReaderTests
     {
         using var reader = Reader(new byte[12], seekable);
 
-        long allocated = AllocatedBy(() => Assert.Throws<EndOfStreamException>(() => reader.ReadBytes(count)));
-
-        Assert.True(allocated < AllocationBudget, $"Allocated {allocated} bytes.");
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => reader.ReadBytes(count));
     }
 
     [Theory]
@@ -293,9 +281,7 @@ public class EndianReaderTests
     {
         using var reader = Reader(new byte[12], seekable);
 
-        long allocated = AllocatedBy(() => Assert.Throws<EndOfStreamException>(() => reader.SkipBytes(count)));
-
-        Assert.True(allocated < AllocationBudget, $"Allocated {allocated} bytes.");
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => reader.SkipBytes(count));
     }
 
     [Theory]

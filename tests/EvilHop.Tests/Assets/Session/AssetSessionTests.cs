@@ -914,11 +914,8 @@ public class AssetSessionTests
         var archive = IncrediblesArchiveWithSecondAsset(alignment);
         var session = archive.OpenAssets();
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        var ex = Assert.Throws<InvalidOperationException>(session.Commit);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var ex = Allocations.AssertThrowsWithinBudget<InvalidOperationException>(session.Commit);
 
-        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
         Assert.Contains(alignment.ToString(System.Globalization.CultureInfo.InvariantCulture), ex.Message);
     }
 

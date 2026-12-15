@@ -29,6 +29,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - An asset alignment that an archive declares no longer decides how much memory a commit allocates. A 448-byte archive
   declaring `ADBG.Alignment` 0x7FFFFFFF opened cleanly, then allocated 2 GiB of padding on `Commit`. `OpenAssets`
   now reports an alignment above `AssetSession.MaxAlignment` as a diagnostic.
+- A count that a layer header, jaw data table or disco floor declares but doesn't hold no longer allocates an array of
+  that size. A 16-byte LHDR declaring 0x1FFFFFFF assets allocated 2 GiB before `Archive.Load` threw. A jaw data
+  table's negative count now fails its parse with `InvalidDataException`.
+- A disco floor whose states share mask bytes fails its parse with `InvalidDataException`, and the floor reads as an
+  untyped asset. Before, a 9 KB floor could point 2,000 states at one mask and build a full tile list for each. All
+  186 official disco floors lay their masks out back to back, as the writer does.
 - A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
   couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was

@@ -72,12 +72,22 @@ public class ArchiveTests
     [InlineData(uint.MaxValue)]
     public void Load_DpakDeclaringMoreThanTheStreamHolds_ThrowsEndOfStreamExceptionWithoutAllocatingIt(uint size)
     {
-        byte[] dpak = [.. "DPAK"u8, (byte)(size >> 24), (byte)(size >> 16), (byte)(size >> 8), (byte)size, 0, 0, 0, 0];
+        byte[] dpak = [.. "DPAK"u8, .. BigEndian(size), 0, 0, 0, 0];
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Assert.Throws<EndOfStreamException>(() => Archive.Load(new MemoryStream(dpak), GameVersion.BFBB));
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Archive.Load(new MemoryStream(dpak), GameVersion.BFBB));
     }
+
+    // A 16-byte LHDR: its size, a layer type, and an asset count with no ids after it.
+    [Theory]
+    [InlineData(0x1FFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData(uint.MaxValue)]
+    public void Load_LhdrDeclaringMoreAssetsThanTheStreamHolds_ThrowsEndOfStreamExceptionWithoutAllocatingThem(uint assetCount)
+    {
+        byte[] lhdr = [.. "LHDR"u8, .. BigEndian(8), .. BigEndian(0), .. BigEndian(assetCount)];
+
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Archive.Load(new MemoryStream(lhdr), GameVersion.BFBB));
+    }
+
+    private static byte[] BigEndian(uint value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
 }

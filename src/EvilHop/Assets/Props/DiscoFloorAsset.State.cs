@@ -24,7 +24,7 @@ public partial class DiscoFloorAsset
         private byte[]? _rawMask;
 
         /// <summary>The byte length of one state's tile bitmask: 2 bits per tile, rounded up to a whole byte.</summary>
-        internal static int MaskByteSize(uint tileCount) => (int)((tileCount * 2 + 7) / 8);
+        internal static int MaskByteSize(uint tileCount) => (int)((tileCount * 2L + 7) / 8);
 
         internal static State Read(EndianReader reader, FormatProfile _, uint tileCount)
         {

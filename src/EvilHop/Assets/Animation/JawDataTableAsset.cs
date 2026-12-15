@@ -49,11 +49,15 @@ public sealed partial class JawDataTableAsset() : Asset(AssetType.JawDataTable),
         AssetFields.Populate(asset, header, debug);
 
         int count = reader.ReadInt32(PhysicalPrefix + nameof(asset.Physical.Count));
-        var soundIds = new AssetId[count];
+        if (count < 0) throw new InvalidDataException($"The table declares {count} entries.");
+
+        // grown per entry read, not sized from count, so a count the table can't back runs out of
+        // stream instead of allocating
+        var soundIds = new List<AssetId>();
         for (int i = 0; i < count; i++)
         {
             using (reader.Field(nameof(asset.Entries), i))
-                soundIds[i] = reader.ReadAssetId(nameof(Entry.SoundId));
+                soundIds.Add(reader.ReadAssetId(nameof(Entry.SoundId)));
             reader.ReadInt32(); // dataStart, derived from every prior entry's own (aligned) size
             reader.ReadInt32(); // dataLength, derived from this entry's own jaw data length
         }

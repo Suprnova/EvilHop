@@ -216,4 +216,23 @@ public class NavigationMeshAssetTests
         Assert.Equal(0xCDCDCDCDu, subMesh.RuntimeFlags);
         Assert.Equal(data, Write(asset, profile));
     }
+
+    // A sub-mesh declaring triangles, with a few bytes after its header and none of its tables.
+    private static byte[] DataDeclaringTriangles(int triangles) =>
+        [.. Header(1, hasCircleList: false), .. SubMeshHeader(0, 0, triangles, 0, hasRuntimeFlags: false), .. new byte[8]];
+
+    // The portal lookup's n*n/4 bytes are read before any table sized from the triangle count, so a
+    // count the asset can't back runs out of stream first.
+    [Theory]
+    [InlineData(0x10000)]
+    [InlineData(0x1FFFFFFF)]
+    [InlineData(int.MaxValue)]
+    public void Read_MoreTrianglesThanTheAssetHolds_ThrowsEndOfStreamExceptionWithoutAllocatingThem(int triangles) =>
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Read(DataDeclaringTriangles(triangles)));
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-2)]
+    public void Read_NegativeTriangleCount_ThrowsInvalidDataException(int triangles) =>
+        Assert.Throws<InvalidDataException>(() => Read(DataDeclaringTriangles(triangles)));
 }

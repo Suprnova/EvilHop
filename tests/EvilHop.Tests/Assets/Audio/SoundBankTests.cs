@@ -214,4 +214,19 @@ public class SoundBankTests
         Assert.Equal((length + 31) / 32 * 32, written.Length);
         Assert.All(written[length..], b => Assert.Equal(0xCD, b));
     }
+
+    // "FSB3", the sample count, then the four header fields after it zeroed, and no samples.
+    private static byte[] BankDeclaring(int sampleCount) => [.. "FSB3"u8, .. Little(sampleCount), .. new byte[16]];
+
+    [Theory]
+    [InlineData(0x1FFFFFFF)]
+    [InlineData(int.MaxValue)]
+    public void Load_MoreSamplesThanTheBankHolds_ThrowsEndOfStreamExceptionWithoutAllocatingThem(int sampleCount) =>
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Load(BankDeclaring(sampleCount)));
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void Load_NegativeSampleCount_ThrowsInvalidDataException(int sampleCount) =>
+        Assert.Throws<InvalidDataException>(() => Load(BankDeclaring(sampleCount)));
 }

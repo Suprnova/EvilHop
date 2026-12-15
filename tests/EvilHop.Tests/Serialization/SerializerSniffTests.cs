@@ -405,13 +405,6 @@ public class SerializerSniffTests
         Assert.Equal(0, stream.Position);
     }
 
-    private static long AllocatedBy(Action action)
-    {
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        action();
-        return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
-
     private static byte[] BigEndian(uint value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
 
     [Theory]
@@ -424,9 +417,9 @@ public class SerializerSniffTests
         byte[] bytes = [.. "HIPA"u8, .. BigEndian(0), .. "PACK"u8, .. BigEndian(size), .. "XXXX"u8, .. BigEndian(size)];
         SniffResult? result = null;
 
-        long allocated = AllocatedBy(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
+        long allocated = Allocations.Of(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
 
-        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Assert.True(allocated < Allocations.Budget, $"Allocated {allocated} bytes.");
         Assert.True(result!.Signals.HasHipaMagic);
     }
 
@@ -445,9 +438,9 @@ public class SerializerSniffTests
         ];
         SniffResult? result = null;
 
-        long allocated = AllocatedBy(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
+        long allocated = Allocations.Of(() => result = Sniffer.Sniff(new MemoryStream(bytes)));
 
-        Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes.");
+        Assert.True(allocated < Allocations.Budget, $"Allocated {allocated} bytes.");
         Assert.Equal([7u], result!.Signals.LayerTypeRawValues);
     }
 }
