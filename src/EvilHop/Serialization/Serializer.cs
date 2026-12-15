@@ -216,6 +216,21 @@ public abstract partial class Serializer
     }
 
     /// <summary>
+    /// Writes <paramref name="roots"/> to <paramref name="stream"/> as <see cref="Write"/> does, stopping
+    /// after <paramref name="last"/>; <paramref name="last"/> is written after them all if it isn't one.
+    /// </summary>
+    internal void WriteThrough(Stream stream, IReadOnlyList<Block> roots, Block last)
+    {
+        using var writer = new EndianWriter(stream, Endianness.Big);
+        for (int i = 0; i < roots.Count; i++)
+        {
+            if (ReferenceEquals(roots[i], last)) break;
+            WriteBlock(writer, roots[i]);
+        }
+        WriteBlock(writer, last);
+    }
+
+    /// <summary>
     /// Writes one block, including its children, to the current position of <paramref name="writer"/>.
     /// </summary>
     /// <param name="writer">The writer to write the block to.</param>
@@ -245,8 +260,10 @@ public abstract partial class Serializer
         long contentStart = writer.BaseStream.Position;
 
         handler.WriteFields?.Invoke(writer, block);
-        foreach (var child in block.Children)
-            WriteBlock(writer, child);
+        // By index: BlockChildren's enumerator is an interface, so a foreach would allocate one per block.
+        var children = block.Children;
+        for (int i = 0; i < children.Count; i++)
+            WriteBlock(writer, children[i]);
 
         long contentEnd = writer.BaseStream.Position;
         writer.BaseStream.Position = sizePosition;

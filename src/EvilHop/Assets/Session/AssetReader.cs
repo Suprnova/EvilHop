@@ -242,9 +242,8 @@ internal static class AssetReader
     /// </remarks>
     internal static long MeasureThrough(Archive archive, AssetStream stream)
     {
-        var roots = archive.Roots.TakeWhile(root => root != stream).Append(stream);
         using var counter = new LengthMeasuringStream();
-        archive.Serializer.Write(counter, roots);
+        archive.Serializer.WriteThrough(counter, archive.Roots, stream);
         return counter.Length;
     }
 

@@ -28,6 +28,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   a sixth less, and saving one about a third as much.
 - `Crc32Mpeg2.Compute` folds in eight bytes at a time (slicing-by-8), about 4 times as fast, with the same results.
   Reading an archive's assets checksums each one, and committing a session checksums each one again.
+- Saving an archive, and measuring where its asset data starts, as each `ReadAssets`, `OpenAssets` and `Commit`
+  does, allocates the same few hundred bytes whatever the archive holds: a block's children are written by index,
+  not through a boxed enumerator.
 - `EndianWriter` writes a span straight to its stream. `BinaryWriter` copied each one, every number included,
   through a pooled array first; saving an archive takes about half the time.
 - `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null
