@@ -66,34 +66,49 @@ public sealed class SubtitlesAsset() : BaseAsset(AssetType.Subtitles, baseType: 
         ushort numLines = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.NumLines));
         ushort byteCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.ByteCount));
 
-        var descriptors = new (float StartTime, float StopTime, uint StringOffset)[numLines];
+        // grown per line read, not sized from numLines, so a count the asset can't back runs out of
+        // stream instead of allocating
+        var descriptors = new List<(float StartTime, float StopTime, uint StringOffset)>();
         for (int i = 0; i < numLines; i++)
         {
             using (reader.Field(nameof(asset.Lines), i))
-                descriptors[i] = (reader.ReadSingle(nameof(Line.StartTime)), reader.ReadSingle(nameof(Line.StopTime)), reader.ReadUInt32());
+                descriptors.Add((reader.ReadSingle(nameof(Line.StartTime)), reader.ReadSingle(nameof(Line.StopTime)), reader.ReadUInt32()));
         }
 
         int descriptorSize = numLines * 12;
         int stringPoolSize = byteCount >= descriptorSize ? byteCount - descriptorSize : 0;
         byte[] stringPool = reader.ReadBytes(stringPoolSize);
 
-        for (int i = 0; i < numLines; i++)
+        // Each line's text starts just after the one before it, terminated, as Write lays them out and
+        // as every official subtitles asset (1,413 across the corpus) does. A pool laid out any other way
+        // couldn't be written back, and lines sharing its bytes would each decode them again: 2,730 lines
+        // of one 32 KiB string made 180 MB of text from a 65 KiB asset. Read this way, each byte of the
+        // pool is decoded once at most.
+        int next = 0;
+        for (int i = 0; i < descriptors.Count; i++)
         {
-            var (StartTime, StopTime, StringOffset) = descriptors[i];
-            string text = string.Empty;
-            if (StringOffset < stringPool.Length)
+            var (startTime, stopTime, stringOffset) = descriptors[i];
+            if (stringOffset != next)
             {
-                int start = (int)StringOffset;
-                int nullIndex = Array.IndexOf(stringPool, (byte)0, start);
-                int length = nullIndex >= 0 ? nullIndex - start : stringPool.Length - start;
-                text = Encoding.Latin1.GetString(stringPool, start, length);
+                throw new InvalidDataException(
+                    $"Line {i}'s text starts at {stringOffset} of the string pool, not at {next}, " +
+                    (i == 0 ? "the pool's start." : $"just after line {i - 1}'s."));
             }
+
+            int length = Array.IndexOf(stringPool, (byte)0, next) - next;
+            if (length < 0)
+            {
+                throw new InvalidDataException(
+                    $"Line {i}'s text at {next} of the {stringPool.Length}-byte string pool has no terminator.");
+            }
+
             asset.Lines.Add(new Line
             {
-                StartTime = StartTime,
-                StopTime = StopTime,
-                Text = text,
+                StartTime = startTime,
+                StopTime = stopTime,
+                Text = Encoding.Latin1.GetString(stringPool, next, length),
             });
+            next += length + 1;
         }
 
         asset.Physical.NumLines = numLines;

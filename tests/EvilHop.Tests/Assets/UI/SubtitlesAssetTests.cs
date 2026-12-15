@@ -244,6 +244,67 @@ public class SubtitlesAssetTests
         Assert.Equal(data, Write(asset));
     }
 
+    /// <summary>A subtitles asset with a line for each of <paramref name="offsets"/>, over <paramref name="pool"/>.</summary>
+    internal static byte[] WithPool(uint[] offsets, byte[] pool) =>
+    [
+        .. Prefix(0),
+        .. U16((ushort)offsets.Length),
+        .. U16((ushort)(offsets.Length * 12 + pool.Length)),
+        .. offsets.SelectMany(offset => LineBytes(0.5f, 2.0f, offset)),
+        .. pool,
+    ];
+
+    [Fact]
+    public void Read_EmptyTextsInSequence_RoundTrips()
+    {
+        byte[] data = WithPool([0, 1, 2], Encoding.Latin1.GetBytes("\0\0Hi\0"));
+
+        var asset = (SubtitlesAsset)Read(data);
+
+        Assert.Equal(["", "", "Hi"], asset.Lines.Select(line => line.Text));
+        Assert.Equal(data, Write(asset));
+    }
+
+    // Lines whose texts aren't laid out one after another, as Write lays them out, and every official one is.
+    public static TheoryData<uint[], string, string> PoolsNotInSequence => new()
+    {
+        { [0, 0], "Hi\0Yo\0", "Line 1's text starts at 0 of the string pool, not at 3, just after line 0's." },
+        { [0, 1], "Hi\0Yo\0", "Line 1's text starts at 1 of the string pool, not at 3, just after line 0's." },
+        { [3, 0], "Hi\0Yo\0", "Line 0's text starts at 3 of the string pool, not at 0, the pool's start." },
+        { [0, 4], "Hi\0-Yo\0", "Line 1's text starts at 4 of the string pool, not at 3, just after line 0's." },
+        { [7], "Hi\0", "Line 0's text starts at 7 of the string pool, not at 0, the pool's start." },
+        { [0], "Hi", "Line 0's text at 0 of the 2-byte string pool has no terminator." },
+        { [0, 3], "Hi\0", "Line 1's text at 3 of the 3-byte string pool has no terminator." },
+    };
+
+    [Theory]
+    [MemberData(nameof(PoolsNotInSequence))]
+    public void Read_PoolNotInSequence_ThrowsInvalidDataException(uint[] offsets, string pool, string message)
+    {
+        var ex = Assert.Throws<InvalidDataException>(() => Read(WithPool(offsets, Encoding.Latin1.GetBytes(pool))));
+
+        Assert.Equal(message, ex.Message);
+    }
+
+    /// <summary>
+    /// 2,730 lines all starting at the one string filling the rest of a 65,535-byte count. Read line by line,
+    /// each would decode it again: about 180 MB of text.
+    /// </summary>
+    internal static byte[] LinesSharingOneString() =>
+        WithPool(new uint[2730], [.. Enumerable.Repeat((byte)'A', 65535 - 2730 * 12 - 1), 0]);
+
+    [Fact]
+    public void Read_ManyLinesSharingOneString_ThrowsWithoutDecodingItForEach()
+    {
+        byte[] data = LinesSharingOneString();
+
+        Allocations.AssertThrowsWithinBudget<InvalidDataException>(() => Read(data));
+    }
+
+    [Fact]
+    public void Read_NumLinesThePoolCantHold_ThrowsEndOfStreamExceptionWithoutAllocatingThem() =>
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Read([.. Prefix(0), .. U16(ushort.MaxValue), .. U16(0)]));
+
     [Fact]
     public void Read_NumLinesAndByteCountKeepDerivingAfterCollectionsAreMutated()
     {

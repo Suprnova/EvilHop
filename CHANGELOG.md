@@ -49,6 +49,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Fixed
 
+- A subtitles asset whose lines' texts aren't laid out one after another in its string pool, each terminated, fails
+  its parse with `InvalidDataException`, so reading an archive's assets keeps it as raw bytes with a diagnostic.
+  Lines sharing one string each decoded it again: a 65 KiB asset of 2,730 lines made 180 MB of text, and saving it
+  wrote 89 MB. Every official subtitles asset is laid out this way, and no other layout could be written back. Its
+  lines are also read as the stream holds them, rather than allocated for the declared count first.
 - A morph target declaring targets but no vertices fails its parse with `InvalidDataException`, so reading an
   archive's assets keeps it as raw bytes with a diagnostic. Its targets took no bytes, so a 32-byte asset could
   build 65,535 of them. No official morph target has one.

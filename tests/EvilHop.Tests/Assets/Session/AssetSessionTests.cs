@@ -260,6 +260,31 @@ public class AssetSessionTests
         Assert.Equal(saved, Save(reloaded));
     }
 
+    [Fact]
+    public void OpenAssets_SubtitlesOfLinesSharingOneString_KeepsItsBytesWithADiagnostic()
+    {
+        byte[] subtitlesBytes = Tests.Serialization.SubtitlesAssetTests.LinesSharingOneString();
+        var archive = LoadRepaired("incredibles");
+        var subtitles = new GenericAsset(AssetType.Subtitles) { Name = "subtitles" };
+        subtitles.SetUnparsedTail(subtitlesBytes);
+        subtitles.CalculateId();
+        using (var session = archive.OpenAssets())
+            session.Layers[0].Add(subtitles);
+        byte[] saved = Save(archive);
+        var reloaded = Archive.Load(new MemoryStream(saved), SerializerFor("incredibles"));
+
+        using (var session = reloaded.OpenAssets())
+        {
+            var diagnostic = Assert.Single(session.Diagnostics);
+            Assert.Equal(subtitles.Id, diagnostic.AssetId);
+            Assert.Contains("Line 1's text starts at 0", diagnostic.Message, StringComparison.Ordinal);
+            var read = session.Layers.SelectMany(layer => layer.Assets).Single(asset => asset.Id == subtitles.Id);
+            Assert.IsNotType<SubtitlesAsset>(read);
+            Assert.Equal(subtitlesBytes, read.GetUnparsedTail().ToArray());
+        }
+        Assert.Equal(saved, Save(reloaded));
+    }
+
     /// <summary>
     /// Real archives exist whose stored checksum disagrees with their own asset data. A session that
     /// changed nothing must write that disagreement back untouched rather than correcting it.
