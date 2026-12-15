@@ -466,6 +466,50 @@ public class FieldMapTests
             recorder.Build(8).Fields);
     }
 
+    // The second read replaces the first, and the third the second, but the third doesn't reach the
+    // first: it stays replaced, and its bytes no read still names are unread.
+    [Fact]
+    public void Recorder_ReadOverlappingAReadThatReplacedAnother_LeavesTheFirstReplaced()
+    {
+        using var stream = new MemoryStream(new byte[8]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        reader.ReadUInt32();
+        stream.Position = 2;
+        reader.ReadUInt32();
+        stream.Position = 5;
+        reader.ReadBytes(3L, "Tail");
+
+        Assert.Equal(
+            [
+                new FieldEntry(0, 5, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big),
+                new FieldEntry(5, 3, "Tail", FieldSurface.Logical, FieldKind.Bytes, Endianness.Big),
+            ],
+            recorder.Build(8).Fields);
+    }
+
+    [Fact]
+    public void Recorder_ReadsBackToFront_AreFieldsInOffsetOrder()
+    {
+        using var stream = new MemoryStream(new byte[8]);
+        var recorder = new FieldRecorder(stream, Endianness.Big);
+        using var reader = new EndianReader(stream, Endianness.Big) { Recorder = recorder };
+
+        stream.Position = 4;
+        reader.ReadSingle();
+        stream.Position = 0;
+        reader.ReadUInt16();
+
+        Assert.Equal(
+            [
+                new FieldEntry(0, 2, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.U16, Endianness.Big),
+                new FieldEntry(2, 2, FieldMap.Unread, FieldSurface.Unmodeled, FieldKind.Bytes, Endianness.Big),
+                new FieldEntry(4, 4, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.F32, Endianness.Big),
+            ],
+            recorder.Build(8).Fields);
+    }
+
     [Fact]
     public void Recorder_SkippedPaddingAndRuntimeSlots_AreRecordedAsTheBytesTheySkip()
     {

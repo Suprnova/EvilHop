@@ -57,6 +57,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `Offset` plus `Size` passed 4 GiB wrapped back to the data's start, and each adjacent pair of such assets kept
   its own copy of the data: 500 of them made 32 MB of a 92 KB archive. Such an asset claims no bytes, so the
   check above passed it. The bytes kept between assets now total no more than the data.
+- `AssetView.Describe` maps an asset whose codec reads it back to front in n log n time. Each read was sorted into
+  the fields read before it as it arrived, so a 300 KB disco floor whose state offsets run backwards took 10 s to
+  map, and twice as many states four times that. The map is the same: a read of bytes already read still replaces
+  every field it overlaps.
 - A subtitles asset whose lines' texts aren't laid out one after another in its string pool, each terminated, fails
   its parse with `InvalidDataException`, so reading an archive's assets keeps it as raw bytes with a diagnostic.
   Lines sharing one string each decoded it again: a 65 KiB asset of 2,730 lines made 180 MB of text, and saving it

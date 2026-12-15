@@ -17,7 +17,8 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
 {
     private const string Padding = nameof(Padding);
 
-    private readonly List<FieldEntry> _fields = [];
+    private readonly List<FieldEntry> _reads = [];
+    private bool _inOrder = true;
     private readonly List<string> _scopes = [];
     private int _depth;
     private (string Path, FieldSurface Surface)? _next;
@@ -64,7 +65,9 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
         _next = null;
         if (stream.Position <= start) return;
 
-        Add(new FieldEntry((uint)start, (uint)(stream.Position - start), path, surface, kind, order));
+        var field = new FieldEntry((uint)start, (uint)(stream.Position - start), path, surface, kind, order);
+        if (_reads.Count > 0 && field.Offset < _reads[^1].End) _inOrder = false;
+        _reads.Add(field);
         _lastPath = path;
     }
 
@@ -75,9 +78,10 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
     /// </summary>
     public FieldMap Build(uint length)
     {
-        var fields = new List<FieldEntry>(_fields.Count + 1);
+        var read = _inOrder ? _reads : LastReadOfEachByte();
+        var fields = new List<FieldEntry>(read.Count + 1);
         uint end = 0;
-        foreach (var field in _fields)
+        foreach (var field in read)
         {
             if (field.Offset > end) fields.Add(Unmodeled(end, field.Offset, FieldMap.Unread));
             fields.Add(field);
@@ -93,19 +97,58 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
         path.Split('.').Contains(nameof(Physical)) ? FieldSurface.Physical : FieldSurface.Logical;
 
     /// <summary>
-    /// Keeps <see cref="_fields"/> in offset order without overlap: a read of bytes already read
-    /// replaces the fields it overlaps.
+    /// The reads no later read overlaps, in offset order: a read of bytes already read replaces every
+    /// field it overlaps, whole.
     /// </summary>
-    private void Add(FieldEntry field)
+    /// <remarks>
+    /// A read is replaced exactly when a later read overlaps it, whether or not that one is replaced in
+    /// turn, so the reads are walked from the last back, each claiming the bytes no later read has.
+    /// A read survives when it claims all of its own. Its bytes are cut at every read's start and end
+    /// into segments, and each segment is claimed once, skipped past after, so a codec reading back
+    /// to front costs n log n, not the n squared of keeping the fields sorted as each read arrives.
+    /// </remarks>
+    private List<FieldEntry> LastReadOfEachByte()
     {
-        int index = _fields.Count;
-        while (index > 0 && _fields[index - 1].End > field.Offset) index--;
+        uint[] cuts = [.. _reads.SelectMany(read => new[] { read.Offset, read.End }).Distinct().Order()];
 
-        int overlapping = 0;
-        while (index + overlapping < _fields.Count && _fields[index + overlapping].Offset < field.End) overlapping++;
+        // nextUnclaimed[s] leads, through the segments claimed since, to the first unclaimed segment
+        // from s; the last cut stands for "none left".
+        int[] nextUnclaimed = new int[cuts.Length];
+        for (int s = 0; s < nextUnclaimed.Length; s++) nextUnclaimed[s] = s;
 
-        _fields.RemoveRange(index, overlapping);
-        _fields.Insert(index, field);
+        var survivors = new List<FieldEntry>();
+        for (int i = _reads.Count - 1; i >= 0; i--)
+        {
+            var read = _reads[i];
+            int first = Array.BinarySearch(cuts, read.Offset);
+            int last = Array.BinarySearch(cuts, read.End);
+
+            int claimed = 0;
+            for (int s = FirstUnclaimed(nextUnclaimed, first); s < last; s = FirstUnclaimed(nextUnclaimed, s + 1))
+            {
+                nextUnclaimed[s] = s + 1;
+                claimed++;
+            }
+            if (claimed == last - first) survivors.Add(read);
+        }
+
+        survivors.Sort((a, b) => a.Offset.CompareTo(b.Offset));
+        return survivors;
+    }
+
+    private static int FirstUnclaimed(int[] nextUnclaimed, int segment)
+    {
+        int root = segment;
+        while (nextUnclaimed[root] != root) root = nextUnclaimed[root];
+
+        // Point every segment passed straight at the answer, so the next walk through them is one step.
+        while (segment != root)
+        {
+            int next = nextUnclaimed[segment];
+            nextUnclaimed[segment] = root;
+            segment = next;
+        }
+        return root;
     }
 
     private FieldEntry Unmodeled(uint start, uint end, string path) =>
