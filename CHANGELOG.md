@@ -15,6 +15,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `EndianReader.ReadBytes(long)`, for a length a 32-bit field declares without casting it to `int`, and
   `EndianReader.SkipBytes(long)`, which passes over bytes without allocating them.
 - `AssetSession.MaxAlignment`, the largest alignment a session lays an asset out to: 64 KiB.
+- `Serializer.MaxBlockDepth`, the deepest blocks may nest when read: 32. Official archives nest 4 deep.
 
 ### Fixed
 
@@ -35,6 +36,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - A disco floor whose states share mask bytes fails its parse with `InvalidDataException`, and the floor reads as an
   untyped asset. Before, a 9 KB floor could point 2,000 states at one mask and build a full tile list for each. All
   186 official disco floors lay their masks out back to back, as the writer does.
+- Blocks nested deeper than `Serializer.MaxBlockDepth` fail `Serializer.Read` and `Archive.Load` with
+  `FormatException`. Before, an 80 KB file of 10,000 nested `PACK` headers overflowed the stack and ended the
+  process. Writing a tree too deep for the thread's stack throws `InsufficientExecutionStackException` instead of
+  overflowing.
 - A typed dynamic's fields are named in its field map. Its body was parsed from a copy of its bytes, which the map
   couldn't see; an untyped dynamic's body now maps as its `UnparsedTail`.
 - A typed dynamic's `Physical.Kind` keeps the kind assigned to it. A talk box answered and wrote `TalkBox` whatever was

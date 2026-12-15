@@ -84,4 +84,92 @@ public class SerializerTests
     [Fact]
     public void Create_UnknownGame_ThrowsNotSupportedException() =>
         Assert.Throws<NotSupportedException>(() => Serializer.Create((GameVersion)999, Platform.GameCube));
+
+    /// <summary><paramref name="depth"/> <c>PACK</c> headers, each holding the next and nothing else.</summary>
+    private static byte[] NestedPacks(int depth)
+    {
+        byte[] bytes = new byte[depth * 8];
+        for (int i = 0; i < depth; i++)
+        {
+            "PACK"u8.CopyTo(bytes.AsSpan(i * 8));
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(i * 8 + 4), (uint)((depth - 1 - i) * 8));
+        }
+        return bytes;
+    }
+
+    private static int DepthOf(Block block)
+    {
+        int depth = 1;
+        for (; block.Children.Count > 0; depth++) block = Assert.Single(block.Children);
+        return depth;
+    }
+
+    [Fact]
+    public void Read_BlocksNestedToTheMaximum_ReadsEveryLevel()
+    {
+        var roots = new TestSerializer().Read(new MemoryStream(NestedPacks(Serializer.MaxBlockDepth)));
+
+        Assert.Equal(Serializer.MaxBlockDepth, DepthOf(Assert.Single(roots)));
+    }
+
+    // One past the limit, and the 80 KB file that overflowed a Windows main thread's stack and ended
+    // the process before reading was bounded.
+    [Theory]
+    [InlineData(Serializer.MaxBlockDepth + 1)]
+    [InlineData(10_000)]
+    [InlineData(100_000)]
+    public void Read_BlocksNestedPastTheMaximum_ThrowsFormatException(int depth)
+    {
+        var ex = Assert.Throws<FormatException>(() => new TestSerializer().Read(new MemoryStream(NestedPacks(depth))));
+
+        Assert.Contains($"{Serializer.MaxBlockDepth + 1} deep", ex.Message);
+    }
+
+    [Fact]
+    public void Archive_LoadBlocksNestedPastTheMaximum_ThrowsFormatException() =>
+        Assert.Throws<FormatException>(() => Archive.Load(new MemoryStream(NestedPacks(10_000)), GameVersion.BFBB));
+
+    // Writing doesn't hold a tree to MaxBlockDepth, but a tree too deep for the thread's stack throws
+    // rather than ending the process. A 256 KB thread keeps the depth that takes small and fixed.
+    [Fact]
+    public void Write_TreeTooDeepForTheStack_ThrowsInsufficientExecutionStackException()
+    {
+        var serializer = new TestSerializer();
+        Block root = serializer.CreateBlock<Package>();
+        var deepest = root;
+        for (int i = 1; i < 20_000; i++)
+        {
+            var child = serializer.CreateBlock<Package>();
+            deepest.Children.Add(child);
+            deepest = child;
+        }
+
+        Exception? thrown = null;
+        var thread = new Thread(
+            () => thrown = Record.Exception(() => serializer.Write(new MemoryStream(), [root])),
+            maxStackSize: 256 * 1024);
+        thread.Start();
+        thread.Join();
+
+        Assert.IsType<InsufficientExecutionStackException>(thrown);
+    }
+
+    [Fact]
+    public void Write_TreeNestedPastTheMaximumButWithinTheStack_WritesIt()
+    {
+        var serializer = new TestSerializer();
+        Block root = serializer.CreateBlock<Package>();
+        var deepest = root;
+        for (int i = 1; i <= Serializer.MaxBlockDepth; i++)
+        {
+            var child = serializer.CreateBlock<Package>();
+            deepest.Children.Add(child);
+            deepest = child;
+        }
+        using var stream = new MemoryStream();
+
+        serializer.Write(stream, [root]);
+
+        Assert.Equal(NestedPacks(Serializer.MaxBlockDepth + 1), stream.ToArray());
+    }
 }

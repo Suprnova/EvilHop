@@ -43,6 +43,7 @@ EvilHop.Assets.FieldSurface.Runtime = 3 -> EvilHop.Assets.FieldSurface
 EvilHop.Primitives.EndianReader.ReadBytes(long count) -> byte[]!
 EvilHop.Primitives.EndianReader.SkipBytes(long count) -> void
 const EvilHop.Assets.AssetSession.MaxAlignment = 65536 -> int
+const EvilHop.Serialization.Serializer.MaxBlockDepth = 32 -> int
 override EvilHop.Assets.AnimationAsset.FixedQuaternion.GetHashCode() -> int
 override EvilHop.Assets.AnimationAsset.FixedVector3.GetHashCode() -> int
 static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator !=(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool

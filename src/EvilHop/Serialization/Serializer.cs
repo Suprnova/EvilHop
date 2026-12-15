@@ -5,6 +5,7 @@ using EvilHop.Serialization.Sniffing;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace EvilHop.Serialization;
@@ -108,8 +109,8 @@ public abstract partial class Serializer
     /// <param name="stream">The stream to read the archive from.</param>
     /// <returns>The ordered list of root <see cref="Block"/>s read from the stream.</returns>
     /// <exception cref="FormatException">
-    /// Thrown when a block has an unrecognized tag, or a block's content doesn't consume exactly
-    /// the number of bytes its Size field declares.
+    /// Thrown when a block has an unrecognized tag, a block's content doesn't consume exactly
+    /// the number of bytes its Size field declares, or blocks nest deeper than <see cref="MaxBlockDepth"/>.
     /// </exception>
     public Collection<Block> Read(Stream stream)
     {
@@ -128,11 +129,24 @@ public abstract partial class Serializer
     /// <param name="reader">The reader to read the block from.</param>
     /// <returns>The <see cref="Block"/> read from the stream, including its children.</returns>
     /// <exception cref="FormatException">
-    /// Thrown when the block's tag has no registered handler, or its content doesn't consume
-    /// exactly the number of bytes its Size field declares.
+    /// Thrown when the block's tag has no registered handler, its content doesn't consume exactly
+    /// the number of bytes its Size field declares, or its blocks nest deeper than <see cref="MaxBlockDepth"/>.
     /// </exception>
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "Dispatch internal; only ever called by Read/Write with values they just built.")]
-    protected Block ReadBlock(EndianReader reader)
+    protected Block ReadBlock(EndianReader reader) => ReadBlock(reader, depth: 1);
+
+    /// <summary>
+    /// The deepest a block may nest when read, counting a root block as 1. Official archives nest at
+    /// most 4 deep (<c>DICT</c>, <c>ATOC</c>, <c>AHDR</c>, <c>ADBG</c>).
+    /// </summary>
+    /// <remarks>
+    /// Reading recurses once per level, so a file of nested headers alone, 8 bytes a level, would
+    /// otherwise decide how deep the stack goes: 10,000 levels overflow the 1 MB stack of a Windows
+    /// main thread and end the process.
+    /// </remarks>
+    public const int MaxBlockDepth = 32;
+
+    private Block ReadBlock(EndianReader reader, int depth)
     {
         string tag = ReadTag(reader);
         uint size = reader.ReadUInt32();
@@ -140,12 +154,15 @@ public abstract partial class Serializer
 
         if (!_handlers.TryGetValue(tag, out var handler))
             throw new FormatException($"Unknown block tag '{tag}'.");
+        if (depth > MaxBlockDepth)
+            throw new FormatException(
+                $"Block '{tag}' at offset {contentStart} nests {depth} deep, past the {MaxBlockDepth} a block may.");
 
         Block block = handler.Create();
         handler.ReadFields?.Invoke(reader, block, size);
 
         while ((reader.BaseStream.Position - contentStart) < size)
-            block.Children.Add(ReadBlock(reader));
+            block.Children.Add(ReadBlock(reader, depth + 1));
 
         if ((reader.BaseStream.Position - contentStart) != size)
             throw new FormatException(
@@ -173,6 +190,9 @@ public abstract partial class Serializer
     /// <param name="roots">The ordered list of root <see cref="Block"/>s to write.</param>
     /// <exception cref="ArgumentException">Thrown when <paramref name="stream"/> does not support seeking.</exception>
     /// <exception cref="FormatException">Thrown when a block has no registered handler.</exception>
+    /// <exception cref="InsufficientExecutionStackException">
+    /// Thrown when blocks nest too deep to write on this thread's stack.
+    /// </exception>
     public void Write(Stream stream, IEnumerable<Block> roots)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -193,9 +213,15 @@ public abstract partial class Serializer
     /// <param name="writer">The writer to write the block to.</param>
     /// <param name="block">The <see cref="Block"/> to write, including its children.</param>
     /// <exception cref="FormatException">Thrown when the block's tag has no registered handler.</exception>
+    /// <exception cref="InsufficientExecutionStackException">
+    /// Thrown when <paramref name="block"/>'s children nest too deep to write on this thread's stack.
+    /// Writing doesn't hold a tree to <see cref="MaxBlockDepth"/>; this stops a tree built tens of thousands
+    /// of levels deep from ending the process.
+    /// </exception>
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "Dispatch internal; only ever called by Read/Write with values they just built.")]
     protected void WriteBlock(EndianWriter writer, Block block)
     {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
         if (!_handlers.TryGetValue(block.Tag, out var handler))
             throw new FormatException($"Unknown block tag '{block.Tag}'.");
 
