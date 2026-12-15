@@ -100,7 +100,7 @@ public partial class PlatformMotion
             writer.Write(value.Orientations.Length);
             writer.Write(value.OrientationLoop);
             foreach (float orientation in value.Orientations) writer.Write(orientation);
-            writer.Write(new byte[sizeof(float) * (MaxOrientations - value.Orientations.Length)]);
+            writer.WriteZeros(sizeof(float) * (MaxOrientations - value.Orientations.Length));
             writer.Write((uint)value.PaddleFlags);
             writer.Write(value.RotateSpeed);
             writer.Write(value.AccelTime);

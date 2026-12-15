@@ -111,7 +111,7 @@ public partial class EntityMotion
             if (!IsBFBBOrEarlier(profile.Game))
             {
                 writer.Write(value.ScaleAxis);
-                writer.Write(new byte[3]); // padding
+                writer.WriteZeros(3); // padding
             }
 
             writer.Write(value.SlideDistance);

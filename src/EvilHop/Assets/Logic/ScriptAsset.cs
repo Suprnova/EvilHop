@@ -107,7 +107,7 @@ public sealed partial class ScriptAsset() : BaseAsset(AssetType.Script, baseType
         if (hasLoop)
         {
             writer.Write(asset.Physical.Loop);
-            writer.Write(new byte[3]); // padding
+            writer.WriteZeros(3); // padding
         }
 
         foreach (var evt in asset.Events)

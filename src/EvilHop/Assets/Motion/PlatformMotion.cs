@@ -37,28 +37,30 @@ public abstract partial class PlatformMotion : Motion
             PlatformType.FullyManipulable => FullyManipulable.Read(reader, profile),
             _ => throw new InvalidDataException($"Unknown platform type 0x{(byte)discriminator:X2}."),
         };
-        EndBlock(reader, start, BlockSize(profile.Game));
+        reader.EndBlock(start, BlockSize(profile.Game));
         return motion;
     }
 
     /// <summary>
     /// Writes this motion as one type-specific block.
     /// </summary>
-    internal static void Write(PlatformMotion value, EndianWriter writer, FormatProfile profile) =>
-        WriteBlock(writer, BlockSize(profile.Game), block =>
+    /// <exception cref="InvalidOperationException">The motion's fields run past its block.</exception>
+    internal static void Write(PlatformMotion value, EndianWriter writer, FormatProfile profile)
+    {
+        long start = writer.Position;
+        switch (value)
         {
-            switch (value)
-            {
-                case ConveyorBelt m: ConveyorBelt.Write(m, block, profile); break;
-                case Falling m: Falling.Write(m, block, profile); break;
-                case ForwardReturn m: ForwardReturn.Write(m, block, profile); break;
-                case Breakaway m: Breakaway.Write(m, block, profile); break;
-                case Springboard m: Springboard.Write(m, block, profile); break;
-                case TeeterTotter m: TeeterTotter.Write(m, block, profile); break;
-                case Paddle m: Paddle.Write(m, block, profile); break;
-                case FullyManipulable m: FullyManipulable.Write(m, block, profile); break;
-            }
-        });
+            case ConveyorBelt m: ConveyorBelt.Write(m, writer, profile); break;
+            case Falling m: Falling.Write(m, writer, profile); break;
+            case ForwardReturn m: ForwardReturn.Write(m, writer, profile); break;
+            case Breakaway m: Breakaway.Write(m, writer, profile); break;
+            case Springboard m: Springboard.Write(m, writer, profile); break;
+            case TeeterTotter m: TeeterTotter.Write(m, writer, profile); break;
+            case Paddle m: Paddle.Write(m, writer, profile); break;
+            case FullyManipulable m: FullyManipulable.Write(m, writer, profile); break;
+        }
+        writer.EndBlock(start, BlockSize(profile.Game));
+    }
 
     /// <summary>
     /// Reads the empty type-specific block stored alongside an <see cref="EntityMotion"/>.
@@ -70,5 +72,5 @@ public abstract partial class PlatformMotion : Motion
     /// Writes the empty type-specific block stored alongside an <see cref="EntityMotion"/>.
     /// </summary>
     internal static void WriteEmpty(EndianWriter writer, FormatProfile profile) =>
-        writer.Write(new byte[BlockSize(profile.Game)]);
+        writer.WriteZeros(BlockSize(profile.Game));
 }

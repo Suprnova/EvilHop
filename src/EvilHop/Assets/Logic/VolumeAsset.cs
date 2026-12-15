@@ -84,11 +84,11 @@ public sealed partial class VolumeAsset() : BaseAsset(AssetType.Volume, baseType
 
         writer.Write(asset.Physical.VolumeFlags);
         if (profile.Game is not GameVersion.N100F)
-            writer.Write(new byte[QuickCullSize]); // runtime quick-cull cache
+            writer.WriteZeros(QuickCullSize); // runtime quick-cull cache
         Bound.Write(asset.Shape, writer, profile);
         writer.Write(0u); // runtime-resolved xMat4x3 pointer
         if (profile.Game is GameVersion.N100F)
-            writer.Write(new byte[12]); // padding
+            writer.WriteZeros(12); // padding
 
         writer.Write(asset.Rotation);
         writer.Write(asset.PivotX);

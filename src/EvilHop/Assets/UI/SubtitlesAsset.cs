@@ -145,7 +145,7 @@ public sealed class SubtitlesAsset() : BaseAsset(AssetType.Subtitles, baseType: 
         }
 
         int poolPadding = asset.Physical.ByteCount - (asset.Lines.Count * 12) - currentOffset;
-        if (poolPadding > 0) writer.Write(new byte[poolPadding]);
+        if (poolPadding > 0) writer.WriteZeros(poolPadding);
 
         foreach (var link in asset.Links)
             Link.Write(link, writer, profile);

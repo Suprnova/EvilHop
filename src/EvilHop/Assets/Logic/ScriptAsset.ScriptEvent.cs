@@ -94,7 +94,7 @@ public partial class ScriptAsset
             if (hasEnabled)
             {
                 writer.Write((byte)(value.Enabled ? 1 : 0));
-                writer.Write(new byte[3]); // padding
+                writer.WriteZeros(3); // padding
             }
         }
     }

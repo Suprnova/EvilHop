@@ -59,7 +59,7 @@ public partial class UIMotionCommand
             writer.Write(value.AmountX);
             writer.Write(value.AmountY);
             writer.Write((byte)(value.CenterPivot ? 1 : 0));
-            writer.Write(new byte[3]); // padding
+            writer.WriteZeros(3); // padding
             writer.Write(value.CenterOffsetX);
             writer.Write(value.CenterOffsetY);
         }

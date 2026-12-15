@@ -96,7 +96,7 @@ public sealed partial class NavigationMeshAsset() : BaseAsset(AssetType.Navigati
             SubMesh.WriteHeader(subMesh, writer, profile);
         foreach (var subMesh in asset.SubMeshes)
             SubMesh.WriteData(subMesh, writer, profile);
-        writer.Write(new byte[PaddingAt(writer.BaseStream.Position)]); // padding
+        writer.WriteZeros(PaddingAt(writer.BaseStream.Position)); // padding
 
         writer.Write(asset.GetUnparsedTail());
     }

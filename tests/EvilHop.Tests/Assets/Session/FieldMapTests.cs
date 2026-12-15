@@ -24,6 +24,8 @@ public class FieldMapTests
     private const uint ConveyorId = 9;
     private const uint OrbitId = 10;
     private const uint TalkBoxId = 11;
+    private const uint EmitterId = 12;
+    private const uint CameraId = 13;
 
     private static readonly string[] BasePrefixPaths =
         ["Physical.BaseId", "Physical.BaseType", "Physical.LinkCount", "Physical.BaseFlags"];
@@ -84,6 +86,13 @@ public class FieldMapTests
             layer.Add(new PlatformAsset { Id = new AssetId(ConveyorId), Motion = new PlatformMotion.ConveyorBelt { Speed = 3 } });
             layer.Add(new PlatformAsset { Id = new AssetId(OrbitId), Motion = new EntityMotion.Orbit { Width = 4 } });
             layer.Add(new TalkBoxDynamicAsset { Id = new AssetId(TalkBoxId), DialogBoxId = new AssetId(CounterId) });
+            layer.Add(new ParticleEmitterAsset
+            {
+                Id = new AssetId(EmitterId),
+                Kind = ParticleEmitterAsset.ShapeKind.Sphere,
+                Shape = new ParticleEmitterShape.Sphere { Radius = 2.5f },
+            });
+            layer.Add(new FollowCameraAsset { Id = new AssetId(CameraId), Distance = 6 });
         }
 
         using var stream = new MemoryStream();
@@ -410,6 +419,20 @@ public class FieldMapTests
             Assert.Equal((uint)fixture.GetBytes(asset).Length, end);
             Assert.Equal(end, map.Length);
         });
+    }
+
+    // Both blocks were read from a copy of their bytes, so the map had them as one unnamed field.
+    [Fact]
+    public void Describe_ShapeAndCameraKindBlocks_NamesEachFieldInThem()
+    {
+        var emitter = Names(view.Describe(AssetOf(EmitterId)));
+        var camera = Names(view.Describe(AssetOf(CameraId)));
+
+        Assert.Contains(("Shape.Radius", FieldSurface.Logical), emitter);
+        Assert.Contains(("Shape.Radius.Padding", FieldSurface.Unmodeled), emitter);
+        Assert.Contains(("Distance", FieldSurface.Logical), camera);
+        Assert.DoesNotContain(emitter, name => name.Path == FieldMap.Unnamed);
+        Assert.DoesNotContain(camera, name => name.Path == FieldMap.Unnamed);
     }
 
     [Fact]

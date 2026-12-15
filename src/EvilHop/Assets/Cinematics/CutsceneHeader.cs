@@ -188,7 +188,7 @@ internal interface ICutsceneHeader
             throw new ArgumentException($"Must be at most {length} bytes.", nameof(value));
 
         writer.Write(bytes);
-        writer.Write(new byte[length - bytes.Length]);
+        writer.WriteZeros(length - bytes.Length);
     }
 }
 

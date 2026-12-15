@@ -40,31 +40,6 @@ public abstract class Motion
     private protected static bool IsBFBBOrEarlier(GameVersion game) => game is GameVersion.N100F or GameVersion.BFBB;
 
     /// <summary>
-    /// Reads the rest of the <paramref name="size"/>-byte block that started at <paramref name="start"/>
-    /// as padding, once its fields are read.
-    /// </summary>
-    /// <exception cref="InvalidDataException">The fields read ran past the block's end.</exception>
-    private protected static void EndBlock(EndianReader reader, long start, int size)
-    {
-        long rest = start + size - reader.BaseStream.Position;
-        if (rest < 0) throw new InvalidDataException($"A motion's fields ran {-rest} bytes past its {size}-byte block.");
-        reader.SkipPadding(rest);
-    }
-
-    /// <summary>
-    /// Writes whatever <paramref name="write"/> writes, then zeros up to exactly
-    /// <paramref name="size"/> bytes.
-    /// </summary>
-    private protected static void WriteBlock(EndianWriter writer, int size, Action<EndianWriter> write)
-    {
-        using var stream = new MemoryStream();
-        using (var block = new EndianWriter(stream, writer.Endianness, leaveOpen: true))
-            write(block);
-        writer.Write(stream.ToArray());
-        writer.Write(new byte[size - (int)stream.Length]);
-    }
-
-    /// <summary>
     /// Flags controlling motion playback, entity orientation, and initial stopped state for a <see cref="Motion"/>.
     /// </summary>
     [Flags]

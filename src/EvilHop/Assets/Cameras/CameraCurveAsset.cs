@@ -100,7 +100,7 @@ public sealed partial class CameraCurveAsset() : BaseAsset(AssetType.CameraCurve
         BaseAssetPrefix.Write(asset, writer);
 
         writer.Write(asset.Physical.Version);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
         writer.Write((int)asset.CameraType);
         writer.Write(asset.Physical.CameraFlags);
         writer.Write((int)asset.TransitionType);

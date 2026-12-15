@@ -68,6 +68,15 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   a link allocates 320 bytes where it allocated 856. Each was made with four zeroed parameters that the read then
   replaced, and each parameter read copied the bytes the reader had just allocated. A new one still starts with four
   zeroed parameters of its own.
+- A motion, a volume's shape, a particle emitter's shape, a camera's kind-specific fields and a dash track's portals are
+  read and written in place on the asset's own stream. Each was read from a copy of its bytes or written to a stream of
+  its own and copied out: writing a motion allocated about 590 bytes, and a camera, shape or volume bound 400 to 500,
+  where each now allocates nothing. Padding is written without allocating an array for it.
+- `AssetView.Describe` names the fields inside a volume's shape, a particle emitter's shape, a camera's kind-specific
+  region and a dash track's portals, which it mapped as one `Unnamed` field because they were read from a copy.
+- Writing a camera whose kind-specific fields run past its 24-byte region, as a `Physical.Reserved` array longer than
+  its layout does, throws `InvalidOperationException` rather than cutting the region off at 24 bytes. A motion or shape
+  that runs past its block throws `InvalidOperationException` where it threw `OverflowException`.
 
 ### Fixed
 

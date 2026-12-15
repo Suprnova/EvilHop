@@ -151,7 +151,7 @@ public sealed partial class ButtonAsset() : EntityAsset(AssetType.Button, baseTy
             writer.Write(asset.AutoReset ? 1 : 0);
             writer.Write(asset.Physical.SpringButtBounce);
             writer.Write(asset.Physical.ButtonFlags);
-            writer.Write(new byte[3]); // padding
+            writer.WriteZeros(3); // padding
         }
         else
         {

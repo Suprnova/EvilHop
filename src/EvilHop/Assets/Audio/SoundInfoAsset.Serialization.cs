@@ -157,7 +157,7 @@ public sealed partial class SoundInfoAsset
 
         writer.Write(asset.Physical.SoundInfoId);
         writer.Write(footerOffset);
-        writer.Write(new byte[16]); // runtime-resolved
+        writer.WriteZeros(16); // runtime-resolved
         writer.Write((ushort)asset.Physical.SoundCount);
         writer.Write((ushort)asset.Sounds.Count(sound => !sound.Flags.HasFlag(Identity.Streaming))); // nSounds
         writer.Write((ushort)asset.Sounds.Count(sound => sound.Flags.HasFlag(Identity.Streaming))); // nStreams

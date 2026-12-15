@@ -96,14 +96,12 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
             using (reader.Field(nameof(asset.Triangles), asset.Triangles.Count)) asset.Triangles.Add(Triangle.Read(reader, profile));
 
         // Portals have no leading count of their own - they fill whatever's left of the payload.
-        byte[] portalBytes = reader.ReadRemainingBytes();
-        using var portalReader = new EndianReader(new MemoryStream(portalBytes), profile.Endianness);
-        while (portalBytes.Length - portalReader.BaseStream.Position >= 6)
-            asset.Portals.Add(Portal.Read(portalReader, profile));
+        while (reader.BaseStream.Length - reader.BaseStream.Position >= Portal.Size)
+            using (reader.Field(nameof(asset.Portals), asset.Portals.Count)) asset.Portals.Add(Portal.Read(reader, profile));
 
         asset.Physical.VertexCount = vertexCount;
         asset.Physical.TriangleCount = triangleCount;
-        asset.SetUnparsedTail(portalReader.ReadRemainingBytes());
+        asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;
     }
 
@@ -145,6 +143,9 @@ public sealed partial class DashTrackAsset() : BaseAsset(AssetType.DashTrack, ba
 
         /// <summary>The neighboring triangle across the edge opposite <see cref="Triangle.VertexC"/>, or <c>0xFFFF</c> if none.</summary>
         public ushort Neighbor2 { get; set; }
+
+        /// <summary>The size, in bytes, of one <see cref="Portal"/> on disk.</summary>
+        internal const int Size = 6;
 
         internal static Portal Read(EndianReader reader, FormatProfile _)
         {

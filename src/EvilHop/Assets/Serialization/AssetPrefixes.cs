@@ -91,7 +91,7 @@ internal static class EntityAssetPrefix
         writer.Write(entity.Physical.PFlags);
         writer.Write((byte)entity.Physical.CollisionFlags);
 
-        if (profile.EntityHasPadding) writer.Write(new byte[4]);
+        if (profile.EntityHasPadding) writer.WriteZeros(4);
 
         if (profile.EntityHasExtendedFields) writer.Write(entity.Physical.SurfaceId);
         writer.Write(entity.Angle);

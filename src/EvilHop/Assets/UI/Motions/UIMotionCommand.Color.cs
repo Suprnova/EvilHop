@@ -36,7 +36,7 @@ public partial class UIMotionCommand
         {
             writer.WriteRgb24(value.StartColor);
             writer.WriteRgb24(value.EndColor);
-            writer.Write(new byte[2]); // padding
+            writer.WriteZeros(2); // padding
         }
     }
 }

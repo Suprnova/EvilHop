@@ -98,7 +98,7 @@ public sealed class FogAsset() : BaseAsset(AssetType.Fog, baseType: 0x24), Physi
         writer.Write(asset.StopDistance);
         writer.Write(asset.TransitionTime);
         writer.Write(asset.Physical.FogType);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
 
         foreach (var link in asset.Links)
             Link.Write(link, writer, profile);

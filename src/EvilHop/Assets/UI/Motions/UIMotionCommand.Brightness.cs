@@ -36,7 +36,7 @@ public partial class UIMotionCommand
         {
             writer.Write(value.StartBrightness);
             writer.Write(value.EndBrightness);
-            writer.Write(new byte[2]); // padding
+            writer.WriteZeros(2); // padding
         }
     }
 }

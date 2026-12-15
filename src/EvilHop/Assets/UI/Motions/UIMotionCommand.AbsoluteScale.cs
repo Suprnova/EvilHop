@@ -58,7 +58,7 @@ public partial class UIMotionCommand
             writer.Write(value.EndY);
             writer.Write((byte)(value.CenterPivot ? 1 : 0));
             writer.Write(value.TextScale);
-            writer.Write(new byte[2]); // padding
+            writer.WriteZeros(2); // padding
         }
     }
 }

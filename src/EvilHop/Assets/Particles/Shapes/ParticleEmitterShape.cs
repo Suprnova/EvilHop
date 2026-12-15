@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 
@@ -23,50 +24,47 @@ public abstract partial class ParticleEmitterShape
     /// <exception cref="InvalidDataException"><paramref name="kind"/> has no known shape.</exception>
     internal static ParticleEmitterShape Read(EndianReader reader, FormatProfile profile, ParticleEmitterAsset.ShapeKind kind)
     {
-        using var block = new EndianReader(new MemoryStream(reader.ReadBytes(BlockSize)), reader.Endianness);
-
-        return kind switch
+        long start = reader.BaseStream.Position;
+        ParticleEmitterShape shape = kind switch
         {
-            ParticleEmitterAsset.ShapeKind.Point => Point.Read(block, profile),
+            ParticleEmitterAsset.ShapeKind.Point => Point.Read(reader, profile),
             ParticleEmitterAsset.ShapeKind.CircleEdge or ParticleEmitterAsset.ShapeKind.Circle
-                or ParticleEmitterAsset.ShapeKind.OCircleEdge or ParticleEmitterAsset.ShapeKind.OCircle => Circle.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.RectEdge or ParticleEmitterAsset.ShapeKind.Rect => Rectangle.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.Line => Line.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.Volume => Volume.Read(block, profile),
+                or ParticleEmitterAsset.ShapeKind.OCircleEdge or ParticleEmitterAsset.ShapeKind.OCircle => Circle.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.RectEdge or ParticleEmitterAsset.ShapeKind.Rect => Rectangle.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.Line => Line.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.Volume => Volume.Read(reader, profile),
             ParticleEmitterAsset.ShapeKind.SphereEdge1 or ParticleEmitterAsset.ShapeKind.Sphere
-                or ParticleEmitterAsset.ShapeKind.SphereEdge2 or ParticleEmitterAsset.ShapeKind.SphereEdge3 => Sphere.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.OffsetPoint => OffsetPoint.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.VCylEdge => Cylinder.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.EntityBone => EntityBone.Read(block, profile),
-            ParticleEmitterAsset.ShapeKind.EntityBound => EntityBound.Read(block, profile),
+                or ParticleEmitterAsset.ShapeKind.SphereEdge2 or ParticleEmitterAsset.ShapeKind.SphereEdge3 => Sphere.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.OffsetPoint => OffsetPoint.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.VCylEdge => Cylinder.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.EntityBone => EntityBone.Read(reader, profile),
+            ParticleEmitterAsset.ShapeKind.EntityBound => EntityBound.Read(reader, profile),
             _ => throw new InvalidDataException($"Particle emitter kind 0x{(byte)kind:X2} has no {nameof(ParticleEmitterShape)}."),
         };
+        reader.EndBlock(start, BlockSize);
+        return shape;
     }
 
     /// <summary>
     /// Writes <paramref name="value"/> as one shape block.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The shape's fields run past its block.</exception>
     internal static void Write(ParticleEmitterShape value, EndianWriter writer, FormatProfile profile)
     {
-        using var stream = new MemoryStream();
-        using (var block = new EndianWriter(stream, writer.Endianness, leaveOpen: true))
+        long start = writer.Position;
+        switch (value)
         {
-            switch (value)
-            {
-                case Point s: Point.Write(s, block, profile); break;
-                case Circle s: Circle.Write(s, block, profile); break;
-                case Rectangle s: Rectangle.Write(s, block, profile); break;
-                case Line s: Line.Write(s, block, profile); break;
-                case Volume s: Volume.Write(s, block, profile); break;
-                case Sphere s: Sphere.Write(s, block, profile); break;
-                case OffsetPoint s: OffsetPoint.Write(s, block, profile); break;
-                case Cylinder s: Cylinder.Write(s, block, profile); break;
-                case EntityBone s: EntityBone.Write(s, block, profile); break;
-                case EntityBound s: EntityBound.Write(s, block, profile); break;
-            }
+            case Point s: Point.Write(s, writer, profile); break;
+            case Circle s: Circle.Write(s, writer, profile); break;
+            case Rectangle s: Rectangle.Write(s, writer, profile); break;
+            case Line s: Line.Write(s, writer, profile); break;
+            case Volume s: Volume.Write(s, writer, profile); break;
+            case Sphere s: Sphere.Write(s, writer, profile); break;
+            case OffsetPoint s: OffsetPoint.Write(s, writer, profile); break;
+            case Cylinder s: Cylinder.Write(s, writer, profile); break;
+            case EntityBone s: EntityBone.Write(s, writer, profile); break;
+            case EntityBound s: EntityBound.Write(s, writer, profile); break;
         }
-
-        writer.Write(stream.ToArray());
-        writer.Write(new byte[BlockSize - (int)stream.Length]);
+        writer.EndBlock(start, BlockSize);
     }
 }

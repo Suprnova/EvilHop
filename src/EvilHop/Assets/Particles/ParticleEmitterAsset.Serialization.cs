@@ -103,12 +103,12 @@ public sealed partial class ParticleEmitterAsset
             writer.Write(asset.InlineProperties.SizeDeath);
             writer.Write(asset.InlineProperties.Life);
             writer.Write(asset.InlineProperties.LifeVariation);
-            writer.Write(new byte[2]); // pad_emit
+            writer.WriteZeros(2); // pad_emit
             writer.Write((byte)asset.CullMode);
             writer.Write((byte)0); // alignment padding
             writer.Write(asset.CullDistanceSquared);
             writer.Write(asset.InlineProperties.MaxEmit);
-            writer.Write(new byte[3]); // trailing alignment padding
+            writer.WriteZeros(3); // trailing alignment padding
         }
         else
         {

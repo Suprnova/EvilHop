@@ -52,7 +52,7 @@ public abstract partial class EntityMotion : Motion
             Kind.Pendulum => Pendulum.Read(reader, profile),
             _ => throw new InvalidDataException($"Motion type 0x{(byte)type:X2} has no {nameof(EntityMotion)}."),
         };
-        EndBlock(reader, start, BlockSize(profile.Game));
+        reader.EndBlock(start, BlockSize(profile.Game));
 
         if (motion is MovePoint movePoint)
             movePoint.UseBanking = useBanking;
@@ -63,22 +63,24 @@ public abstract partial class EntityMotion : Motion
     /// <summary>
     /// Writes this motion as one Motion block.
     /// </summary>
-    internal static void Write(EntityMotion value, EndianWriter writer, FormatProfile profile) =>
-        WriteBlock(writer, BlockSize(profile.Game), block =>
+    /// <exception cref="InvalidOperationException">The motion's fields run past its block.</exception>
+    internal static void Write(EntityMotion value, EndianWriter writer, FormatProfile profile)
+    {
+        long start = writer.Position;
+        writer.Write((byte)value.Type);
+        writer.Write((byte)(value is MovePoint { UseBanking: true } ? 1 : 0));
+        writer.Write((ushort)value.Flags);
+        switch (value)
         {
-            block.Write((byte)value.Type);
-            block.Write((byte)(value is MovePoint { UseBanking: true } ? 1 : 0));
-            block.Write((ushort)value.Flags);
-            switch (value)
-            {
-                case ExtendRetract m: ExtendRetract.Write(m, block, profile); break;
-                case Orbit m: Orbit.Write(m, block, profile); break;
-                case Spline m: Spline.Write(m, block, profile); break;
-                case MovePoint m: MovePoint.Write(m, block, profile); break;
-                case Mechanism m: Mechanism.Write(m, block, profile); break;
-                case Pendulum m: Pendulum.Write(m, block, profile); break;
-            }
-        });
+            case ExtendRetract m: ExtendRetract.Write(m, writer, profile); break;
+            case Orbit m: Orbit.Write(m, writer, profile); break;
+            case Spline m: Spline.Write(m, writer, profile); break;
+            case MovePoint m: MovePoint.Write(m, writer, profile); break;
+            case Mechanism m: Mechanism.Write(m, writer, profile); break;
+            case Pendulum m: Pendulum.Write(m, writer, profile); break;
+        }
+        writer.EndBlock(start, BlockSize(profile.Game));
+    }
 
     /// <summary>
     /// Reads a Motion block of type <see cref="Kind.None"/>, as stored alongside a
@@ -94,20 +96,20 @@ public abstract partial class EntityMotion : Motion
 
         reader.SkipPadding(1); // use_banking, always zero
         var flags = (Behavior)reader.ReadUInt16(nameof(Flags));
-        EndBlock(reader, start, BlockSize(profile.Game));
+        reader.EndBlock(start, BlockSize(profile.Game));
         return flags;
     }
 
     /// <summary>
     /// Writes a Motion block of type <see cref="Kind.None"/> holding only <paramref name="flags"/>.
     /// </summary>
-    internal static void WriteEmpty(EndianWriter writer, FormatProfile profile, Behavior flags) =>
-        WriteBlock(writer, BlockSize(profile.Game), block =>
-        {
-            block.Write((byte)Kind.None);
-            block.Write((byte)0); // use_banking
-            block.Write((ushort)flags);
-        });
+    internal static void WriteEmpty(EndianWriter writer, FormatProfile profile, Behavior flags)
+    {
+        writer.Write((byte)Kind.None);
+        writer.Write((byte)0); // use_banking
+        writer.Write((ushort)flags);
+        writer.WriteZeros(BlockSize(profile.Game) - 4);
+    }
 
     /// <summary>
     /// Every type a Motion block can store.

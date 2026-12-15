@@ -40,8 +40,12 @@ public abstract partial class CameraAsset
         var fadeUp = reader.ReadSingle(nameof(FadeUp));
         var fadeDown = reader.ReadSingle(nameof(FadeDown));
 
-        // a shorter type-specific region is zero-extended so every kind reads its full TypeDataSize
-        byte[] typeData = [.. reader.ReadBytes(TypeDataSizeFor(profile)), .. new byte[TypeDataSize - TypeDataSizeFor(profile)]];
+        // the type-specific region comes before the Kind that says how to read it: it's read once Kind is
+        long typeStart = reader.BaseStream.Position;
+        int typeSize = TypeDataSizeFor(profile);
+        // a shorter one is zero-extended so every kind reads its full TypeDataSize
+        byte[]? shortTypeData = typeSize < TypeDataSize ? [.. reader.ReadBytes(typeSize), .. new byte[TypeDataSize - typeSize]] : null;
+        if (shortTypeData is null) reader.BaseStream.Seek(typeSize, SeekOrigin.Current);
 
         var validFlags = reader.ReadUInt32(PhysicalPrefix + nameof(Physical.ValidFlags));
         AssetId markerId1 = default, markerId2 = default;
@@ -52,18 +56,21 @@ public abstract partial class CameraAsset
         }
         var kind = (CameraKind)reader.ReadByte(nameof(Kind));
         reader.SkipPadding(3); // padding, always zero
+        long typeEnd = reader.BaseStream.Position;
 
-        using var typeReader = new EndianReader(new MemoryStream(typeData), profile.Endianness);
-        CameraAsset asset = kind switch
+        CameraAsset asset;
+        if (shortTypeData is null)
         {
-            CameraKind.Follow => FollowCameraAsset.Read(typeReader, profile),
-            CameraKind.FollowWithOffset => FollowWithOffsetCameraAsset.Read(typeReader, profile),
-            CameraKind.Shoulder => ShoulderCameraAsset.Read(typeReader, profile),
-            CameraKind.Static => StaticCameraAsset.Read(typeReader, profile),
-            CameraKind.Path => PathCameraAsset.Read(typeReader, profile),
-            CameraKind.StaticFollow => StaticFollowCameraAsset.Read(typeReader, profile),
-            _ => throw new InvalidDataException($"Unknown Cam Type 0x{(byte)kind:X2}."),
-        };
+            reader.BaseStream.Position = typeStart;
+            asset = ReadType(kind, reader, profile);
+            reader.EndBlock(typeStart, typeSize);
+            reader.BaseStream.Position = typeEnd;
+        }
+        else
+        {
+            using var typeReader = new EndianReader(new MemoryStream(shortTypeData), profile.Endianness);
+            asset = ReadType(kind, typeReader, profile);
+        }
 
         AssetFields.Populate(asset, header, debug);
         asset.Physical.BaseId = baseId;
@@ -96,6 +103,31 @@ public abstract partial class CameraAsset
         return asset;
     }
 
+    /// <exception cref="InvalidDataException"><paramref name="kind"/> is not a known <see cref="CameraKind"/>.</exception>
+    private static CameraAsset ReadType(CameraKind kind, EndianReader reader, FormatProfile profile) => kind switch
+    {
+        CameraKind.Follow => FollowCameraAsset.Read(reader, profile),
+        CameraKind.FollowWithOffset => FollowWithOffsetCameraAsset.Read(reader, profile),
+        CameraKind.Shoulder => ShoulderCameraAsset.Read(reader, profile),
+        CameraKind.Static => StaticCameraAsset.Read(reader, profile),
+        CameraKind.Path => PathCameraAsset.Read(reader, profile),
+        CameraKind.StaticFollow => StaticFollowCameraAsset.Read(reader, profile),
+        _ => throw new InvalidDataException($"Unknown Cam Type 0x{(byte)kind:X2}."),
+    };
+
+    private static void WriteType(CameraAsset asset, EndianWriter writer, FormatProfile profile)
+    {
+        switch (asset)
+        {
+            case FollowCameraAsset c: FollowCameraAsset.Write(c, writer, profile); break;
+            case ShoulderCameraAsset c: ShoulderCameraAsset.Write(c, writer, profile); break;
+            case StaticCameraAsset c: StaticCameraAsset.Write(c, writer, profile); break;
+            case PathCameraAsset c: PathCameraAsset.Write(c, writer, profile); break;
+            case StaticFollowCameraAsset c: StaticFollowCameraAsset.Write(c, writer, profile); break;
+        }
+    }
+
+    /// <exception cref="InvalidOperationException">The kind's fields run past the type-specific region.</exception>
     internal static void Write(CameraAsset asset, EndianWriter writer, FormatProfile profile)
     {
         BaseAssetPrefix.Write(asset, writer);
@@ -117,19 +149,22 @@ public abstract partial class CameraAsset
         writer.Write(asset.FadeUp);
         writer.Write(asset.FadeDown);
 
-        using var typeStream = new MemoryStream();
-        using (var typeWriter = new EndianWriter(typeStream, profile.Endianness, leaveOpen: true))
+        int typeSize = TypeDataSizeFor(profile);
+        if (typeSize == TypeDataSize)
         {
-            switch (asset)
-            {
-                case FollowCameraAsset c: FollowCameraAsset.Write(c, typeWriter, profile); break;
-                case ShoulderCameraAsset c: ShoulderCameraAsset.Write(c, typeWriter, profile); break;
-                case StaticCameraAsset c: StaticCameraAsset.Write(c, typeWriter, profile); break;
-                case PathCameraAsset c: PathCameraAsset.Write(c, typeWriter, profile); break;
-                case StaticFollowCameraAsset c: StaticFollowCameraAsset.Write(c, typeWriter, profile); break;
-            }
+            long typeStart = writer.Position;
+            WriteType(asset, writer, profile);
+            writer.EndBlock(typeStart, typeSize);
         }
-        writer.Write(typeStream.GetBuffer().AsSpan(0, TypeDataSizeFor(profile)));
+        else
+        {
+            // a shorter one keeps only the first bytes of what every kind writes
+            using var typeStream = new MemoryStream();
+            using (var typeWriter = new EndianWriter(typeStream, profile.Endianness, leaveOpen: true))
+                WriteType(asset, typeWriter, profile);
+            typeStream.SetLength(Math.Max(typeStream.Length, typeSize));
+            writer.Write(typeStream.GetBuffer().AsSpan(0, typeSize));
+        }
 
         writer.Write(asset.Physical.ValidFlags);
         if (profile.CameraHasExtendedFields)
@@ -138,7 +173,7 @@ public abstract partial class CameraAsset
             writer.Write(asset.MarkerId2);
         }
         writer.Write((byte)asset.Kind);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
 
         foreach (var link in asset.Links)
             Link.Write(link, writer, profile);

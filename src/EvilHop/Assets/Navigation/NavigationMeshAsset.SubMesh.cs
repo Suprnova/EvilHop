@@ -184,7 +184,7 @@ public sealed partial class NavigationMeshAsset
         {
             writer.Write(value.PortalLookup);
             writer.Write(value.Portal);
-            writer.Write(new byte[PaddingAt(writer.BaseStream.Position)]); // padding
+            writer.WriteZeros(PaddingAt(writer.BaseStream.Position)); // padding
 
             foreach (float shift in value.EdgeShift)
                 writer.Write(shift);

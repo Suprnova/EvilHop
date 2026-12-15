@@ -26,6 +26,26 @@ public sealed class EndianWriter(Stream output, Endianness endianness, bool leav
     /// </remarks>
     public override void Write(ReadOnlySpan<byte> buffer) => OutStream.Write(buffer);
 
+    /// <summary>
+    /// The stream's position, read without the flush <see cref="BinaryWriter.BaseStream"/> makes. Only a
+    /// stream that can seek has one.
+    /// </summary>
+    internal long Position => OutStream.Position;
+
+    /// <summary>The bytes a <see cref="WriteZeros"/> writes at a time.</summary>
+    private const int ZeroChunkSize = 64;
+
+    /// <summary>Writes <paramref name="count"/> zero bytes, padding or a field stored as zero, without allocating.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    internal void WriteZeros(long count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        Span<byte> zeros = stackalloc byte[ZeroChunkSize];
+        zeros.Clear();
+        for (; count > 0; count -= ZeroChunkSize)
+            Write(zeros[..(int)Math.Min(count, ZeroChunkSize)]);
+    }
+
     /// <inheritdoc/>
     public override void Write(short value)
     {

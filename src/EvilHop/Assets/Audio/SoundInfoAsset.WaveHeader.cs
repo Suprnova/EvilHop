@@ -88,7 +88,7 @@ public partial class SoundInfoAsset
             writer.Write(value.DataSize);
             writer.Write(value.SoundAssetId);
             writer.Write((uint)value.Playback);
-            writer.Write(new byte[12]); // padding
+            writer.WriteZeros(12); // padding
         }
 
         /// <summary>A <see cref="WaveHeader"/>'s audio encoding.</summary>

@@ -48,7 +48,7 @@ public partial class EntityMotion
         {
             writer.Write(value.PendulumFlags);
             writer.Write(value.Plane);
-            writer.Write(new byte[2]); // padding
+            writer.WriteZeros(2); // padding
             writer.Write(value.Length);
             writer.Write(value.Range);
             writer.Write(value.Period);

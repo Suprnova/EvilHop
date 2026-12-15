@@ -93,7 +93,7 @@ public sealed partial class SurfaceAsset
         UVEffect.Write(asset.Uvfxs[1], writer, profile);
 
         writer.Write(asset.Physical.StartsOn);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
         if (profile.Game is not GameVersion.N100F)
         {
             writer.Write(asset.OutOfBoundsDelay);
@@ -148,7 +148,7 @@ public sealed partial class SurfaceAsset
     {
         writer.Write(asset.Physical.ImpactSound);
         writer.Write(asset.Physical.DashImpactType);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
         writer.Write(asset.Physical.DashImpactThrowBack);
         writer.Write(asset.Physical.DashSprayMagnitude);
         writer.Write(asset.Physical.DashCoolRate);
@@ -171,8 +171,8 @@ public sealed partial class SurfaceAsset
         writer.Write(asset.Physical.NeedButtonPress);
         writer.Write(asset.Physical.DashAttach);
         writer.Write(asset.Physical.FootstepDecals);
-        writer.Write(new byte[4]); // padding
+        writer.WriteZeros(4); // padding
         writer.Write(asset.Physical.DrivingSurfaceType);
-        writer.Write(new byte[2]); // padding
+        writer.WriteZeros(2); // padding
     }
 }

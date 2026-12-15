@@ -54,7 +54,7 @@ public sealed class RaceTimerDynamicAsset() : DynamicAsset(DynamicKind.RaceTimer
     internal static void Write(RaceTimerDynamicAsset asset, EndianWriter writer, FormatProfile _)
     {
         writer.Write(asset.Physical.CountDown);
-        writer.Write(new byte[3]);
+        writer.WriteZeros(3);
         writer.Write(asset.Physical.StartTime);
         writer.Write(asset.Physical.VictoryTime);
         writer.Write(asset.Physical.WarnTime1);

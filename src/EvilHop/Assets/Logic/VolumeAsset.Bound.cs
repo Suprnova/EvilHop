@@ -36,37 +36,35 @@ public sealed partial class VolumeAsset
             var kind = (ShapeKind)reader.ReadByte(nameof(Kind));
             reader.SkipPadding(3); // padding, always zero
 
-            using var union = new EndianReader(new MemoryStream(reader.ReadBytes(UnionSize)), reader.Endianness);
-            var center = union.ReadVector3();
+            long start = reader.BaseStream.Position;
+            var center = reader.ReadVector3(nameof(Center));
             Bound value = kind switch
             {
-                ShapeKind.Sphere => Sphere.Read(union, profile),
-                ShapeKind.Box => Box.Read(union, profile),
-                ShapeKind.Cylinder => Cylinder.Read(union, profile),
+                ShapeKind.Sphere => Sphere.Read(reader, profile),
+                ShapeKind.Box => Box.Read(reader, profile),
+                ShapeKind.Cylinder => Cylinder.Read(reader, profile),
                 _ => throw new InvalidDataException($"Unknown volume shape 0x{(byte)kind:X2}."),
             };
+            reader.EndBlock(start, UnionSize);
             value.Center = center;
             return value;
         }
 
+        /// <exception cref="InvalidOperationException">The shape's fields run past its block.</exception>
         internal static void Write(Bound value, EndianWriter writer, FormatProfile profile)
         {
             writer.Write((byte)value.Kind);
-            writer.Write(new byte[3]); // padding
+            writer.WriteZeros(3); // padding
 
-            using var stream = new MemoryStream();
-            using (var union = new EndianWriter(stream, writer.Endianness, leaveOpen: true))
+            long start = writer.Position;
+            writer.Write(value.Center);
+            switch (value)
             {
-                union.Write(value.Center);
-                switch (value)
-                {
-                    case Sphere sphere: Sphere.Write(sphere, union, profile); break;
-                    case Box box: Box.Write(box, union, profile); break;
-                    case Cylinder cylinder: Cylinder.Write(cylinder, union, profile); break;
-                }
+                case Sphere sphere: Sphere.Write(sphere, writer, profile); break;
+                case Box box: Box.Write(box, writer, profile); break;
+                case Cylinder cylinder: Cylinder.Write(cylinder, writer, profile); break;
             }
-            writer.Write(stream.ToArray());
-            writer.Write(new byte[UnionSize - (int)stream.Length]);
+            writer.EndBlock(start, UnionSize);
         }
 
         /// <summary>

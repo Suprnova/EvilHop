@@ -104,7 +104,7 @@ public sealed class UIMotionAsset() : BaseAsset(AssetType.UIMotion, baseType: 0x
 
         writer.Write(asset.Physical.CommandCount);
         writer.Write(asset.Physical.InFlag);
-        writer.Write(new byte[2]); // padding
+        writer.WriteZeros(2); // padding
         writer.Write(asset.Physical.CommandsSize);
         writer.Write(asset.TotalTime);
         writer.Write(asset.LoopTime);

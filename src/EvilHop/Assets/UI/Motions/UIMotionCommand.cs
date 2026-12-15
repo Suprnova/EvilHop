@@ -87,7 +87,7 @@ public abstract partial class UIMotionCommand
         writer.Write(command.AccelTime);
         writer.Write(command.DecelTime);
         writer.Write((byte)(command.Enabled ? 1 : 0));
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
 
         switch (command)
         {

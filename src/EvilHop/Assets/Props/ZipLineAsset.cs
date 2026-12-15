@@ -84,7 +84,7 @@ public sealed class ZipLineAsset() : BaseAsset(AssetType.ZipLine, baseType: 0x40
         BaseAssetPrefix.Write(asset, writer);
 
         writer.Write(asset.Physical.DismountType);
-        writer.Write(new byte[3]); // padding
+        writer.WriteZeros(3); // padding
         writer.Write(asset.Position);
         writer.Write(asset.HangLength);
         writer.Write(asset.SplineId);
