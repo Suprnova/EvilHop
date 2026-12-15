@@ -50,8 +50,9 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
 
     /// <summary>
     /// Reads <paramref name="count"/> bytes, throwing <see cref="EndOfStreamException"/> instead of
-    /// silently returning fewer if the stream runs out first - every multi-byte read in this class,
-    /// and every codec that reads a fixed-size field, goes through this.
+    /// silently returning fewer if the stream runs out first - every codec that reads a fixed-size
+    /// field goes through this. The multi-byte number reads check the same way into a stack buffer,
+    /// without allocating.
     /// </summary>
     /// <remarks>
     /// <paramref name="count"/> is often a length the stream itself declares, so a read of more than 64 KiB
@@ -100,6 +101,22 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
             int got = BaseStream.Read(buffer[..(int)Math.Min(buffer.Length, count - skipped)]);
             if (got == 0) throw EndOfStream(count, skipped);
             skipped += got;
+        }
+    }
+
+    /// <summary>
+    /// Fills <paramref name="buffer"/> from the stream, as <see cref="ReadBytes(long)"/> reads a short
+    /// count but without allocating: each number read goes through this.
+    /// </summary>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="buffer"/> is full.</exception>
+    private void Fill(Span<byte> buffer)
+    {
+        int filled = 0;
+        while (filled < buffer.Length)
+        {
+            int got = base.Read(buffer[filled..]);
+            if (got == 0) throw EndOfStream(buffer.Length, filled);
+            filled += got;
         }
     }
 
@@ -162,61 +179,91 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     public override short ReadInt16()
     {
         using var read = Record(FieldKind.S16);
+        Span<byte> bytes = stackalloc byte[2];
+        Fill(bytes);
         return Endianness == Endianness.Big
-            ? BinaryPrimitives.ReadInt16BigEndian(ReadBytes(2))
-            : BinaryPrimitives.ReadInt16LittleEndian(ReadBytes(2));
+            ? BinaryPrimitives.ReadInt16BigEndian(bytes)
+            : BinaryPrimitives.ReadInt16LittleEndian(bytes);
     }
 
     /// <inheritdoc/>
     public override ushort ReadUInt16()
     {
         using var read = Record(FieldKind.U16);
+        Span<byte> bytes = stackalloc byte[2];
+        Fill(bytes);
         return Endianness == Endianness.Big
-            ? BinaryPrimitives.ReadUInt16BigEndian(ReadBytes(2))
-            : BinaryPrimitives.ReadUInt16LittleEndian(ReadBytes(2));
+            ? BinaryPrimitives.ReadUInt16BigEndian(bytes)
+            : BinaryPrimitives.ReadUInt16LittleEndian(bytes);
     }
 
     /// <inheritdoc/>
     public override int ReadInt32()
     {
         using var read = Record(FieldKind.S32);
+        Span<byte> bytes = stackalloc byte[4];
+        Fill(bytes);
         return Endianness == Endianness.Big
-            ? BinaryPrimitives.ReadInt32BigEndian(ReadBytes(4))
-            : BinaryPrimitives.ReadInt32LittleEndian(ReadBytes(4));
+            ? BinaryPrimitives.ReadInt32BigEndian(bytes)
+            : BinaryPrimitives.ReadInt32LittleEndian(bytes);
     }
 
     /// <inheritdoc/>
     public override uint ReadUInt32()
     {
         using var read = Record(FieldKind.U32);
+        Span<byte> bytes = stackalloc byte[4];
+        Fill(bytes);
         return Endianness == Endianness.Big
-            ? BinaryPrimitives.ReadUInt32BigEndian(ReadBytes(4))
-            : BinaryPrimitives.ReadUInt32LittleEndian(ReadBytes(4));
+            ? BinaryPrimitives.ReadUInt32BigEndian(bytes)
+            : BinaryPrimitives.ReadUInt32LittleEndian(bytes);
     }
 
     /// <inheritdoc/>
     public override float ReadSingle()
     {
         using var read = Record(FieldKind.F32);
+        Span<byte> bytes = stackalloc byte[4];
+        Fill(bytes);
         return Endianness == Endianness.Big
-            ? BinaryPrimitives.ReadSingleBigEndian(ReadBytes(4))
-            : BinaryPrimitives.ReadSingleLittleEndian(ReadBytes(4));
+            ? BinaryPrimitives.ReadSingleBigEndian(bytes)
+            : BinaryPrimitives.ReadSingleLittleEndian(bytes);
+    }
+
+    // The 8-byte reads have no field kinds of their own, and are recorded as the bytes they read.
+
+    /// <inheritdoc/>
+    public override double ReadDouble()
+    {
+        using var read = Record(FieldKind.Bytes);
+        Span<byte> bytes = stackalloc byte[8];
+        Fill(bytes);
+        return Endianness == Endianness.Big
+            ? BinaryPrimitives.ReadDoubleBigEndian(bytes)
+            : BinaryPrimitives.ReadDoubleLittleEndian(bytes);
     }
 
     /// <inheritdoc/>
-    public override double ReadDouble() => Endianness == Endianness.Big
-        ? BinaryPrimitives.ReadDoubleBigEndian(ReadBytes(8))
-        : BinaryPrimitives.ReadDoubleLittleEndian(ReadBytes(8));
+    public override long ReadInt64()
+    {
+        using var read = Record(FieldKind.Bytes);
+        Span<byte> bytes = stackalloc byte[8];
+        Fill(bytes);
+        return Endianness == Endianness.Big
+            ? BinaryPrimitives.ReadInt64BigEndian(bytes)
+            : BinaryPrimitives.ReadInt64LittleEndian(bytes);
+    }
 
     /// <inheritdoc/>
-    public override long ReadInt64() => Endianness == Endianness.Big
-        ? BinaryPrimitives.ReadInt64BigEndian(ReadBytes(8))
-        : BinaryPrimitives.ReadInt64LittleEndian(ReadBytes(8));
-
-    /// <inheritdoc/>
-    public override ulong ReadUInt64() => Endianness == Endianness.Big
-        ? BinaryPrimitives.ReadUInt64BigEndian(ReadBytes(8))
-        : BinaryPrimitives.ReadUInt64LittleEndian(ReadBytes(8));
+    public override ulong ReadUInt64()
+    {
+        using var read = Record(FieldKind.Bytes);
+        Span<byte> bytes = stackalloc byte[8];
+        Fill(bytes);
+        return Endianness == Endianness.Big
+            ? BinaryPrimitives.ReadUInt64BigEndian(bytes)
+            : BinaryPrimitives.ReadUInt64LittleEndian(bytes);
+    }
 
     /// <summary>Reads two consecutive <see cref="ReadSingle"/>s as a <see cref="Vector2"/>.</summary>
     public Vector2 ReadVector2()

@@ -1,3 +1,5 @@
+using EvilHop.Assets;
+using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using System.Numerics;
@@ -292,5 +294,153 @@ public class EndianReaderTests
         using var reader = Reader(new byte[4], seekable: true);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => reader.SkipBytes(count));
+    }
+
+    private static readonly byte[] EightBytes = [0x40, 0x09, 0x21, 0xFB, 0x54, 0x44, 0x2D, 0x18];
+
+    [Theory]
+    [InlineData(Endianness.Big)]
+    [InlineData(Endianness.Little)]
+    public void ReadDouble_RespectsConstructedEndianness(Endianness endianness)
+    {
+        byte[] bytes = endianness == Endianness.Big ? EightBytes : [.. EightBytes.Reverse()];
+        using var reader = Reader(endianness, bytes);
+
+        Assert.Equal(Math.PI, reader.ReadDouble());
+    }
+
+    [Theory]
+    [InlineData(Endianness.Big)]
+    [InlineData(Endianness.Little)]
+    public void ReadInt64_RespectsConstructedEndianness(Endianness endianness)
+    {
+        byte[] bytes = endianness == Endianness.Big ? [0xF1, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88] : [0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0xF1];
+        using var reader = Reader(endianness, bytes);
+
+        Assert.Equal(unchecked((long)0xF122334455667788), reader.ReadInt64());
+    }
+
+    [Theory]
+    [InlineData(Endianness.Big)]
+    [InlineData(Endianness.Little)]
+    public void ReadUInt64_RespectsConstructedEndianness(Endianness endianness)
+    {
+        byte[] bytes = endianness == Endianness.Big ? [0xF1, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88] : [0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0xF1];
+        using var reader = Reader(endianness, bytes);
+
+        Assert.Equal(0xF122334455667788ul, reader.ReadUInt64());
+    }
+
+    /// <summary>Each number read, by its size in bytes.</summary>
+    public static TheoryData<string, int> NumberReads => new()
+    {
+        { nameof(EndianReader.ReadInt16), 2 },
+        { nameof(EndianReader.ReadUInt16), 2 },
+        { nameof(EndianReader.ReadInt32), 4 },
+        { nameof(EndianReader.ReadUInt32), 4 },
+        { nameof(EndianReader.ReadSingle), 4 },
+        { nameof(EndianReader.ReadDouble), 8 },
+        { nameof(EndianReader.ReadInt64), 8 },
+        { nameof(EndianReader.ReadUInt64), 8 },
+    };
+
+    private static object Read(EndianReader reader, string method) => method switch
+    {
+        nameof(EndianReader.ReadInt16) => (object)reader.ReadInt16(),
+        nameof(EndianReader.ReadUInt16) => (object)reader.ReadUInt16(),
+        nameof(EndianReader.ReadInt32) => (object)reader.ReadInt32(),
+        nameof(EndianReader.ReadUInt32) => (object)reader.ReadUInt32(),
+        nameof(EndianReader.ReadSingle) => (object)reader.ReadSingle(),
+        nameof(EndianReader.ReadDouble) => (object)reader.ReadDouble(),
+        nameof(EndianReader.ReadInt64) => (object)reader.ReadInt64(),
+        nameof(EndianReader.ReadUInt64) => (object)reader.ReadUInt64(),
+        _ => throw new ArgumentOutOfRangeException(nameof(method)),
+    };
+
+    [Theory]
+    [MemberData(nameof(NumberReads))]
+    public void ReadNumber_OneByteShort_ThrowsEndOfStreamExceptionNamingTheShortfall(string method, int size)
+    {
+        foreach (bool seekable in new[] { true, false })
+        {
+            using var reader = Reader(new byte[size - 1], seekable);
+
+            var ex = Assert.Throws<EndOfStreamException>(() => Read(reader, method));
+
+            Assert.Equal($"Expected to read {size} bytes, but only {size - 1} remained in the stream.", ex.Message);
+        }
+    }
+
+    /// <summary>A stream that hands over at most one byte per read.</summary>
+    private sealed class TricklingStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override int Read(byte[] buffer, int offset, int count) => base.Read(buffer, offset, Math.Min(count, 1));
+        public override int Read(Span<byte> buffer) => base.Read(buffer[..Math.Min(buffer.Length, 1)]);
+    }
+
+    [Theory]
+    [MemberData(nameof(NumberReads))]
+    public void ReadNumber_StreamGivingOneByteAtATime_ReadsTheWholeNumber(string method, int size)
+    {
+        byte[] bytes = [.. Enumerable.Range(0x41, size).Select(b => (byte)b)];
+        using var whole = Reader(Endianness.Big, bytes);
+        using var trickled = new EndianReader(new TricklingStream(bytes), Endianness.Big);
+
+        Assert.Equal(Read(whole, method), Read(trickled, method));
+        Assert.Equal(size, trickled.BaseStream.Position);
+    }
+
+    [Theory]
+    [MemberData(nameof(NumberReads))]
+    public void ReadNumber_DisposedReader_ThrowsObjectDisposedException(string method, int size)
+    {
+        using var stream = new MemoryStream(new byte[size]);
+        var reader = new EndianReader(stream, Endianness.Big, leaveOpen: true);
+        reader.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => Read(reader, method));
+    }
+
+    // They have no field kinds of their own: each is one 8-byte field of bytes, as when they read through ReadBytes.
+    [Theory]
+    [InlineData(nameof(EndianReader.ReadDouble))]
+    [InlineData(nameof(EndianReader.ReadInt64))]
+    [InlineData(nameof(EndianReader.ReadUInt64))]
+    public void ReadEightByteNumber_Recorded_IsOneFieldOfBytes(string method)
+    {
+        using var stream = new MemoryStream(new byte[8]);
+        var recorder = new FieldRecorder(stream, Endianness.Little);
+        using var reader = new EndianReader(stream, Endianness.Little) { Recorder = recorder };
+
+        Read(reader, method);
+
+        Assert.Equal(
+            [new FieldEntry(0, 8, FieldMap.Unnamed, FieldSurface.Logical, FieldKind.Bytes, Endianness.Little)],
+            recorder.Build(8).Fields);
+    }
+
+    // Every number read, and the reads built from them, without a heap array each.
+    [Fact]
+    public void ReadNumbers_ManyTimes_AllocateNothing()
+    {
+        const int Rounds = 1000;
+        const int RoundSize = (2 * 2) + (4 * 3) + (8 * 3) + 4 + 8 + 12 + 4 + 12 + 16;
+        using var reader = Reader(Endianness.Big, new byte[RoundSize * (Rounds + 1)]);
+        void Round()
+        {
+            reader.ReadInt16(); reader.ReadUInt16();
+            reader.ReadInt32(); reader.ReadUInt32(); reader.ReadSingle();
+            reader.ReadDouble(); reader.ReadInt64(); reader.ReadUInt64();
+            reader.ReadAssetId(); reader.ReadVector2(); reader.ReadVector3();
+            reader.ReadAssetId(); reader.ReadRgb(); reader.ReadRgba();
+        }
+        Round();
+
+        long allocated = Allocations.Of(() =>
+        {
+            for (int i = 0; i < Rounds; i++) Round();
+        });
+
+        Assert.True(allocated < 1024, $"{Rounds} rounds allocated {allocated} bytes.");
     }
 }

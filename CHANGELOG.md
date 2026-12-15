@@ -34,6 +34,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Serializer.Sniff` stops 8 bytes into the asset data, as its documentation said it did, rather than reading on
   through the whole payload: sniffing `tssm.hip` reads 50 KB of its 942 KB, and a 50 MB archive no more. A
   non-seekable stream is left there rather than at its end; the result is the same.
+- `EndianReader` reads each number (`ReadInt16` through `ReadUInt64`, `ReadSingle`, `ReadDouble`) into a stack
+  buffer rather than a new array, and so do the reads built from them (`ReadVector3`, `ReadRgba`, `ReadAssetId`
+  and the like): reading numbers allocates nothing, and is about 1.5 to 2 times as fast. Loading and reading an
+  archive's assets allocates about a sixth less.
 - `EndianWriter` writes a span straight to its stream. `BinaryWriter` copied each one, every number included,
   through a pooled array first; saving an archive takes about half the time.
 - `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null
