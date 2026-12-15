@@ -28,6 +28,9 @@ public abstract partial class Serializer
 
     private readonly Dictionary<string, BlockHandler> _handlers = [];
 
+    /// <summary>The length of a block's tag on disk, in bytes.</summary>
+    private const int TagSize = 4;
+
     /// <summary>
     /// The format quirks and game identity this serializer reads with.
     /// </summary>
@@ -148,12 +151,17 @@ public abstract partial class Serializer
 
     private Block ReadBlock(EndianReader reader, int depth)
     {
-        string tag = ReadTag(reader);
+        // The tag is looked up from the stack, and named by the registered key, so reading a block
+        // allocates no tag; only an unknown one is made a string, for its error.
+        Span<byte> tagBytes = stackalloc byte[TagSize];
+        reader.BaseStream.ReadExactly(tagBytes);
+        Span<char> tagChars = stackalloc char[TagSize];
+        Encoding.ASCII.GetChars(tagBytes, tagChars);
         uint size = reader.ReadUInt32();
         long contentStart = reader.BaseStream.Position;
 
-        if (!_handlers.TryGetValue(tag, out var handler))
-            throw new FormatException($"Unknown block tag '{tag}'.");
+        if (!_handlers.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(tagChars, out string? tag, out var handler))
+            throw new FormatException($"Unknown block tag '{new string(tagChars)}'.");
         if (depth > MaxBlockDepth)
             throw new FormatException(
                 $"Block '{tag}' at offset {contentStart} nests {depth} deep, past the {MaxBlockDepth} a block may.");
@@ -225,7 +233,12 @@ public abstract partial class Serializer
         if (!_handlers.TryGetValue(block.Tag, out var handler))
             throw new FormatException($"Unknown block tag '{block.Tag}'.");
 
-        writer.Write(Encoding.ASCII.GetBytes(block.Tag));
+        // A registered tag is a block type's own, and so ASCII; one of another length is written as it encodes.
+        Span<byte> tagBytes = stackalloc byte[TagSize];
+        if (block.Tag.Length == TagSize && Encoding.ASCII.TryGetBytes(block.Tag, tagBytes, out _))
+            writer.Write(tagBytes);
+        else
+            writer.Write(Encoding.ASCII.GetBytes(block.Tag));
 
         long sizePosition = writer.BaseStream.Position;
         writer.Write(0u); // placeholder, backpatched below

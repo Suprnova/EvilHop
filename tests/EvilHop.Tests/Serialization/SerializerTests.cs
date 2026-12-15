@@ -125,6 +125,25 @@ public class SerializerTests
         Assert.Contains($"{Serializer.MaxBlockDepth + 1} deep", ex.Message);
     }
 
+    // A byte past ASCII is named as '?', as decoding the tag always named it.
+    [Theory]
+    [InlineData(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A }, "ZZZZ")]
+    [InlineData(new byte[] { 0x50, 0x41, 0xC3, 0x4B }, "PA?K")]
+    [InlineData(new byte[] { 0x70, 0x61, 0x63, 0x6B }, "pack")]
+    public void Read_UnknownTag_ThrowsFormatExceptionNamingIt(byte[] tag, string named)
+    {
+        var ex = Assert.Throws<FormatException>(() => new TestSerializer().Read(new MemoryStream([.. tag, 0, 0, 0, 0])));
+
+        Assert.Equal($"Unknown block tag '{named}'.", ex.Message);
+    }
+
+    // The tag itself, and an unknown tag's size, cut short: the stream's end is reported before the tag.
+    [Theory]
+    [InlineData(new byte[] { 0x50, 0x41 })]
+    [InlineData(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A, 0x00, 0x00 })]
+    public void Read_TagOrSizeCutShort_ThrowsEndOfStreamException(byte[] data) =>
+        Assert.Throws<EndOfStreamException>(() => new TestSerializer().Read(new MemoryStream(data)));
+
     [Fact]
     public void Archive_LoadBlocksNestedPastTheMaximum_ThrowsFormatException() =>
         Assert.Throws<FormatException>(() => Archive.Load(new MemoryStream(NestedPacks(10_000)), GameVersion.BFBB));

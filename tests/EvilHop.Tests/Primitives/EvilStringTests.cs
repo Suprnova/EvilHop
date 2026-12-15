@@ -55,4 +55,73 @@ public class EvilStringTests
 
         Assert.Equal(data, stream.ToArray());
     }
+
+    // Each side of the 128-byte stack buffer, for reading and for writing with padding.
+    [Theory]
+    [InlineData(125)]
+    [InlineData(126)]
+    [InlineData(127)]
+    [InlineData(128)]
+    [InlineData(129)]
+    [InlineData(1000)]
+    public void EvilString_WriteThenRead_LongString_RoundTrips(int length)
+    {
+        string value = new([.. Enumerable.Range(0, length).Select(i => (char)('a' + i % 26))]);
+        using MemoryStream stream = new();
+        using (BinaryWriter writer = new(stream, System.Text.Encoding.ASCII, leaveOpen: true))
+            writer.WriteEvilString(value);
+
+        Assert.Equal(length % 2 == 0 ? length + 2 : length + 1, stream.Length);
+        stream.Position = 0;
+        using BinaryReader reader = new(stream);
+        Assert.Equal(value, reader.ReadEvilString());
+        Assert.Equal(stream.Length, stream.Position);
+    }
+
+    // Every character past ASCII, each half of a surrogate pair included, is written as '?'.
+    [Theory]
+    [InlineData("a😀", new byte[] { 0x61, 0x3F, 0x3F, 0x00 })]
+    [InlineData("café", new byte[] { 0x63, 0x61, 0x66, 0x3F, 0x00, 0x00 })]
+    public void EvilString_WriteEvilString_NonAscii_WritesQuestionMarks(string value, byte[] expected)
+    {
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+
+        writer.WriteEvilString(value);
+
+        Assert.Equal(expected, stream.ToArray());
+    }
+
+    [Fact]
+    public void EvilString_WriteEvilString_Null_ThrowsArgumentNullException()
+    {
+        using BinaryWriter writer = new(new MemoryStream());
+
+        Assert.Throws<ArgumentNullException>(() => writer.WriteEvilString(null!));
+    }
+
+    public static TheoryData<byte[]> TruncatedStrings => new(
+        [],
+        [0x41, 0x42],
+        [0x41, 0x42, 0x00],
+        [0x00]);
+
+    // The terminator or, after an even-length string, the padding byte is missing.
+    [Theory]
+    [MemberData(nameof(TruncatedStrings))]
+    public void EvilString_ReadEvilString_Truncated_ThrowsEndOfStreamException(byte[] data)
+    {
+        using BinaryReader reader = new(new MemoryStream(data));
+
+        Assert.Throws<EndOfStreamException>(() => reader.ReadEvilString());
+    }
+
+    [Theory]
+    [MemberData(nameof(TruncatedStrings))]
+    public void EvilString_ReadEvilString_TruncatedOnAnEndianReader_ThrowsEndOfStreamException(byte[] data)
+    {
+        using EndianReader reader = new(new MemoryStream(data), Endianness.Big);
+
+        Assert.Throws<EndOfStreamException>(() => reader.ReadEvilString());
+    }
 }

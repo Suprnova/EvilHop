@@ -19,6 +19,14 @@ public sealed class EndianWriter(Stream output, Endianness endianness, bool leav
     public Endianness Endianness { get; } = endianness;
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Writes straight to the stream. <see cref="BinaryWriter"/> sends a derived writer's spans through
+    /// a pooled array to <see cref="BinaryWriter.Write(byte[], int, int)"/>, in case it overrides that;
+    /// this writer is sealed and doesn't, and every number it writes is a span.
+    /// </remarks>
+    public override void Write(ReadOnlySpan<byte> buffer) => OutStream.Write(buffer);
+
+    /// <inheritdoc/>
     public override void Write(short value)
     {
         Span<byte> bytes = stackalloc byte[2];

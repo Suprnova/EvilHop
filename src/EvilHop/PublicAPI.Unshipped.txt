@@ -181,3 +181,4 @@ override EvilHop.Assets.RaceTimerDynamicAsset.Physical.get -> EvilHop.Assets.Phy
 override EvilHop.Assets.RingControlDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingControlDynamicAsset!
 override EvilHop.Assets.RingDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingDynamicAsset!
 override EvilHop.Assets.TeleportDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITeleportDynamicAsset!
+override EvilHop.Primitives.EndianWriter.Write(System.ReadOnlySpan<byte> buffer) -> void

@@ -24,6 +24,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `BKDRHash.Calculate` hashes an ASCII name without allocating, in about half the time.
 - Building `AssetView.Index` allocates about half as much for assets with many links. A reference's member path is
   only built for an ID it reports, rather than for every value walked.
+- Reading and writing an archive allocates no block tags or temporary string buffers: loading one allocates about
+  a sixth less, and saving one about a third as much.
+- `EndianWriter` writes a span straight to its stream. `BinaryWriter` copied each one, every number included,
+  through a pooled array first; saving an archive takes about half the time.
+- `ReadEvilString` throws `EndOfStreamException` when the stream ends where an even-length string's second null
+  byte should be. A plain `BinaryReader` returned the string; an `EndianReader` already threw.
 
 ### Fixed
 
