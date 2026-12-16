@@ -48,7 +48,11 @@ public sealed class Layer
     public bool Remove(Asset asset)
     {
         ArgumentNullException.ThrowIfNull(asset);
-        if (!_assets.Remove(asset)) return false;
+        // An asset knows its layer, so one of another layer's is turned away without a search. The last
+        // asset is taken without one too, which makes emptying a layer from the back linear.
+        if (asset.Layer != this) return false;
+        if (ReferenceEquals(_assets[^1], asset)) _assets.RemoveAt(_assets.Count - 1);
+        else _assets.Remove(asset);
         asset.Layer = null;
         return true;
     }
