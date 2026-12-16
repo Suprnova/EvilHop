@@ -8,7 +8,31 @@ namespace EvilHop.Assets;
 /// </summary>
 public abstract class PayloadAsset(AssetType type) : Asset(type)
 {
-    internal byte[] Data { get; set; } = [];
+    internal byte[] Data
+    {
+        get;
+        set
+        {
+            field = value;
+            _dataChecksum = null;
+        }
+    } = [];
+
+    /// <summary>The CRC-32/MPEG-2 of <see cref="Data"/>, once hashed, until <see cref="Data"/> is replaced.</summary>
+    private uint? _dataChecksum;
+
+    /// <summary>
+    /// The CRC-32/MPEG-2 of <see cref="Data"/>, hashed only the first time it is asked for since
+    /// <see cref="Data"/> was last replaced: a commit then skips every payload it hashed already.
+    /// </summary>
+    /// <remarks>Writing into <see cref="Data"/>'s array in place, rather than replacing it, goes unnoticed.</remarks>
+    internal uint DataChecksum => _dataChecksum ??= Crc32Mpeg2.Compute(Data);
+
+    /// <summary>
+    /// Records <paramref name="checksum"/> as <see cref="Data"/>'s hash, for a reader that hashed the
+    /// same bytes already.
+    /// </summary>
+    internal void RememberDataChecksum(uint checksum) => _dataChecksum = checksum;
 
     /// <inheritdoc/>
     public override SupportState Support => SupportState.Payload;

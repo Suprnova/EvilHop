@@ -87,13 +87,67 @@ public abstract class Asset(AssetType type) : Physical.IAsset
     /// When overridden with <see cref="Physical.IAsset.Checksum"/>, that value will have priority,
     /// even when the <see cref="Asset"/> has been modified.
     /// </remarks>
-    internal uint ComputedChecksum { get; set; }
+    internal uint ComputedChecksum
+    {
+        get
+        {
+            HashDeferredChecksum();
+            return _computedChecksum;
+        }
+        set
+        {
+            HashDeferredChecksum();
+            _computedChecksum = value;
+        }
+    }
+    private uint _computedChecksum;
 
     private uint? _overriddenChecksum;
     uint Physical.IAsset.Checksum
     {
+        // While the hash is deferred the stored checksum stands as the override, which is the value this
+        // reports either way: it is the data's hash too unless the archive shipped a wrong one.
         get => _overriddenChecksum ?? ComputedChecksum;
-        set => _overriddenChecksum = value == ComputedChecksum ? null : value;
+        set
+        {
+            HashDeferredChecksum();
+            _overriddenChecksum = value == _computedChecksum ? null : value;
+        }
+    }
+
+    /// <summary>The bytes this asset was read from while their hash is deferred, otherwise empty.</summary>
+    private ReadOnlyMemory<byte> _unhashed;
+
+    /// <summary>
+    /// Takes <paramref name="stored"/> as this asset's checksum, leaving <paramref name="bytes"/>, the
+    /// data it was read from, to be hashed only once something needs <see cref="ComputedChecksum"/>:
+    /// assigning <see cref="Physical.IAsset.Checksum"/>, or committing the asset in a session.
+    /// </summary>
+    /// <remarks>
+    /// Until then <paramref name="bytes"/> stays referenced, so it must not change: a view's own copy
+    /// of the data, never an archive's. Empty bytes are hashed at once, being nothing to hash.
+    /// </remarks>
+    internal void DeferChecksum(uint stored, ReadOnlyMemory<byte> bytes)
+    {
+        _overriddenChecksum = stored;
+        _unhashed = bytes;
+        if (bytes.IsEmpty) HashDeferredChecksum(Crc32Mpeg2.Compute([]));
+    }
+
+    /// <summary>
+    /// Hashes the bytes <see cref="DeferChecksum"/> left, keeping the stored checksum as an override
+    /// only when they don't hash to it: what reading the asset would have recorded.
+    /// </summary>
+    private void HashDeferredChecksum()
+    {
+        if (!_unhashed.IsEmpty) HashDeferredChecksum(Crc32Mpeg2.Compute(_unhashed.Span));
+    }
+
+    private void HashDeferredChecksum(uint computed)
+    {
+        _unhashed = default;
+        _computedChecksum = computed;
+        if (_overriddenChecksum == computed) _overriddenChecksum = null;
     }
 
     /// <summary>

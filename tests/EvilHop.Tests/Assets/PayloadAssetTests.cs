@@ -29,6 +29,39 @@ public class PayloadAssetTests
     }
 
     [Fact]
+    public void DataChecksum_IsTheHashOfData()
+    {
+        byte[] data = [0x10, 0x9C, 0x44];
+        var asset = new TestPayloadAsset { Data = data };
+
+        Assert.Equal(Crc32Mpeg2.Compute(data), asset.DataChecksum);
+    }
+
+    [Fact]
+    public void DataChecksum_AfterLoadFrom_IsTheHashOfTheNewData()
+    {
+        byte[] replacement = [0x7E, 0x02, 0xB9, 0x61];
+        var asset = new TestPayloadAsset { Data = [0x10, 0x9C, 0x44] };
+        _ = asset.DataChecksum;
+
+        asset.LoadFrom(new MemoryStream(replacement));
+
+        Assert.Equal(Crc32Mpeg2.Compute(replacement), asset.DataChecksum);
+    }
+
+    [Fact]
+    public void DataChecksum_Remembered_IsForgottenWhenDataIsReplaced()
+    {
+        byte[] replacement = [0x7E, 0x02, 0xB9, 0x61];
+        var asset = new TestPayloadAsset { Data = [0x10, 0x9C, 0x44] };
+        asset.RememberDataChecksum(0x1234ABCD);
+
+        asset.Data = replacement;
+
+        Assert.Equal(Crc32Mpeg2.Compute(replacement), asset.DataChecksum);
+    }
+
+    [Fact]
     public void SaveTo_ThenLoadFrom_StreamRoundTripsData()
     {
         byte[] original = [0xDE, 0xAD, 0xBE, 0xEF];

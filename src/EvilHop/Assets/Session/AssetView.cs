@@ -36,7 +36,8 @@ public sealed class AssetView
         Profile = profile;
         Layers = read.Layers;
         Diagnostics = read.Diagnostics;
-        _data = [.. read.Data];
+        // Already a copy of the archive's, which the assets' deferred checksums hash from.
+        _data = read.Data;
         _assets = new(ReferenceEqualityComparer.Instance);
         foreach (var (asset, placement) in read.PlacementOf)
             _assets[asset] = (RangeOf(read, placement), placement.Type);
@@ -75,7 +76,8 @@ public sealed class AssetView
     internal static AssetView Read(Archive archive, Platform? supplied)
     {
         var profile = AssetReader.ResolveProfile(archive, supplied);
-        return new(profile, AssetReader.Read(archive, profile));
+        // A view commits nothing, so it hashes an asset only if something asks for the derived checksum.
+        return new(profile, AssetReader.Read(archive, profile, deferChecksums: true));
     }
 
     /// <summary>

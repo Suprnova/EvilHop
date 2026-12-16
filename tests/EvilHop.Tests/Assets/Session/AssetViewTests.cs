@@ -235,6 +235,80 @@ public class AssetViewTests
         Assert.Equal(EmptyAssetLayer, view.LayerOf(moved));
     }
 
+    /// <summary>The Xbox fixture, loaded, with asset <paramref name="id"/>'s stored checksum set to <paramref name="stored"/>.</summary>
+    private static Archive WithStoredChecksum(uint id, uint stored)
+    {
+        var archive = Load(Fixture(Platform.Xbox), Platform.Xbox);
+        archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single(h => h.Id == id).Debug.Checksum = stored;
+        return archive;
+    }
+
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(3u)] // zero-size
+    public void ReadAssets_Asset_ReportsTheChecksumOfItsBytes(uint id)
+    {
+        var view = Load(Fixture(Platform.Xbox), Platform.Xbox).ReadAssets();
+        var asset = AssetOf(view, id);
+
+        Assert.Equal(Crc32Mpeg2.Compute(view.GetBytes(asset).Span), asset.Physical.Checksum);
+        Assert.Equal(Crc32Mpeg2.Compute(view.GetBytes(asset).Span), asset.ComputedChecksum);
+    }
+
+    [Theory]
+    [InlineData(0xDEADBEEFu)]
+    [InlineData(0x00000000u)]
+    public void ReadAssets_AssetWithAWrongStoredChecksum_ReportsTheStoredOne(uint wrong)
+    {
+        var view = WithStoredChecksum(1, wrong).ReadAssets();
+
+        Assert.Equal(wrong, AssetOf(view, 1).Physical.Checksum);
+    }
+
+    [Fact]
+    public void ReadAssets_AssetWithAWrongStoredChecksum_AssigningItsBytesHashDropsTheOverride()
+    {
+        var view = WithStoredChecksum(1, 0xDEADBEEF).ReadAssets();
+        var asset = AssetOf(view, 1);
+        uint hash = Crc32Mpeg2.Compute(view.GetBytes(asset).Span);
+
+        asset.Physical.Checksum = hash;
+
+        Assert.Equal(hash, asset.Physical.Checksum);
+        Assert.Equal(hash, asset.ComputedChecksum);
+    }
+
+    [Fact]
+    public void ReadAssets_AssetWithAWrongStoredChecksum_KeepsItInASessionItIsMovedTo()
+    {
+        const uint wrong = 0xDEADBEEF;
+        var view = WithStoredChecksum(1, wrong).ReadAssets();
+        var asset = AssetOf(view, 1);
+        view.Layers[CountersLayer].Remove(asset);
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.Xbox));
+
+        using (var session = archive.OpenAssets())
+            session.CreateLayer(LayerType.Default).Add(asset);
+
+        Assert.Equal(wrong, archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single().Debug.Checksum);
+    }
+
+    [Fact]
+    public void ReadAssets_AssetMovedIntoASessionAndEdited_TracksItsNewData()
+    {
+        var view = Load(Fixture(Platform.Xbox), Platform.Xbox).ReadAssets();
+        var asset = (CounterAsset)AssetOf(view, 1);
+        view.Layers[CountersLayer].Remove(asset);
+        asset.InitialValue = 9;
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.Xbox));
+        using (var session = archive.OpenAssets())
+            session.CreateLayer(LayerType.Default).Add(asset);
+        var header = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single();
+        byte[] bytes = Save(archive);
+
+        Assert.Equal(Crc32Mpeg2.Compute(bytes.AsSpan((int)header.Offset, (int)header.Size)), header.Debug.Checksum);
+    }
+
     [Fact]
     public void LayerOf_AssetOfAnotherView_ThrowsArgumentException()
     {

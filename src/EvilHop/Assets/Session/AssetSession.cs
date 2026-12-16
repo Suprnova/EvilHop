@@ -344,9 +344,17 @@ public sealed class AssetSession : IDisposable
         for (int i = 0; i < count; i++)
         {
             var asset = ordered[i];
-            byte[] bytes = AssetCodecs.VerbatimPayloadOf(asset) ?? Serialize(asset, scratch, writer);
-            serialized[i] = bytes;
-            checksums[i] = Crc32Mpeg2.Compute(bytes);
+            if (AssetCodecs.VerbatimPayloadOf(asset) is { } payload)
+            {
+                // Payloads are most of the data, and one left as it was opened or last committed keeps its hash.
+                serialized[i] = payload;
+                checksums[i] = ((PayloadAsset)asset).DataChecksum;
+            }
+            else
+            {
+                serialized[i] = Serialize(asset, scratch, writer);
+                checksums[i] = Crc32Mpeg2.Compute(serialized[i]);
+            }
         }
 
         // An ID is changed when any asset that has it differs from what that ID's asset was at open.

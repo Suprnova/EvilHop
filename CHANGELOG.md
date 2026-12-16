@@ -93,6 +93,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   about 5%.
 - `AssetSession.Commit` sizes its tables for the assets up front and rebuilds the asset table's order without
   copying it four times: 120 KB less for `tssm.hip`, about 8%.
+- `Archive.ReadAssets` no longer hashes every asset's data to check its stored checksum, which a view never writes:
+  an asset hashes its bytes only once its `Physical.Checksum` is assigned or it is committed in a session. A third
+  faster across BFBB's archives. `Physical.Checksum` reports what it did before.
+- `AssetSession.Commit` hashes a `PayloadAsset` only when its data was replaced since it was opened, rather than every
+  one: a fifth to a third less commit time across BFBB's archives, whose payloads are two thirds of their data.
 - `Archive.OpenAssets` no longer keeps a copy of each gap between assets that is only the archive's fill byte, which
   committing writes as fill anyway, nor copies the assets to sort them when they are already in offset order: 90 KB
   less for `tssm.hip`.

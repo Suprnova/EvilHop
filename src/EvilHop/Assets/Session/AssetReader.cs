@@ -73,7 +73,14 @@ internal static class AssetReader
     /// <exception cref="InvalidDataException">
     /// Thrown when the assets the layers list claim more bytes between them than the data holds.
     /// </exception>
-    internal static AssetRead Read(Archive archive, FormatProfile profile)
+    /// <param name="archive">The archive to read.</param>
+    /// <param name="profile">The profile to read it under.</param>
+    /// <param name="deferChecksums">
+    /// Whether to leave each asset's checksum unhashed until something needs it (see
+    /// <see cref="Asset.DeferChecksum"/>), reading from a copy of the data the assets can keep: a view's,
+    /// which commits nothing. <see cref="AssetRead.Checksums"/> then stays empty.
+    /// </param>
+    internal static AssetRead Read(Archive archive, FormatProfile profile, bool deferChecksums = false)
     {
         if (archive.OpenSession is not null)
             throw new InvalidOperationException(
@@ -81,7 +88,7 @@ internal static class AssetReader
 
         var dictionary = archive.Roots.OfType<Dictionary>().Single();
         var stream = archive.Roots.OfType<AssetStream>().Single();
-        byte[] data = stream.Data.Data;
+        byte[] data = deferChecksums ? [.. stream.Data.Data] : stream.Data.Data;
 
         var headers = dictionary.AssetTable.Headers.ToList();
         var read = new AssetRead(
@@ -89,7 +96,7 @@ internal static class AssetReader
             [],
             [.. headers.Select(PlacementOf)],
             new(headers.Count, ReferenceEqualityComparer.Instance),
-            new(headers.Count),
+            new(deferChecksums ? 0 : headers.Count),
             data,
             MeasureThrough(archive, stream) - data.Length);
 
@@ -127,7 +134,7 @@ internal static class AssetReader
                         $"Declares an alignment of {header.Debug.Alignment} bytes, above the {AssetSession.MaxAlignment} " +
                         $"{nameof(AssetSession)} lays out. A session can't commit until it's lowered."));
 
-                var asset = ParseOne(header, read, profile);
+                var asset = ParseOne(header, read, profile, deferChecksums);
                 read.PlacementOf[asset] = PlacementOf(header);
                 layer.Add(asset);
             }
@@ -199,24 +206,29 @@ internal static class AssetReader
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Each asset is parsed independently; a malformed one must not abort the rest of the archive.")]
-    private static Asset ParseOne(AssetHeader header, AssetRead read, FormatProfile profile)
+    private static Asset ParseOne(AssetHeader header, AssetRead read, FormatProfile profile, bool deferChecksum)
     {
         byte[] data = read.Data;
         var debug = header.Debug;
         bool inRange = TryGetRange(read.DataStart, data.Length, header.Offset, header.Size, out var range);
-        ReadOnlySpan<byte> slice = inRange ? data.AsSpan(range) : [];
+        ReadOnlyMemory<byte> bytes = inRange ? data.AsMemory(range) : ReadOnlyMemory<byte>.Empty;
+        ReadOnlySpan<byte> slice = bytes.Span;
 
         if (!inRange && header.Size > 0)
             read.Diagnostics.Add(new AssetDiagnostic(new AssetId(header.Id), $"({header.Type}) declares bytes outside DPAK. Degraded to empty."));
 
-        uint computed = Crc32Mpeg2.Compute(slice);
-        read.Checksums[new AssetId(header.Id)] = computed;
+        uint? computed = null;
+        if (!deferChecksum)
+        {
+            computed = Crc32Mpeg2.Compute(slice);
+            read.Checksums[new AssetId(header.Id)] = computed.Value;
+        }
 
         if (header.Size == 0)
         {
             var empty = new EmptyAsset(header.Type);
             AssetFields.Populate(empty, header, debug);
-            return AdoptChecksum(empty, computed, debug);
+            return AdoptChecksum(empty, computed, debug, bytes);
         }
 
         try
@@ -224,7 +236,7 @@ internal static class AssetReader
             var (offset, length) = range.GetOffsetAndLength(data.Length);
             using var stream = new MemoryStream(data, offset, length, writable: false);
             using var reader = new EndianReader(stream, profile.Endianness);
-            return AdoptChecksum(AssetCodecs.Read(reader, header, debug, profile), computed, debug);
+            return AdoptChecksum(AssetCodecs.Read(reader, header, debug, profile), computed, debug, bytes);
         }
         catch (Exception ex)
         {
@@ -232,23 +244,33 @@ internal static class AssetReader
             var fallback = new GenericAsset(header.Type);
             AssetFields.Populate(fallback, header, debug);
             fallback.SetUnparsedTail(slice.ToArray());
-            return AdoptChecksum(fallback, computed, debug);
+            return AdoptChecksum(fallback, computed, debug, bytes);
         }
     }
 
     /// <summary>
     /// Gives <paramref name="asset"/> the checksum its <see cref="AssetDebug"/> declared, against a
-    /// baseline of what its data actually hashes to.
+    /// baseline of what its data, <paramref name="bytes"/>, actually hashes to: <paramref name="computed"/>,
+    /// or once something needs it when that is <see langword="null"/>.
     /// </summary>
     /// <remarks>
     /// Setting <see cref="Asset.ComputedChecksum"/> first is what makes the two agreeing the normal
     /// case and leaves no override behind. They disagree only in archives that shipped a wrong
     /// checksum, and there the declared value is recorded as an override so it survives back out.
     /// </remarks>
-    private static Asset AdoptChecksum(Asset asset, uint computed, AssetDebug debug)
+    private static Asset AdoptChecksum(Asset asset, uint? computed, AssetDebug debug, ReadOnlyMemory<byte> bytes)
     {
-        asset.ComputedChecksum = computed;
+        if (computed is not { } value)
+        {
+            asset.DeferChecksum(debug.Checksum, bytes);
+            return asset;
+        }
+
+        asset.ComputedChecksum = value;
         asset.Physical.Checksum = debug.Checksum;
+        // A verbatim payload's data is the whole of the bytes just hashed, so a commit needn't hash it again.
+        if (AssetCodecs.VerbatimPayloadOf(asset) is { } data && data.Length == bytes.Length)
+            ((PayloadAsset)asset).RememberDataChecksum(value);
         return asset;
     }
 

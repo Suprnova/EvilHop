@@ -1285,6 +1285,33 @@ public class AssetSessionTests
     }
 
     [Fact]
+    public void Commit_PayloadReplacedWithTheBytesItHad_ReportsNothingChanged()
+    {
+        var archive = LoadRepaired("n100f");
+        var session = archive.OpenAssets();
+        var asset = (PayloadAsset)session.Layers[0].Assets[0];
+        asset.LoadFrom(new MemoryStream([.. asset.Data]));
+
+        session.Commit();
+
+        Assert.Empty(session.ChangedAssets);
+    }
+
+    // The reader hashed the payload's bytes already; a commit that leaves them alone reuses that hash,
+    // which is why bytes written into the array in place, rather than replaced, go unnoticed.
+    [Fact]
+    public void OpenAssets_Payload_KeepsTheHashOfTheBytesItWasRead()
+    {
+        var archive = LoadRepaired("n100f");
+        var session = archive.OpenAssets();
+        var asset = (PayloadAsset)session.Layers[0].Assets[0];
+        uint read = Crc32Mpeg2.Compute(asset.Data);
+        asset.Data.AsSpan().Fill(0x5A);
+
+        Assert.Equal(read, asset.DataChecksum);
+    }
+
+    [Fact]
     public void Commit_EditedAsset_ReportsItChanged()
     {
         var archive = LoadRepaired("n100f");
