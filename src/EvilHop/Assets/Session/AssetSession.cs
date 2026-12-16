@@ -334,7 +334,7 @@ public sealed class AssetSession : IDisposable
 
         // Each asset's bytes, checksum and header by its place in ordered, not by its ID: nothing stops
         // two assets sharing an ID, and each is written as itself.
-        var serialized = new byte[count][];
+        var serialized = new ReadOnlyMemory<byte>[count];
         var checksums = new uint[count];
 
         // One stream for every asset, emptied before each, so each still starts at position 0: some
@@ -353,7 +353,7 @@ public sealed class AssetSession : IDisposable
             else
             {
                 serialized[i] = Serialize(asset, scratch, writer);
-                checksums[i] = Crc32Mpeg2.Compute(serialized[i]);
+                checksums[i] = Crc32Mpeg2.Compute(serialized[i].Span);
             }
         }
 
@@ -458,7 +458,7 @@ public sealed class AssetSession : IDisposable
     }
 
     /// <summary>Each asset of <paramref name="ordered"/>'s header, at its place in it.</summary>
-    private AssetHeader[] BuildHeaders(List<Asset> ordered, byte[][] serialized)
+    private AssetHeader[] BuildHeaders(List<Asset> ordered, ReadOnlyMemory<byte>[] serialized)
     {
         var headers = new AssetHeader[ordered.Count];
 
@@ -588,7 +588,7 @@ public sealed class AssetSession : IDisposable
     /// </remarks>
     private byte[] BuildData(
         List<Asset> ordered,
-        byte[][] serialized,
+        ReadOnlyMemory<byte>[] serialized,
         AssetHeader[] headers,
         long dataStart)
     {
@@ -607,7 +607,7 @@ public sealed class AssetSession : IDisposable
         for (int i = 0; i < ordered.Count; i++)
         {
             var asset = ordered[i];
-            byte[] bytes = serialized[i];
+            var bytes = serialized[i];
             var header = headers[i];
 
             // A zero-size asset points at nothing real, and real archives don't agree on what to put
@@ -659,7 +659,7 @@ public sealed class AssetSession : IDisposable
         {
             var into = data.AsSpan(at, stretch.Length);
             if (stretch.Bytes is null) into.Fill(_fillByte);
-            else stretch.Bytes.CopyTo(into);
+            else stretch.Bytes.Value.Span.CopyTo(into);
             at += stretch.Length;
         }
         return data;
@@ -675,7 +675,7 @@ public sealed class AssetSession : IDisposable
     }
 
     /// <summary>A stretch of <see cref="StreamData"/> data: <see cref="Bytes"/> copied, or <see cref="Length"/> bytes of fill when null.</summary>
-    private readonly record struct Stretch(byte[]? Bytes, int Length);
+    private readonly record struct Stretch(ReadOnlyMemory<byte>? Bytes, int Length);
 
     /// <summary>
     /// The gap between two adjacent assets: the original bytes if both ends are unchanged and still

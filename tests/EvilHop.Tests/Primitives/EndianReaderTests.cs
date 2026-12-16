@@ -129,6 +129,37 @@ public class EndianReaderTests
         Assert.Equal<byte>([0x03, 0x04, 0x05], reader.ReadRemainingBytes());
     }
 
+    [Fact]
+    public void ReadRemainingMemory_StreamExposingItsBuffer_IsASliceOfIt()
+    {
+        byte[] bytes = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06];
+        using var reader = new EndianReader(new MemoryStream(bytes, 1, 4, writable: false, publiclyVisible: true), Endianness.Big);
+        reader.ReadByte();
+
+        var remaining = reader.ReadRemainingMemory();
+
+        Assert.True(System.Runtime.InteropServices.MemoryMarshal.TryGetArray(remaining, out var segment));
+        Assert.Same(bytes, segment.Array);
+        Assert.Equal(2, segment.Offset);
+        Assert.Equal<byte>([0x03, 0x04, 0x05], remaining.ToArray());
+        Assert.Equal(reader.BaseStream.Length, reader.BaseStream.Position);
+    }
+
+    [Fact]
+    public void ReadRemainingMemory_StreamKeepingItsBufferPrivate_IsACopy()
+    {
+        byte[] bytes = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06];
+        using var reader = new EndianReader(new MemoryStream(bytes, 1, 4, writable: false), Endianness.Big);
+        reader.ReadByte();
+
+        var remaining = reader.ReadRemainingMemory();
+
+        Assert.True(System.Runtime.InteropServices.MemoryMarshal.TryGetArray(remaining, out var segment));
+        Assert.NotSame(bytes, segment.Array);
+        Assert.Equal<byte>([0x03, 0x04, 0x05], remaining.ToArray());
+        Assert.Equal(reader.BaseStream.Length, reader.BaseStream.Position);
+    }
+
     /// <summary>A stream that reads like a <see cref="MemoryStream"/> but can't seek, as a network or pipe stream can't.</summary>
     private sealed class ForwardOnlyStream(byte[] bytes) : MemoryStream(bytes)
     {

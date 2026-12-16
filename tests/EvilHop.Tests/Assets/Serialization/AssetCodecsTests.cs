@@ -262,10 +262,10 @@ public class AssetCodecsTests
     [InlineData(AssetType.Model)]
     public void VerbatimPayloadOf_PayloadAssetOfAPayloadType_IsItsOwnData(AssetType type)
     {
-        var asset = new GenericPayloadAsset(type) { Data = [0x5A, 0x00, 0xC3] };
+        var asset = new GenericPayloadAsset(type) { Data = (byte[])[0x5A, 0x00, 0xC3] };
 
-        Assert.Same(asset.Data, AssetCodecs.VerbatimPayloadOf(asset));
-        Assert.Equal(asset.Data, Write(asset));
+        Assert.True(asset.Data.Equals(AssetCodecs.VerbatimPayloadOf(asset)));
+        Assert.Equal(asset.Data.ToArray(), Write(asset));
     }
 
     // Such an asset is written by its type's own codec, which isn't the payload's, so it must be written.
@@ -273,7 +273,7 @@ public class AssetCodecsTests
     [InlineData(AssetType.Timer)]
     [InlineData(AssetType.Villain)]
     public void VerbatimPayloadOf_PayloadAssetOfAnotherType_IsNull(AssetType type) =>
-        Assert.Null(AssetCodecs.VerbatimPayloadOf(new GenericPayloadAsset(type) { Data = [0x5A, 0x00, 0xC3] }));
+        Assert.Null(AssetCodecs.VerbatimPayloadOf(new GenericPayloadAsset(type) { Data = (byte[])[0x5A, 0x00, 0xC3] }));
 
     [Fact]
     public void VerbatimPayloadOf_AssetThatIsNoPayload_IsNull() =>

@@ -4,6 +4,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Runtime.InteropServices;
 
 namespace EvilHop.Tests.Assets;
 
@@ -67,7 +68,7 @@ public class AssetSessionTests
             data.AddRange(fixtureData.Take((int)header.Size));
             data.AddRange(new byte[Math.Max(0, (int)header.Size - fixtureData.Length)]);
         }
-        streamData.Data = [.. data];
+        streamData.Data = (byte[])[.. data];
 
         return archive;
     }
@@ -684,7 +685,7 @@ public class AssetSessionTests
 
         using var session = archive.OpenAssets();
 
-        Assert.Throws<InvalidOperationException>(() => { streamData.Data = [0x01]; });
+        Assert.Throws<InvalidOperationException>(() => { streamData.Data = (byte[])[0x01]; });
     }
 
     [Fact]
@@ -1290,7 +1291,7 @@ public class AssetSessionTests
         var archive = LoadRepaired("n100f");
         var session = archive.OpenAssets();
         var asset = (PayloadAsset)session.Layers[0].Assets[0];
-        asset.LoadFrom(new MemoryStream([.. asset.Data]));
+        asset.LoadFrom(new MemoryStream(asset.Data.ToArray()));
 
         session.Commit();
 
@@ -1305,8 +1306,8 @@ public class AssetSessionTests
         var archive = LoadRepaired("n100f");
         var session = archive.OpenAssets();
         var asset = (PayloadAsset)session.Layers[0].Assets[0];
-        uint read = Crc32Mpeg2.Compute(asset.Data);
-        asset.Data.AsSpan().Fill(0x5A);
+        uint read = Crc32Mpeg2.Compute(asset.Data.Span);
+        MemoryMarshal.AsMemory(asset.Data).Span.Fill(0x5A);
 
         Assert.Equal(read, asset.DataChecksum);
     }
@@ -1317,7 +1318,7 @@ public class AssetSessionTests
         var archive = LoadRepaired("n100f");
         var session = archive.OpenAssets();
         var asset = (PayloadAsset)session.Layers[0].Assets[0];
-        asset.Data = [0x01, 0x02, 0x03, 0x04];
+        asset.Data = (byte[])[0x01, 0x02, 0x03, 0x04];
 
         session.Commit();
 
@@ -1329,12 +1330,12 @@ public class AssetSessionTests
     {
         var archive = Archive.Load(new MemoryStream(Canonical("n100f")), SerializerFor("n100f"));
         using (var session = archive.OpenAssets())
-            ((PayloadAsset)session.Layers[0].Assets[0]).Data = [0xAA, 0xBB, 0xCC, 0xDD];
+            ((PayloadAsset)session.Layers[0].Assets[0]).Data = (byte[])[0xAA, 0xBB, 0xCC, 0xDD];
 
         var reopened = Archive.Load(new MemoryStream(Save(archive)), SerializerFor("n100f"));
         using var verify = reopened.OpenAssets();
 
-        Assert.Equal<byte>([0xAA, 0xBB, 0xCC, 0xDD], ((PayloadAsset)verify.Layers[0].Assets[0]).Data);
+        Assert.Equal<byte>([0xAA, 0xBB, 0xCC, 0xDD], ((PayloadAsset)verify.Layers[0].Assets[0]).Data.ToArray());
     }
 
     [Fact]
@@ -1673,8 +1674,9 @@ public class AssetSessionTests
             var layer = session.CreateLayer(LayerType.Texture);
             for (int i = 0; i < count; i++)
             {
-                var texture = new GenericPayloadAsset(AssetType.Texture) { Name = $"texture_{i}", Data = new byte[size] };
-                texture.Data.AsSpan().Fill((byte)(i + 1));
+                byte[] data = new byte[size];
+                data.AsSpan().Fill((byte)(i + 1));
+                var texture = new GenericPayloadAsset(AssetType.Texture) { Name = $"texture_{i}", Data = data };
                 texture.CalculateId();
                 layer.Add(texture);
             }

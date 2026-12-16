@@ -332,21 +332,21 @@ internal static class AssetCodecs
     {
         var asset = new GenericPayloadAsset(header.Type);
         AssetFields.Populate(asset, header, debug);
-        asset.Data = reader.ReadUnmodeled(nameof(PayloadAsset.Data));
+        asset.Data = reader.ReadUnmodeledMemory(nameof(PayloadAsset.Data));
         return asset;
     }
 
     private static void WritePayload(PayloadAsset asset, EndianWriter writer, FormatProfile profile) =>
-        writer.Write(asset.Data);
+        writer.Write(asset.Data.Span);
 
     /// <summary>
     /// The bytes <see cref="Write"/> would write for <paramref name="asset"/>, when they are its payload
     /// verbatim: it is a <see cref="PayloadAsset"/> and its type resolves to the payload handler, the only
     /// one that reports <see cref="SupportState.Payload"/>. Otherwise <see langword="null"/>, and it must
-    /// be written. The array is the asset's own, not a copy.
+    /// be written. The bytes are the asset's own, not a copy.
     /// </summary>
-    internal static byte[]? VerbatimPayloadOf(Asset asset) =>
-        asset is PayloadAsset payload && Resolve(asset.Type).Support == SupportState.Payload ? payload.Data : null;
+    internal static ReadOnlyMemory<byte>? VerbatimPayloadOf(Asset asset) =>
+        asset is PayloadAsset payload && Resolve(asset.Type).Support == SupportState.Payload ? payload.Data : (ReadOnlyMemory<byte>?)null;
 
     private enum AssetShape { BaseAsset, EntityAsset, DynamicAsset, Payload }
 

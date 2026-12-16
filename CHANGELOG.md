@@ -96,6 +96,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Archive.ReadAssets` no longer hashes every asset's data to check its stored checksum, which a view never writes:
   an asset hashes its bytes only once its `Physical.Checksum` is assigned or it is committed in a session. A third
   faster across BFBB's archives. `Physical.Checksum` reports what it did before.
+- An `AssetView`'s payload assets share the view's copy of the archive's data rather than each copying its part, so
+  reading allocates and the view keeps less by the size of the payloads: 31% less for reading BFBB's archives, 11%
+  for TSSM's. `AssetView.Describe` no longer copies a payload only to discard it. A session's payloads still own
+  their bytes, so the archive's data can go once it's open.
+- `PayloadAsset.LoadFrom` reads a stream that knows its length straight into an array of that length, rather than
+  through a buffer that grows by doubling and is then copied out.
 - `Layer.Remove` turns away an asset of another layer without searching for it, and takes the last asset without a
   search too, so emptying a layer from the back is linear: 13 ms to under 0.01 ms for TSSM's largest layer.
 - `AssetSession.Commit` hashes a `PayloadAsset` only when its data was replaced since it was opened, rather than every

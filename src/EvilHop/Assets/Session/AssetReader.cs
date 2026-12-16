@@ -75,12 +75,14 @@ internal static class AssetReader
     /// </exception>
     /// <param name="archive">The archive to read.</param>
     /// <param name="profile">The profile to read it under.</param>
-    /// <param name="deferChecksums">
-    /// Whether to leave each asset's checksum unhashed until something needs it (see
-    /// <see cref="Asset.DeferChecksum"/>), reading from a copy of the data the assets can keep: a view's,
-    /// which commits nothing. <see cref="AssetRead.Checksums"/> then stays empty.
+    /// <param name="snapshot">
+    /// Whether to read from a copy of the data that the assets can keep referencing: a view's, which
+    /// commits nothing. Each asset's checksum is then left unhashed until something needs it (see
+    /// <see cref="Asset.DeferChecksum"/>), leaving <see cref="AssetRead.Checksums"/> empty, and each
+    /// payload is a slice of the copy rather than its own. A session's payloads own their bytes instead,
+    /// so the archive's data can go once it's open, and dropping a payload frees its bytes.
     /// </param>
-    internal static AssetRead Read(Archive archive, FormatProfile profile, bool deferChecksums = false)
+    internal static AssetRead Read(Archive archive, FormatProfile profile, bool snapshot = false)
     {
         if (archive.OpenSession is not null)
             throw new InvalidOperationException(
@@ -88,7 +90,7 @@ internal static class AssetReader
 
         var dictionary = archive.Roots.OfType<Dictionary>().Single();
         var stream = archive.Roots.OfType<AssetStream>().Single();
-        byte[] data = deferChecksums ? [.. stream.Data.Data] : stream.Data.Data;
+        byte[] data = snapshot ? [.. stream.Data.Data] : stream.Data.Data;
 
         var headers = dictionary.AssetTable.Headers.ToList();
         var read = new AssetRead(
@@ -96,7 +98,7 @@ internal static class AssetReader
             [],
             [.. headers.Select(PlacementOf)],
             new(headers.Count, ReferenceEqualityComparer.Instance),
-            new(deferChecksums ? 0 : headers.Count),
+            new(snapshot ? 0 : headers.Count),
             data,
             MeasureThrough(archive, stream) - data.Length);
 
@@ -134,7 +136,7 @@ internal static class AssetReader
                         $"Declares an alignment of {header.Debug.Alignment} bytes, above the {AssetSession.MaxAlignment} " +
                         $"{nameof(AssetSession)} lays out. A session can't commit until it's lowered."));
 
-                var asset = ParseOne(header, read, profile, deferChecksums);
+                var asset = ParseOne(header, read, profile, snapshot);
                 read.PlacementOf[asset] = PlacementOf(header);
                 layer.Add(asset);
             }
@@ -188,7 +190,8 @@ internal static class AssetReader
     internal static FieldMap Describe(byte[] data, Range range, AssetType type, FormatProfile profile)
     {
         var (offset, length) = range.GetOffsetAndLength(data.Length);
-        using var stream = new MemoryStream(data, offset, length, writable: false);
+        // Publicly visible, so a payload is read as a slice of data, not a copy only to be discarded.
+        using var stream = new MemoryStream(data, offset, length, writable: false, publiclyVisible: true);
         var recorder = new FieldRecorder(stream, profile.Endianness);
         if (length == 0) return recorder.Build(0);
 
@@ -206,7 +209,7 @@ internal static class AssetReader
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Each asset is parsed independently; a malformed one must not abort the rest of the archive.")]
-    private static Asset ParseOne(AssetHeader header, AssetRead read, FormatProfile profile, bool deferChecksum)
+    private static Asset ParseOne(AssetHeader header, AssetRead read, FormatProfile profile, bool snapshot)
     {
         byte[] data = read.Data;
         var debug = header.Debug;
@@ -218,7 +221,7 @@ internal static class AssetReader
             read.Diagnostics.Add(new AssetDiagnostic(new AssetId(header.Id), $"({header.Type}) declares bytes outside DPAK. Degraded to empty."));
 
         uint? computed = null;
-        if (!deferChecksum)
+        if (!snapshot)
         {
             computed = Crc32Mpeg2.Compute(slice);
             read.Checksums[new AssetId(header.Id)] = computed.Value;
@@ -234,7 +237,7 @@ internal static class AssetReader
         try
         {
             var (offset, length) = range.GetOffsetAndLength(data.Length);
-            using var stream = new MemoryStream(data, offset, length, writable: false);
+            using var stream = new MemoryStream(data, offset, length, writable: false, publiclyVisible: snapshot);
             using var reader = new EndianReader(stream, profile.Endianness);
             return AdoptChecksum(AssetCodecs.Read(reader, header, debug, profile), computed, debug, bytes);
         }

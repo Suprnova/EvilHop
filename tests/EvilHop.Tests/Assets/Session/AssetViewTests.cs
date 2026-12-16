@@ -309,6 +309,65 @@ public class AssetViewTests
         Assert.Equal(Crc32Mpeg2.Compute(bytes.AsSpan((int)header.Offset, (int)header.Size)), header.Debug.Checksum);
     }
 
+    /// <summary>A TSSM GameCube archive of one texture of <paramref name="size"/> bytes, each 0x5A.</summary>
+    private static Archive WithTexture(int size)
+    {
+        byte[] data = new byte[size];
+        data.AsSpan().Fill(0x5A);
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.GameCube));
+        using (var session = archive.OpenAssets())
+            session.CreateLayer(LayerType.Texture).Add(new GenericPayloadAsset(AssetType.Texture) { Id = new AssetId(7), Data = data });
+        return Load(Save(archive), Platform.GameCube);
+    }
+
+    private static PayloadAsset PayloadOf(IReadOnlyList<Layer> layers) => (PayloadAsset)layers.Single().Assets.Single();
+
+    // The view keeps its own copy of the data for as long as it lives, so its payloads share that rather
+    // than each copying their part.
+    [Fact]
+    public void ReadAssets_Payload_SharesTheViewsBytes()
+    {
+        var view = WithTexture(64).ReadAssets();
+        var payload = PayloadOf(view.Layers);
+
+        Assert.True(payload.Data.Equals(view.GetBytes(payload)));
+    }
+
+    [Fact]
+    public void ReadAssets_ThenTheArchivesDataIsOverwritten_KeepsThePayloadAsRead()
+    {
+        var archive = WithTexture(64);
+        var payload = PayloadOf(archive.ReadAssets().Layers);
+
+        archive.Roots.OfType<AssetStream>().Single().Data.Data.AsSpan().Fill(0xC3);
+
+        Assert.All(payload.Data.ToArray(), b => Assert.Equal(0x5A, b));
+    }
+
+    // A session's payloads own their bytes instead: the archive's data goes once it's open, and a payload
+    // dropped from the session frees its own.
+    [Fact]
+    public void OpenAssets_Payload_OwnsItsBytes()
+    {
+        using var session = WithTexture(64).OpenAssets();
+        var payload = PayloadOf(session.Layers);
+
+        Assert.True(System.Runtime.InteropServices.MemoryMarshal.TryGetArray(payload.Data, out var segment));
+        Assert.Equal(64, segment.Array!.Length);
+    }
+
+    [Fact]
+    public void Describe_Payload_AllocatesNoCopyOfIt()
+    {
+        const int Size = 1 << 20;
+        var view = WithTexture(Size).ReadAssets();
+        var payload = PayloadOf(view.Layers);
+
+        long allocated = Allocations.Of(() => view.Describe(payload));
+
+        Assert.True(allocated < Size / 16, $"Describing a payload of {Size} bytes allocated {allocated}.");
+    }
+
     [Fact]
     public void LayerOf_AssetOfAnotherView_ThrowsArgumentException()
     {

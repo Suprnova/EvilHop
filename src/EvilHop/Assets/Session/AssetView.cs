@@ -77,7 +77,7 @@ public sealed class AssetView
     {
         var profile = AssetReader.ResolveProfile(archive, supplied);
         // A view commits nothing, so it hashes an asset only if something asks for the derived checksum.
-        return new(profile, AssetReader.Read(archive, profile, deferChecksums: true));
+        return new(profile, AssetReader.Read(archive, profile, snapshot: true));
     }
 
     /// <summary>

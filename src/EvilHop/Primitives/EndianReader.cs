@@ -338,4 +338,20 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
 
     /// <summary>Reads every byte remaining between the current position and the end of the stream.</summary>
     public byte[] ReadRemainingBytes() => ReadBytes(BaseStream.Length - BaseStream.Position);
+
+    /// <summary>
+    /// Reads every byte remaining, as <see cref="ReadRemainingBytes"/> does, but from a
+    /// <see cref="MemoryStream"/> whose buffer is publicly visible as a slice of that buffer rather
+    /// than a copy: the stream's creator, by exposing its buffer, lets what is read keep it.
+    /// </summary>
+    internal ReadOnlyMemory<byte> ReadRemainingMemory()
+    {
+        if (BaseStream is not MemoryStream memory || !memory.TryGetBuffer(out var buffer)) return ReadRemainingBytes();
+
+        using var read = Record(FieldKind.Bytes);
+        int position = (int)memory.Position;
+        int remaining = Math.Max(0, (int)memory.Length - position);
+        memory.Position = position + remaining;
+        return buffer.AsMemory(position, remaining);
+    }
 }

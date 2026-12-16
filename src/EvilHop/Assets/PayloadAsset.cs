@@ -8,7 +8,12 @@ namespace EvilHop.Assets;
 /// </summary>
 public abstract class PayloadAsset(AssetType type) : Asset(type)
 {
-    internal byte[] Data
+    /// <summary>The embedded file.</summary>
+    /// <remarks>
+    /// Read-only, since it may be a slice of bytes this asset doesn't own: an <see cref="AssetView"/>'s
+    /// payloads share the view's copy of the archive's data rather than each copying their part.
+    /// </remarks>
+    internal ReadOnlyMemory<byte> Data
     {
         get;
         set
@@ -16,7 +21,7 @@ public abstract class PayloadAsset(AssetType type) : Asset(type)
             field = value;
             _dataChecksum = null;
         }
-    } = [];
+    }
 
     /// <summary>The CRC-32/MPEG-2 of <see cref="Data"/>, once hashed, until <see cref="Data"/> is replaced.</summary>
     private uint? _dataChecksum;
@@ -25,8 +30,7 @@ public abstract class PayloadAsset(AssetType type) : Asset(type)
     /// The CRC-32/MPEG-2 of <see cref="Data"/>, hashed only the first time it is asked for since
     /// <see cref="Data"/> was last replaced: a commit then skips every payload it hashed already.
     /// </summary>
-    /// <remarks>Writing into <see cref="Data"/>'s array in place, rather than replacing it, goes unnoticed.</remarks>
-    internal uint DataChecksum => _dataChecksum ??= Crc32Mpeg2.Compute(Data);
+    internal uint DataChecksum => _dataChecksum ??= Crc32Mpeg2.Compute(Data.Span);
 
     /// <summary>
     /// Records <paramref name="checksum"/> as <see cref="Data"/>'s hash, for a reader that hashed the
@@ -44,7 +48,7 @@ public abstract class PayloadAsset(AssetType type) : Asset(type)
     public void SaveTo(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        stream.Write(Data);
+        stream.Write(Data.Span);
     }
 
     /// <summary>
@@ -55,9 +59,18 @@ public abstract class PayloadAsset(AssetType type) : Asset(type)
     public void LoadFrom(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        Data = buffer.ToArray();
+
+        // A stream that knows its length is read straight into an array of that length, rather than
+        // through a buffer that grows by doubling and is then copied out.
+        byte[] data = stream.CanSeek ? new byte[Math.Clamp(stream.Length - stream.Position, 0, Array.MaxLength)] : [];
+        int filled = stream.ReadAtLeast(data, data.Length, throwOnEndOfStream: false);
+
+        // Whatever is left: all of a stream that can't seek, and anything one that can grew by meanwhile.
+        using var rest = new MemoryStream();
+        stream.CopyTo(rest);
+        Data = rest.Length == 0
+            ? data.AsMemory(0, filled)
+            : (byte[])[.. data.AsSpan(0, filled), .. rest.GetBuffer().AsSpan(0, (int)rest.Length)];
     }
 
     /// <summary>

@@ -558,6 +558,16 @@ internal static class FieldReads
         }
 
         /// <summary>
+        /// Reads every remaining byte as <paramref name="name"/>, as <see cref="ReadUnmodeled"/> does,
+        /// sliced rather than copied when the stream allows it (see <see cref="EndianReader.ReadRemainingMemory"/>).
+        /// </summary>
+        public ReadOnlyMemory<byte> ReadUnmodeledMemory(string name)
+        {
+            reader.Recorder?.NameUnmodeled(name);
+            return reader.ReadRemainingMemory();
+        }
+
+        /// <summary>
         /// Reads every remaining byte as the asset's <see cref="FieldMap.UnparsedTail"/>.
         /// </summary>
         public byte[] ReadUnparsedTail() => reader.ReadUnmodeled(FieldMap.UnparsedTail);
