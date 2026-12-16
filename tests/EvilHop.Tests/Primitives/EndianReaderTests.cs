@@ -217,6 +217,30 @@ public class EndianReaderTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadBytes_Span_FillsItFromTheStream(bool seekable)
+    {
+        using var reader = Reader([0x01, 0x02, 0x03, 0x04, 0x05], seekable);
+        byte[] buffer = new byte[4];
+
+        reader.ReadBytes(buffer.AsSpan());
+
+        Assert.Equal([0x01, 0x02, 0x03, 0x04], buffer);
+        Assert.Equal(0x05, reader.ReadByte());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadBytes_SpanLongerThanTheStream_ThrowsEndOfStreamException(bool seekable)
+    {
+        using var reader = Reader([0x01, 0x02, 0x03], seekable);
+
+        Assert.Throws<EndOfStreamException>(() => reader.ReadBytes(new byte[4].AsSpan()));
+    }
+
+    [Theory]
     [InlineData(-1L)]
     [InlineData((long)int.MinValue)]
     [InlineData(long.MinValue)]

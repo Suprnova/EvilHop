@@ -55,9 +55,10 @@ public class ParameterTests
     };
 
     // Reading made four zeroed parameters and replaced them, and copied each buffer the reader allocated.
+    // A parameter of zero shares one buffer, as a default one does, so only the others allocate their own.
     [Theory]
     [MemberData(nameof(Readers))]
-    public void Read_LinkOrEvent_AllocatesWhatItsDefaultDoesAndTheFourBuffersItReads(string name)
+    public void Read_LinkOrEvent_AllocatesWhatItsDefaultDoesAndABufferPerNonZeroParameter(string name)
     {
         var (read, create) = ReaderOf(name);
         using var stream = new MemoryStream(new byte[64]);
@@ -67,12 +68,41 @@ public class ParameterTests
         kept = new byte[4];
 
         stream.Position = 0;
-        long reading = Allocations.Of(() => kept = read(reader));
+        long readingZeros = Allocations.Of(() => kept = read(reader));
+        stream.Position = 0;
+        stream.Write(Enumerable.Repeat((byte)1, 64).ToArray());
+        stream.Position = 0;
+        long readingOnes = Allocations.Of(() => kept = read(reader));
         long creating = Allocations.Of(() => kept = create());
         long buffer = Allocations.Of(() => kept = new byte[4]);
 
-        Assert.Equal(creating + 4 * buffer, reading);
+        Assert.Equal(creating, readingZeros);
+        Assert.Equal(creating + 4 * buffer, readingOnes);
         GC.KeepAlive(kept);
+    }
+
+    [Fact]
+    public void ReadFour_ZeroAndNonZeroParameters_KeepsEachOnesBytes()
+    {
+        using var reader = new EndianReader(new MemoryStream([0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 0, 5, 0, 0, 0, 0]), Endianness.Big);
+
+        var parameters = RawParameter.ReadFour(reader, nameof(Link.Params));
+
+        Assert.Equal<byte[]>(
+            [[0, 0, 0, 0], [1, 2, 3, 4], [0, 0, 0, 5], [0, 0, 0, 0]],
+            parameters.Select(p => ((RawParameter)p).Bytes.ToArray()));
+    }
+
+    // Zero parameters share their bytes, but each is its own parameter: replacing one's leaves the others.
+    [Fact]
+    public void ReadFour_ZeroParameters_AreEachTheirOwn()
+    {
+        using var reader = new EndianReader(new MemoryStream(new byte[16]), Endianness.Big);
+        var parameters = RawParameter.ReadFour(reader, nameof(Link.Params));
+
+        ((RawParameter)parameters[0]).Bytes = [9, 9, 9, 9];
+
+        Assert.Equal([0, 0, 0, 0], ((RawParameter)parameters[1]).Bytes);
     }
 
     [Fact]

@@ -54,14 +54,18 @@ public sealed class RawParameter : Parameter
         [new RawParameter(Zero), new RawParameter(Zero), new RawParameter(Zero), new RawParameter(Zero)];
 
     /// <summary>
-    /// Reads four parameters, named <paramref name="name"/><c>[0]</c> to <c>[3]</c>, keeping the bytes
-    /// <paramref name="reader"/> allocates for each rather than copying them.
+    /// Reads four parameters, named <paramref name="name"/><c>[0]</c> to <c>[3]</c>. A parameter of zero, as most
+    /// are, shares <see cref="Zero"/>; any other gets its own four bytes.
     /// </summary>
     internal static ImmutableArray<Parameter> ReadFour(EndianReader reader, string name)
     {
         var parameters = new Parameter[4];
+        Span<byte> bytes = stackalloc byte[4];
         for (int i = 0; i < parameters.Length; i++)
-            parameters[i] = new RawParameter(ImmutableCollectionsMarshal.AsImmutableArray(reader.Element(name, i).ReadBytes(4)));
+        {
+            reader.Element(name, i).ReadBytes(bytes);
+            parameters[i] = new RawParameter(bytes.ContainsAnyExcept((byte)0) ? [.. bytes] : Zero);
+        }
         return ImmutableCollectionsMarshal.AsImmutableArray(parameters);
     }
 

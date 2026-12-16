@@ -115,6 +115,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   times as fast, allocating a few kilobytes where it allocated more than four times its size. The bytes are the same.
 - `AssetSupport.Of`, and reading an asset whose type's codec doesn't read the archive's game, no longer allocate: each
   built the type's shape handler again, 176 bytes a call.
+- Reading a `Link`, `ScriptAsset.ScriptEvent` or `ProgressScriptAsset.ProgressEvent` allocates a parameter's bytes
+  only when they aren't all zero, as almost all are: a parameter of zero shares one buffer, as a new one's does,
+  rather than its own four bytes. Reading a game's GameCube release archives allocates 9 to 19 MB less. Each
+  parameter is still its own, so replacing one's `Bytes` leaves the others.
 
 ### Fixed
 

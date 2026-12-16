@@ -78,6 +78,17 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     }
 
     /// <summary>
+    /// Fills <paramref name="buffer"/> from the stream, recorded as <see cref="ReadBytes(long)"/> records a read of
+    /// its length, without allocating.
+    /// </summary>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="buffer"/> is full.</exception>
+    internal void ReadBytes(Span<byte> buffer)
+    {
+        using var read = Record(FieldKind.Bytes);
+        Fill(buffer);
+    }
+
+    /// <summary>
     /// Reads past <paramref name="count"/> bytes without keeping them: a seekable stream seeks, any other
     /// is read through a small buffer, so no length allocates its own size.
     /// </summary>
