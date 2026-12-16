@@ -222,6 +222,14 @@ codec the asset was read with over its bytes as read, with a
 each outermost read, so the map is what the codec consumes by construction. It runs only on request
 and caches per asset; with no recorder, a read pays one null check.
 
+One codec reads differently when no map is being built.
+[`AnimationAsset`](../src/EvilHop/Assets/Animation/AnimationAsset.cs) holds most of an archive's elements, and
+reading each key, time and offset through its own read made animations about half the time of reading every
+official archive's assets, so with no recorder it reads them a chunk of bytes at a time and decodes them
+itself. With a recorder it reads each one named, as every other codec does, and a test reads the same bytes
+both ways and requires the same asset. Another codec should do this only when measured reads of real archives
+call for it.
+
 Each read names its field, through [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs).
 A read that assigns a member takes the object and the assignment as a static setter,
 `reader.ReadSingle(asset, static (o, v) => o.Seconds = v)`, and is named for that member from the

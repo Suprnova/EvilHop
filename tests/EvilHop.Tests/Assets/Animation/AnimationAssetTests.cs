@@ -213,6 +213,65 @@ public class AnimationAssetTests
         Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Read(data));
     }
 
+    /// <summary>
+    /// An animation of two bones with more keys, times and offsets than one 4 KiB chunk holds of each, every
+    /// value distinct and some negative or past <see cref="short.MaxValue"/>.
+    /// </summary>
+    private static AnimationAsset ManyElements()
+    {
+        var asset = new AnimationAsset { Scale = new Vector3(1, 2, 3) };
+        asset.Physical.BoneCount = 2;
+        for (int i = 0; i < 300; i++)
+            asset.Keys.Add(new AnimationAsset.Key
+            {
+                TimeIndex = (ushort)(i * 211),
+                Quat = new FixedQuaternion((short)i, (short)-i, (short)(i * 97), (short)(-i * 89)),
+                Tran = new FixedVector3((short)(i * 7), (short)(i * -13), (short)(i * 101)),
+            });
+        for (int i = 0; i < 1100; i++) asset.Times.Add(i * 0.25f - 3);
+        for (int i = 0; i < 2 * 1099; i++) asset.Offsets.Add((ushort)(i * 29));
+        return asset;
+    }
+
+    private static object Contents(AnimationAsset asset) => (
+        asset.Keys.Select(key => (key.TimeIndex, key.Quat, key.Tran)).ToArray(),
+        asset.Times.ToArray(),
+        asset.Offsets.ToArray());
+
+    public static TheoryData<Platform> Platforms => [Platform.GameCube, Platform.PlayStation2];
+
+    // GameCube is big-endian and PlayStation 2 little-endian, and each chunk of each holds part of the elements.
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public void Write_ThenRead_AnimationOfMoreElementsThanAChunk_ReproducesThem(Platform platform)
+    {
+        var profile = Serializer.Create(GameVersion.BFBB, platform).Profile;
+        var asset = ManyElements();
+
+        byte[] data = Write(asset, profile);
+        var read = (AnimationAsset)Read(data, profile);
+
+        Assert.Equal(28 + 300 * 16 + 1100 * 4 + 2198 * 2, data.Length);
+        Assert.Equal(Contents(asset), Contents(read));
+        Assert.Equal(data, Write(read, profile));
+    }
+
+    // A field map names each element, so it's read one at a time; any other read takes them a chunk at a time.
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public void Read_AnimationWhileMappingFields_ReadsWhatItReadsOtherwise(Platform platform)
+    {
+        var profile = Serializer.Create(GameVersion.BFBB, platform).Profile;
+        byte[] data = Write(ManyElements(), profile);
+        var (header, debug) = HeaderFor();
+        using var stream = new MemoryStream(data);
+        using var reader = new EndianReader(stream, profile.Endianness) { Recorder = new FieldRecorder(stream, profile.Endianness) };
+
+        var mapped = (AnimationAsset)AssetCodecs.Read(reader, header, debug, profile);
+
+        Assert.Equal(Contents((AnimationAsset)Read(data, profile)), Contents(mapped));
+    }
+
     [Fact]
     public void Read_Animation_UnderROTU_DegradesToGenericAsset()
     {

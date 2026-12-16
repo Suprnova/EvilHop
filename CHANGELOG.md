@@ -9,6 +9,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - Writing an N100F PlayStation 2 sound info asset writes each header's big-endian fields reversed in place, rather
   than through a new big-endian writer for each header, which also flushed the stream to make it.
+- `AnimationAsset` reads and writes its keys, times and offsets 4 KiB at a time rather than each through its own
+  stream call, except while `AssetView.Describe` maps its fields. Reading one is about 3 times as fast and writing
+  one about 5 times, and reading BFBB's release archives' assets takes 38% less time on GameCube and 52% less on
+  PlayStation 2. The bytes and values are the same.
 
 ## 0.6.0
 
