@@ -1502,6 +1502,90 @@ public class AssetSessionTests
         Assert.Equal([existingId, 1000u, 0x00000001u], dictionary.AssetTable.Headers.Select(h => h.Id));
     }
 
+    /// <summary>
+    /// A new archive holding two Counters that share one ID but not their contents. The archive's
+    /// original table is empty, and so sorted.
+    /// </summary>
+    private static (Archive Archive, AssetSession Session, CounterAsset First, CounterAsset Second) TwoAssetsSharingAnId()
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.Xbox));
+        var session = archive.OpenAssets();
+        var first = new CounterAsset { Name = "shared", InitialValue = 11 };
+        var second = new CounterAsset { Name = "shared", InitialValue = 22 };
+        first.CalculateId();
+        second.CalculateId();
+        var layer = session.CreateLayer(LayerType.Default);
+        layer.Add(first);
+        layer.Add(second);
+        return (archive, session, first, second);
+    }
+
+    [Fact]
+    public void Commit_TwoAssetsSharingAnId_ListsEachInLoadOrder()
+    {
+        var (archive, session, first, _) = TwoAssetsSharingAnId();
+
+        session.Commit();
+
+        var headers = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers;
+        Assert.Equal([first.Id.Value, first.Id.Value], headers.Select(h => h.Id));
+        Assert.Equal(2u, archive.Roots.OfType<Package>().Single().Counts.AssetCount);
+    }
+
+    [Fact]
+    public void Commit_TwoAssetsSharingAnId_WritesEachOnesOwnBytes()
+    {
+        var (archive, session, first, second) = TwoAssetsSharingAnId();
+
+        session.Commit();
+
+        var saved = new MemoryStream();
+        archive.Save(saved);
+        byte[] file = saved.ToArray();
+        var headers = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers;
+        Assert.NotEqual(first.ComputedChecksum, second.ComputedChecksum);
+        Assert.Equal(
+            [first.ComputedChecksum, second.ComputedChecksum],
+            headers.Select(h => Crc32Mpeg2.Compute(file.AsSpan((int)h.Offset, (int)h.Size))));
+    }
+
+    [Fact]
+    public void Commit_TwoNewAssetsSharingAnId_ReportsTheIdChangedOnce()
+    {
+        var (_, session, first, _) = TwoAssetsSharingAnId();
+
+        session.Commit();
+
+        Assert.Equal([first.Id], session.ChangedAssets);
+    }
+
+    [Fact]
+    public void Commit_OriginalAtocListingAnIdTwice_ListsItsOneAssetOnce()
+    {
+        uint assetId = 0;
+        var archive = LoadRepaired("bfbb", SerializerFor("bfbb"), dict =>
+        {
+            var existing = dict.AssetTable.Headers.Single();
+            assetId = existing.Id;
+            var again = new AssetHeader
+            {
+                Id = existing.Id,
+                Type = existing.Type,
+                Size = existing.Size,
+                Offset = existing.Offset,
+                Plus = existing.Plus,
+                Flags = existing.Flags,
+                Debug = new AssetDebug { Name = "again" }
+            };
+            dict.AssetTable.Headers = [existing, again];
+        });
+
+        archive.OpenAssets().Commit();
+
+        var headers = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers;
+        Assert.Equal([assetId], headers.Select(h => h.Id));
+    }
+
     private static Archive UnofficialTssm() => Archive.Load(
         new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"))),
         GameVersion.TSSM, Platform.GameCube);

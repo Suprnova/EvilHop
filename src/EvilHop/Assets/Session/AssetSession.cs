@@ -4,6 +4,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.Frozen;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace EvilHop.Assets;
@@ -330,34 +331,43 @@ public sealed class AssetSession : IDisposable
         foreach (var layer in _layers) count += layer.Assets.Count;
         var ordered = new List<Asset>(count);
         foreach (var layer in _layers) ordered.AddRange(layer.Assets);
-        var serialized = new Dictionary<AssetId, byte[]>(count);
-        var checksums = new Dictionary<AssetId, uint>(count);
+
+        // Each asset's bytes, checksum and header by its place in ordered, not by its ID: nothing stops
+        // two assets sharing an ID, and each is written as itself.
+        var serialized = new byte[count][];
+        var checksums = new uint[count];
 
         // One stream for every asset, emptied before each, so each still starts at position 0: some
         // codecs align to the position they write at.
         using var scratch = new MemoryStream();
         using var writer = new EndianWriter(scratch, _profile.Endianness, leaveOpen: true);
-        foreach (var asset in ordered)
+        for (int i = 0; i < count; i++)
         {
+            var asset = ordered[i];
             byte[] bytes = AssetCodecs.VerbatimPayloadOf(asset) ?? Serialize(asset, scratch, writer);
-            serialized[asset.Id] = bytes;
-            checksums[asset.Id] = Crc32Mpeg2.Compute(bytes);
+            serialized[i] = bytes;
+            checksums[i] = Crc32Mpeg2.Compute(bytes);
         }
 
+        // An ID is changed when any asset that has it differs from what that ID's asset was at open.
         var changed = new List<AssetId>();
-        foreach (var (id, checksum) in checksums)
-            if (!_openChecksums.TryGetValue(id, out uint open) || open != checksum)
+        var changedLookup = new HashSet<AssetId>();
+        for (int i = 0; i < count; i++)
+        {
+            var id = ordered[i].Id;
+            if ((!_openChecksums.TryGetValue(id, out uint open) || open != checksums[i]) && changedLookup.Add(id))
                 changed.Add(id);
+        }
         ChangedAssets = changed;
-        _changedLookup = [.. changed];
+        _changedLookup = changedLookup;
 
         // Only the derived baseline moves. An asset carrying an override keeps writing it, which is
         // how an archive that shipped a wrong checksum reproduces one.
-        foreach (var asset in ordered)
-            asset.ComputedChecksum = checksums[asset.Id];
+        for (int i = 0; i < count; i++)
+            ordered[i].ComputedChecksum = checksums[i];
 
         var headers = BuildHeaders(ordered, serialized);
-        var assetTable = BuildAssetTable(headers);
+        var assetTable = BuildAssetTable(ordered, headers);
         var layerTable = BuildLayerTable();
 
         _dictionary.UnlockFields();
@@ -410,101 +420,119 @@ public sealed class AssetSession : IDisposable
     /// Recomputes <see cref="PackageCount"/> from the headers just serialized: how many assets and
     /// layers there are, and the largest asset, layer, and transform-asset sizes among them.
     /// </summary>
-    private void UpdatePackageCounts(Dictionary<AssetId, AssetHeader> headers)
+    private void UpdatePackageCounts(AssetHeader[] headers)
     {
         uint maxAssetSize = 0, maxXFormAssetSize = 0;
-        foreach (var header in headers.Values)
+        foreach (var header in headers)
         {
             maxAssetSize = Math.Max(maxAssetSize, header.Size);
             if (header.Flags.HasFlag(AssetFlags.ReadTransform))
                 maxXFormAssetSize = Math.Max(maxXFormAssetSize, header.Size);
         }
 
+        // The headers are in load order, layer after layer.
         long maxLayerSize = 0;
+        int at = 0;
         foreach (var layer in _layers)
         {
             long layerSize = 0;
-            var assets = layer.Assets;
-            for (int i = 0; i < assets.Count; i++)
-            {
-                var header = headers[assets[i].Id];
-                layerSize += (long)header.Size + header.Plus;
-            }
+            for (int end = at + layer.Assets.Count; at < end; at++)
+                layerSize += (long)headers[at].Size + headers[at].Plus;
             maxLayerSize = Math.Max(maxLayerSize, layerSize);
         }
 
         var counts = _package.Counts;
-        counts.AssetCount = (uint)headers.Count;
+        counts.AssetCount = (uint)headers.Length;
         counts.LayerCount = (uint)_layers.Count;
         counts.MaxAssetSize = maxAssetSize;
         counts.MaxXFormAssetSize = maxXFormAssetSize;
         counts.MaxLayerSize = (uint)maxLayerSize;
     }
 
-    private Dictionary<AssetId, AssetHeader> BuildHeaders(List<Asset> ordered, Dictionary<AssetId, byte[]> serialized)
+    /// <summary>Each asset of <paramref name="ordered"/>'s header, at its place in it.</summary>
+    private AssetHeader[] BuildHeaders(List<Asset> ordered, byte[][] serialized)
     {
-        var headers = new Dictionary<AssetId, AssetHeader>(ordered.Count);
+        var headers = new AssetHeader[ordered.Count];
 
-        foreach (var asset in ordered)
+        for (int i = 0; i < ordered.Count; i++)
         {
             var header = _archive.Serializer.CreateBlock<AssetHeader>();
             var debug = _archive.Serializer.CreateBlock<AssetDebug>();
-            AssetFields.Apply(asset, header, debug);
+            AssetFields.Apply(ordered[i], header, debug);
 
-            header.Size = (uint)serialized[asset.Id].Length;
+            header.Size = (uint)serialized[i].Length;
             header.Debug = debug;
 
-            headers[asset.Id] = header;
+            headers[i] = header;
         }
 
         return headers;
     }
 
-    private AssetTable BuildAssetTable(Dictionary<AssetId, AssetHeader> headers)
+    private AssetTable BuildAssetTable(List<Asset> ordered, AssetHeader[] headers)
     {
         var table = _archive.Serializer.CreateBlock<AssetTable>();
         var inf = _archive.Serializer.CreateBlock<AssetInf>();
         inf.Value = _assetInfValue;
         table.Inf = inf;
 
-        foreach (var id in ReplayAtocOrder(headers))
-            table.Children.Add(headers[id]);
+        foreach (int i in ReplayAtocOrder(ordered))
+            table.Children.Add(headers[i]);
 
         return table;
     }
 
     /// <summary>
-    /// Rebuilds <see cref="AssetTable"/>'s ordering: surviving assets keep their captured relative
-    /// order, removed ones simply drop out, and assets added during the session land at their
-    /// sorted position when the original table was sorted, or at the end when it was not.
+    /// Rebuilds <see cref="AssetTable"/>'s ordering, as places in <paramref name="ordered"/>: surviving
+    /// assets keep their captured relative order, removed ones simply drop out, and assets added during
+    /// the session land at their sorted position when the original table was sorted, or at the end when
+    /// it was not.
     /// </summary>
-    private List<AssetId> ReplayAtocOrder(Dictionary<AssetId, AssetHeader> headers)
+    /// <remarks>
+    /// Assets sharing an ID take that ID's original listings in load order, one each. Every asset is
+    /// listed once: one with no listing left is added, and a listing with no asset left drops out.
+    /// </remarks>
+    private List<int> ReplayAtocOrder(List<Asset> ordered)
     {
-        var replayed = new List<AssetId>(headers.Count);
-        var original = new HashSet<AssetId>(_originalAtocOrder.Count);
-        foreach (var id in _originalAtocOrder)
+        // Each ID's first asset not yet listed, and after each asset the next with its ID, or -1.
+        var nextOfId = new Dictionary<AssetId, int>(ordered.Count);
+        var nextSameId = new int[ordered.Count];
+        for (int i = ordered.Count - 1; i >= 0; i--)
         {
-            original.Add(id);
-            if (headers.ContainsKey(id)) replayed.Add(id);
+            ref int next = ref CollectionsMarshal.GetValueRefOrAddDefault(nextOfId, ordered[i].Id, out bool exists);
+            nextSameId[i] = exists ? next : -1;
+            next = i;
         }
 
-        // The assets the original table didn't list.
-        List<AssetId>? added = null;
-        foreach (var id in headers.Keys)
-            if (!original.Contains(id))
-                (added ??= []).Add(id);
+        var replayed = new List<int>(ordered.Count);
+        var listed = new bool[ordered.Count];
+        foreach (var id in _originalAtocOrder)
+        {
+            ref int next = ref CollectionsMarshal.GetValueRefOrNullRef(nextOfId, id);
+            if (Unsafe.IsNullRef(ref next) || next < 0) continue;
+            replayed.Add(next);
+            listed[next] = true;
+            next = nextSameId[next];
+        }
 
-        if (added is null)
+        if (replayed.Count == ordered.Count)
             return replayed;
 
         if (_originalAtocWasSorted)
         {
-            var sorted = new List<AssetId>(headers.Keys);
-            sorted.Sort((a, b) => a.Value.CompareTo(b.Value));
+            // Ties stay in load order.
+            var sorted = new List<int>(ordered.Count);
+            for (int i = 0; i < ordered.Count; i++) sorted.Add(i);
+            sorted.Sort((a, b) =>
+            {
+                int byId = ordered[a].Id.Value.CompareTo(ordered[b].Id.Value);
+                return byId != 0 ? byId : a.CompareTo(b);
+            });
             return sorted;
         }
 
-        replayed.AddRange(added);
+        for (int i = 0; i < ordered.Count; i++)
+            if (!listed[i]) replayed.Add(i);
         return replayed;
     }
 
@@ -552,8 +580,8 @@ public sealed class AssetSession : IDisposable
     /// </remarks>
     private byte[] BuildData(
         List<Asset> ordered,
-        Dictionary<AssetId, byte[]> serialized,
-        Dictionary<AssetId, AssetHeader> headers,
+        byte[][] serialized,
+        AssetHeader[] headers,
         long dataStart)
     {
         var lastInLayer = _layers
@@ -571,8 +599,8 @@ public sealed class AssetSession : IDisposable
         for (int i = 0; i < ordered.Count; i++)
         {
             var asset = ordered[i];
-            byte[] bytes = serialized[asset.Id];
-            var header = headers[asset.Id];
+            byte[] bytes = serialized[i];
+            var header = headers[i];
 
             // A zero-size asset points at nothing real, and real archives don't agree on what to put
             // there (0, a shared address, even something platform-dependent) - so replay whatever an
@@ -602,7 +630,7 @@ public sealed class AssetSession : IDisposable
                 continue;
             }
 
-            var nextHeader = headers[next.Id];
+            var nextHeader = headers[i + 1];
             int nextAlignment = nextHeader.Debug.Alignment;
             uint alignment = nextAlignment > 0
                 ? (uint)nextAlignment

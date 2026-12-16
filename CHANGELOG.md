@@ -92,6 +92,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Fixed
 
+- `AssetSession.Commit` writes every asset of two or more that share an ID, each with its own asset table entry and
+  its own bytes. It wrote one entry for the ID and the last such asset's bytes in place of every other's, losing them.
+  Reading the archive back keeps the first and reports the rest as listed more than once, as for any archive. An
+  archive whose asset table listed an ID twice for one asset now lists it once, as it does every other asset.
 - `ReadAssets` and `OpenAssets` throw `InvalidDataException` when the assets the layers list claim more bytes between
   them than the archive's asset data holds, before reading any. Each asset copies, checksums and parses its own
   bytes, so 500 assets over one 64 KiB range made 32 MB of a 94 KB archive, and committing it wrote them all out.
