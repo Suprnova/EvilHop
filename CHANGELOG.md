@@ -3,6 +3,13 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Changed
+
+- Writing an N100F PlayStation 2 sound info asset writes each header's big-endian fields reversed in place, rather
+  than through a new big-endian writer for each header, which also flushed the stream to make it.
+
 ## 0.6.0
 
 ### Added

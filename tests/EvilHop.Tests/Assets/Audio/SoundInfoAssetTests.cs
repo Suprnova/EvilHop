@@ -537,6 +537,27 @@ public class SoundInfoAssetTests
         Assert.Equal(data, Write(Read(data, N100FPS2Profile), N100FPS2Profile));
     }
 
+    // Its big-endian fields were written through a new writer for each header, which flushed the stream to make it.
+    [Fact]
+    public void Write_SoundInfoUnderN100FPS2_AllocatesNoMoreThanItsLittleEndianLayoutUnderBFBB()
+    {
+        byte[] data = PS2Data(2, 0, VagHeader(3, 0x11111111, 4000, 22050), VagHeader(4, 0x22222222, 8000, 44100));
+        var asset = Read(data, PS2Profile);
+        byte[] buffer = new byte[data.Length];
+        long Writing(FormatProfile profile)
+        {
+            void WriteToBuffer()
+            {
+                using var writer = new EndianWriter(new MemoryStream(buffer), profile.Endianness);
+                AssetCodecs.Write(asset, writer, profile);
+            }
+            WriteToBuffer();
+            return Allocations.Of(WriteToBuffer);
+        }
+
+        Assert.Equal(Writing(PS2Profile), Writing(N100FPS2Profile));
+    }
+
     [Theory]
     [InlineData(GameVersion.Incredibles)]
     [InlineData(GameVersion.ROTU)]

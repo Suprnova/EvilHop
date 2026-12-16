@@ -2,6 +2,7 @@ using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 
@@ -61,15 +62,15 @@ public partial class SoundInfoAsset
             return header;
         }
 
-        [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "May be the caller's own writer - see FieldWriter.")]
         internal static void Write(VagHeader value, EndianWriter writer, FormatProfile profile)
         {
-            var numbers = FieldWriter(writer, profile);
+            // N100F stores these three big-endian, so a little-endian writer writes them reversed.
+            bool reverse = profile.Game == GameVersion.N100F && writer.Endianness != Endianness.Big;
             writer.Write(value.Magic);
-            numbers.Write(value.Version);
+            writer.Write(reverse ? BinaryPrimitives.ReverseEndianness(value.Version) : value.Version);
             writer.Write(value.SoundAssetId);
-            numbers.Write(value.DataSize);
-            numbers.Write(value.SampleRate);
+            writer.Write(reverse ? BinaryPrimitives.ReverseEndianness(value.DataSize) : value.DataSize);
+            writer.Write(reverse ? BinaryPrimitives.ReverseEndianness(value.SampleRate) : value.SampleRate);
             foreach (byte b in value.Unknown) writer.Write(b);
             foreach (byte b in value.Name) writer.Write(b);
         }
@@ -85,12 +86,5 @@ public partial class SoundInfoAsset
         [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Thin, non-owning wrapper over the caller's own stream - see remarks.")]
         private static EndianReader FieldReader(EndianReader reader, FormatProfile profile) =>
             profile.Game == GameVersion.N100F ? reader.WithEndianness(Endianness.Big) : reader;
-
-        /// <summary>See <see cref="FieldReader"/>.</summary>
-        [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Thin, non-owning wrapper over the caller's own stream - see FieldReader.")]
-        private static EndianWriter FieldWriter(EndianWriter writer, FormatProfile profile) =>
-            profile.Game == GameVersion.N100F && writer.Endianness != Endianness.Big
-                ? new EndianWriter(writer.BaseStream, Endianness.Big, leaveOpen: true)
-                : writer;
     }
 }
