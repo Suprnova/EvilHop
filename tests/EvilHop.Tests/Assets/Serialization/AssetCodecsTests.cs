@@ -257,6 +257,19 @@ public class AssetCodecsTests
         Assert.Equal("stub"u8.ToArray(), Write(new StubAsset(type)));
     }
 
+    // SoundEffect's codec doesn't read BFBB, so BFBB reads it by its shape, at every asset of the type.
+    [Fact]
+    public void SupportOf_TypeItsCodecDoesNotReadInTheGame_ResolvesItsShapeWithoutAllocating()
+    {
+        AssetCodecs.SupportOf(AssetType.SoundEffect, GameVersion.BFBB);
+
+        SupportState support = default;
+        long allocated = Allocations.Of(() => support = AssetCodecs.SupportOf(AssetType.SoundEffect, GameVersion.BFBB));
+
+        Assert.Equal(SupportState.Untyped, support);
+        Assert.Equal(0, allocated);
+    }
+
     [Theory]
     [InlineData(AssetType.Texture)]
     [InlineData(AssetType.Model)]

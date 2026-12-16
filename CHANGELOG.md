@@ -113,6 +113,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   list, in under half the time and allocating less than half as much. Writing one encodes each text in place and
   builds its body in a pooled buffer of its exact length rather than a growing stream copied out after: about 1.6
   times as fast, allocating a few kilobytes where it allocated more than four times its size. The bytes are the same.
+- `AssetSupport.Of`, and reading an asset whose type's codec doesn't read the archive's game, no longer allocate: each
+  built the type's shape handler again, 176 bytes a call.
 
 ### Fixed
 

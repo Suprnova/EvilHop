@@ -47,6 +47,13 @@ internal static class AssetCodecs
     /// </summary>
     private static readonly CodecHandler Fallback = new(ReadPlain, WritePlain, SupportState.Untyped);
 
+    // One handler per shape, built once: a type whose codec doesn't read the game resolves to its
+    // shape's handler at every read, and wrapping the shape's functions again would allocate each time.
+    private static readonly CodecHandler BaseShape = new(ZeroSizeAware(ReadBase), Guarded<BaseAsset>(WriteBase), SupportState.Untyped);
+    private static readonly CodecHandler EntityShape = new(ZeroSizeAware(ReadEntity), Guarded<EntityAsset>(WriteEntity), SupportState.Untyped);
+    private static readonly CodecHandler DynamicShape = new(ZeroSizeAware(ReadDynamic), Guarded<DynamicAsset>(DynamicAsset.Write), SupportState.Untyped);
+    private static readonly CodecHandler PayloadShape = new(ReadPayload, Guarded<PayloadAsset>(WritePayload), SupportState.Payload);
+
     static AssetCodecs()
     {
         RegisterGenericShapes();
@@ -214,10 +221,10 @@ internal static class AssetCodecs
 
     private static CodecHandler ShapeHandler(AssetShape shape) => shape switch
     {
-        AssetShape.BaseAsset => new CodecHandler(ZeroSizeAware(ReadBase), Guarded<BaseAsset>(WriteBase), SupportState.Untyped),
-        AssetShape.EntityAsset => new CodecHandler(ZeroSizeAware(ReadEntity), Guarded<EntityAsset>(WriteEntity), SupportState.Untyped),
-        AssetShape.DynamicAsset => new CodecHandler(ZeroSizeAware(ReadDynamic), Guarded<DynamicAsset>(DynamicAsset.Write), SupportState.Untyped),
-        AssetShape.Payload => new CodecHandler(ReadPayload, Guarded<PayloadAsset>(WritePayload), SupportState.Payload),
+        AssetShape.BaseAsset => BaseShape,
+        AssetShape.EntityAsset => EntityShape,
+        AssetShape.DynamicAsset => DynamicShape,
+        AssetShape.Payload => PayloadShape,
         _ => Fallback
     };
 
