@@ -323,6 +323,39 @@ public class CreditsAssetTests
     }
 
     [Fact]
+    public void Write_CreditsWithOverriddenTotalSize_WritesTheOverride()
+    {
+        var asset = new CreditsAsset { IsEncrypted = false };
+        asset.Sections.Add(new Section());
+        asset.Physical.TotalSize = 999;
+
+        byte[] data = Write(asset);
+
+        Assert.Equal(U32(999), data[20..24]);
+        Assert.Equal(24 + 56, data.Length);
+    }
+
+    // Texts padded to at most 128 bytes are written from the stack, longer ones from the heap.
+    [Theory]
+    [InlineData(126, false)]
+    [InlineData(127, true)]
+    [InlineData(128, false)]
+    [InlineData(300, true)]
+    public void Write_ThenRead_CreditsWithLongText_ReproducesTheText(int length, bool isEncrypted)
+    {
+        string text = new('A', length);
+        var section = new Section();
+        section.Hunks.Add(new Hunk { Text1 = text, Text2 = "B" });
+        var asset = new CreditsAsset { IsEncrypted = isEncrypted };
+        asset.Sections.Add(section);
+
+        var hunk = Assert.Single(Assert.Single(((CreditsAsset)Read(Write(asset))).Sections).Hunks);
+
+        Assert.Equal(text, hunk.Text1);
+        Assert.Equal("B", hunk.Text2);
+    }
+
+    [Fact]
     public void Read_ThenWrite_Credits_ReproducesInputBytes()
     {
         byte[] data = HeaderBytes(0xBEEEEEEF, 256, 0, 1, 148.5f, 24);
@@ -420,6 +453,12 @@ public class CreditsAssetTests
     public void Read_TextWithNoTerminatorBeforeItsHunkEnds_ThrowsInvalidDataException() =>
         Assert.Throws<InvalidDataException>(() =>
             Read(CreditsWithHunks([.. RawHunk(24 + 4, FirstTextOffset, "Cast"u8.ToArray()), .. RawHunk(24, 0, [])])));
+
+    // The hunk claims more bytes than the asset holds, and its text runs to the asset's end.
+    [Fact]
+    public void Read_TextWithNoTerminatorBeforeTheAssetEnds_ThrowsEndOfStreamException() =>
+        Assert.Throws<EndOfStreamException>(() =>
+            Read(CreditsWithHunks(RawHunk(24 + 64, FirstTextOffset, "Cast"u8.ToArray()))));
 
     // 4,000 hunks all pointing at one 64 KB string after them: 4,000 copies of it from a 160 KB asset.
     [Fact]

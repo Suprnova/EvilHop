@@ -26,6 +26,7 @@ public class FieldMapTests
     private const uint TalkBoxId = 11;
     private const uint EmitterId = 12;
     private const uint CameraId = 13;
+    private const uint CreditsId = 14;
 
     private static readonly string[] BasePrefixPaths =
         ["Physical.BaseId", "Physical.BaseType", "Physical.LinkCount", "Physical.BaseFlags"];
@@ -93,6 +94,7 @@ public class FieldMapTests
                 Shape = new ParticleEmitterShape.Sphere { Radius = 2.5f },
             });
             layer.Add(new FollowCameraAsset { Id = new AssetId(CameraId), Distance = 6 });
+            layer.Add(new CreditsAsset { Id = new AssetId(CreditsId), Duration = 2 });
         }
 
         using var stream = new MemoryStream();
@@ -291,6 +293,20 @@ public class FieldMapTests
                     "Events[0].Time", "Events[0].WidgetId", "Events[0].ParamEvent",
                     "Events[0].Param[0]", "Events[0].Param[1]", "Events[0].Param[2]", "Events[0].Param[3]",
                     "Events[0].ParamWidgetId"),
+            ],
+            Names(map));
+    }
+
+    [Fact]
+    public void Describe_Credits_NamesTheDerivedTotalSizePhysical()
+    {
+        var map = view.Describe(AssetOf(CreditsId));
+
+        Assert.Equal(
+            [
+                .. Physical("Physical.Magic", "Physical.Version", "Physical.CreditsId", "Physical.State"),
+                .. Logical("Duration"),
+                .. Physical("Physical.TotalSize"),
             ],
             Names(map));
     }

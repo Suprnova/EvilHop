@@ -3,7 +3,9 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Buffers;
 using System.Collections.ObjectModel;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -79,8 +81,9 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         GameVersion.Ratatouille,
     };
 
-    private uint ComputedTotalSize =>
-        (uint)(HeaderSize + Sections.Sum(Section.SectionByteLength) + GetUnparsedTail().Length);
+    private uint ComputedTotalSize => (uint)(HeaderSize + ComputedBodySize);
+
+    private int ComputedBodySize => Sections.Sum(Section.SectionByteLength) + GetUnparsedTail().Length;
 
     internal static CreditsAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {
@@ -92,7 +95,7 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         reader.ReadAssetId(asset, static (o, v) => o.Physical.CreditsId = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.State = (State)v);
         reader.ReadSingle(asset, static (o, v) => o.Duration = v);
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.TotalSize = v);
+        reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TotalSize)); // derived from the body instead
 
         byte[] body = reader.ReadRemainingBytes();
         if (asset.Physical.State is State.Encrypted)
@@ -100,10 +103,9 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
 
         using var bodyReader = new EndianReader(new MemoryStream(body), profile.Endianness);
         while (body.Length - bodyReader.BaseStream.Position >= SectionHeaderSize)
-            asset.Sections.Add(Section.Read(bodyReader, profile));
+            asset.Sections.Add(Section.Read(bodyReader, body, profile));
 
         asset.SetUnparsedTail(body[(int)bodyReader.BaseStream.Position..]);
-        asset.Physical.TotalSize = asset.ComputedTotalSize;
         return asset;
     }
 
@@ -114,24 +116,35 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         writer.Write(asset.Physical.CreditsId);
         writer.Write((uint)asset.Physical.State);
         writer.Write(asset.Duration);
-        writer.Write(asset.Physical.TotalSize);
 
-        using var bodyStream = new MemoryStream();
-        using (var bodyWriter = new EndianWriter(bodyStream, profile.Endianness, leaveOpen: true))
+        int bodySize = asset.ComputedBodySize;
+        writer.Write(asset._overriddenTotalSize ?? (uint)(HeaderSize + bodySize));
+
+        // The body is built whole before it's written: encrypting it needs all of it, and its texts
+        // record their offsets from the start of the asset.
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(bodySize);
+        try
         {
-            foreach (var section in asset.Sections)
-                Section.Write(section, bodyWriter, profile);
-            bodyWriter.Write(asset.GetUnparsedTail());
+            using (var bodyWriter = new EndianWriter(new MemoryStream(buffer, 0, bodySize), profile.Endianness))
+            {
+                foreach (var section in asset.Sections)
+                    Section.Write(section, bodyWriter, profile);
+                bodyWriter.Write(asset.GetUnparsedTail());
+            }
+
+            var body = buffer.AsSpan(0, bodySize);
+            if (asset.Physical.State is State.Encrypted)
+                Encrypt(body);
+
+            writer.Write(body);
         }
-
-        byte[] body = bodyStream.ToArray();
-        if (asset.Physical.State is State.Encrypted)
-            Encrypt(body);
-
-        writer.Write(body);
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
-    private static void Decrypt(byte[] body)
+    private static void Decrypt(Span<byte> body)
     {
         byte last = 0;
         for (int i = 0; i < body.Length; i++)
@@ -141,7 +154,7 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         }
     }
 
-    private static void Encrypt(byte[] body)
+    private static void Encrypt(Span<byte> body)
     {
         byte previousPlaintext = 0;
         for (int i = 0; i < body.Length; i++)

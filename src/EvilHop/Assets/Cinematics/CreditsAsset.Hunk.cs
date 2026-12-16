@@ -13,6 +13,9 @@ public partial class CreditsAsset
     /// </summary>
     public sealed class Hunk
     {
+        /// <summary>The longest padded text written from a stack buffer instead of an allocated one.</summary>
+        private const int StackBufferSize = 128;
+
         /// <summary>
         /// The position, within the owning <see cref="Section.Presets"/>, of the preset this hunk
         /// is shown with.
@@ -45,8 +48,8 @@ public partial class CreditsAsset
             HunkHeaderSize + PaddedTextLength(hunk.Text1) + PaddedTextLength(hunk.Text2);
 
         /// <remarks>
-        /// <paramref name="reader"/> is left at the hunk's end, as its size gives it; a hunk header's text
-        /// offsets are absolute.
+        /// <paramref name="reader"/>, a reader over <paramref name="body"/>, is left at the hunk's end, as
+        /// its size gives it; a hunk header's text offsets are absolute.
         /// </remarks>
         /// <exception cref="InvalidDataException">
         /// The hunk is smaller than its header, or a text lies outside the hunk. Every official hunk (86,510
@@ -54,7 +57,7 @@ public partial class CreditsAsset
         /// A hunk of size 0 would otherwise be read again forever, and texts outside their hunk would let a
         /// small asset decode one long string once per hunk.
         /// </exception>
-        internal static Hunk Read(EndianReader reader, FormatProfile _)
+        internal static Hunk Read(EndianReader reader, ReadOnlySpan<byte> body, FormatProfile _)
         {
             long hunkStart = reader.BaseStream.Position;
             uint hunkSize = reader.ReadUInt32();
@@ -73,8 +76,8 @@ public partial class CreditsAsset
                 PresetIndex = presetIndex,
                 StartTime = t0,
                 EndTime = t1,
-                Text1 = ReadInlineText(reader, text1Offset, hunkStart + HunkHeaderSize, hunkEnd),
-                Text2 = ReadInlineText(reader, text2Offset, hunkStart + HunkHeaderSize, hunkEnd),
+                Text1 = ReadInlineText(body, text1Offset, hunkStart + HunkHeaderSize, hunkEnd),
+                Text2 = ReadInlineText(body, text2Offset, hunkStart + HunkHeaderSize, hunkEnd),
             };
 
             reader.BaseStream.Position = hunkEnd;
@@ -86,7 +89,7 @@ public partial class CreditsAsset
         /// </remarks>
         internal static void Write(Hunk hunk, EndianWriter writer, FormatProfile _)
         {
-            long hunkStart = writer.BaseStream.Position;
+            long hunkStart = writer.Position;
             int text1Length = PaddedTextLength(hunk.Text1);
             int text2Length = PaddedTextLength(hunk.Text2);
 
@@ -97,18 +100,19 @@ public partial class CreditsAsset
             writer.Write(hunk.Text1 is null ? 0u : (uint)(HeaderSize + hunkStart + HunkHeaderSize));
             writer.Write(hunk.Text2 is null ? 0u : (uint)(HeaderSize + hunkStart + HunkHeaderSize + text1Length));
 
-            WriteInlineText(writer, hunk.Text1);
-            WriteInlineText(writer, hunk.Text2);
+            WriteInlineText(writer, hunk.Text1, text1Length);
+            WriteInlineText(writer, hunk.Text2, text2Length);
         }
 
         /// <summary>
         /// Reads the null-terminated string at <paramref name="offsetFromAssetStart"/>, an absolute
         /// offset from the start of this <see cref="CreditsAsset"/>'s header (i.e. its magic number), or
         /// <see langword="null"/> when the offset is 0. The string, terminator included, must lie between
-        /// <paramref name="textStart"/> and <paramref name="hunkEnd"/>, positions in <paramref name="r"/>.
+        /// <paramref name="textStart"/> and <paramref name="hunkEnd"/>, positions in <paramref name="body"/>.
         /// </summary>
         /// <exception cref="InvalidDataException">The string starts or ends outside the hunk.</exception>
-        private static string? ReadInlineText(EndianReader r, uint offsetFromAssetStart, long textStart, long hunkEnd)
+        /// <exception cref="EndOfStreamException">The body ends before the string does.</exception>
+        private static string? ReadInlineText(ReadOnlySpan<byte> body, uint offsetFromAssetStart, long textStart, long hunkEnd)
         {
             if (offsetFromAssetStart == 0)
                 return null;
@@ -118,31 +122,28 @@ public partial class CreditsAsset
                 throw new InvalidDataException(
                     $"Hunk text at {offsetFromAssetStart} lies outside its hunk, {textStart + HeaderSize} to {hunkEnd + HeaderSize}.");
 
-            long savedPosition = r.BaseStream.Position;
-            r.BaseStream.Position = position;
+            var text = body[(int)Math.Min(position, body.Length)..(int)Math.Min(hunkEnd, body.Length)];
+            int length = text.IndexOf((byte)0);
+            if (length < 0)
+                throw hunkEnd > body.Length
+                    ? new EndOfStreamException($"Hunk text at {offsetFromAssetStart} runs past the end of the asset, {body.Length + HeaderSize}.")
+                    : new InvalidDataException($"Hunk text at {offsetFromAssetStart} runs past its hunk's end, {hunkEnd + HeaderSize}.");
 
-            var bytes = new List<byte>();
-            byte next;
-            while ((next = r.ReadByte()) != 0)
-            {
-                if (r.BaseStream.Position >= hunkEnd)
-                    throw new InvalidDataException($"Hunk text at {offsetFromAssetStart} runs past its hunk's end, {hunkEnd + HeaderSize}.");
-                bytes.Add(next);
-            }
-
-            r.BaseStream.Position = savedPosition;
-            return Encoding.Latin1.GetString([.. bytes]);
+            return Encoding.Latin1.GetString(text[..length]);
         }
 
-        private static void WriteInlineText(EndianWriter w, string? text)
+        /// <summary>Writes <paramref name="text"/>, if any, null-terminated and zero-padded to <paramref name="paddedLength"/>.</summary>
+        private static void WriteInlineText(EndianWriter w, string? text, int paddedLength)
         {
             if (text is null)
                 return;
 
-            byte[] bytes = Encoding.Latin1.GetBytes(text);
+            Span<byte> bytes = paddedLength <= StackBufferSize ? stackalloc byte[StackBufferSize] : new byte[paddedLength];
+            bytes = bytes[..paddedLength];
+
+            int length = Encoding.Latin1.GetBytes(text, bytes);
+            bytes[length..].Clear();
             w.Write(bytes);
-            for (int i = bytes.Length; i < PaddedTextLength(text); i++)
-                w.Write((byte)0);
         }
 
         /// <summary>The on-disk length of <paramref name="text"/>: null-terminated, 4-byte aligned.</summary>

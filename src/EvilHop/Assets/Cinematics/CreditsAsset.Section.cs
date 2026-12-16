@@ -80,7 +80,10 @@ public partial class CreditsAsset
         internal static int SectionByteLength(Section section) =>
             SectionHeaderSize + section.Presets.Count * PresetSize + section.Hunks.Sum(Hunk.HunkByteLength);
 
-        internal static Section Read(EndianReader reader, FormatProfile profile)
+        /// <param name="reader">A reader over <paramref name="body"/>.</param>
+        /// <param name="body">The asset's whole (decrypted) body, which its hunks' texts are read from.</param>
+        /// <param name="profile">The format being read.</param>
+        internal static Section Read(EndianReader reader, ReadOnlySpan<byte> body, FormatProfile profile)
         {
             long sectionStart = reader.BaseStream.Position;
             uint creditsSize = reader.ReadUInt32();
@@ -102,7 +105,7 @@ public partial class CreditsAsset
                 using (reader.Field(nameof(section.Presets), section.Presets.Count)) section.Presets.Add(Preset.Read(reader, profile));
 
             while (reader.BaseStream.Position - sectionStart < creditsSize)
-                using (reader.Field(nameof(section.Hunks), section.Hunks.Count)) section.Hunks.Add(Hunk.Read(reader, profile));
+                using (reader.Field(nameof(section.Hunks), section.Hunks.Count)) section.Hunks.Add(Hunk.Read(reader, body, profile));
 
             return section;
         }

@@ -109,6 +109,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Archive.OpenAssets` no longer keeps a copy of each gap between assets that is only the archive's fill byte, which
   committing writes as fill anyway, nor copies the assets to sort them when they are already in offset order: 90 KB
   less for `tssm.hip`.
+- Reading a `CreditsAsset` decodes each hunk's text straight out of its body rather than a byte at a time through a
+  list, in under half the time and allocating less than half as much. Writing one encodes each text in place and
+  builds its body in a pooled buffer of its exact length rather than a growing stream copied out after: about 1.6
+  times as fast, allocating a few kilobytes where it allocated more than four times its size. The bytes are the same.
 
 ### Fixed
 
