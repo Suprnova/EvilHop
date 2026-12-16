@@ -10,13 +10,37 @@ EvilHop.Archive.Save(System.IO.Stream! stream) -> void
 EvilHop.Archive.Serializer.get -> EvilHop.Serialization.Serializer!
 EvilHop.Assets.AnimationAsset
 EvilHop.Assets.AnimationAsset.AnimationAsset() -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Deconstruct(out short X, out short Y, out short Z, out short W) -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Equals(EvilHop.Assets.AnimationAsset.FixedQuaternion other) -> bool
+EvilHop.Assets.AnimationAsset.FixedQuaternion.FixedQuaternion() -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.FixedQuaternion(short X, short Y, short Z, short W) -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.W.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.W.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.X.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.X.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Y.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Y.init -> void
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Z.get -> short
+EvilHop.Assets.AnimationAsset.FixedQuaternion.Z.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3
+EvilHop.Assets.AnimationAsset.FixedVector3.Deconstruct(out short X, out short Y, out short Z) -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Equals(EvilHop.Assets.AnimationAsset.FixedVector3 other) -> bool
+EvilHop.Assets.AnimationAsset.FixedVector3.FixedVector3() -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.FixedVector3(short X, short Y, short Z) -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.X.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.X.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Y.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.Y.init -> void
+EvilHop.Assets.AnimationAsset.FixedVector3.Z.get -> short
+EvilHop.Assets.AnimationAsset.FixedVector3.Z.init -> void
 EvilHop.Assets.AnimationAsset.Key
 EvilHop.Assets.AnimationAsset.Key.Key() -> void
-EvilHop.Assets.AnimationAsset.Key.Quat.get -> System.Numerics.Vector4
+EvilHop.Assets.AnimationAsset.Key.Quat.get -> EvilHop.Assets.AnimationAsset.FixedQuaternion
 EvilHop.Assets.AnimationAsset.Key.Quat.set -> void
 EvilHop.Assets.AnimationAsset.Key.TimeIndex.get -> ushort
 EvilHop.Assets.AnimationAsset.Key.TimeIndex.set -> void
-EvilHop.Assets.AnimationAsset.Key.Tran.get -> System.Numerics.Vector3
+EvilHop.Assets.AnimationAsset.Key.Tran.get -> EvilHop.Assets.AnimationAsset.FixedVector3
 EvilHop.Assets.AnimationAsset.Key.Tran.set -> void
 EvilHop.Assets.AnimationAsset.Keys.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.AnimationAsset.Key!>!
 EvilHop.Assets.AnimationAsset.Offsets.get -> System.Collections.ObjectModel.Collection<ushort>!
@@ -373,6 +397,14 @@ EvilHop.Assets.BoulderAsset.Stickiness.get -> float
 EvilHop.Assets.BoulderAsset.Stickiness.set -> void
 EvilHop.Assets.BoulderAsset.Volume.get -> float
 EvilHop.Assets.BoulderAsset.Volume.set -> void
+EvilHop.Assets.BusStopDynamicAsset
+EvilHop.Assets.BusStopDynamicAsset.BusId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.BusId.set -> void
+EvilHop.Assets.BusStopDynamicAsset.BusStopDynamicAsset() -> void
+EvilHop.Assets.BusStopDynamicAsset.CameraId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.CameraId.set -> void
+EvilHop.Assets.BusStopDynamicAsset.MarkerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.BusStopDynamicAsset.MarkerId.set -> void
 EvilHop.Assets.ButtonAsset
 EvilHop.Assets.ButtonAsset.ActivatedBy.get -> EvilHop.Assets.ButtonAsset.Activators
 EvilHop.Assets.ButtonAsset.ActivatedBy.set -> void
@@ -1087,7 +1119,8 @@ EvilHop.Assets.DuplicatorAsset.Villain.TaskWidgetSecondId.get -> EvilHop.Common.
 EvilHop.Assets.DuplicatorAsset.Villain.TaskWidgetSecondId.set -> void
 EvilHop.Assets.DuplicatorAsset.Villain.Villain() -> void
 EvilHop.Assets.DynamicAsset
-EvilHop.Assets.DynamicAsset.DynamicAsset(short version = 0) -> void
+EvilHop.Assets.DynamicAsset.DynamicAsset(EvilHop.Assets.DynamicKind kind, short version = 0) -> void
+EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 EvilHop.Assets.DynamicKind
 EvilHop.Assets.DynamicKind.AnalogDeflection = 380676237 -> EvilHop.Assets.DynamicKind
 EvilHop.Assets.DynamicKind.AnalogDirection = 3223883551 -> EvilHop.Assets.DynamicKind
@@ -1402,10 +1435,12 @@ EvilHop.Assets.EnvironmentAsset.Weather.Rain = 1 -> EvilHop.Assets.EnvironmentAs
 EvilHop.Assets.EnvironmentAsset.Weather.Snow = 2 -> EvilHop.Assets.EnvironmentAsset.Weather
 EvilHop.Assets.FieldEntry
 EvilHop.Assets.FieldEntry.<Clone>$() -> EvilHop.Assets.FieldEntry!
-EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind) -> void
+EvilHop.Assets.FieldEntry.Deconstruct(out uint Offset, out uint Size, out string! Path, out EvilHop.Assets.FieldSurface Surface, out EvilHop.Assets.FieldKind Kind, out EvilHop.Primitives.Endianness Endianness) -> void
 EvilHop.Assets.FieldEntry.End.get -> uint
+EvilHop.Assets.FieldEntry.Endianness.get -> EvilHop.Primitives.Endianness
+EvilHop.Assets.FieldEntry.Endianness.init -> void
 EvilHop.Assets.FieldEntry.Equals(EvilHop.Assets.FieldEntry? other) -> bool
-EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind) -> void
+EvilHop.Assets.FieldEntry.FieldEntry(uint Offset, uint Size, string! Path, EvilHop.Assets.FieldSurface Surface, EvilHop.Assets.FieldKind Kind, EvilHop.Primitives.Endianness Endianness) -> void
 EvilHop.Assets.FieldEntry.Kind.get -> EvilHop.Assets.FieldKind
 EvilHop.Assets.FieldEntry.Kind.init -> void
 EvilHop.Assets.FieldEntry.Offset.get -> uint
@@ -1448,6 +1483,7 @@ EvilHop.Assets.FieldMap.Locate(uint offset) -> EvilHop.Assets.FieldLocation?
 EvilHop.Assets.FieldSurface
 EvilHop.Assets.FieldSurface.Logical = 0 -> EvilHop.Assets.FieldSurface
 EvilHop.Assets.FieldSurface.Physical = 1 -> EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldSurface.Runtime = 3 -> EvilHop.Assets.FieldSurface
 EvilHop.Assets.FieldSurface.Unmodeled = 2 -> EvilHop.Assets.FieldSurface
 EvilHop.Assets.FloatParameter
 EvilHop.Assets.FloatParameter.FloatParameter(float value) -> void
@@ -1472,6 +1508,10 @@ EvilHop.Assets.FlyAsset.Key.Right.set -> void
 EvilHop.Assets.FlyAsset.Key.Up.get -> System.Numerics.Vector3
 EvilHop.Assets.FlyAsset.Key.Up.set -> void
 EvilHop.Assets.FlyAsset.Keys.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.FlyAsset.Key!>!
+EvilHop.Assets.FlythroughDynamicAsset
+EvilHop.Assets.FlythroughDynamicAsset.FlyId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.FlythroughDynamicAsset.FlyId.set -> void
+EvilHop.Assets.FlythroughDynamicAsset.FlythroughDynamicAsset() -> void
 EvilHop.Assets.FogAsset
 EvilHop.Assets.FogAsset.BackgroundColor.get -> EvilHop.Primitives.Rgba
 EvilHop.Assets.FogAsset.BackgroundColor.set -> void
@@ -2339,6 +2379,11 @@ EvilHop.Assets.Physical.IBaseAsset.BaseType.get -> byte
 EvilHop.Assets.Physical.IBaseAsset.BaseType.set -> void
 EvilHop.Assets.Physical.IBaseAsset.LinkCount.get -> byte
 EvilHop.Assets.Physical.IBaseAsset.LinkCount.set -> void
+EvilHop.Assets.Physical.IBusStopDynamicAsset
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Character.get -> uint
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Character.set -> void
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Delay.get -> float
+EvilHop.Assets.Physical.IBusStopDynamicAsset.Delay.set -> void
 EvilHop.Assets.Physical.IButtonAsset
 EvilHop.Assets.Physical.IButtonAsset.ButtonFlags.get -> byte
 EvilHop.Assets.Physical.IButtonAsset.ButtonFlags.set -> void
@@ -2568,9 +2613,60 @@ EvilHop.Assets.Physical.IProjectileAsset.Oriented.get -> int
 EvilHop.Assets.Physical.IProjectileAsset.Oriented.set -> void
 EvilHop.Assets.Physical.IProjectileAsset.Reserved.get -> byte[]!
 EvilHop.Assets.Physical.IProjectileAsset.Reserved.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.CountDown.get -> byte
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.CountDown.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.StartTime.get -> int
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.StartTime.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.VictoryTime.get -> int
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.VictoryTime.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime1.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime1.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime2.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime2.set -> void
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime3.get -> float
+EvilHop.Assets.Physical.IRaceTimerDynamicAsset.WarnTime3.set -> void
 EvilHop.Assets.Physical.IReactiveAnimationAsset
 EvilHop.Assets.Physical.IReactiveAnimationAsset.RowCount.get -> int
 EvilHop.Assets.Physical.IReactiveAnimationAsset.RowCount.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset
+EvilHop.Assets.Physical.IRingControlDynamicAsset.DefaultWarningTime.get -> float
+EvilHop.Assets.Physical.IRingControlDynamicAsset.DefaultWarningTime.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.ModelForRings.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IRingControlDynamicAsset.ModelForRings.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NotUsedOffset.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NotUsedOffset.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NumNextRingsToShow.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.NumNextRingsToShow.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Player.get -> int
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Player.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.RingCount.get -> uint
+EvilHop.Assets.Physical.IRingControlDynamicAsset.RingCount.set -> void
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Sounds.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.Physical.IRingControlDynamicAsset.Sounds.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset
+EvilHop.Assets.Physical.IRingDynamicAsset.Direction.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Direction.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.DrivenById.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IRingDynamicAsset.DrivenById.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Height.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Height.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Location.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Location.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Offset.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Offset.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Radius.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Radius.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Scale.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IRingDynamicAsset.Scale.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.TimeOut.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.TimeOut.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.TriggerBoundsType.get -> uint
+EvilHop.Assets.Physical.IRingDynamicAsset.TriggerBoundsType.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.WarningTime.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.WarningTime.set -> void
+EvilHop.Assets.Physical.IRingDynamicAsset.Width.get -> float
+EvilHop.Assets.Physical.IRingDynamicAsset.Width.set -> void
 EvilHop.Assets.Physical.ISceneSettingsAsset
 EvilHop.Assets.Physical.ISceneSettingsAsset.Unknown1.get -> short
 EvilHop.Assets.Physical.ISceneSettingsAsset.Unknown1.set -> void
@@ -2770,6 +2866,11 @@ EvilHop.Assets.Physical.ITalkBoxDynamicAsset.Pause.get -> byte
 EvilHop.Assets.Physical.ITalkBoxDynamicAsset.Pause.set -> void
 EvilHop.Assets.Physical.ITalkBoxDynamicAsset.Show.get -> byte
 EvilHop.Assets.Physical.ITalkBoxDynamicAsset.Show.set -> void
+EvilHop.Assets.Physical.ITeleportDynamicAsset
+EvilHop.Assets.Physical.ITeleportDynamicAsset.CameraAngle.get -> uint
+EvilHop.Assets.Physical.ITeleportDynamicAsset.CameraAngle.set -> void
+EvilHop.Assets.Physical.ITeleportDynamicAsset.Opened.get -> uint
+EvilHop.Assets.Physical.ITeleportDynamicAsset.Opened.set -> void
 EvilHop.Assets.Physical.ITextAsset
 EvilHop.Assets.Physical.ITextAsset.Length.get -> uint
 EvilHop.Assets.Physical.ITextAsset.Length.set -> void
@@ -3134,6 +3235,16 @@ EvilHop.Assets.PlayerAsset
 EvilHop.Assets.PlayerAsset.LightKitId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.PlayerAsset.LightKitId.set -> void
 EvilHop.Assets.PlayerAsset.PlayerAsset() -> void
+EvilHop.Assets.PointerDynamicAsset
+EvilHop.Assets.PointerDynamicAsset.Pitch.get -> float
+EvilHop.Assets.PointerDynamicAsset.Pitch.set -> void
+EvilHop.Assets.PointerDynamicAsset.PointerDynamicAsset() -> void
+EvilHop.Assets.PointerDynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.PointerDynamicAsset.Position.set -> void
+EvilHop.Assets.PointerDynamicAsset.Roll.get -> float
+EvilHop.Assets.PointerDynamicAsset.Roll.set -> void
+EvilHop.Assets.PointerDynamicAsset.Yaw.get -> float
+EvilHop.Assets.PointerDynamicAsset.Yaw.set -> void
 EvilHop.Assets.PortalAsset
 EvilHop.Assets.PortalAsset.Angle.get -> float
 EvilHop.Assets.PortalAsset.Angle.set -> void
@@ -3184,6 +3295,8 @@ EvilHop.Assets.ProjectileAsset.ModelId.set -> void
 EvilHop.Assets.ProjectileAsset.Oriented.get -> bool
 EvilHop.Assets.ProjectileAsset.Oriented.set -> void
 EvilHop.Assets.ProjectileAsset.ProjectileAsset() -> void
+EvilHop.Assets.RaceTimerDynamicAsset
+EvilHop.Assets.RaceTimerDynamicAsset.RaceTimerDynamicAsset() -> void
 EvilHop.Assets.RawParameter
 EvilHop.Assets.RawParameter.Bytes.get -> System.Collections.Immutable.ImmutableArray<byte>
 EvilHop.Assets.RawParameter.Bytes.set -> void
@@ -3225,6 +3338,11 @@ EvilHop.Assets.ReactiveAnimationAsset.Row.StaticModelId.set -> void
 EvilHop.Assets.ReactiveAnimationAsset.Rows.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.ReactiveAnimationAsset.Row!>!
 EvilHop.Assets.ReactiveAnimationAsset.Version.get -> int
 EvilHop.Assets.ReactiveAnimationAsset.Version.set -> void
+EvilHop.Assets.RingControlDynamicAsset
+EvilHop.Assets.RingControlDynamicAsset.RingControlDynamicAsset() -> void
+EvilHop.Assets.RingControlDynamicAsset.Rings.get -> System.Collections.ObjectModel.Collection<EvilHop.Common.AssetId>!
+EvilHop.Assets.RingDynamicAsset
+EvilHop.Assets.RingDynamicAsset.RingDynamicAsset() -> void
 EvilHop.Assets.RwBlendFunction
 EvilHop.Assets.RwBlendFunction.DestinationAlpha = 7 -> EvilHop.Assets.RwBlendFunction
 EvilHop.Assets.RwBlendFunction.DestinationColor = 9 -> EvilHop.Assets.RwBlendFunction
@@ -3849,6 +3967,37 @@ EvilHop.Assets.TalkBoxDynamicAsset.TriggerPads.get -> EvilHop.Assets.TalkBoxDyna
 EvilHop.Assets.TalkBoxDynamicAsset.TriggerPads.set -> void
 EvilHop.Assets.TalkBoxDynamicAsset.YesNoPromptId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.TalkBoxDynamicAsset.YesNoPromptId.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset
+EvilHop.Assets.TaskBoxDynamicAsset.Loop.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.Loop.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.MakesPersistent.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.MakesPersistent.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.NextTaskId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaskBoxDynamicAsset.NextTaskId.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.Retry.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.Retry.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.Stages.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.TaskBoxDynamicAsset.Stages.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.StartsEnabled.get -> bool
+EvilHop.Assets.TaskBoxDynamicAsset.StartsEnabled.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TalkBoxId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaskBoxDynamicAsset.TalkBoxId.set -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TaskBoxDynamicAsset() -> void
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Begin = 0 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Description = 1 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.End = 5 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Failure = 4 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Reminder = 2 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TaskBoxDynamicAsset.TaskStage.Success = 3 -> EvilHop.Assets.TaskBoxDynamicAsset.TaskStage
+EvilHop.Assets.TeleportDynamicAsset
+EvilHop.Assets.TeleportDynamicAsset.LaunchAngle.get -> uint
+EvilHop.Assets.TeleportDynamicAsset.LaunchAngle.set -> void
+EvilHop.Assets.TeleportDynamicAsset.MarkerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TeleportDynamicAsset.MarkerId.set -> void
+EvilHop.Assets.TeleportDynamicAsset.TargetId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TeleportDynamicAsset.TargetId.set -> void
+EvilHop.Assets.TeleportDynamicAsset.TeleportDynamicAsset() -> void
 EvilHop.Assets.TextAsset
 EvilHop.Assets.TextAsset.Text.get -> string!
 EvilHop.Assets.TextAsset.Text.set -> void
@@ -4485,6 +4634,7 @@ EvilHop.Primitives.EndianReader
 EvilHop.Primitives.EndianReader.EndianReader(System.IO.Stream! input, EvilHop.Primitives.Endianness endianness, bool leaveOpen = false) -> void
 EvilHop.Primitives.EndianReader.Endianness.get -> EvilHop.Primitives.Endianness
 EvilHop.Primitives.EndianReader.ReadAssetId() -> EvilHop.Common.AssetId
+EvilHop.Primitives.EndianReader.ReadBytes(long count) -> byte[]!
 EvilHop.Primitives.EndianReader.ReadRemainingBytes() -> byte[]!
 EvilHop.Primitives.EndianReader.ReadRgb() -> EvilHop.Primitives.Rgb
 EvilHop.Primitives.EndianReader.ReadRgb24() -> EvilHop.Primitives.Rgb
@@ -4492,6 +4642,7 @@ EvilHop.Primitives.EndianReader.ReadRgba() -> EvilHop.Primitives.Rgba
 EvilHop.Primitives.EndianReader.ReadRgba32() -> EvilHop.Primitives.Rgba
 EvilHop.Primitives.EndianReader.ReadVector2() -> System.Numerics.Vector2
 EvilHop.Primitives.EndianReader.ReadVector3() -> System.Numerics.Vector3
+EvilHop.Primitives.EndianReader.SkipBytes(long count) -> void
 EvilHop.Primitives.EndianWriter
 EvilHop.Primitives.EndianWriter.EndianWriter(System.IO.Stream! output, EvilHop.Primitives.Endianness endianness, bool leaveOpen = false) -> void
 EvilHop.Primitives.EndianWriter.Endianness.get -> EvilHop.Primitives.Endianness
@@ -4678,14 +4829,17 @@ EvilHop.Serialization.TSSMSerializer
 EvilHop.Serialization.TSSMSerializer.TSSMSerializer() -> void
 EvilHop.Serialization.TSSMSerializer.TSSMSerializer(EvilHop.Serialization.FormatProfile! profile) -> void
 abstract EvilHop.Assets.CameraAsset.Kind.get -> EvilHop.Assets.CameraKind
-abstract EvilHop.Assets.DynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 abstract EvilHop.Assets.LayoutEntry.<Clone>$() -> EvilHop.Assets.LayoutEntry!
 abstract EvilHop.Assets.UIMotionCommand.Type.get -> EvilHop.Assets.UIMotionCommand.Command
 abstract EvilHop.Assets.VolumeAsset.Bound.Kind.get -> EvilHop.Assets.VolumeAsset.Bound.ShapeKind
+const EvilHop.Assets.AssetSession.MaxAlignment = 65536 -> int
 const EvilHop.Assets.FieldMap.Unnamed = "Unnamed" -> string!
 const EvilHop.Assets.FieldMap.UnparsedTail = "UnparsedTail" -> string!
 const EvilHop.Assets.FieldMap.Unread = "Unread" -> string!
 const EvilHop.Assets.PlatformMotion.Paddle.MaxOrientations = 6 -> int
+const EvilHop.Serialization.Serializer.MaxBlockDepth = 32 -> int
+override EvilHop.Assets.AnimationAsset.FixedQuaternion.GetHashCode() -> int
+override EvilHop.Assets.AnimationAsset.FixedVector3.GetHashCode() -> int
 override EvilHop.Assets.AnimationAsset.Physical.get -> EvilHop.Assets.Physical.IAnimationAsset!
 override EvilHop.Assets.AnimationListAsset.Physical.get -> EvilHop.Assets.Physical.IAnimationListAsset!
 override EvilHop.Assets.AnimationTableAsset.Physical.get -> EvilHop.Assets.Physical.IAnimationTableAsset!
@@ -4698,6 +4852,7 @@ override EvilHop.Assets.AssetEntry.ToString() -> string!
 override EvilHop.Assets.AssetReference.GetHashCode() -> int
 override EvilHop.Assets.AttackTableAsset.Physical.get -> EvilHop.Assets.Physical.IAttackTableAsset!
 override EvilHop.Assets.BaseAsset.Physical.get -> EvilHop.Assets.Physical.IBaseAsset!
+override EvilHop.Assets.BusStopDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBusStopDynamicAsset!
 override EvilHop.Assets.ButtonAsset.Physical.get -> EvilHop.Assets.Physical.IButtonAsset!
 override EvilHop.Assets.CameraAsset.Physical.get -> EvilHop.Assets.Physical.ICameraAsset!
 override EvilHop.Assets.CameraCurveAsset.Physical.get -> EvilHop.Assets.Physical.ICameraCurveAsset!
@@ -4731,7 +4886,6 @@ override EvilHop.Assets.GapEntry.<Clone>$() -> EvilHop.Assets.GapEntry!
 override EvilHop.Assets.GapEntry.Equals(object? obj) -> bool
 override EvilHop.Assets.GapEntry.GetHashCode() -> int
 override EvilHop.Assets.GapEntry.ToString() -> string!
-override EvilHop.Assets.GenericDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 override EvilHop.Assets.GenericDynamicAsset.Support.get -> EvilHop.Assets.SupportState
 override EvilHop.Assets.GrassMeshAsset.Face.GetHashCode() -> int
 override EvilHop.Assets.GrassMeshAsset.Physical.get -> EvilHop.Assets.Physical.IGrassMeshAsset!
@@ -4766,7 +4920,10 @@ override EvilHop.Assets.PipeInfoTableAsset.RenderBehavior.GetHashCode() -> int
 override EvilHop.Assets.PlatformAsset.Physical.get -> EvilHop.Assets.Physical.IPlatformAsset!
 override EvilHop.Assets.ProgressScriptAsset.Physical.get -> EvilHop.Assets.Physical.IProgressScriptAsset!
 override EvilHop.Assets.ProjectileAsset.Physical.get -> EvilHop.Assets.Physical.IProjectileAsset!
+override EvilHop.Assets.RaceTimerDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRaceTimerDynamicAsset!
 override EvilHop.Assets.ReactiveAnimationAsset.Physical.get -> EvilHop.Assets.Physical.IReactiveAnimationAsset!
+override EvilHop.Assets.RingControlDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingControlDynamicAsset!
+override EvilHop.Assets.RingDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRingDynamicAsset!
 override EvilHop.Assets.SceneSettingsAsset.Physical.get -> EvilHop.Assets.Physical.ISceneSettingsAsset!
 override EvilHop.Assets.ScriptAsset.Physical.get -> EvilHop.Assets.Physical.IScriptAsset!
 override EvilHop.Assets.ShoulderCameraAsset.Kind.get -> EvilHop.Assets.CameraKind
@@ -4790,8 +4947,8 @@ override EvilHop.Assets.SubtitlesAsset.Physical.get -> EvilHop.Assets.Physical.I
 override EvilHop.Assets.SurfaceAsset.HitDecal.GetHashCode() -> int
 override EvilHop.Assets.SurfaceAsset.Physical.get -> EvilHop.Assets.Physical.ISurfaceAsset!
 override EvilHop.Assets.SurfaceMapperAsset.Physical.get -> EvilHop.Assets.Physical.ISurfaceMapperAsset!
-override EvilHop.Assets.TalkBoxDynamicAsset.Kind.get -> EvilHop.Assets.DynamicKind
 override EvilHop.Assets.TalkBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITalkBoxDynamicAsset!
+override EvilHop.Assets.TeleportDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITeleportDynamicAsset!
 override EvilHop.Assets.TextAsset.Physical.get -> EvilHop.Assets.Physical.ITextAsset!
 override EvilHop.Assets.ThrowableTableAsset.Physical.get -> EvilHop.Assets.Physical.IThrowableTableAsset!
 override EvilHop.Assets.TriggerAsset.Physical.get -> EvilHop.Assets.Physical.ITriggerAsset!
@@ -4825,6 +4982,7 @@ override EvilHop.Primitives.EndianReader.ReadSingle() -> float
 override EvilHop.Primitives.EndianReader.ReadUInt16() -> ushort
 override EvilHop.Primitives.EndianReader.ReadUInt32() -> uint
 override EvilHop.Primitives.EndianReader.ReadUInt64() -> ulong
+override EvilHop.Primitives.EndianWriter.Write(System.ReadOnlySpan<byte> buffer) -> void
 override EvilHop.Primitives.EndianWriter.Write(double value) -> void
 override EvilHop.Primitives.EndianWriter.Write(float value) -> void
 override EvilHop.Primitives.EndianWriter.Write(int value) -> void
@@ -4853,6 +5011,10 @@ static EvilHop.Archive.Create(EvilHop.Serialization.Serializer! serializer) -> E
 static EvilHop.Archive.Load(System.IO.Stream! stream, EvilHop.Common.GameVersion game) -> EvilHop.Archive!
 static EvilHop.Archive.Load(System.IO.Stream! stream, EvilHop.Common.GameVersion game, EvilHop.Common.Platform platform) -> EvilHop.Archive!
 static EvilHop.Archive.Load(System.IO.Stream! stream, EvilHop.Serialization.Serializer! serializer) -> EvilHop.Archive!
+static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator !=(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedQuaternion.operator ==(EvilHop.Assets.AnimationAsset.FixedQuaternion left, EvilHop.Assets.AnimationAsset.FixedQuaternion right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedVector3.operator !=(EvilHop.Assets.AnimationAsset.FixedVector3 left, EvilHop.Assets.AnimationAsset.FixedVector3 right) -> bool
+static EvilHop.Assets.AnimationAsset.FixedVector3.operator ==(EvilHop.Assets.AnimationAsset.FixedVector3 left, EvilHop.Assets.AnimationAsset.FixedVector3 right) -> bool
 static EvilHop.Assets.AssetDiagnostic.operator !=(EvilHop.Assets.AssetDiagnostic left, EvilHop.Assets.AssetDiagnostic right) -> bool
 static EvilHop.Assets.AssetDiagnostic.operator ==(EvilHop.Assets.AssetDiagnostic left, EvilHop.Assets.AssetDiagnostic right) -> bool
 static EvilHop.Assets.AssetEntry.operator !=(EvilHop.Assets.AssetEntry? left, EvilHop.Assets.AssetEntry? right) -> bool
@@ -4961,6 +5123,10 @@ virtual EvilHop.Assets.Asset.Support.get -> EvilHop.Assets.SupportState
 virtual EvilHop.Assets.LayoutEntry.EqualityContract.get -> System.Type!
 virtual EvilHop.Assets.LayoutEntry.Equals(EvilHop.Assets.LayoutEntry? other) -> bool
 virtual EvilHop.Assets.LayoutEntry.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedQuaternion.Equals(object obj) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedQuaternion.ToString() -> string
+~override EvilHop.Assets.AnimationAsset.FixedVector3.Equals(object obj) -> bool
+~override EvilHop.Assets.AnimationAsset.FixedVector3.ToString() -> string
 ~override EvilHop.Assets.AssetDiagnostic.Equals(object obj) -> bool
 ~override EvilHop.Assets.AssetReference.Equals(object obj) -> bool
 ~override EvilHop.Assets.AssetReference.ToString() -> string
