@@ -182,8 +182,7 @@ public partial class SoundInfoAsset
             var padding = value.Padding.AsSpan();
             int kept = Math.Min(gap, padding.Length);
             writer.Write(padding[..kept]);
-            Span<byte> zeros = stackalloc byte[32];
-            writer.Write(zeros[..(gap - kept)]);
+            writer.WriteZeros(gap - kept);
         }
 
         /// <inheritdoc cref="WritePadded(SoundBank, EndianWriter)"/>
