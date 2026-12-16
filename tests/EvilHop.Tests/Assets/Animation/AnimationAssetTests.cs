@@ -198,6 +198,21 @@ public class AnimationAssetTests
         Assert.Equal(data, Write(asset, profile));
     }
 
+    [Theory]
+    [InlineData(2u)]
+    [InlineData(0x10000000u)]
+    [InlineData(uint.MaxValue)]
+    public void Read_KeyCountPastWhatTheAssetHolds_ThrowsEndOfStreamExceptionWithoutReservingIt(uint keyCount)
+    {
+        byte[] data =
+        [
+            .. Header(flags: 0, boneCount: 1, timeCount: 0, keyCount, new Vector3(1, 1, 1)),
+            .. Key(0, 1, 2, 3, 4, 5, 6, 7),
+        ];
+
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => Read(data));
+    }
+
     [Fact]
     public void Read_Animation_UnderROTU_DegradesToGenericAsset()
     {

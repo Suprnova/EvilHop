@@ -286,6 +286,31 @@ public class EndianReaderTests
         Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => reader.SkipBytes(count));
     }
 
+    // Twelve bytes after a 2-byte read leave 10: room for 3 items of 3 bytes.
+    [Theory]
+    [InlineData(2L, 2)]
+    [InlineData(3L, 3)]
+    [InlineData(4L, 3)]
+    [InlineData(uint.MaxValue, 3)]
+    [InlineData(long.MaxValue, 3)]
+    [InlineData(0L, 0)]
+    [InlineData(-5L, 0)]
+    public void CapacityFor_DeclaredCount_IsCappedAtWhatTheRestOfTheStreamHolds(long declared, int expected)
+    {
+        using var reader = Reader(new byte[12], seekable: true);
+        reader.ReadUInt16();
+
+        Assert.Equal(expected, reader.CapacityFor(declared, 3));
+    }
+
+    [Fact]
+    public void CapacityFor_StreamThatCantSeek_IsZero()
+    {
+        using var reader = Reader(new byte[12], seekable: false);
+
+        Assert.Equal(0, reader.CapacityFor(2, 3));
+    }
+
     [Theory]
     [InlineData(-1L)]
     [InlineData(long.MinValue)]

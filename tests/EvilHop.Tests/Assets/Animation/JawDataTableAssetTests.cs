@@ -111,6 +111,18 @@ public class JawDataTableAssetTests
     }
 
     [Fact]
+    public void Read_JawDataTable_JawDataCanStillBeEdited()
+    {
+        var asset = (JawDataTableAsset)Read(ClassicData(), BFBBSerializer.DefaultProfile.OnGameCube());
+        var jawData = asset.Entries[0].JawData;
+
+        jawData.Add(40);
+        jawData.RemoveAt(0);
+
+        Assert.Equal([20, 30, 40], (byte[])[.. jawData]);
+    }
+
+    [Fact]
     public void Read_JawDataTable_UnderROTU_PopulatesUnknownField()
     {
         var asset = (JawDataTableAsset)Read(RotuData(), ROTUSerializer.DefaultProfile.OnGameCube());

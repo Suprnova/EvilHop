@@ -21,8 +21,23 @@ namespace EvilHop.Assets;
 /// </para>
 /// <seealso href="https://heavyironmodding.org/wiki/ANIM">Heavy Iron Modding documentation</seealso>
 /// </remarks>
-public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAnimationAsset
+public sealed class AnimationAsset : Asset, Physical.IAnimationAsset
 {
+    // Behind Keys, Times and Offsets, for Read to reserve the counts the header declares. Animations hold
+    // most of an archive's elements, and growing these from empty discarded about 3% of what reading
+    // every official archive allocates.
+    private readonly List<Key> _keys = [];
+    private readonly List<float> _times = [];
+    private readonly List<ushort> _offsets = [];
+
+    /// <summary>Initializes an empty <see cref="AnimationAsset"/>.</summary>
+    public AnimationAsset() : base(AssetType.Animation)
+    {
+        Keys = new(_keys);
+        Times = new(_times);
+        Offsets = new(_offsets);
+    }
+
     /// <summary>
     /// The per-axis scale of <see cref="Key.Tran"/>: each stored component times its axis's scale is the
     /// translation in world units.
@@ -32,13 +47,13 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
     /// <summary>
     /// The animation's keyframes, indexed into by <see cref="Offsets"/>.
     /// </summary>
-    public Collection<Key> Keys { get; } = [];
+    public Collection<Key> Keys { get; }
 
     /// <summary>
     /// The times (in seconds) this animation has a frame at. The last entry is the animation's
     /// duration.
     /// </summary>
-    public Collection<float> Times { get; } = [];
+    public Collection<float> Times { get; }
 
     /// <summary>
     /// For every time except the last, one <see cref="Keys"/> start index per bone - row-major, one
@@ -47,7 +62,7 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
     /// </summary>
     /// TODO: indexing this is weird, probably an indication that we should extract it into another
     /// format
-    public Collection<ushort> Offsets { get; } = [];
+    public Collection<ushort> Offsets { get; }
 
     /// <inheritdoc cref="Asset.Physical"/>
     public override Physical.IAnimationAsset Physical => this;
@@ -103,12 +118,15 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         uint keyCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.KeyCount));
         reader.ReadVector3(asset, static (o, v) => o.Scale = v);
 
-        for (uint i = 0; i < keyCount; i++) using (reader.Field(nameof(asset.Keys), asset.Keys.Count)) asset.Keys.Add(Key.Read(reader, profile));
+        asset._keys.EnsureCapacity(reader.CapacityFor(keyCount, Key.Size));
+        for (uint i = 0; i < keyCount; i++) using (reader.Field(nameof(asset.Keys), asset._keys.Count)) asset._keys.Add(Key.Read(reader, profile));
 
-        for (int i = 0; i < timeCount; i++) asset.Times.Add(reader.Element(nameof(asset.Times), asset.Times.Count).ReadSingle());
+        asset._times.EnsureCapacity(reader.CapacityFor(timeCount, sizeof(float)));
+        for (int i = 0; i < timeCount; i++) asset._times.Add(reader.Element(nameof(asset.Times), asset._times.Count).ReadSingle());
 
         int offsetCount = Math.Max(timeCount - 1, 0) * asset.Physical.BoneCount;
-        for (int i = 0; i < offsetCount; i++) asset.Offsets.Add(reader.Element(nameof(asset.Offsets), asset.Offsets.Count).ReadUInt16());
+        asset._offsets.EnsureCapacity(reader.CapacityFor(offsetCount, sizeof(ushort)));
+        for (int i = 0; i < offsetCount; i++) asset._offsets.Add(reader.Element(nameof(asset.Offsets), asset._offsets.Count).ReadUInt16());
 
         asset.Physical.KeyCount = keyCount;
         asset.Physical.TimeCount = timeCount;
@@ -125,10 +143,10 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         writer.Write(asset.Physical.KeyCount);
         writer.Write(asset.Scale);
 
-        foreach (var key in asset.Keys) Key.Write(key, writer, profile);
+        foreach (var key in asset._keys) Key.Write(key, writer, profile);
 
-        foreach (float time in asset.Times) writer.Write(time);
-        foreach (ushort offset in asset.Offsets) writer.Write(offset);
+        foreach (float time in asset._times) writer.Write(time);
+        foreach (ushort offset in asset._offsets) writer.Write(offset);
 
         writer.Write(asset.GetUnparsedTail());
     }
@@ -152,6 +170,9 @@ public sealed class AnimationAsset() : Asset(AssetType.Animation), Physical.IAni
         /// The bone's translation offset at <see cref="TimeIndex"/>, as the format stores it.
         /// </summary>
         public FixedVector3 Tran { get; set; }
+
+        /// <summary>The bytes a key takes on disk: <see cref="TimeIndex"/>, then <see cref="Quat"/> and <see cref="Tran"/> as 16-bit components.</summary>
+        internal const int Size = sizeof(ushort) + 4 * sizeof(short) + 3 * sizeof(short);
 
         internal static Key Read(EndianReader reader, FormatProfile _)
         {

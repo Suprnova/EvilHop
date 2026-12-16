@@ -25,7 +25,7 @@ public partial class JawDataTableAsset
         /// The speaker's mouth position at each point in time <see cref="SoundId"/> plays, one byte per
         /// frame from 0 (fully closed) to 255 (fully open).
         /// </summary>
-        public Collection<byte> JawData { get; } = [];
+        public Collection<byte> JawData { get; private init; } = [];
 
         /// <summary>
         /// Unknown. Only present in <see cref="GameVersion.ROTU"/>.
@@ -49,9 +49,9 @@ public partial class JawDataTableAsset
             int padding = Align4(length) - length;
             if (padding > 0) reader.SkipPadding(padding); // 4-byte alignment padding, always zero
 
-            var entry = new Entry { SoundId = soundId, Unknown = unknown };
-            foreach (byte b in jawData) entry.JawData.Add(b);
-            return entry;
+            // Copied whole into a list of its own, which a caller can still add to or remove from: one
+            // per frame, a table's jaw data is most of its bytes.
+            return new Entry { SoundId = soundId, Unknown = unknown, JawData = new(new List<byte>(jawData)) };
         }
 
         internal static void Write(Entry value, EndianWriter writer, FormatProfile profile)

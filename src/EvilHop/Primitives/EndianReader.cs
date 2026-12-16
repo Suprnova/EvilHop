@@ -166,6 +166,18 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
         if (count > remaining) throw EndOfStream(count, remaining);
     }
 
+    /// <summary>
+    /// A capacity to reserve for <paramref name="declared"/> items the stream says follow, each at least
+    /// <paramref name="bytesEach"/> bytes: no more than the rest of a seekable stream can hold, so a count
+    /// it can't back reserves only what is there, and nothing for a stream that can't seek.
+    /// </summary>
+    internal int CapacityFor(long declared, int bytesEach)
+    {
+        if (declared <= 0 || !BaseStream.CanSeek) return 0;
+        long remaining = Math.Max(0, BaseStream.Length - BaseStream.Position);
+        return (int)Math.Min(Math.Min(declared, remaining / bytesEach), Array.MaxLength);
+    }
+
     private static EndOfStreamException EndOfStream(long count, long remaining) =>
         new($"Expected to read {count} bytes, but only {remaining} remained in the stream.");
 

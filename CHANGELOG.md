@@ -84,6 +84,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetView.Index` holds each of its lists in an array of its exact length rather than a `List`, about a third less
   for as long as the view lives: 135 KB less for `tssm.hip`. `AssetIndex.OfType` and `AssetIndex.ReferencesTo` no
   longer allocate an empty list for a type or ID they find nothing for.
+- Reading an `AnimationAsset` reserves the keys, times and offsets its header declares, up to what its bytes can
+  hold, rather than growing each list from empty: 3 to 5% less for reading a whole game's archives, and the views
+  keep 20 MB less spare capacity across BFBB's.
+- Reading a `JawDataTableAsset` copies each entry's `JawData` whole rather than a byte at a time: a quarter less for a
+  table of 100 entries of 512 frames.
 - `ReadAssets` and `OpenAssets` size their tables for the archive's assets up front: 130 KB less for `tssm.hip`,
   about 5%.
 - `AssetSession.Commit` sizes its tables for the assets up front and rebuilds the asset table's order without
