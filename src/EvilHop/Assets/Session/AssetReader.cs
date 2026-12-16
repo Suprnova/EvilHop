@@ -88,17 +88,17 @@ internal static class AssetReader
             [],
             [],
             [.. headers.Select(PlacementOf)],
-            new(ReferenceEqualityComparer.Instance),
-            [],
+            new(headers.Count, ReferenceEqualityComparer.Instance),
+            new(headers.Count),
             data,
             MeasureThrough(archive, stream) - data.Length);
 
-        var byId = new Dictionary<uint, AssetHeader>();
+        var byId = new Dictionary<uint, AssetHeader>(headers.Count);
         foreach (var header in headers) byId.TryAdd(header.Id, header);
 
         ThrowIfAssetsClaimMoreThanTheData(dictionary.LayerTable.Headers, byId, read.DataStart, data.Length);
 
-        var seen = new HashSet<uint>();
+        var seen = new HashSet<uint>(byId.Count);
 
         foreach (var layerHeader in dictionary.LayerTable.Headers)
         {
@@ -153,7 +153,7 @@ internal static class AssetReader
     private static void ThrowIfAssetsClaimMoreThanTheData(
         IEnumerable<LayerHeader> layers, Dictionary<uint, AssetHeader> byId, long dataStart, int dataLength)
     {
-        var counted = new HashSet<uint>();
+        var counted = new HashSet<uint>(byId.Count);
         long claimed = 0;
         foreach (var layer in layers)
         {

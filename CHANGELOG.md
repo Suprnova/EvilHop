@@ -84,6 +84,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetView.Index` holds each of its lists in an array of its exact length rather than a `List`, about a third less
   for as long as the view lives: 135 KB less for `tssm.hip`. `AssetIndex.OfType` and `AssetIndex.ReferencesTo` no
   longer allocate an empty list for a type or ID they find nothing for.
+- `ReadAssets` and `OpenAssets` size their tables for the archive's assets up front: 130 KB less for `tssm.hip`,
+  about 5%.
 - `AssetSession.Commit` sizes its tables for the assets up front and rebuilds the asset table's order without
   copying it four times: 120 KB less for `tssm.hip`, about 8%.
 - `Archive.OpenAssets` no longer keeps a copy of each gap between assets that is only the archive's fill byte, which
