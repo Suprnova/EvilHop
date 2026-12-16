@@ -326,9 +326,12 @@ public sealed class AssetSession : IDisposable
         _committed = true;
         _archive.OpenSession = null;
 
-        var ordered = _layers.SelectMany(layer => layer.Assets).ToList();
-        var serialized = new Dictionary<AssetId, byte[]>();
-        var checksums = new Dictionary<AssetId, uint>();
+        int count = 0;
+        foreach (var layer in _layers) count += layer.Assets.Count;
+        var ordered = new List<Asset>(count);
+        foreach (var layer in _layers) ordered.AddRange(layer.Assets);
+        var serialized = new Dictionary<AssetId, byte[]>(count);
+        var checksums = new Dictionary<AssetId, uint>(count);
 
         // One stream for every asset, emptied before each, so each still starts at position 0: some
         // codecs align to the position they write at.
@@ -341,10 +344,12 @@ public sealed class AssetSession : IDisposable
             checksums[asset.Id] = Crc32Mpeg2.Compute(bytes);
         }
 
-        ChangedAssets = [.. checksums
-            .Where(pair => !_openChecksums.TryGetValue(pair.Key, out uint open) || open != pair.Value)
-            .Select(pair => pair.Key)];
-        _changedLookup = [.. ChangedAssets];
+        var changed = new List<AssetId>();
+        foreach (var (id, checksum) in checksums)
+            if (!_openChecksums.TryGetValue(id, out uint open) || open != checksum)
+                changed.Add(id);
+        ChangedAssets = changed;
+        _changedLookup = [.. changed];
 
         // Only the derived baseline moves. An asset carrying an override keeps writing it, which is
         // how an archive that shipped a wrong checksum reproduces one.
@@ -407,24 +412,38 @@ public sealed class AssetSession : IDisposable
     /// </summary>
     private void UpdatePackageCounts(Dictionary<AssetId, AssetHeader> headers)
     {
+        uint maxAssetSize = 0, maxXFormAssetSize = 0;
+        foreach (var header in headers.Values)
+        {
+            maxAssetSize = Math.Max(maxAssetSize, header.Size);
+            if (header.Flags.HasFlag(AssetFlags.ReadTransform))
+                maxXFormAssetSize = Math.Max(maxXFormAssetSize, header.Size);
+        }
+
+        long maxLayerSize = 0;
+        foreach (var layer in _layers)
+        {
+            long layerSize = 0;
+            var assets = layer.Assets;
+            for (int i = 0; i < assets.Count; i++)
+            {
+                var header = headers[assets[i].Id];
+                layerSize += (long)header.Size + header.Plus;
+            }
+            maxLayerSize = Math.Max(maxLayerSize, layerSize);
+        }
+
         var counts = _package.Counts;
-        var values = headers.Values.ToList();
-
-        counts.AssetCount = (uint)values.Count;
+        counts.AssetCount = (uint)headers.Count;
         counts.LayerCount = (uint)_layers.Count;
-        counts.MaxAssetSize = values.Count == 0 ? 0 : values.Max(h => h.Size);
-
-        var transformed = values.Where(h => h.Flags.HasFlag(AssetFlags.ReadTransform)).ToList();
-        counts.MaxXFormAssetSize = transformed.Count == 0 ? 0 : transformed.Max(h => h.Size);
-
-        long calculateHeaderSize(Asset asset) => (long)headers[asset.Id].Size + headers[asset.Id].Plus;
-
-        counts.MaxLayerSize = _layers.Count == 0 ? 0 : (uint)_layers.Max(layer => layer.Assets.Sum(calculateHeaderSize));
+        counts.MaxAssetSize = maxAssetSize;
+        counts.MaxXFormAssetSize = maxXFormAssetSize;
+        counts.MaxLayerSize = (uint)maxLayerSize;
     }
 
     private Dictionary<AssetId, AssetHeader> BuildHeaders(List<Asset> ordered, Dictionary<AssetId, byte[]> serialized)
     {
-        var headers = new Dictionary<AssetId, AssetHeader>();
+        var headers = new Dictionary<AssetId, AssetHeader>(ordered.Count);
 
         foreach (var asset in ordered)
         {
@@ -448,7 +467,7 @@ public sealed class AssetSession : IDisposable
         inf.Value = _assetInfValue;
         table.Inf = inf;
 
-        foreach (var id in ReplayAtocOrder(headers.Keys))
+        foreach (var id in ReplayAtocOrder(headers))
             table.Children.Add(headers[id]);
 
         return table;
@@ -459,21 +478,34 @@ public sealed class AssetSession : IDisposable
     /// order, removed ones simply drop out, and assets added during the session land at their
     /// sorted position when the original table was sorted, or at the end when it was not.
     /// </summary>
-    private List<AssetId> ReplayAtocOrder(IEnumerable<AssetId> currentIds)
+    private List<AssetId> ReplayAtocOrder(Dictionary<AssetId, AssetHeader> headers)
     {
-        var current = currentIds.ToList();
-        var present = current.ToHashSet();
-        var replayed = _originalAtocOrder.Where(present.Contains).ToList();
-        var replayedSet = replayed.ToHashSet();
-        var added = current.Where(id => !replayedSet.Contains(id)).ToList();
+        var replayed = new List<AssetId>(headers.Count);
+        var original = new HashSet<AssetId>(_originalAtocOrder.Count);
+        foreach (var id in _originalAtocOrder)
+        {
+            original.Add(id);
+            if (headers.ContainsKey(id)) replayed.Add(id);
+        }
 
-        if (added.Count == 0)
+        // The assets the original table didn't list.
+        List<AssetId>? added = null;
+        foreach (var id in headers.Keys)
+            if (!original.Contains(id))
+                (added ??= []).Add(id);
+
+        if (added is null)
             return replayed;
 
         if (_originalAtocWasSorted)
-            return [.. current.OrderBy(id => id.Value)];
+        {
+            var sorted = new List<AssetId>(headers.Keys);
+            sorted.Sort((a, b) => a.Value.CompareTo(b.Value));
+            return sorted;
+        }
 
-        return [.. replayed, .. added];
+        replayed.AddRange(added);
+        return replayed;
     }
 
     private static bool IsSorted(List<AssetId> order)

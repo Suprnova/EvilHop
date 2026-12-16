@@ -1458,6 +1458,50 @@ public class AssetSessionTests
         Assert.Equal(0x00000001u, headers.Last().Id);
     }
 
+    [Fact]
+    public void Commit_WhenOriginalAtocUnsorted_DropsRemovedAssetsAndAppendsNewOnes()
+    {
+        uint existingId = 0;
+        var archive = LoadRepaired("bfbb", SerializerFor("bfbb"), dict =>
+        {
+            var existing = dict.AssetTable.Headers.Single();
+            existingId = existing.Id;
+            var second = new AssetHeader
+            {
+                Id = 2000,
+                Type = existing.Type,
+                Size = existing.Size,
+                Offset = existing.Offset,
+                Plus = existing.Plus,
+                Flags = existing.Flags,
+                Debug = new AssetDebug { Name = "second" }
+            };
+            var third = new AssetHeader
+            {
+                Id = 1000,
+                Type = existing.Type,
+                Size = existing.Size,
+                Offset = existing.Offset,
+                Plus = existing.Plus,
+                Flags = existing.Flags,
+                Debug = new AssetDebug { Name = "third" }
+            };
+            dict.AssetTable.Headers = [second, existing, third];
+            dict.LayerTable.Headers.First().AssetIds = [2000, existing.Id, 1000];
+            dict.LayerTable.Headers.First().AssetCount = 3;
+        });
+
+        using (var session = archive.OpenAssets())
+        {
+            var layer = session.Layers[0];
+            layer.Remove(layer.Assets.Single(asset => asset.Id == new AssetId(2000)));
+            layer.Add(new SurfaceAsset { Name = "new_asset", Id = new AssetId(0x00000001) });
+        }
+
+        var dictionary = archive.Roots.OfType<Dictionary>().Single();
+        Assert.Equal([existingId, 1000u, 0x00000001u], dictionary.AssetTable.Headers.Select(h => h.Id));
+    }
+
     private static Archive UnofficialTssm() => Archive.Load(
         new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "unofficial", "tssm.hip"))),
         GameVersion.TSSM, Platform.GameCube);
