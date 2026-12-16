@@ -180,6 +180,11 @@ public class AssetIndexTests
         Assert.Empty(index.OfType(AssetType.Timer));
     }
 
+    // The shared empty array, not a new list for every type the view lacks.
+    [Fact]
+    public void OfType_TypeNoAssetHas_ReturnsTheSharedEmptyList() =>
+        Assert.Same(Array.Empty<Asset>(), Fixture().Index.OfType(AssetType.Timer));
+
     [Fact]
     public void NameOf_ReturnsTheStoredName()
     {
@@ -203,6 +208,14 @@ public class AssetIndexTests
     }
 
     [Fact]
+    public void ReferencesFrom_AssetNamingNoId_IsEmpty()
+    {
+        var (index, _, _, _, animation) = Fixture();
+
+        Assert.Empty(index.ReferencesFrom(animation));
+    }
+
+    [Fact]
     public void ReferencesFrom_AssetOfAnotherIndex_ThrowsArgumentException() =>
         Assert.Throws<ArgumentException>(() => Fixture().Index.ReferencesFrom(new CounterAsset()));
 
@@ -221,6 +234,15 @@ public class AssetIndexTests
         var (index, _, _, script, _) = Fixture();
 
         Assert.Equal([script], index.ReferencesTo(new AssetId(0xDEAD)).Select(reference => reference.Source));
+    }
+
+    // The shared empty array, not a new list for every ID nothing names.
+    [Fact]
+    public void ReferencesTo_IdNothingNames_ReturnsTheSharedEmptyList()
+    {
+        var (index, _, _, _, animation) = Fixture();
+
+        Assert.Same(Array.Empty<AssetReference>(), index.ReferencesTo(animation.Id));
     }
 
     [Fact]

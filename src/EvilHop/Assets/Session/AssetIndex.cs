@@ -35,20 +35,25 @@ public readonly record struct AssetReference(Asset Source, int Layer, int Index,
 /// </remarks>
 public sealed class AssetIndex
 {
+    // Every list is an array of its exact length: the index lives as long as its view, and nearly every
+    // name, and most assets and targets, have one entry, which a List would hold in a separate array of four.
     private readonly Dictionary<AssetId, Asset> _byId;
-    private readonly Dictionary<string, List<Asset>> _byStoredName;
-    private readonly Dictionary<AssetType, List<Asset>> _byType = [];
+    private readonly Dictionary<string, Asset[]> _byStoredName;
+    private readonly Dictionary<AssetType, Asset[]> _byType;
     private readonly Dictionary<Asset, int> _loadOrder;
-    private readonly Dictionary<Asset, IReadOnlyList<AssetReference>> _from;
-    private readonly Dictionary<AssetId, List<AssetReference>> _to = [];
+    private readonly Dictionary<Asset, AssetReference[]> _from;
+    private readonly Dictionary<AssetId, AssetReference[]> _to;
 
     internal AssetIndex(IReadOnlyList<Layer> layers)
     {
         int count = layers.Sum(layer => layer.Assets.Count);
         _byId = new(count);
-        _byStoredName = new(count, StringComparer.OrdinalIgnoreCase);
         _loadOrder = new(count, ReferenceEqualityComparer.Instance);
         _from = new(count, ReferenceEqualityComparer.Instance);
+        var byStoredName = new Dictionary<string, List<Asset>>(count, StringComparer.OrdinalIgnoreCase);
+        var byType = new Dictionary<AssetType, List<Asset>>();
+        var to = new Dictionary<AssetId, List<AssetReference>>();
+        var from = new List<AssetReference>();
 
         for (int layer = 0; layer < layers.Count; layer++)
         {
@@ -58,19 +63,23 @@ public sealed class AssetIndex
                 var asset = assets[index];
                 _loadOrder[asset] = _loadOrder.Count;
                 _byId.TryAdd(asset.Id, asset);
-                AddTo(_byStoredName, asset.Name, asset);
-                AddTo(_byType, asset.Type, asset);
+                AddTo(byStoredName, asset.Name, asset);
+                AddTo(byType, asset.Type, asset);
 
-                List<AssetReference>? from = null;
                 AssetReferenceWalker.Walk(asset, (field, target) =>
                 {
                     var reference = new AssetReference(asset, layer, index, field, target);
-                    (from ??= []).Add(reference);
-                    AddTo(_to, target, reference);
+                    from.Add(reference);
+                    AddTo(to, target, reference);
                 });
-                _from[asset] = from ?? (IReadOnlyList<AssetReference>)[];
+                _from[asset] = [.. from];
+                from.Clear();
             }
         }
+
+        _byStoredName = ToArrays(byStoredName);
+        _byType = ToArrays(byType);
+        _to = ToArrays(to);
     }
 
     /// <summary>
@@ -174,5 +183,13 @@ public sealed class AssetIndex
     {
         if (!lists.TryGetValue(key, out var list)) lists[key] = list = [];
         list.Add(value);
+    }
+
+    private static Dictionary<TKey, TValue[]> ToArrays<TKey, TValue>(Dictionary<TKey, List<TValue>> lists) where TKey : notnull
+    {
+        var arrays = new Dictionary<TKey, TValue[]>(lists.Count, lists.Comparer);
+        foreach (var (key, list) in lists)
+            arrays.Add(key, [.. list]);
+        return arrays;
     }
 }
