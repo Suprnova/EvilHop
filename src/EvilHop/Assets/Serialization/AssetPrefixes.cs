@@ -125,11 +125,17 @@ internal static class DynamicAssetPrefix
     /// </remarks>
     public static (DynamicKind Kind, short Version) Peek(EndianReader reader)
     {
+        // Looking ahead reads no field: recorded, it would put every read after it out of order.
+        var recorder = reader.Recorder;
+        reader.Recorder = null;
+
         var start = reader.BaseStream.Position;
         reader.BaseStream.Position = start + BaseAssetPrefixSize;
         var kind = (DynamicKind)reader.ReadUInt32();
         var version = reader.ReadInt16();
         reader.BaseStream.Position = start;
+
+        reader.Recorder = recorder;
         return (kind, version);
     }
 
