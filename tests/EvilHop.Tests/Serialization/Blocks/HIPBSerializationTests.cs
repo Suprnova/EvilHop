@@ -153,6 +153,47 @@ public class HIPBSerializationTests
     }
 
     [Fact]
+    public void Read_HipbClaimingMoreLayerNamesThanItHolds_ReadsNoneFromTheNextBlock()
+    {
+        // Read on, the next block would be a layer name: its tag the index, then an empty string.
+        byte[] next = BlockBytes.Build("HIPB", BlockBytes.Content(w => w.Write(0)));
+        var content = BlockBytes.Content(w =>
+        {
+            w.Write(2);
+            w.Write(0);
+            w.Write((int)HIPBPlatform.GameCube);
+            w.Write(int.MaxValue);
+            w.Write(3);
+            w.WriteEvilString("Boss");
+        });
+        using var stream = new MemoryStream([.. BlockBytes.Build("HIPB", content), .. next]);
+
+        var roots = new TestSerializer().Read(stream);
+
+        Assert.Equal(2, roots.Count);
+        var block = Assert.IsType<HIPB>(roots[0]);
+        Assert.Equal(HIPBPlatform.GameCube, block.Platform);
+        Assert.Equal(new Dictionary<int, string> { [3] = "Boss" }, block.LayerNames);
+    }
+
+    [Fact]
+    public void Read_HipbDeclaringMoreBytesThanTheStreamHolds_KeepsTheFieldsItHolds()
+    {
+        byte[] bytes = BlockBytes.Build("HIPB", BlockBytes.Content(w =>
+        {
+            w.Write(1);
+            w.Write(1);
+        }));
+        bytes[7] += 20; // the low byte of the block's size
+        using var stream = new MemoryStream(bytes);
+
+        var block = Assert.IsType<HIPB>(Assert.Single(new TestSerializer().Read(stream)));
+
+        Assert.Equal(1u, block.Version);
+        Assert.Equal(1u, block.HasNoLayers);
+    }
+
+    [Fact]
     public void WriteBlock_Hipb_Version0_WritesOnlyVersion()
     {
         var serializer = new TestSerializer();

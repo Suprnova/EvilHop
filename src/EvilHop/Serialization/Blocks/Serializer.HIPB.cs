@@ -21,26 +21,31 @@ public partial class Serializer
         long contentStart = reader.BaseStream.Position;
         try
         {
-            uint version = reader.ReadUInt32();
+            // Nothing read here fails the load, so a layer name count past the block's end would otherwise
+            // read every block after it, and each of those blocks could do the same.
+            using var window = new StreamWindow(reader.BaseStream, contentStart, size);
+            using var content = new EndianReader(window, reader.Endianness);
+
+            uint version = content.ReadUInt32();
             block.Version = version;
 
             if (version >= 1)
-                block.HasNoLayers = reader.ReadUInt32();
+                block.HasNoLayers = content.ReadUInt32();
 
             if (version >= 2)
             {
-                block.Platform = (HIPBPlatform)reader.ReadUInt32();
+                block.Platform = (HIPBPlatform)content.ReadUInt32();
 
-                uint layerNameCount = reader.ReadUInt32();
+                uint layerNameCount = content.ReadUInt32();
                 for (uint i = 0; i < layerNameCount; i++)
                 {
-                    int index = reader.ReadInt32();
-                    block.LayerNames[index] = reader.ReadEvilString();
+                    int index = content.ReadInt32();
+                    block.LayerNames[index] = content.ReadEvilString();
                 }
             }
 
             if (version >= 3)
-                block.Game = (HIPBGame)reader.ReadUInt32();
+                block.Game = (HIPBGame)content.ReadUInt32();
         }
         catch (Exception)
         {

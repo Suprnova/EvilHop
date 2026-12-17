@@ -23,6 +23,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   an archive that doesn't name one, as no N100F release archive does.
 - EvilHop works when .NET runs in invariant-globalization mode, as it does in some container images. Creating any
   `Serializer` threw a `CultureNotFoundException`.
+- A malformed `HIPB` block no longer reads layer names from the blocks after it. An archive of many such blocks took
+  time and memory that grew with the square of its size: one of 96 KB allocated 1.2 GB.
 
 ## 0.8.0
 
