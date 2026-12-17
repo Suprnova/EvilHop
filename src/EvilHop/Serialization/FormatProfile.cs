@@ -2,6 +2,8 @@ using EvilHop.Assets;
 using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
+using System.Globalization;
+using System.Text;
 
 namespace EvilHop.Serialization;
 
@@ -183,6 +185,39 @@ public sealed record FormatProfile(
         null => throw new InvalidOperationException($"A {nameof(FormatProfile)} with no {nameof(Platform)} has no asset byte order."),
         _ => Endianness.Little
     };
+
+    /// <summary>
+    /// Prints every member, as the generated method would, but leaves <see cref="Endianness"/> blank when no
+    /// <see cref="Platform"/> is stated, where reading it throws.
+    /// </summary>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        Endianness? endianness = Platform is null ? null : Endianness;
+        builder.Append(CultureInfo.InvariantCulture,
+            $"Game = {Game}, " +
+            $"Platform = {Platform}, " +
+            $"PlatformFieldOrder = {PlatformFieldOrder}, " +
+            $"StreamDataHasPaddingField = {StreamDataHasPaddingField}, " +
+            $"EntityHasPadding = {EntityHasPadding}, " +
+            $"EntityHasExtendedFields = {EntityHasExtendedFields}, " +
+            $"PickupTypesHasPulseFields = {PickupTypesHasPulseFields}, " +
+            $"LinkHasExtendedFields = {LinkHasExtendedFields}, " +
+            $"TriggerHasDirectionAndFlags = {TriggerHasDirectionAndFlags}, " +
+            $"CameraHasExtendedFields = {CameraHasExtendedFields}, " +
+            $"AnimationTableHasStateSpeed = {AnimationTableHasStateSpeed}, " +
+            $"EnvironmentHasExtendedFields = {EnvironmentHasExtendedFields}, " +
+            $"NPCHasExtendedFields = {NPCHasExtendedFields}, " +
+            $"SurfaceHasDamageFields = {SurfaceHasDamageFields}, " +
+            $"VillainHasTaskWidgetSecondId = {VillainHasTaskWidgetSecondId}, " +
+            $"TimerHasRandomRange = {TimerHasRandomRange}, " +
+            $"DestructibleObjectHasSwapEffects = {DestructibleObjectHasSwapEffects}, " +
+            $"BoulderHasSoundFalloff = {BoulderHasSoundFalloff}, " +
+            $"ShrapnelHasExtendedFragFields = {ShrapnelHasExtendedFragFields}, " +
+            $"ShrapnelSoundHasExtendedFields = {ShrapnelSoundHasExtendedFields}, " +
+            $"ShrapnelProjectileHasIntermediateFields = {ShrapnelProjectileHasIntermediateFields}, " +
+            $"Endianness = {endianness}");
+        return true;
+    }
 }
 
 /// <summary>

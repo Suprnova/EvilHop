@@ -3,6 +3,13 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Fixed
+
+- `FormatProfile.ToString` no longer throws for a profile that states no platform, nor does `SniffResult.ToString` for
+  an archive that doesn't name one, as no N100F release archive does.
+
 ## 0.8.0
 
 ### Added

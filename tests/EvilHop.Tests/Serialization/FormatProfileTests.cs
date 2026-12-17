@@ -63,4 +63,24 @@ public class FormatProfileTests
 
         Assert.Throws<InvalidOperationException>(() => profile.Endianness);
     }
+
+    // Every public member, so a new one can't be left out of the printing written by hand.
+    [Fact]
+    public void ToString_PlatformStated_PrintsEveryMember()
+    {
+        var profile = BFBBSerializer.DefaultProfile with { Platform = Platform.Xbox };
+
+        var members = typeof(FormatProfile).GetProperties().Select(p => $"{p.Name} = {p.GetValue(profile)}");
+
+        Assert.Equal($"{nameof(FormatProfile)} {{ {string.Join(", ", members)} }}", profile.ToString());
+    }
+
+    [Fact]
+    public void ToString_NoPlatformStated_LeavesThePlatformAndEndiannessBlank()
+    {
+        string printed = N100FSerializer.DefaultProfile.ToString();
+
+        Assert.StartsWith("FormatProfile { Game = N100F, Platform = , ", printed, StringComparison.Ordinal);
+        Assert.EndsWith(", Endianness =  }", printed, StringComparison.Ordinal);
+    }
 }
