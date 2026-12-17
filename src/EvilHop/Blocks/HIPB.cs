@@ -43,6 +43,11 @@ public class HIPB : Block
     /// <summary>
     /// Custom names for layers, keyed by their index into <c>LTOC</c>. Present from version 2.
     /// </summary>
+    /// <remarks>
+    /// While an <see cref="Assets.AssetSession"/> is open the keys are positions in its
+    /// <see cref="Assets.AssetSession.Layers"/>, and creating, inserting, moving or removing a layer
+    /// through it re-indexes them, so each name stays with its layer.
+    /// </remarks>
     public Dictionary<int, string> LayerNames { get; } = [];
 
     /// <summary>

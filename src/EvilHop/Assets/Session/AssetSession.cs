@@ -40,20 +40,113 @@ public sealed class AssetSession : IDisposable
     /// <remarks>
     /// Placing rather than appending is what keeps same-type layers adjacent, which is how every
     /// N100F and Battle for Bikini Bottom archive stores them. Layers read from disk are never
-    /// reordered - from The SpongeBob SquarePants Movie on, a run of <see cref="LayerType.BSP"/>
+    /// regrouped to match - from The SpongeBob SquarePants Movie on, a run of <see cref="LayerType.BSP"/>
     /// layers is followed by the <see cref="LayerType.JSPInfo"/> describing it and that pairing
     /// repeats, so regrouping an archive by type would both break byte-exact round-tripping and
-    /// separate a <c>JSPInfo</c> from the layers it belongs to.
+    /// separate a <c>JSPInfo</c> from the layers it belongs to. To choose the position yourself, use
+    /// <see cref="InsertLayer"/>.
     /// </remarks>
     public Layer CreateLayer(LayerType type)
     {
-        var layer = new Layer { Type = type };
         int last = _layers.FindLastIndex(existing => existing.Type == type);
+        return InsertLayer(last < 0 ? _layers.Count : last + 1, type);
+    }
 
-        if (last < 0) _layers.Add(layer);
-        else _layers.Insert(last + 1, layer);
+    /// <summary>
+    /// Creates an empty <see cref="Layer"/> of the given <paramref name="type"/> at
+    /// <paramref name="index"/> in <see cref="Layers"/>, moving the layers from there on back by one.
+    /// </summary>
+    /// <param name="index">The new layer's position, up to and including the number of layers to add it at the end.</param>
+    /// <param name="type">The <see cref="LayerType"/> the new layer carries.</param>
+    /// <returns>The new <see cref="Layer"/>, ready to <see cref="Layer.Add"/> assets to.</returns>
+    /// <remarks>
+    /// The position is the caller's choice and nothing is regrouped around it. Keeping the order the
+    /// games' own archives follow, which <see cref="CreateLayer"/> describes, is up to the caller, and
+    /// so is keeping a <see cref="LayerType.JSPInfo"/> after its <see cref="LayerType.BSP"/> layers. The
+    /// same goes for <see cref="MoveLayer"/> and <see cref="RemoveLayer"/>. All of them keep the
+    /// archive's <see cref="HIPB.LayerNames"/>, if it has any, with the layers they name.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="index"/> is negative or above the number of layers.
+    /// </exception>
+    public Layer InsertLayer(int index, LayerType type)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _layers.Count);
 
+        var layer = new Layer { Type = type };
+        _layers.Insert(index, layer);
+        ReindexLayerNames(at => at >= index ? at + 1 : at);
         return layer;
+    }
+
+    /// <summary>
+    /// Removes <paramref name="layer"/> from <see cref="Layers"/>, and the assets in it from the archive.
+    /// </summary>
+    /// <param name="layer">The <see cref="Layer"/> to remove.</param>
+    /// <returns><see langword="true"/> if <paramref name="layer"/> was present, otherwise <see langword="false"/>.</returns>
+    /// <remarks>
+    /// The removed layer keeps its assets. To keep one in the archive, <see cref="Layer.Remove"/> it
+    /// from this layer and <see cref="Layer.Add"/> it to another, before or after removing the layer.
+    /// </remarks>
+    public bool RemoveLayer(Layer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        int index = _layers.IndexOf(layer);
+        if (index < 0) return false;
+
+        _layers.RemoveAt(index);
+        ReindexLayerNames(at => at == index ? null : at > index ? at - 1 : at);
+        return true;
+    }
+
+    /// <summary>
+    /// Moves <paramref name="layer"/> to <paramref name="index"/> in <see cref="Layers"/>, shifting the
+    /// layers between its old and new positions by one.
+    /// </summary>
+    /// <param name="layer">The <see cref="Layer"/> to move.</param>
+    /// <param name="index">The position <paramref name="layer"/> has once moved.</param>
+    /// <exception cref="ArgumentException"><paramref name="layer"/> isn't one of <see cref="Layers"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="index"/> is negative, or not below the number of layers.
+    /// </exception>
+    public void MoveLayer(Layer layer, int index)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        int from = _layers.IndexOf(layer);
+        if (from < 0) throw new ArgumentException("Layer doesn't belong to this session.", nameof(layer));
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _layers.Count);
+        if (from == index) return;
+
+        _layers.RemoveAt(from);
+        _layers.Insert(index, layer);
+        ReindexLayerNames(at =>
+            at == from ? index
+            : at > from && at <= index ? at - 1
+            : at < from && at >= index ? at + 1
+            : at);
+    }
+
+    /// <summary>
+    /// Moves each of the archive's <see cref="HIPB.LayerNames"/> to the position
+    /// <paramref name="reindex"/> gives for its current one, dropping it for <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// Names keep the order they are listed in, which is the order they are written in. Once the
+    /// session has committed, its layers are no longer the archive's, so the names are left alone.
+    /// </remarks>
+    private void ReindexLayerNames(Func<int, int?> reindex)
+    {
+        if (_committed) return;
+
+        foreach (var hipb in _archive.Roots.OfType<HIPB>())
+        {
+            var names = hipb.LayerNames.ToArray();
+            hipb.LayerNames.Clear();
+            foreach (var (at, name) in names)
+                if (reindex(at) is { } index) hipb.LayerNames[index] = name;
+        }
     }
 
     /// <summary>

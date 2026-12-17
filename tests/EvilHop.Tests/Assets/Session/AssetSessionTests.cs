@@ -1409,6 +1409,221 @@ public class AssetSessionTests
     }
 
     /// <summary>
+    /// A session over five empty layers, of types that tell them apart, each named after its type in
+    /// the archive's <see cref="HIPB"/>.
+    /// </summary>
+    private static (AssetSession Session, HIPB Hipb, Layer[] Layers) OpenNamedLayers()
+    {
+        var archive = WithTrailingHIPB(LoadRepaired("bfbb"));
+        var session = archive.OpenAssets();
+        session.RemoveLayer(session.Layers.Single());
+
+        var hipb = archive.Roots.OfType<HIPB>().Single();
+        LayerType[] types = [LayerType.Default, LayerType.Texture, LayerType.BSP, LayerType.Model, LayerType.Animation];
+        for (int i = 0; i < types.Length; i++)
+        {
+            session.InsertLayer(i, types[i]);
+            hipb.LayerNames[i] = types[i].ToString();
+        }
+
+        return (session, hipb, [.. session.Layers]);
+    }
+
+    private static void AssertEachNameIsOnItsLayer(AssetSession session, HIPB hipb)
+    {
+        Assert.Equal(
+            session.Layers.Select((layer, i) => (i, layer.Type.ToString())),
+            hipb.LayerNames.OrderBy(name => name.Key).Select(name => (name.Key, name.Value)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void InsertLayer_AtIndex_PlacesItThereAndShiftsTheRest(int index)
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        var inserted = session.InsertLayer(index, LayerType.Cutscene);
+
+        Assert.Same(inserted, session.Layers[index]);
+        Assert.Equal(LayerType.Cutscene, inserted.Type);
+        Assert.Equal([.. layers[..index], inserted, .. layers[index..]], session.Layers);
+        Assert.False(hipb.LayerNames.ContainsKey(index));
+        hipb.LayerNames[index] = nameof(LayerType.Cutscene);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(6)]
+    [InlineData(int.MaxValue)]
+    public void InsertLayer_IndexOutOfRange_ThrowsAndLeavesTheLayers(int index)
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.InsertLayer(index, LayerType.Cutscene));
+
+        Assert.Equal(layers, session.Layers);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Fact]
+    public void CreateLayer_BeforeNamedLayers_KeepsEachNameOnItsLayer()
+    {
+        var (session, hipb, _) = OpenNamedLayers();
+        using var __ = session;
+
+        session.CreateLayer(LayerType.Texture);
+
+        Assert.False(hipb.LayerNames.ContainsKey(2));
+        hipb.LayerNames[2] = nameof(LayerType.Texture);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void RemoveLayer_OfThisSession_RemovesItAndItsName(int index)
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        Assert.True(session.RemoveLayer(layers[index]));
+
+        Assert.Equal([.. layers[..index], .. layers[(index + 1)..]], session.Layers);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Fact]
+    public void RemoveLayer_NotOfThisSession_ReturnsFalseAndLeavesTheLayers()
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        Assert.False(session.RemoveLayer(new Layer { Type = LayerType.Texture }));
+
+        Assert.Equal(layers, session.Layers);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Fact]
+    public void RemoveLayer_ThenCommit_DropsItsAssetsButForOneMovedOut()
+    {
+        var archive = LoadRepaired("bfbb");
+        var kept = new SurfaceAsset { Name = "kept", Id = new AssetId(0x00000005) };
+
+        using (var session = archive.OpenAssets())
+        {
+            var removed = session.Layers.Single();
+            removed.Add(kept);
+            session.RemoveLayer(removed);
+            removed.Remove(kept);
+            session.CreateLayer(LayerType.Default).Add(kept);
+        }
+
+        var dictionary = archive.Roots.OfType<Dictionary>().Single();
+        Assert.Equal([kept.Id.Value], dictionary.AssetTable.Headers.Select(h => h.Id));
+        Assert.Equal([kept.Id.Value], dictionary.LayerTable.Headers.Single().AssetIds);
+    }
+
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(4, 0)]
+    [InlineData(1, 3)]
+    [InlineData(3, 1)]
+    [InlineData(2, 3)]
+    [InlineData(2, 2)]
+    public void MoveLayer_ToIndex_EndsUpThereWithEachNameOnItsLayer(int from, int to)
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        session.MoveLayer(layers[from], to);
+
+        Assert.Same(layers[from], session.Layers[to]);
+        Assert.Equal(layers.Where(layer => layer != layers[from]), session.Layers.Where(layer => layer != layers[from]));
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(5)]
+    public void MoveLayer_IndexOutOfRange_ThrowsAndLeavesTheLayers(int index)
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        using var _ = session;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.MoveLayer(layers[1], index));
+
+        Assert.Equal(layers, session.Layers);
+        AssertEachNameIsOnItsLayer(session, hipb);
+    }
+
+    [Fact]
+    public void MoveLayer_NotOfThisSession_ThrowsArgumentException()
+    {
+        using var session = LoadRepaired("bfbb").OpenAssets();
+
+        Assert.Throws<ArgumentException>("layer", () => session.MoveLayer(new Layer(), 0));
+    }
+
+    [Fact]
+    public void MoveLayer_ThenCommit_ReopensInTheNewOrderWithEachAssetsValues()
+    {
+        var archive = WithTrailingHIPB(LoadRepaired("bfbb"));
+        using (var session = archive.OpenAssets())
+        {
+            session.InsertLayer(0, LayerType.Default)
+                .Add(new SurfaceAsset { Name = "first", Id = new AssetId(5), Friction = 0.25f });
+            session.InsertLayer(1, LayerType.Default)
+                .Add(new SurfaceAsset { Name = "second", Id = new AssetId(6), Friction = 0.75f });
+            archive.Roots.OfType<HIPB>().Single().LayerNames[0] = "First";
+        }
+        var reopened = Archive.Load(new MemoryStream(Save(archive)), SerializerFor("bfbb"));
+        using (var session = reopened.OpenAssets()) session.MoveLayer(session.Layers[0], 1);
+
+        var result = Archive.Load(new MemoryStream(Save(reopened)), SerializerFor("bfbb"));
+        var view = result.ReadAssets();
+
+        Assert.Empty(view.Diagnostics);
+        Assert.Equal(
+            [("second", 0.75f), ("first", 0.25f)],
+            view.Layers.Take(2).Select(layer => Assert.IsType<SurfaceAsset>(layer.Assets.Single()))
+                .Select(surface => (surface.Name, surface.Friction)));
+        Assert.Equal([KeyValuePair.Create(1, "First")], result.Roots.OfType<HIPB>().Single().LayerNames);
+    }
+
+    /// <summary>A name past the last layer names nothing, and a new layer mustn't pick it up.</summary>
+    [Fact]
+    public void InsertLayer_WithANamePastTheLastLayer_LeavesTheNewLayerUnnamed()
+    {
+        var (session, hipb, _) = OpenNamedLayers();
+        using var __ = session;
+        hipb.LayerNames[5] = "Stale";
+
+        session.InsertLayer(5, LayerType.Cutscene);
+
+        Assert.False(hipb.LayerNames.ContainsKey(5));
+        Assert.Equal("Stale", hipb.LayerNames[6]);
+    }
+
+    [Fact]
+    public void RemoveLayer_AfterCommit_LeavesTheArchivesNames()
+    {
+        var (session, hipb, layers) = OpenNamedLayers();
+        session.Commit();
+
+        session.RemoveLayer(layers[0]);
+
+        Assert.Equal(nameof(LayerType.Default), hipb.LayerNames[0]);
+        Assert.Equal(5, hipb.LayerNames.Count);
+    }
+
+    /// <summary>
     /// The whole authoring path end to end: an asset built from its own constructor carries the
     /// right <see cref="AssetType"/> without the caller naming one, so it reaches the header it
     /// belongs in and is written by its own codec rather than the fallback.

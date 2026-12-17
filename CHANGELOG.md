@@ -3,6 +3,18 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Added
+
+- `AssetSession.InsertLayer`, `RemoveLayer` and `MoveLayer`, for a caller choosing where layers go. Nothing is
+  regrouped around them: keeping same-type layers together, or a `JSPInfo` after its `BSP` layers, is up to the caller.
+
+### Changed
+
+- A session re-indexes `HIPB.LayerNames` as layers are created, inserted, moved and removed, so each name stays with
+  its layer. `AssetSession.CreateLayer` could place a layer before others and leave their names one position behind.
+
 ## 0.7.0
 
 ### Added

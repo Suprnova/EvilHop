@@ -63,7 +63,9 @@ opening detaches and locks `Dictionary`/`AssetStream`'s managed blocks and parse
 `Asset`s from them; `Commit()` (explicit, or via `Dispose()`) rebuilds those blocks unconditionally
 from the current assets and reattaches them. A per-asset parse failure degrades that asset to its
 generic form and is recorded on `Diagnostics` rather than thrown. The archive knows its open
-session, and refuses a second one or a view until it commits.
+session, and refuses a second one or a view until it commits. `CreateLayer` places a new layer with
+the others of its type, while `InsertLayer`, `MoveLayer` and `RemoveLayer` do exactly what the caller
+asks; all four keep the names in a `HIPB` block with their layers.
 
 [`AssetView`](../src/EvilHop/Assets/Session/AssetView.cs) is the read-only counterpart: it parses the
 same `Layer`s, `Asset`s and `Diagnostics` but leaves the blocks attached and unlocked and never

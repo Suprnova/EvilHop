@@ -1,6 +1,9 @@
 #nullable enable
 EvilHop.Archive.MeasureAssetData() -> EvilHop.Blocks.AssetData!
 EvilHop.Assets.AssetCodec
+EvilHop.Assets.AssetSession.InsertLayer(int index, EvilHop.Common.LayerType type) -> EvilHop.Assets.Layer!
+EvilHop.Assets.AssetSession.MoveLayer(EvilHop.Assets.Layer! layer, int index) -> void
+EvilHop.Assets.AssetSession.RemoveLayer(EvilHop.Assets.Layer! layer) -> bool
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode.AmbushContinuous = 3 -> EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
