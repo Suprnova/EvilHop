@@ -208,24 +208,41 @@ internal static class AssetReader
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Each asset is parsed independently; a malformed one must not abort the rest of the archive.")]
     private static Asset ParseOne(AssetHeader header, AssetRead read, FormatProfile profile, bool snapshot)
     {
-        byte[] data = read.Data;
-        var debug = header.Debug;
-        bool inRange = TryGetRange(read.DataStart, data.Length, header.Offset, header.Size, out var range);
-        ReadOnlyMemory<byte> bytes = inRange ? data.AsMemory(range) : ReadOnlyMemory<byte>.Empty;
-        ReadOnlySpan<byte> slice = bytes.Span;
-
+        bool inRange = TryGetRange(read.DataStart, read.Data.Length, header.Offset, header.Size, out var range);
         if (!inRange && header.Size > 0)
             read.Diagnostics.Add(new AssetDiagnostic(new AssetId(header.Id), $"({header.Type}) declares bytes outside DPAK. Degraded to empty."));
 
-        uint? computed = null;
-        if (!snapshot)
-        {
-            computed = Crc32Mpeg2.Compute(slice);
-            read.Checksums[new AssetId(header.Id)] = computed.Value;
-        }
+        var asset = Parse(header, read.Data, inRange ? range : default, profile, snapshot, read.Diagnostics, out uint? computed);
+        if (computed is { } value) read.Checksums[new AssetId(header.Id)] = value;
+        return asset;
+    }
+
+    /// <summary>
+    /// Parses the asset <paramref name="header"/> describes from <paramref name="range"/> of
+    /// <paramref name="data"/> under <paramref name="profile"/>. An asset that fails to parse degrades to
+    /// its raw bytes, and the failure is added to <paramref name="diagnostics"/>.
+    /// </summary>
+    /// <param name="header">The asset's header, with its <see cref="AssetHeader.Debug"/>.</param>
+    /// <param name="data">The data holding the asset's bytes.</param>
+    /// <param name="range">The asset's bytes in <paramref name="data"/>.</param>
+    /// <param name="profile">The profile to parse under.</param>
+    /// <param name="snapshot">
+    /// Whether <paramref name="data"/> is a copy the asset may keep referencing, as
+    /// <see cref="Read"/>'s parameter of the same name describes. The checksum is then deferred.
+    /// </param>
+    /// <param name="diagnostics">Where a failed parse is reported.</param>
+    /// <param name="computed">The checksum of the asset's bytes, or <see langword="null"/> when deferred.</param>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Each asset is parsed independently; a malformed one must not abort the rest of the archive.")]
+    internal static Asset Parse(
+        AssetHeader header, byte[] data, Range range, FormatProfile profile, bool snapshot,
+        List<AssetDiagnostic> diagnostics, out uint? computed)
+    {
+        var debug = header.Debug;
+        ReadOnlyMemory<byte> bytes = data.AsMemory(range);
+        ReadOnlySpan<byte> slice = bytes.Span;
+        computed = snapshot ? null : Crc32Mpeg2.Compute(slice);
 
         if (header.Size == 0)
         {
@@ -243,7 +260,7 @@ internal static class AssetReader
         }
         catch (Exception ex)
         {
-            read.Diagnostics.Add(new AssetDiagnostic(new AssetId(header.Id), $"({header.Type}) failed to parse: {ex.Message}. Degraded to raw bytes."));
+            diagnostics.Add(new AssetDiagnostic(new AssetId(header.Id), $"({header.Type}) failed to parse: {ex.Message}. Degraded to raw bytes."));
             var fallback = new GenericAsset(header.Type);
             AssetFields.Populate(fallback, header, debug);
             fallback.SetUnparsedTail(slice.ToArray());

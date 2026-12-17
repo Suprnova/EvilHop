@@ -1,5 +1,6 @@
 #nullable enable
 EvilHop.Archive.MeasureAssetData() -> EvilHop.Blocks.AssetData!
+EvilHop.Assets.AssetCodec
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode.AmbushContinuous = 3 -> EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
@@ -133,3 +134,5 @@ override EvilHop.Assets.EnemySBMindyDynamicAsset.Physical.get -> EvilHop.Assets.
 override EvilHop.Assets.EnemySBNeptuneDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBNeptuneDynamicAsset!
 override EvilHop.Assets.EnemySBStandardDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBStandardDynamicAsset!
 override EvilHop.Assets.EnemySBTurretDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset!
+static EvilHop.Assets.AssetCodec.Read(System.ReadOnlyMemory<byte> bytes, EvilHop.Blocks.AssetHeader! header, EvilHop.Serialization.FormatProfile! profile, out EvilHop.Assets.AssetDiagnostic? diagnostic) -> EvilHop.Assets.Asset!
+static EvilHop.Assets.AssetCodec.Write(EvilHop.Assets.Asset! asset, EvilHop.Serialization.FormatProfile! profile) -> byte[]!

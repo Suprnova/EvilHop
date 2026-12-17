@@ -12,6 +12,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `EnemySBFrogFishDynamicAsset`, `EnemySBMindyDynamicAsset`, `EnemySBNeptuneDynamicAsset`,
   `EnemySBStandardDynamicAsset`, `EnemySBSupplyCrateDynamicAsset`, and `EnemySBTurretDynamicAsset`)
   and their shared `EnemySBDynamicAsset` base class.
+- `AssetCodec.Read` and `Write` read and write one asset at a time, for a caller working with an archive's blocks. A
+  read that fails to parse returns the untyped asset, as a session does, with an `AssetDiagnostic` saying why.
 - `Archive.MeasureAssetData` gives an archive's asset data and where it sits, and `AssetData.TryGetBytes` cuts an
   asset's bytes out by its header, with the range rules reading the assets uses.
 
