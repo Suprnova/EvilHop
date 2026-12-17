@@ -101,6 +101,29 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     public void Save(Stream stream) => Serializer.Write(stream, Roots);
 
     /// <summary>
+    /// Finds where the asset data, the <see cref="StreamData"/> block's bytes, sits in this archive, so a caller
+    /// working with the blocks can cut each asset's bytes out by its <see cref="AssetHeader"/>.
+    /// </summary>
+    /// <remarks>
+    /// Measuring writes every block before the data without keeping the bytes, so measure once and cut every asset
+    /// from the result rather than measuring per asset.
+    /// </remarks>
+    /// <returns>The asset data and its position.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown while a session is open and hasn't committed: the asset blocks are detached until it does.
+    /// </exception>
+    public AssetData MeasureAssetData()
+    {
+        if (OpenSession is not null)
+            throw new InvalidOperationException(
+                $"This archive's assets are open in an {nameof(AssetSession)}. Commit it before measuring its asset data.");
+
+        var stream = Roots.OfType<AssetStream>().Single();
+        byte[] data = stream.Data.Data;
+        return new AssetData(data, AssetReader.MeasureThrough(this, stream) - data.Length);
+    }
+
+    /// <summary>
     /// Enters Asset Mode, returning a session that owns this <see cref="Archive"/>'s assets until it
     /// is committed or disposed.
     /// </summary>

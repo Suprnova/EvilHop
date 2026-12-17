@@ -12,6 +12,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `EnemySBFrogFishDynamicAsset`, `EnemySBMindyDynamicAsset`, `EnemySBNeptuneDynamicAsset`,
   `EnemySBStandardDynamicAsset`, `EnemySBSupplyCrateDynamicAsset`, and `EnemySBTurretDynamicAsset`)
   and their shared `EnemySBDynamicAsset` base class.
+- `Archive.MeasureAssetData` gives an archive's asset data and where it sits, and `AssetData.TryGetBytes` cuts an
+  asset's bytes out by its header, with the range rules reading the assets uses.
 
 ### Changed
 

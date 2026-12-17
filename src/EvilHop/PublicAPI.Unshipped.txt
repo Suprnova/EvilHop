@@ -1,4 +1,5 @@
 #nullable enable
+EvilHop.Archive.MeasureAssetData() -> EvilHop.Blocks.AssetData!
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
 EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode.AmbushContinuous = 3 -> EvilHop.Assets.EnemySBBucketOTronDynamicAsset.BucketSpawnMode
@@ -119,6 +120,10 @@ EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset.Unknown4.get -> uint
 EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset.Unknown4.set -> void
 EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset.Unknown5.get -> uint
 EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset.Unknown5.set -> void
+EvilHop.Blocks.AssetData
+EvilHop.Blocks.AssetData.Data.get -> System.ReadOnlyMemory<byte>
+EvilHop.Blocks.AssetData.Start.get -> long
+EvilHop.Blocks.AssetData.TryGetBytes(EvilHop.Blocks.AssetHeader! header, out System.ReadOnlyMemory<byte> bytes) -> bool
 override EvilHop.Assets.EnemySBBucketOTronDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBBucketOTronDynamicAsset!
 override EvilHop.Assets.EnemySBCritterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBCritterDynamicAsset!
 override EvilHop.Assets.EnemySBDennisDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBDennisDynamicAsset!
