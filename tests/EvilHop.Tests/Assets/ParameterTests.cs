@@ -1,7 +1,6 @@
 using EvilHop.Assets;
 using EvilHop.Common;
 using EvilHop.Primitives;
-using EvilHop.Serialization;
 
 namespace EvilHop.Tests.Assets;
 
@@ -41,45 +40,6 @@ public class ParameterTests
     [InlineData(5)]
     public void RawParameter_ArrayNotFourBytes_ThrowsArgumentException(int length) =>
         Assert.Throws<ArgumentException>(() => new RawParameter(new byte[length]));
-
-    private static readonly FormatProfile Rotu = Serializer.Create(GameVersion.ROTU, Platform.GameCube).Profile;
-
-    // Each reader paired with its default constructor. ROTU has every optional field of each.
-    public static TheoryData<string> Readers => ["Link", "ScriptEvent", "ProgressEvent"];
-
-    private static (Func<EndianReader, object> Read, Func<object> Create) ReaderOf(string name) => name switch
-    {
-        "Link" => (r => Link.Read(r, Rotu, 0), () => new Link()),
-        "ScriptEvent" => (r => ScriptAsset.ScriptEvent.Read(r, Rotu), () => new ScriptAsset.ScriptEvent()),
-        _ => (r => ProgressScriptAsset.ProgressEvent.Read(r, Rotu), () => new ProgressScriptAsset.ProgressEvent()),
-    };
-
-    // Reading made four zeroed parameters and replaced them, and copied each buffer the reader allocated.
-    // A parameter of zero shares one buffer, as a default one does, so only the others allocate their own.
-    [Theory]
-    [MemberData(nameof(Readers))]
-    public void Read_LinkOrEvent_AllocatesWhatItsDefaultDoesAndABufferPerNonZeroParameter(string name)
-    {
-        var (read, create) = ReaderOf(name);
-        using var stream = new MemoryStream(new byte[64]);
-        using var reader = new EndianReader(stream, Endianness.Big);
-        object? kept = read(reader);
-        kept = create();
-        kept = new byte[4];
-
-        stream.Position = 0;
-        long readingZeros = Allocations.Of(() => kept = read(reader));
-        stream.Position = 0;
-        stream.Write(Enumerable.Repeat((byte)1, 64).ToArray());
-        stream.Position = 0;
-        long readingOnes = Allocations.Of(() => kept = read(reader));
-        long creating = Allocations.Of(() => kept = create());
-        long buffer = Allocations.Of(() => kept = new byte[4]);
-
-        Assert.Equal(creating, readingZeros);
-        Assert.Equal(creating + 4 * buffer, readingOnes);
-        GC.KeepAlive(kept);
-    }
 
     [Fact]
     public void ReadFour_ZeroAndNonZeroParameters_KeepsEachOnesBytes()

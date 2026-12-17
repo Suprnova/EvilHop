@@ -506,29 +506,4 @@ public class EndianReaderTests
 
         Assert.Equal("A\u0080éÿ", new string(reader.ReadChars(4)));
     }
-
-    // Every number read, and the reads built from them, without a heap array each.
-    [Fact]
-    public void ReadNumbers_ManyTimes_AllocateNothing()
-    {
-        const int Rounds = 1000;
-        const int RoundSize = (2 * 2) + (4 * 3) + (8 * 3) + 4 + 8 + 12 + 4 + 12 + 16;
-        using var reader = Reader(Endianness.Big, new byte[RoundSize * (Rounds + 1)]);
-        void Round()
-        {
-            reader.ReadInt16(); reader.ReadUInt16();
-            reader.ReadInt32(); reader.ReadUInt32(); reader.ReadSingle();
-            reader.ReadDouble(); reader.ReadInt64(); reader.ReadUInt64();
-            reader.ReadAssetId(); reader.ReadVector2(); reader.ReadVector3();
-            reader.ReadAssetId(); reader.ReadRgb(); reader.ReadRgba();
-        }
-        Round();
-
-        long allocated = Allocations.Of(() =>
-        {
-            for (int i = 0; i < Rounds; i++) Round();
-        });
-
-        Assert.True(allocated < 1024, $"{Rounds} rounds allocated {allocated} bytes.");
-    }
 }

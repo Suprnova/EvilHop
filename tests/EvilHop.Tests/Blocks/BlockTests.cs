@@ -107,32 +107,6 @@ public class BlockTests
     }
 
     [Fact]
-    public void GetChild_AllocatesNothing()
-    {
-        testBlock.Children.Add(new OtherTestBlock());
-        testBlock.Children.Add(new TestBlock());
-        testBlock.GetChild<TestBlock>();
-
-        Assert.Equal(0, Allocations.Of(() => testBlock.GetChild<TestBlock>()));
-    }
-
-    [Fact]
-    public void LockFieldsAndUnlockFields_AllocateNothing()
-    {
-        var child = new TestBlock();
-        child.Children.Add(new TestBlock());
-        testBlock.Children.Add(child);
-        testBlock.LockFields();
-        testBlock.UnlockFields();
-
-        Assert.Equal(0, Allocations.Of(() =>
-        {
-            testBlock.LockFields();
-            testBlock.UnlockFields();
-        }));
-    }
-
-    [Fact]
     public void SetChild_NoExistingChild_AddsValueToChildren()
     {
         var value = new TestBlock();

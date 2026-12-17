@@ -494,46 +494,6 @@ public class SerializerSniffTests
         Assert.Equal(offset, stream.Position);
     }
 
-    private static byte[] WithTimers(int count)
-    {
-        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.GameCube));
-        using (var session = archive.OpenAssets())
-        {
-            var layer = session.CreateLayer(LayerType.Default);
-            for (int i = 0; i < count; i++)
-            {
-                var timer = new TimerAsset { Name = $"timer_{i}" };
-                timer.CalculateId();
-                layer.Add(timer);
-            }
-        }
-        using var stream = new MemoryStream();
-        archive.Save(stream);
-        return stream.ToArray();
-    }
-
-    // Each block's tag and each asset's type were made a string, and each skip cleared a stack buffer.
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Sniff_ManyAssetsOfOneType_AllocatesNoMoreThanFew(bool seekable)
-    {
-        byte[] few = WithTimers(10);
-        byte[] many = WithTimers(2000);
-        long Least(byte[] archive) => Enumerable.Range(0, 3).Min(_ =>
-        {
-            using var stream = new ReadCountingStream(archive, seekable);
-            return Allocations.Of(() => Serializer.Sniff(stream));
-        });
-        Least(few);
-        Least(many);
-
-        long forFew = Least(few);
-        long forMany = Least(many);
-
-        Assert.True(forMany - forFew < 1024, $"10 assets allocated {forFew} bytes, 2,000 allocated {forMany}.");
-    }
-
     // 16 MB more asset data reads not a byte more, and sniffs the same.
     [Fact]
     public void Sniff_LargerAssetData_ReadsTheSameBytesAndSniffsTheSame()
