@@ -18,6 +18,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `FormatProfile.ToString` no longer throws for a profile that states no platform, nor does `SniffResult.ToString` for
   an archive that doesn't name one, as no N100F release archive does.
+- EvilHop works when .NET runs in invariant-globalization mode, as it does in some container images. Creating any
+  `Serializer` threw a `CultureNotFoundException`.
 
 ## 0.8.0
 

@@ -40,7 +40,7 @@ public abstract class SerializerContractTests
 
         Assert.NotEqual(default, created.CreatedDate);
         Assert.Equal(
-            created.CreatedDate.ToString("ddd MMM dd HH:mm:ss yyyy", new CultureInfo("en-US")),
+            created.CreatedDate.ToString("ddd MMM dd HH:mm:ss yyyy", CultureInfo.InvariantCulture),
             created.CreatedDateString);
     }
 

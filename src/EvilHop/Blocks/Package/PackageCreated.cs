@@ -50,6 +50,7 @@ public class PackageCreated : Block
     internal PackageCreated(DateTimeOffset createdDate)
     {
         CreatedDate = createdDate;
-        CreatedDateString = CreatedDate.ToString(_dateTimeFormat, new CultureInfo("en-US"));
+        // The same text as en-US, which can't be created when .NET runs in invariant-globalization mode.
+        CreatedDateString = CreatedDate.ToString(_dateTimeFormat, CultureInfo.InvariantCulture);
     }
 }
