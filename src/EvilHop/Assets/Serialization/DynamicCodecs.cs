@@ -45,6 +45,16 @@ internal static class DynamicCodecs
     private static void RegisterConcreteCodecs()
     {
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
+        Register<EnemySBBucketOTronDynamicAsset>(DynamicKind.EnemySBBucketOTron, EnemySBBucketOTronDynamicAsset.Read, EnemySBBucketOTronDynamicAsset.Write, EnemySBBucketOTronDynamicAsset.SupportedLayouts);
+        Register<EnemySBCastNCrewDynamicAsset>(DynamicKind.EnemySBCastNCrew, EnemySBCastNCrewDynamicAsset.Read, EnemySBCastNCrewDynamicAsset.Write, EnemySBCastNCrewDynamicAsset.SupportedLayouts);
+        Register<EnemySBCritterDynamicAsset>(DynamicKind.EnemySBCritter, EnemySBCritterDynamicAsset.Read, EnemySBCritterDynamicAsset.Write, EnemySBCritterDynamicAsset.SupportedLayouts);
+        Register<EnemySBDennisDynamicAsset>(DynamicKind.EnemySBDennis, EnemySBDennisDynamicAsset.Read, EnemySBDennisDynamicAsset.Write, EnemySBDennisDynamicAsset.SupportedLayouts);
+        Register<EnemySBFrogFishDynamicAsset>(DynamicKind.EnemySBFrogFish, EnemySBFrogFishDynamicAsset.Read, EnemySBFrogFishDynamicAsset.Write, EnemySBFrogFishDynamicAsset.SupportedLayouts);
+        Register<EnemySBMindyDynamicAsset>(DynamicKind.EnemySBMindy, EnemySBMindyDynamicAsset.Read, EnemySBMindyDynamicAsset.Write, EnemySBMindyDynamicAsset.SupportedLayouts);
+        Register<EnemySBNeptuneDynamicAsset>(DynamicKind.EnemySBNeptune, EnemySBNeptuneDynamicAsset.Read, EnemySBNeptuneDynamicAsset.Write, EnemySBNeptuneDynamicAsset.SupportedLayouts);
+        Register<EnemySBStandardDynamicAsset>(DynamicKind.EnemySBStandard, EnemySBStandardDynamicAsset.Read, EnemySBStandardDynamicAsset.Write, EnemySBStandardDynamicAsset.SupportedLayouts);
+        Register<EnemySBSupplyCrateDynamicAsset>(DynamicKind.EnemySBSupplyCrate, EnemySBSupplyCrateDynamicAsset.Read, EnemySBSupplyCrateDynamicAsset.Write, EnemySBSupplyCrateDynamicAsset.SupportedLayouts);
+        Register<EnemySBTurretDynamicAsset>(DynamicKind.EnemySBTurret, EnemySBTurretDynamicAsset.Read, EnemySBTurretDynamicAsset.Write, EnemySBTurretDynamicAsset.SupportedLayouts);
         Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);

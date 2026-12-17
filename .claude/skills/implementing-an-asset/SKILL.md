@@ -481,6 +481,9 @@ use it, only to see more context if something here doesn't match your case.
 
 - **Plain `Asset`, no header at all** (`MarkerAsset`): `AssetFields.Populate`, then the type's own
   fields directly, then `SetUnparsedTail(reader.ReadUnparsedTail())`. No `ShapesByType` entry.
+- **Kinds of one family that share a leading layout** (`EnemySBDynamicAsset`, which embeds an entity
+  through `IEntity`): share an abstract base between `DynamicAsset` and the sealed kinds, with a
+  shared `ReadEntity`/`WriteEntity` each kind's codec calls first; the base is never registered.
 - **A stored count deriving from a collection, physical only** (`BaseAsset.LinkCount`, and the same
   shape for `LODTableAsset`'s leading `int32`): override-clears-on-match property (shown above under
   `BaseAsset`), codec reads the count, builds the collection, then sets `Physical.Count` back to the

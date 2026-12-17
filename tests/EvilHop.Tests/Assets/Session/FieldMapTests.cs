@@ -141,7 +141,7 @@ public class FieldMapTests
            select $"{asset.GetType().Name} '{asset.Name}' {field.Path}: bytes {Show(read)}, member {Show(held)}",
     ];
 
-    private static void AssertNoneMisnamed(AssetView view)
+    internal static void AssertNoneMisnamed(AssetView view)
     {
         string[] misnamed = MisnamedFields(view);
         Assert.True(misnamed.Length == 0, string.Join(Environment.NewLine, misnamed));

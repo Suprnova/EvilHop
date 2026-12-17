@@ -5,6 +5,14 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Added
+
+- Typed `DynamicAsset` models for the ten TSSM `Enemy:SB` kinds (`EnemySBBucketOTronDynamicAsset`,
+  `EnemySBCastNCrewDynamicAsset`, `EnemySBCritterDynamicAsset`, `EnemySBDennisDynamicAsset`,
+  `EnemySBFrogFishDynamicAsset`, `EnemySBMindyDynamicAsset`, `EnemySBNeptuneDynamicAsset`,
+  `EnemySBStandardDynamicAsset`, `EnemySBSupplyCrateDynamicAsset`, and `EnemySBTurretDynamicAsset`)
+  and their shared `EnemySBDynamicAsset` base class.
+
 ### Changed
 
 - Writing an N100F PlayStation 2 sound info asset writes each header's big-endian fields reversed in place, rather
