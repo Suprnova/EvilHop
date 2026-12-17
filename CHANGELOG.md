@@ -9,6 +9,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `Serializer.Sniff` reads each block's tag and size at once and compares tags as numbers, with the same results:
   about 2.4 times as fast for `tssm.hip` in memory, and a fifth faster for archives on disk.
+- Archives are read and written in fewer, larger pieces: a block's tag and size, an asset header's fields and a
+  layer's asset IDs are each one read or write rather than one for every number. The bytes are the same. An archive
+  of 5,000 assets loads about 16% faster and saves 9% faster in memory, more to a file. The `EndOfStreamException`
+  for an archive cut short now says how many bytes were expected.
 
 ### Fixed
 

@@ -98,4 +98,15 @@ public class EndianWriterTests
     [MemberData(nameof(AssetIdData))]
     public void Write_AssetId_RespectsConstructedEndianness(Endianness endianness, byte[] expected) =>
         Assert.Equal(expected, Written(endianness, w => w.Write(new AssetId(0x12345678))));
+
+    public static IEnumerable<object[]> UInt32sData =>
+    [
+        [Endianness.Big, new byte[] { 0x12, 0x34, 0x56, 0x78, 0xFF, 0x00, 0x00, 0x01 }],
+        [Endianness.Little, new byte[] { 0x78, 0x56, 0x34, 0x12, 0x01, 0x00, 0x00, 0xFF }],
+    ];
+
+    [Theory]
+    [MemberData(nameof(UInt32sData))]
+    public void WriteUInt32s_RespectsConstructedEndianness(Endianness endianness, byte[] expected) =>
+        Assert.Equal(expected, Written(endianness, w => w.WriteUInt32s([0x12345678u, 0xFF000001u])));
 }

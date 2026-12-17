@@ -3,6 +3,7 @@ using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization.Sniffing;
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -31,6 +32,9 @@ public abstract partial class Serializer
 
     /// <summary>The length of a block's tag on disk, in bytes.</summary>
     private const int TagSize = 4;
+
+    /// <summary>The length of the tag and size each block starts with, read and written at once.</summary>
+    private const int EnvelopeSize = TagSize + sizeof(uint);
 
     /// <summary>
     /// The format quirks and game identity this serializer reads with.
@@ -154,11 +158,13 @@ public abstract partial class Serializer
     {
         // The tag is looked up from the stack, and named by the registered key, so reading a block
         // allocates no tag; only an unknown one is made a string, for its error.
-        Span<byte> tagBytes = stackalloc byte[TagSize];
-        reader.BaseStream.ReadExactly(tagBytes);
+        Span<byte> envelope = stackalloc byte[EnvelopeSize];
+        reader.ReadBytes(envelope);
         Span<char> tagChars = stackalloc char[TagSize];
-        Encoding.ASCII.GetChars(tagBytes, tagChars);
-        uint size = reader.ReadUInt32();
+        Encoding.ASCII.GetChars(envelope[..TagSize], tagChars);
+        uint size = reader.Endianness == Endianness.Big
+            ? BinaryPrimitives.ReadUInt32BigEndian(envelope[TagSize..])
+            : BinaryPrimitives.ReadUInt32LittleEndian(envelope[TagSize..]);
         long contentStart = reader.BaseStream.Position;
 
         if (!_handlers.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(tagChars, out string? tag, out var handler))
@@ -291,8 +297,7 @@ public abstract partial class Serializer
         RuntimeHelpers.EnsureSufficientExecutionStack();
         var handler = HandlerFor(block);
 
-        WriteTag(writer, block.Tag);
-        writer.Write(0u);
+        WriteEnvelope(writer, block.Tag, size: 0);
         long contentStart = counter.Length;
 
         int index = count++;
@@ -319,8 +324,7 @@ public abstract partial class Serializer
         RuntimeHelpers.EnsureSufficientExecutionStack();
         var handler = HandlerFor(block);
 
-        WriteTag(writer, block.Tag);
-        writer.Write(sizes[next++]);
+        WriteEnvelope(writer, block.Tag, sizes[next++]);
 
         handler.WriteFields?.Invoke(writer, block);
         var children = block.Children;
@@ -331,14 +335,21 @@ public abstract partial class Serializer
     private BlockHandler HandlerFor(Block block) =>
         _handlers.TryGetValue(block.Tag, out var handler) ? handler : throw new FormatException($"Unknown block tag '{block.Tag}'.");
 
-    private static void WriteTag(EndianWriter writer, string tag)
+    private static void WriteEnvelope(EndianWriter writer, string tag, uint size)
     {
         // A registered tag is a block type's own, and so ASCII; one of another length is written as it encodes.
-        Span<byte> tagBytes = stackalloc byte[TagSize];
-        if (tag.Length == TagSize && Encoding.ASCII.TryGetBytes(tag, tagBytes, out _))
-            writer.Write(tagBytes);
+        Span<byte> envelope = stackalloc byte[EnvelopeSize];
+        if (tag.Length == TagSize && Encoding.ASCII.TryGetBytes(tag, envelope, out _))
+        {
+            if (writer.Endianness == Endianness.Big) BinaryPrimitives.WriteUInt32BigEndian(envelope[TagSize..], size);
+            else BinaryPrimitives.WriteUInt32LittleEndian(envelope[TagSize..], size);
+            writer.Write(envelope);
+        }
         else
+        {
             writer.Write(Encoding.ASCII.GetBytes(tag));
+            writer.Write(size);
+        }
     }
 
     /// <summary>A write-only <see cref="Stream"/> that counts the bytes written to it without keeping them.</summary>

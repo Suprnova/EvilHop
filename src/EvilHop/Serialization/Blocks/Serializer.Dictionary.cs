@@ -25,26 +25,21 @@ public partial class Serializer
     /// </summary>
     protected static void ReadAssetHeader(EndianReader reader, AssetHeader block, uint size)
     {
-        block.Id = reader.ReadUInt32();
-        block.Type = (AssetType)reader.ReadUInt32();
-        block.Offset = reader.ReadUInt32();
-        block.Size = reader.ReadUInt32();
-        block.Plus = reader.ReadUInt32();
-        block.Flags = (AssetFlags)reader.ReadUInt32();
+        Span<uint> fields = stackalloc uint[6]; // read at once, as an archive has one of these for every asset
+        reader.ReadUInt32s(fields);
+        block.Id = fields[0];
+        block.Type = (AssetType)fields[1];
+        block.Offset = fields[2];
+        block.Size = fields[3];
+        block.Plus = fields[4];
+        block.Flags = (AssetFlags)fields[5];
     }
 
     /// <summary>
     /// Writes the fields of an <see cref="AssetHeader"/> (AHDR) block.
     /// </summary>
-    protected static void WriteAssetHeader(EndianWriter writer, AssetHeader block)
-    {
-        writer.Write(block.Id);
-        writer.Write((uint)block.Type);
-        writer.Write(block.Offset);
-        writer.Write(block.Size);
-        writer.Write(block.Plus);
-        writer.Write((uint)block.Flags);
-    }
+    protected static void WriteAssetHeader(EndianWriter writer, AssetHeader block) =>
+        writer.WriteUInt32s([block.Id, (uint)block.Type, block.Offset, block.Size, block.Plus, (uint)block.Flags]);
 
     /// <summary>
     /// Reads the fields of an <see cref="AssetDebug"/> (ADBG) block.
@@ -121,13 +116,7 @@ public partial class Serializer
 
         uint assetCount = reader.ReadUInt32();
         block.AssetCount = assetCount;
-
-        // grown per id read, not sized from assetCount, so a count the block can't back runs out of
-        // stream instead of allocating
-        var assetIds = new List<uint>();
-        for (uint i = 0; i < assetCount; i++)
-            assetIds.Add(reader.ReadUInt32());
-        block.AssetIds = assetIds.ToArray();
+        block.AssetIds = reader.ReadUInt32s(assetCount);
     }
 
     /// <summary>
@@ -140,8 +129,7 @@ public partial class Serializer
         writer.Write(index >= 0 ? (uint)index : (uint)block.Type);
 
         writer.Write(block.AssetCount);
-        foreach (uint id in block.AssetIds)
-            writer.Write(id);
+        writer.WriteUInt32s(block.AssetIds as uint[] ?? [.. block.AssetIds]);
     }
 
     /// <summary>

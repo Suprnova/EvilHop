@@ -506,4 +506,23 @@ public class EndianReaderTests
 
         Assert.Equal("A\u0080éÿ", new string(reader.ReadChars(4)));
     }
+
+    public static IEnumerable<object[]> UInt32sData =>
+    [
+        [Endianness.Big, new byte[] { 0x12, 0x34, 0x56, 0x78, 0xFF, 0x00, 0x00, 0x01 }],
+        [Endianness.Little, new byte[] { 0x78, 0x56, 0x34, 0x12, 0x01, 0x00, 0x00, 0xFF }],
+    ];
+
+    [Theory]
+    [MemberData(nameof(UInt32sData))]
+    public void ReadUInt32s_RespectsConstructedEndianness(Endianness endianness, byte[] bytes)
+    {
+        using var reader = Reader(endianness, [.. bytes, .. bytes]);
+        uint[] filled = new uint[2];
+
+        reader.ReadUInt32s(filled);
+
+        Assert.Equal([0x12345678u, 0xFF000001u], filled);
+        Assert.Equal([0x12345678u, 0xFF000001u], reader.ReadUInt32s(2));
+    }
 }

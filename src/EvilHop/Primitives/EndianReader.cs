@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace EvilHop.Primitives;
@@ -86,6 +87,36 @@ public sealed class EndianReader(Stream input, Endianness endianness, bool leave
     {
         using var read = Record(FieldKind.Bytes);
         Fill(buffer);
+    }
+
+    /// <summary>
+    /// Fills <paramref name="values"/> from the stream in one read, recorded as one <see cref="FieldKind.Bytes"/>
+    /// field, without allocating.
+    /// </summary>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="values"/> is full.</exception>
+    internal void ReadUInt32s(Span<uint> values)
+    {
+        ReadBytes(MemoryMarshal.AsBytes(values));
+        ToHostOrder(values);
+    }
+
+    /// <summary>
+    /// Reads <paramref name="count"/> numbers as <see cref="ReadBytes(long)"/> reads their bytes, so a count the
+    /// stream can't back allocates only what the stream holds.
+    /// </summary>
+    /// <exception cref="EndOfStreamException">The stream ends before <paramref name="count"/> numbers.</exception>
+    /// <exception cref="InvalidDataException">The numbers are more bytes than one array can hold.</exception>
+    internal uint[] ReadUInt32s(uint count)
+    {
+        uint[] values = MemoryMarshal.Cast<byte, uint>(ReadBytes((long)count * sizeof(uint))).ToArray();
+        ToHostOrder(values);
+        return values;
+    }
+
+    private void ToHostOrder(Span<uint> values)
+    {
+        if (Endianness == Endianness.Big == BitConverter.IsLittleEndian)
+            BinaryPrimitives.ReverseEndianness(values, values);
     }
 
     /// <summary>

@@ -248,6 +248,44 @@ public class DictionarySerializationTests
         Assert.Equal(0xFFFFFFFFu, block.Debug.Value);
     }
 
+    [Theory]
+    [InlineData(4u)]
+    [InlineData(0x02000000u)]
+    [InlineData(uint.MaxValue)]
+    public void ReadBlock_Lhdr_DeclaringMoreAssetsThanTheStreamHolds_ThrowsWithoutAllocatingThem(uint assetCount)
+    {
+        var content = BlockBytes.Content(w =>
+        {
+            w.Write((uint)LayerType.Default);
+            w.Write(assetCount);
+            w.Write(101);
+            w.Write(102);
+            w.Write(103);
+        });
+        using var reader = BlockBytes.Reader("LHDR", content);
+
+        Allocations.AssertThrowsWithinBudget<EndOfStreamException>(() => new TestSerializer().ReadBlockPublic(reader));
+    }
+
+    // More ids than are written at a time, held as a sequence that isn't an array.
+    [Theory]
+    [InlineData(64)]
+    [InlineData(151)]
+    public void WriteBlock_Lhdr_ManyAssetIds_ReadsBackEveryOne(int count)
+    {
+        var serializer = new TestSerializer();
+        uint[] ids = [.. Enumerable.Range(0, count).Select(i => 0x9E3779B9u * (uint)(i + 1))];
+        var block = serializer.CreateBlock<LayerHeader>();
+        block.AssetCount = (uint)count;
+        block.AssetIds = ids.Select(id => id);
+        block.Debug = serializer.CreateBlock<LayerDebug>();
+
+        using var reader = new EndianReader(new MemoryStream(BlockBytes.WriteBlock(serializer, block)), Endianness.Big);
+        var read = (LayerHeader)serializer.ReadBlockPublic(reader);
+
+        Assert.Equal(ids, read.AssetIds);
+    }
+
     [Fact]
     public void WriteBlock_Lhdr_WritesExpectedFieldsAssetIdsArrayAndLdbgChild()
     {

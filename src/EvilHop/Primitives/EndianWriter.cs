@@ -1,6 +1,7 @@
 using EvilHop.Common;
 using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace EvilHop.Primitives;
@@ -44,6 +45,24 @@ public sealed class EndianWriter(Stream output, Endianness endianness, bool leav
         zeros.Clear();
         for (; count > 0; count -= ZeroChunkSize)
             Write(zeros[..(int)Math.Min(count, ZeroChunkSize)]);
+    }
+
+    /// <summary>The numbers a <see cref="WriteUInt32s"/> writes at a time.</summary>
+    private const int NumberChunkSize = 64;
+
+    /// <summary>Writes <paramref name="values"/> a chunk at a time rather than one by one, without allocating.</summary>
+    internal void WriteUInt32s(ReadOnlySpan<uint> values)
+    {
+        Span<uint> chunk = stackalloc uint[Math.Min(values.Length, NumberChunkSize)];
+        while (!values.IsEmpty)
+        {
+            int count = Math.Min(values.Length, chunk.Length);
+            values[..count].CopyTo(chunk);
+            if (Endianness == Endianness.Big == BitConverter.IsLittleEndian)
+                BinaryPrimitives.ReverseEndianness(chunk[..count], chunk);
+            Write(MemoryMarshal.AsBytes(chunk[..count]));
+            values = values[count..];
+        }
     }
 
     /// <inheritdoc/>
