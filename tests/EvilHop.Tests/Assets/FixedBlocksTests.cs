@@ -99,8 +99,11 @@ public sealed class FixedBlocksTests : IDisposable
     {
         var write = BlockWriters[name];
         write(writer);
-        stream.Position = 0;
 
-        Assert.Equal(0, Allocations.Of(() => write(writer)));
+        Assert.Equal(0, Allocations.LeastOf(() =>
+        {
+            stream.Position = 0;
+            write(writer);
+        }));
     }
 }

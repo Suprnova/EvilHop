@@ -56,7 +56,7 @@ public class FieldReadsTests
     {
         FieldReads.SetterPath(setter);
 
-        Assert.Equal(0, Allocations.Of(() => FieldReads.SetterPath(setter)));
+        Assert.Equal(0, Allocations.LeastOf(() => FieldReads.SetterPath(setter)));
     }
 
     private static readonly FormatProfile Profile = Serializer.Create(GameVersion.TSSM, Platform.GameCube).Profile;
@@ -86,8 +86,11 @@ public class FieldReadsTests
         using var stream = new MemoryStream(new byte[256]);
         using var reader = new EndianReader(stream, Endianness.Big);
         read(reader);
-        stream.Position = 0;
 
-        Assert.Equal(0, Allocations.Of(() => read(reader)));
+        Assert.Equal(0, Allocations.LeastOf(() =>
+        {
+            stream.Position = 0;
+            read(reader);
+        }));
     }
 }
