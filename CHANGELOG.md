@@ -10,9 +10,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetSession.InsertLayer`, `RemoveLayer` and `MoveLayer`, for a caller choosing where layers go. Nothing is
   regrouped around them: keeping same-type layers together, or a `JSPInfo` after its `BSP` layers, is up to the caller.
 - `AssetDefaults.FlagsOf` gives the header flags official archives have for an asset type, by game and platform.
+- `Archive.Create` creates archives for every game, not only TSSM, each with the package version, flags, date format
+  and platform stamp that game's NTSC-U US archives have.
 
 ### Changed
 
+- A new `Layer`'s `DebugValue` is `0xFFFFFFFF`, as it is in every released archive, rather than 0.
 - A session re-indexes `HIPB.LayerNames` as layers are created, inserted, moved and removed, so each name stays with
   its layer. `AssetSession.CreateLayer` could place a layer before others and leave their names one position behind.
 - Committing a session writes `AssetDefaults.FlagsOf` for a new asset whose `Physical.Flags` were never set, rather

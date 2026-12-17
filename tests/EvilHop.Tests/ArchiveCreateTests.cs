@@ -10,24 +10,26 @@ public class ArchiveCreateTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 10, 9, 8, 7, TimeSpan.Zero);
 
-    public static TheoryData<Platform> AllPlatforms => [Platform.GameCube, Platform.Xbox, Platform.PlayStation2];
+    private static readonly GameVersion[] AllGames = Enum.GetValues<GameVersion>();
+    private static readonly Platform[] AllPlatforms = Enum.GetValues<Platform>();
 
-    public static TheoryData<Platform, string> PlatformStamps => new()
-    {
-        { Platform.GameCube, "GC" },
-        { Platform.Xbox, "BX" },
-        { Platform.PlayStation2, "PS2" }
-    };
+    public static TheoryData<GameVersion, Platform> Builds =>
+        [.. AllGames.SelectMany(game => AllPlatforms.Select(platform => (game, platform)))];
 
-    public static TheoryData<Platform, int> DataAlignments => new()
-    {
-        { Platform.GameCube, 32 },
-        { Platform.Xbox, 2048 },
-        { Platform.PlayStation2, 2048 }
-    };
+    public static TheoryData<GameVersion, Platform> BuildsWithAStamp =>
+        [.. AllGames.Where(game => game is not GameVersion.N100F)
+            .SelectMany(game => AllPlatforms.Select(platform => (game, platform)))];
 
-    private static Archive Create(Platform platform) =>
-        Archive.Create(Serializer.Create(GameVersion.TSSM, platform), Now);
+    public static TheoryData<GameVersion, Platform> BuildsAfterBFBB =>
+        [.. AllGames.Where(game => game is not (GameVersion.N100F or GameVersion.BFBB))
+            .SelectMany(game => AllPlatforms.Select(platform => (game, platform)))];
+
+    private static Archive Create(GameVersion game, Platform platform) =>
+        Archive.Create(Serializer.Create(game, platform), Now);
+
+    private static Archive Create(Platform platform) => Create(GameVersion.TSSM, platform);
+
+    private static Package PackageOf(Archive archive) => archive.Roots.OfType<Package>().Single();
 
     private static byte[] Save(Archive archive)
     {
@@ -37,17 +39,65 @@ public class ArchiveCreateTests
     }
 
     [Theory]
-    [MemberData(nameof(PlatformStamps))]
-    public void Create_StampsThePackageTheWayRealArchivesAre(Platform platform, string id)
+    [MemberData(nameof(Builds))]
+    public void Create_AnyGame_HasTheValuesEveryGameShares(GameVersion game, Platform platform)
     {
-        var package = Create(platform).Roots.OfType<Package>().Single();
+        var archive = Create(game, platform);
+        var dictionary = archive.Roots.OfType<Dictionary>().Single();
+
+        Assert.Equal(2u, PackageOf(archive).Version.SubVersion);
+        Assert.Equal(1u, PackageOf(archive).Version.CompatVersion);
+        Assert.Equal(0u, dictionary.AssetTable.Inf.Value);
+        Assert.Equal(0u, dictionary.LayerTable.Inf.Value);
+        Assert.Equal(0xFFFFFFFFu, archive.Roots.OfType<AssetStream>().Single().Header.Value);
+    }
+
+    [Theory]
+    [InlineData(Platform.GameCube)]
+    [InlineData(Platform.Xbox)]
+    [InlineData(Platform.PlayStation2)]
+    public void Create_N100F_NamesNoPlatformAndEndsItsDateInANewline(Platform platform)
+    {
+        var package = PackageOf(Create(GameVersion.N100F, platform));
+
+        Assert.Equal(["PVER", "PFLG", "PCNT", "PCRT", "PMOD"], package.Children.Select(child => child.Tag));
+        Assert.Equal(ClientVersion.N100FRelease, package.Version.ClientVersion);
+        Assert.Equal(PackFlags.Default, package.Flags.Flags);
+        Assert.Equal("Tue Nov 10 09:08:07 2026\n", package.Created.CreatedDateString);
+    }
+
+    [Theory]
+    [InlineData(Platform.GameCube, 0x0229002Eu, "GC", "GameCube")]
+    [InlineData(Platform.Xbox, 0x022A002Eu, "XB", "Xbox")]
+    [InlineData(Platform.PlayStation2, 0x022C002Eu, "P2", "PlayStation 2")]
+    public void Create_BFBB_NamesThePlatformInItsFlagsAndStamp(Platform platform, uint flags, string id, string name)
+    {
+        var package = PackageOf(Create(GameVersion.BFBB, platform));
 
         Assert.Equal(["PVER", "PFLG", "PCNT", "PCRT", "PMOD", "PLAT"], package.Children.Select(child => child.Tag));
-        Assert.Equal(2u, package.Version.SubVersion);
         Assert.Equal(ClientVersion.Default, package.Version.ClientVersion);
-        Assert.Equal(1u, package.Version.CompatVersion);
-        Assert.Equal(PackFlags.Default, package.Flags.Flags);
+        Assert.Equal(flags, (uint)package.Flags.Flags);
+        Assert.Equal("Tue Nov 10 09:08:07 2026", package.Created.CreatedDateString);
         Assert.Equal(id, package.Platform!.PlatformId);
+        Assert.Equal(name, package.Platform.PlatformName);
+        Assert.Equal("NTSC", package.Platform.Region);
+        Assert.Equal("US Common", package.Platform.Language);
+        Assert.Equal("Sponge Bob", package.Platform.GameName);
+    }
+
+    [Theory]
+    [MemberData(nameof(BuildsAfterBFBB))]
+    public void Create_GameAfterBFBB_NamesThePlatformInItsStampAlone(GameVersion game, Platform platform)
+    {
+        var package = PackageOf(Create(game, platform));
+
+        Assert.Equal(["PVER", "PFLG", "PCNT", "PCRT", "PMOD", "PLAT"], package.Children.Select(child => child.Tag));
+        Assert.Equal(ClientVersion.Default, package.Version.ClientVersion);
+        Assert.Equal(PackFlags.Default, package.Flags.Flags);
+        Assert.Equal("Tue Nov 10 09:08:07 2026", package.Created.CreatedDateString);
+        Assert.Equal(
+            platform switch { Platform.GameCube => "GC", Platform.Xbox => "BX", _ => "PS2" },
+            package.Platform!.PlatformId);
         Assert.Null(package.Platform.PlatformName);
         Assert.Equal("NTSC", package.Platform.Region);
         Assert.Equal("US", package.Platform.Language);
@@ -76,10 +126,12 @@ public class ArchiveCreateTests
     }
 
     [Theory]
-    [MemberData(nameof(DataAlignments))]
-    public void Create_HasNoAssetsOrLayersAndPadsToThePlatformsAlignment(Platform platform, int alignment)
+    [MemberData(nameof(Builds))]
+    public void Create_HasNoAssetsOrLayersAndPadsToThePlatformsAlignment(GameVersion game, Platform platform)
     {
-        var archive = Create(platform);
+        int alignment = platform is Platform.GameCube ? 32 : 2048;
+
+        var archive = Create(game, platform);
 
         Assert.Equal(["HIPA", "PACK", "DICT", "STRM"], archive.Roots.Select(root => root.Tag));
         var counts = archive.Roots.OfType<Package>().Single().Counts;
@@ -89,23 +141,23 @@ public class ArchiveCreateTests
     }
 
     [Theory]
-    [MemberData(nameof(AllPlatforms))]
-    public void Create_ThenSave_ReloadsExplicitlyAndSavesIdenticalBytes(Platform platform)
+    [MemberData(nameof(Builds))]
+    public void Create_ThenSave_ReloadsExplicitlyAndSavesIdenticalBytes(GameVersion game, Platform platform)
     {
-        byte[] created = Save(Create(platform));
+        byte[] created = Save(Create(game, platform));
 
-        var reloaded = Archive.Load(new MemoryStream(created), GameVersion.TSSM, platform);
+        var reloaded = Archive.Load(new MemoryStream(created), game, platform);
 
         Assert.Equal(created, Save(reloaded));
     }
 
     [Theory]
-    [MemberData(nameof(AllPlatforms))]
-    public void Create_ThenSave_SniffsAsStronglyThePlatformItWasCreatedFor(Platform platform)
+    [MemberData(nameof(BuildsWithAStamp))]
+    public void Create_ThenSave_SniffsAsStronglyThePlatformItWasCreatedFor(GameVersion game, Platform platform)
     {
-        byte[] created = Save(Create(platform));
+        byte[] created = Save(Create(game, platform));
 
-        var result = Serializer.Sniff(new MemoryStream(created), GameVersion.TSSM);
+        var result = Serializer.Sniff(new MemoryStream(created), game);
 
         Assert.True(result.IsStrong);
         Assert.Equal(PlatformSource.PlatStamp, result.PlatformSource);
@@ -113,10 +165,10 @@ public class ArchiveCreateTests
     }
 
     [Theory]
-    [MemberData(nameof(AllPlatforms))]
-    public void Create_ThenAddingACounter_ReadsBackUnderTheCreatedPlatformOnly(Platform platform)
+    [MemberData(nameof(Builds))]
+    public void Create_ThenAddingACounter_ReadsBackUnderTheCreatedPlatformOnly(GameVersion game, Platform platform)
     {
-        var archive = Create(platform);
+        var archive = Create(game, platform);
         using (var session = archive.OpenAssets())
         {
             var counter = new CounterAsset { Name = "counter", InitialValue = 3 };
@@ -128,7 +180,7 @@ public class ArchiveCreateTests
 
         short Read(Platform readAs)
         {
-            using var session = Archive.Load(new MemoryStream(saved), GameVersion.TSSM, readAs).OpenAssets();
+            using var session = Archive.Load(new MemoryStream(saved), game, readAs).OpenAssets();
             return session.Layers.SelectMany(layer => layer.Assets).OfType<CounterAsset>().Single().InitialValue;
         }
 
@@ -136,13 +188,11 @@ public class ArchiveCreateTests
         Assert.Equal(768, Read(otherPlatform));
     }
 
-    [Fact]
-    public void Create_ForAnotherGame_ThrowsNotSupportedException() =>
-        Assert.Throws<NotSupportedException>(() => Archive.Create(Serializer.Create(GameVersion.BFBB, Platform.GameCube)));
-
-    [Fact]
-    public void Create_SerializerStatingNoPlatform_ThrowsInvalidOperationException() =>
-        Assert.Throws<InvalidOperationException>(() => Archive.Create(Serializer.Create(GameVersion.TSSM)));
+    [Theory]
+    [InlineData(GameVersion.N100F)]
+    [InlineData(GameVersion.TSSM)]
+    public void Create_SerializerStatingNoPlatform_ThrowsInvalidOperationException(GameVersion game) =>
+        Assert.Throws<InvalidOperationException>(() => Archive.Create(Serializer.Create(game)));
 
     [Fact]
     public void Create_NullSerializer_ThrowsArgumentNullException() =>

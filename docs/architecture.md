@@ -195,7 +195,8 @@ supplied by the caller, and nothing defaults.
   explicitly. Its result says how sure it is. With the game stated, a platform named by the `PLAT` stamp (which
   wins) or a `PFLG` bit is strong; a scored game, or a platform no byte named (null), is weak.
 - [`Archive.Create`](../src/EvilHop/Archive.cs) is the only place EvilHop stamps `PLAT`, so what it
-  writes sniffs as the platform it was created for. Archives read from disk are never restamped:
+  writes sniffs as the platform it was created for, except for N100F, whose archives have no `PLAT`.
+  [`ArchiveTemplate`](../src/EvilHop/Serialization/ArchiveTemplate.cs) holds each game's values. Archives read from disk are never restamped:
   their stamps are data, and rewriting them would break byte-exact round trips.
 
 ## Support Is Three States, Not Two

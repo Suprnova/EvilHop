@@ -8,6 +8,9 @@ public class LayerTests
     private sealed class TestAsset(AssetType type = AssetType.Counter) : Asset(type);
 
     [Fact]
+    public void DebugValue_NewLayer_IsTheOneReleasedArchivesHave() => Assert.Equal(0xFFFFFFFFu, new Layer().DebugValue);
+
+    [Fact]
     public void Add_Asset_SetsLayer()
     {
         var layer = new Layer();

@@ -17,8 +17,9 @@ public sealed class Layer
     public LayerType Type { get; set; }
     /// <summary>
     /// The <see cref="Layer"/>'s debug value, retrieved from <see cref="LayerDebug.Value"/>.
+    /// A new layer's is <c>0xFFFFFFFF</c>, which every layer of every released game has.
     /// </summary>
-    public uint DebugValue { get; set; }
+    public uint DebugValue { get; set; } = 0xFFFFFFFF;
 
     /// <summary>
     /// A list of <see cref="Asset"/>s that belong to this <see cref="Layer"/>.
