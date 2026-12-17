@@ -22,8 +22,12 @@ internal readonly record struct AssetPlacement(AssetId Id, uint Offset, uint Siz
 /// </summary>
 /// <param name="Layers">The parsed layers, in the order they are listed on disk.</param>
 /// <param name="Diagnostics">Problems encountered while parsing.</param>
-/// <param name="Placements">Every asset's placement, in the order <see cref="AssetTable"/> lists them.</param>
-/// <param name="PlacementOf">Each parsed asset's placement, matched by reference.</param>
+/// <param name="Placements">
+/// Every asset's placement, in the order <see cref="AssetTable"/> lists them; empty for a view, which doesn't use it.
+/// </param>
+/// <param name="PlacementOf">
+/// Each parsed asset's placement, matched by reference; empty for a session, which doesn't use it.
+/// </param>
 /// <param name="Checksums">Each asset's checksum, computed over its bytes as read.</param>
 /// <param name="Data">The <see cref="StreamData"/> data the assets were read from.</param>
 /// <param name="DataStart">The absolute offset of <paramref name="Data"/> in the archive.</param>
@@ -96,8 +100,8 @@ internal static class AssetReader
         var read = new AssetRead(
             [],
             [],
-            [.. headers.Select(PlacementOf)],
-            new(headers.Count, ReferenceEqualityComparer.Instance),
+            snapshot ? [] : [.. headers.Select(PlacementOf)],
+            new(snapshot ? headers.Count : 0, ReferenceEqualityComparer.Instance),
             new(snapshot ? 0 : headers.Count),
             data,
             MeasureThrough(archive, stream) - data.Length);
@@ -137,7 +141,7 @@ internal static class AssetReader
                         $"{nameof(AssetSession)} lays out. A session can't commit until it's lowered."));
 
                 var asset = ParseOne(header, read, profile, snapshot);
-                read.PlacementOf[asset] = PlacementOf(header);
+                if (snapshot) read.PlacementOf[asset] = PlacementOf(header);
                 layer.Add(asset);
             }
 

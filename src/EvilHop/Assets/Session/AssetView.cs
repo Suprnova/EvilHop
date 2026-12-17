@@ -26,7 +26,7 @@ public sealed class AssetView
     private readonly byte[] _data;
     private readonly Dictionary<Asset, (Range Range, AssetType Type)> _assets;
     private readonly Dictionary<Asset, FieldMap> _fieldMaps = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Asset, int> _layerOf = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Asset, int> _layerOf;
     private readonly Range[] _layerRanges;
     private readonly AssetEntry[][] _layerAssets;
     private readonly LayerLayout?[] _layouts;
@@ -38,7 +38,8 @@ public sealed class AssetView
         Diagnostics = read.Diagnostics;
         // Already a copy of the archive's, which the assets' deferred checksums hash from.
         _data = read.Data;
-        _assets = new(ReferenceEqualityComparer.Instance);
+        _assets = new(read.PlacementOf.Count, ReferenceEqualityComparer.Instance);
+        _layerOf = new(read.PlacementOf.Count, ReferenceEqualityComparer.Instance);
         foreach (var (asset, placement) in read.PlacementOf)
             _assets[asset] = (RangeOf(read, placement), placement.Type);
         _layerRanges = [.. read.Layers.Select(layer => LayerRangeOf(read, layer))];
