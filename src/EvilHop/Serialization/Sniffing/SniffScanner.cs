@@ -141,7 +141,7 @@ internal static class SniffScanner
                 // Read apart from the count, so a stream that ends between them still gives the type.
                 signals.LayerTypeRawValues.Add(reader.ReadUInt32());
                 uint assetCount = reader.ReadUInt32();
-                reader.SkipBytes(assetCount * 4L); // the asset ids
+                Skip(reader, assetCount * 4L); // the asset ids
 
                 var ldbg = ReadEnvelope(reader);
                 if (ldbg.Tag == Tag.LDBG)
@@ -210,7 +210,18 @@ internal static class SniffScanner
         long remaining = envelope.ContentEnd - reader.BaseStream.Position;
         if (remaining < 0)
             throw new FormatException($"Block '{envelope.Tag}' overran its declared size.");
-        if (remaining > 0) reader.SkipBytes(remaining);
+        if (remaining > 0) Skip(reader, remaining);
+    }
+
+    /// <summary>Moves past <paramref name="count"/> bytes, or past the stream's end, where the next read throws.</summary>
+    /// <remarks>
+    /// <see cref="EndianReader.SkipBytes"/> checks a seekable stream's length first. A <see cref="FileStream"/> can
+    /// ask the system for that every time, and a scan skips a block for every asset.
+    /// </remarks>
+    private static void Skip(EndianReader reader, long count)
+    {
+        if (reader.BaseStream.CanSeek) reader.BaseStream.Seek(count, SeekOrigin.Current);
+        else reader.SkipBytes(count);
     }
 
     private readonly record struct BlockEnvelope(Tag Tag, uint Size, long ContentStart)

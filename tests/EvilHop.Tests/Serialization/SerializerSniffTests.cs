@@ -412,6 +412,15 @@ public class SerializerSniffTests
     private sealed class ReadCountingStream(byte[] bytes, bool seekable) : MemoryStream(bytes)
     {
         public long BytesRead { get; private set; }
+        public int LengthReads { get; private set; }
+        public override long Length
+        {
+            get
+            {
+                LengthReads++;
+                return base.Length;
+            }
+        }
         public override bool CanSeek => seekable && base.CanSeek;
         // A derived MemoryStream's span reads come here too, through Stream.Read(Span<byte>).
         public override int Read(byte[] buffer, int offset, int count)
@@ -492,6 +501,17 @@ public class SerializerSniffTests
         Assert.Equal(expected.Confidence, actual.Confidence);
         Assert.Equal(expected.Profile, actual.Profile);
         Assert.Equal(offset, stream.Position);
+    }
+
+    // A file's length can be a system call, and it was asked for at every block skipped.
+    [Fact]
+    public void Sniff_SeekableRealArchive_NeverAsksForTheLength()
+    {
+        using var stream = new ReadCountingStream(Tssm, seekable: true);
+
+        Serializer.Sniff(stream);
+
+        Assert.Equal(0, stream.LengthReads);
     }
 
     // 16 MB more asset data reads not a byte more, and sniffs the same.
