@@ -98,6 +98,11 @@ as an override too, so a load and save that edited nothing reproduces it - shipp
 wrong checksum exist, and correcting one silently would cost byte fidelity. Assign the derived value
 back to drop the override and let the checksum track the data again.
 
+`Physical.Flags` takes a default too, but not from the object: a new asset's flags depend on the game and
+platform it is written for, which an asset doesn't know. They stay unset until you assign some, and a
+commit writes [`AssetDefaults.FlagsOf`](../src/EvilHop/Assets/AssetDefaults.cs), what official archives
+have for the type, in place of flags nobody set. Assigned or read flags are never replaced, even by `None`.
+
 What the asset model cannot express at all - structure, tags, children - is what the block layer is
 for.
 

@@ -895,6 +895,46 @@ public class AssetSessionTests
         Assert.Equal(counts.MaxAssetSize, counts.MaxXFormAssetSize);
     }
 
+    private static AssetFlags CommittedFlags(string game, Asset asset)
+    {
+        var archive = LoadRepaired(game);
+        using (var session = archive.OpenAssets())
+            session.CreateLayer(LayerType.Default).Add(asset);
+
+        return archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single(h => h.Id == asset.Id.Value).Flags;
+    }
+
+    [Theory]
+    [InlineData("n100f", AssetFlags.SourceVirtual | AssetFlags.ReadTransform)]
+    [InlineData("bfbb", AssetFlags.SourceVirtual)]
+    public void Commit_NewAssetWithNoFlags_WritesItsTypesDefaults(string game, AssetFlags expected)
+    {
+        Assert.Equal(expected, CommittedFlags(game, new SoundInfoAsset { Name = "new", Id = new AssetId(5) }));
+    }
+
+    [Theory]
+    [InlineData(AssetFlags.None)]
+    [InlineData(AssetFlags.SourceFile | AssetFlags.WriteTransform)]
+    public void Commit_NewAssetAssignedFlags_WritesThem(AssetFlags flags)
+    {
+        var asset = new SurfaceAsset { Name = "new", Id = new AssetId(5) };
+        asset.Physical.Flags = flags;
+
+        Assert.Equal(flags, CommittedFlags("bfbb", asset));
+    }
+
+    [Theory]
+    [InlineData(AssetFlags.None)]
+    [InlineData((AssetFlags)0xFFFFFFF0)]
+    public void Commit_AssetReadWithOtherFlags_KeepsThem(AssetFlags flags)
+    {
+        var archive = LoadRepaired("bfbb", SerializerFor("bfbb"), dictionary => dictionary.AssetTable.Headers.Single().Flags = flags);
+
+        using (archive.OpenAssets()) { }
+
+        Assert.Equal(flags, archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single().Flags);
+    }
+
     /// <summary>
     /// Adds a second <c>Layer</c> holding a copy of the fixture's only <c>Asset</c>, so committing
     /// exercises padding between two <c>Layer</c>s rather than just between two <c>Asset</c>s.

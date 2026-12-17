@@ -72,11 +72,15 @@ public abstract class Asset(AssetType type) : Physical.IAsset
         set => _alignment = value;
     }
 
-    private AssetFlags _flags;
+    /// <summary>
+    /// The flags read from an archive or assigned, or <see langword="null"/> for a new asset that was
+    /// never given any, which takes <see cref="AssetDefaults.FlagsOf"/> once its game is known.
+    /// </summary>
+    internal AssetFlags? AssignedFlags { get; private set; }
     AssetFlags Physical.IAsset.Flags
     {
-        get => _flags;
-        set => _flags = value;
+        get => AssignedFlags ?? AssetFlags.None;
+        set => AssignedFlags = value;
     }
 
     /// <summary>
@@ -199,6 +203,11 @@ public static partial class Physical
         /// <summary>
         /// The <see cref="Asset"/>'s <see cref="AssetFlags"/>, retrieved from <see cref="AssetHeader.Flags"/>.
         /// </summary>
+        /// <remarks>
+        /// A new asset's are <see cref="AssetFlags.None"/> until assigned, and an <see cref="AssetSession"/>
+        /// then writes its type's <see cref="AssetDefaults.FlagsOf"/> instead. Any value assigned is written
+        /// as it is, <see cref="AssetFlags.None"/> included, so to add to the defaults, start from them.
+        /// </remarks>
         AssetFlags Flags { get; set; }
         /// <summary>
         /// The <see cref="Asset"/>'s CRC-32/MPEG-2 checksum, retrieved from

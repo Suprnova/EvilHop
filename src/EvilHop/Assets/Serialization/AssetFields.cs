@@ -47,11 +47,14 @@ internal static class AssetFields
     /// <param name="asset">The <see cref="Asset"/> to read from.</param>
     /// <param name="header">The <see cref="AssetHeader"/> to populate.</param>
     /// <param name="debug">The <see cref="AssetDebug"/> to populate.</param>
-    public static void Apply(Asset asset, AssetHeader header, AssetDebug debug)
+    /// <param name="game">The game the archive is built for, which with <paramref name="platform"/> decides
+    /// the flags of an asset that was never given any.</param>
+    /// <param name="platform">The console the archive is built for.</param>
+    public static void Apply(Asset asset, AssetHeader header, AssetDebug debug, GameVersion game, Platform platform)
     {
         header.Id = asset.Id.Value;
         header.Type = asset.Physical.Type;
-        header.Flags = asset.Physical.Flags;
+        header.Flags = asset.AssignedFlags ?? AssetDefaults.FlagsOf(header.Type, game, platform);
 
         debug.Alignment = asset.Physical.Alignment;
         debug.Checksum = asset.Physical.Checksum;

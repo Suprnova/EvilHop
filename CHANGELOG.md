@@ -9,11 +9,15 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `AssetSession.InsertLayer`, `RemoveLayer` and `MoveLayer`, for a caller choosing where layers go. Nothing is
   regrouped around them: keeping same-type layers together, or a `JSPInfo` after its `BSP` layers, is up to the caller.
+- `AssetDefaults.FlagsOf` gives the header flags official archives have for an asset type, by game and platform.
 
 ### Changed
 
 - A session re-indexes `HIPB.LayerNames` as layers are created, inserted, moved and removed, so each name stays with
   its layer. `AssetSession.CreateLayer` could place a layer before others and leave their names one position behind.
+- Committing a session writes `AssetDefaults.FlagsOf` for a new asset whose `Physical.Flags` were never set, rather
+  than `None`, which no official asset has. Flags read from an archive or assigned, `None` included, are still written
+  as they are.
 
 ## 0.7.0
 

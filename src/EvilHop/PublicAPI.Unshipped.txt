@@ -1,6 +1,7 @@
 #nullable enable
 EvilHop.Archive.MeasureAssetData() -> EvilHop.Blocks.AssetData!
 EvilHop.Assets.AssetCodec
+EvilHop.Assets.AssetDefaults
 EvilHop.Assets.AssetSession.InsertLayer(int index, EvilHop.Common.LayerType type) -> EvilHop.Assets.Layer!
 EvilHop.Assets.AssetSession.MoveLayer(EvilHop.Assets.Layer! layer, int index) -> void
 EvilHop.Assets.AssetSession.RemoveLayer(EvilHop.Assets.Layer! layer) -> bool
@@ -139,3 +140,4 @@ override EvilHop.Assets.EnemySBStandardDynamicAsset.Physical.get -> EvilHop.Asse
 override EvilHop.Assets.EnemySBTurretDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemySBTurretDynamicAsset!
 static EvilHop.Assets.AssetCodec.Read(System.ReadOnlyMemory<byte> bytes, EvilHop.Blocks.AssetHeader! header, EvilHop.Serialization.FormatProfile! profile, out EvilHop.Assets.AssetDiagnostic? diagnostic) -> EvilHop.Assets.Asset!
 static EvilHop.Assets.AssetCodec.Write(EvilHop.Assets.Asset! asset, EvilHop.Serialization.FormatProfile! profile) -> byte[]!
+static EvilHop.Assets.AssetDefaults.FlagsOf(EvilHop.Common.AssetType type, EvilHop.Common.GameVersion game, EvilHop.Common.Platform platform) -> EvilHop.Blocks.AssetFlags

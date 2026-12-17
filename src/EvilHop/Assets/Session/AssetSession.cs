@@ -559,7 +559,7 @@ public sealed class AssetSession : IDisposable
         {
             var header = _archive.Serializer.CreateBlock<AssetHeader>();
             var debug = _archive.Serializer.CreateBlock<AssetDebug>();
-            AssetFields.Apply(ordered[i], header, debug);
+            AssetFields.Apply(ordered[i], header, debug, _profile.Game, _platform);
 
             header.Size = (uint)serialized[i].Length;
             header.Debug = debug;
