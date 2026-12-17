@@ -562,4 +562,24 @@ public class SerializerSniffTests
         Assert.True(allocated < Allocations.Budget, $"Allocated {allocated} bytes.");
         Assert.Equal([7u], result!.Signals.LayerTypeRawValues);
     }
+
+    // A layer header cut off after its type still says the type.
+    [Theory]
+    [InlineData(3, new uint[0])]
+    [InlineData(4, new uint[] { 7 })]
+    [InlineData(7, new uint[] { 7 })]
+    public void Sniff_TruncatedInsideALayerHeader_KeepsTheTypeItHolds(int headerBytesKept, uint[] expected)
+    {
+        byte[] header = [.. BigEndian(7), .. BigEndian(3)];
+        byte[] bytes =
+        [
+            .. "HIPA"u8, .. BigEndian(0), .. "PACK"u8, .. BigEndian(0),
+            .. "DICT"u8, .. BigEndian(100), .. "LTOC"u8, .. BigEndian(92),
+            .. "LHDR"u8, .. BigEndian(84), .. header[..headerBytesKept],
+        ];
+
+        var result = Sniffer.Sniff(new MemoryStream(bytes));
+
+        Assert.Equal(expected, result.Signals.LayerTypeRawValues);
+    }
 }

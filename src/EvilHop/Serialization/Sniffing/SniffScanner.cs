@@ -1,7 +1,7 @@
 using EvilHop.Blocks;
+using EvilHop.Common;
 using EvilHop.Primitives;
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 
 namespace EvilHop.Serialization.Sniffing;
 
@@ -34,12 +34,12 @@ internal static class SniffScanner
         try
         {
             var hipa = ReadEnvelope(reader);
-            if (hipa.Tag != "HIPA" || hipa.Size != 0)
+            if (hipa.Tag != Tag.HIPA || hipa.Size != 0)
                 return (Empty(hasHipaMagic: false), false);
             hasHipaMagic = true;
 
             var pack = ReadEnvelope(reader);
-            if (pack.Tag != "PACK")
+            if (pack.Tag != Tag.PACK)
                 return (Empty(hasHipaMagic: true), false);
 
             var signals = new SniffSignalsBuilder { HasHipaMagic = true };
@@ -73,17 +73,17 @@ internal static class SniffScanner
             var child = ReadEnvelope(reader);
             switch (child.Tag)
             {
-                case "PVER":
+                case Tag.PVER:
                     reader.ReadUInt32(); // SubVersion, unused
                     signals.ClientVersion = (ClientVersion)reader.ReadUInt32();
                     break;
-                case "PFLG":
+                case Tag.PFLG:
                     signals.Flags = (PackFlags)reader.ReadUInt32();
                     break;
-                case "PCRT":
+                case Tag.PCRT:
                     signals.Created = DateTimeOffset.FromUnixTimeSeconds(reader.ReadUInt32());
                     break;
-                case "PLAT":
+                case Tag.PLAT:
                     // Slot 0 is PlatformId under both PlatformFieldOrder values, so the strings can
                     // be read positionally without knowing which order this archive uses yet.
                     while (reader.BaseStream.Position < child.ContentEnd)
@@ -97,7 +97,7 @@ internal static class SniffScanner
     private static void WalkDict(EndianReader reader, SniffSignalsBuilder signals)
     {
         var dict = ReadEnvelope(reader);
-        if (dict.Tag != "DICT")
+        if (dict.Tag != Tag.DICT)
             throw new FormatException($"Expected 'DICT', found '{dict.Tag}'.");
 
         while (reader.BaseStream.Position < dict.ContentEnd)
@@ -105,10 +105,10 @@ internal static class SniffScanner
             var child = ReadEnvelope(reader);
             switch (child.Tag)
             {
-                case "ATOC":
+                case Tag.ATOC:
                     WalkAtoc(reader, child, signals);
                     break;
-                case "LTOC":
+                case Tag.LTOC:
                     WalkLtoc(reader, child, signals);
                     break;
             }
@@ -118,15 +118,13 @@ internal static class SniffScanner
 
     private static void WalkAtoc(EndianReader reader, BlockEnvelope atoc, SniffSignalsBuilder signals)
     {
-        Span<char> type = stackalloc char[TagSize];
         while (reader.BaseStream.Position < atoc.ContentEnd)
         {
             var child = ReadEnvelope(reader);
-            if (child.Tag == "AHDR")
+            if (child.Tag == Tag.AHDR)
             {
-                reader.ReadUInt32(); // Id, unused
-                // Type, kept as a raw FourCC - ADBG is never entered. Only a type not yet seen is made a string.
-                signals.AssetTypes.GetAlternateLookup<ReadOnlySpan<char>>().Add(ReadTag(reader, type));
+                // Id, unused, then Type, kept as a number - ADBG is never entered.
+                signals.AssetTypes.Add((AssetType)(uint)reader.ReadUInt64());
                 signals.AssetHeaderCount++;
             }
             SkipToEnd(reader, child);
@@ -138,14 +136,15 @@ internal static class SniffScanner
         while (reader.BaseStream.Position < ltoc.ContentEnd)
         {
             var child = ReadEnvelope(reader);
-            if (child.Tag == "LHDR")
+            if (child.Tag == Tag.LHDR)
             {
+                // Read apart from the count, so a stream that ends between them still gives the type.
                 signals.LayerTypeRawValues.Add(reader.ReadUInt32());
                 uint assetCount = reader.ReadUInt32();
                 reader.SkipBytes(assetCount * 4L); // the asset ids
 
                 var ldbg = ReadEnvelope(reader);
-                if (ldbg.Tag == "LDBG")
+                if (ldbg.Tag == Tag.LDBG)
                     signals.LayerDebugValues.Add(reader.ReadUInt32());
                 SkipToEnd(reader, ldbg);
             }
@@ -156,13 +155,13 @@ internal static class SniffScanner
     private static void WalkStrm(EndianReader reader, SniffSignalsBuilder signals)
     {
         var strm = ReadEnvelope(reader);
-        if (strm.Tag != "STRM")
+        if (strm.Tag != Tag.STRM)
             throw new FormatException($"Expected 'STRM', found '{strm.Tag}'.");
 
         while (reader.BaseStream.Position < strm.ContentEnd)
         {
             var child = ReadEnvelope(reader);
-            if (child.Tag == "DPAK")
+            if (child.Tag == Tag.DPAK)
             {
                 // Never reads the asset payload itself - just enough to see whether the padding
                 // fill run is present. Nothing after it is a signal, so the scan ends here.
@@ -179,34 +178,31 @@ internal static class SniffScanner
         }
     }
 
-    private const int TagSize = 4;
-
-    /// <summary>The tags of the blocks a scan looks into or past, named once rather than at every block.</summary>
-    private static readonly HashSet<string> KnownTags = new(StringComparer.Ordinal)
+    /// <summary>The tags of the blocks a scan looks into, as the big-endian number their four bytes make.</summary>
+    private enum Tag : uint
     {
-        "HIPA", "PACK", "PVER", "PFLG", "PCNT", "PCRT", "PMOD", "PLAT",
-        "DICT", "ATOC", "AINF", "AHDR", "ADBG", "LTOC", "LINF", "LHDR", "LDBG",
-        "STRM", "DHDR", "DPAK",
-    };
-
-    /// <summary>Reads a 4-byte tag into <paramref name="chars"/>, without allocating.</summary>
-    /// <exception cref="EndOfStreamException">The stream ends inside the tag.</exception>
-    private static Span<char> ReadTag(EndianReader reader, Span<char> chars)
-    {
-        Span<byte> bytes = stackalloc byte[TagSize];
-        reader.BaseStream.ReadExactly(bytes);
-        Encoding.ASCII.GetChars(bytes, chars);
-        return chars;
+        HIPA = 0x48495041,
+        PACK = 0x5041434B,
+        PVER = 0x50564552,
+        PFLG = 0x50464C47,
+        PCRT = 0x50435254,
+        PLAT = 0x504C4154,
+        DICT = 0x44494354,
+        ATOC = 0x41544F43,
+        AHDR = 0x41484452,
+        LTOC = 0x4C544F43,
+        LHDR = 0x4C484452,
+        LDBG = 0x4C444247,
+        STRM = 0x5354524D,
+        DPAK = 0x4450414B,
     }
 
+    /// <summary>Reads a block's tag and size in one read: a scan reads one for every asset.</summary>
+    /// <exception cref="EndOfStreamException">The stream ends inside them.</exception>
     private static BlockEnvelope ReadEnvelope(EndianReader reader)
     {
-        Span<char> chars = ReadTag(reader, stackalloc char[TagSize]);
-        string tag = KnownTags.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(chars, out string? known)
-            ? known
-            : new string(chars);
-        uint size = reader.ReadUInt32();
-        return new BlockEnvelope(tag, size, reader.BaseStream.Position);
+        ulong envelope = reader.ReadUInt64();
+        return new BlockEnvelope((Tag)(envelope >> 32), (uint)envelope, reader.BaseStream.Position);
     }
 
     private static void SkipToEnd(EndianReader reader, BlockEnvelope envelope)
@@ -217,7 +213,7 @@ internal static class SniffScanner
         if (remaining > 0) reader.SkipBytes(remaining);
     }
 
-    private readonly record struct BlockEnvelope(string Tag, uint Size, long ContentStart)
+    private readonly record struct BlockEnvelope(Tag Tag, uint Size, long ContentStart)
     {
         public long ContentEnd => ContentStart + Size;
     }
@@ -235,12 +231,13 @@ internal static class SniffScanner
         public DateTimeOffset? Created { get; set; }
         public List<uint> LayerTypeRawValues { get; } = [];
         public List<uint> LayerDebugValues { get; } = [];
-        public HashSet<string> AssetTypes { get; } = new(StringComparer.Ordinal);
+        public HashSet<AssetType> AssetTypes { get; } = [];
         public bool? DpakPaddingObserved { get; set; }
         public int AssetHeaderCount { get; set; }
 
         public SniffSignals Build() => new(
             HasHipaMagic, ClientVersion, Flags, PlatformStrings, Created,
-            LayerTypeRawValues, LayerDebugValues, AssetTypes, DpakPaddingObserved);
+            LayerTypeRawValues, LayerDebugValues,
+            AssetTypes.Select(GameSignatures.FourCC).ToHashSet(StringComparer.Ordinal), DpakPaddingObserved);
     }
 }

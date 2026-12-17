@@ -38,7 +38,8 @@ internal static class GameSignatures
     /// <summary>Returns <paramref name="game"/>'s scoring signature.</summary>
     public static GameSignature For(GameVersion game) => ByGame[game];
 
-    private static string FourCC(AssetType type) => Encoding.ASCII.GetString(
+    /// <summary>The four ASCII characters of <paramref name="type"/>, as <see cref="SniffSignals.AssetTypes"/> holds them.</summary>
+    internal static string FourCC(AssetType type) => Encoding.ASCII.GetString(
         [(byte)((uint)type >> 24), (byte)((uint)type >> 16), (byte)((uint)type >> 8), (byte)type]);
 
     private static DateTimeOffset Day(int year, int month, int day, int hour = 0, int minute = 0, int second = 0) =>

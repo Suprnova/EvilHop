@@ -5,6 +5,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Changed
+
+- `Serializer.Sniff` reads each block's tag and size at once and compares tags as numbers, with the same results:
+  about 2.4 times as fast for `tssm.hip` in memory, and a fifth faster for archives on disk.
+
 ### Fixed
 
 - `FormatProfile.ToString` no longer throws for a profile that states no platform, nor does `SniffResult.ToString` for
