@@ -3,7 +3,7 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
-## Unreleased
+## 0.7.0
 
 ### Added
 
