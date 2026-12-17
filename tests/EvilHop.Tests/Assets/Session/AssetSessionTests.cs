@@ -936,6 +936,42 @@ public class AssetSessionTests
     }
 
     /// <summary>
+    /// Bytes past ASCII in every string an archive's blocks hold survive a load and save, and a session
+    /// besides. They go in as raw bytes over the fixture's own, so no encoder decides what is written.
+    /// </summary>
+    [Fact]
+    public void LoadThenSave_StringsWithBytesPastAscii_ProducesIdenticalBytes()
+    {
+        var archive = WithTrailingHIPB(LoadRepaired("bfbb"));
+        var debug = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers.Single().Debug;
+        var package = archive.Roots.OfType<Package>().Single();
+        string[] markers = ["#NAME#", "#FILE#", "#DATE#", "#REGION#", "#LAYER#"];
+        debug.Name = markers[0];
+        debug.FileName = markers[1];
+        package.Created.CreatedDateString = markers[2];
+        package.Platform = archive.Serializer.CreateBlock<PackagePlatform>();
+        package.Platform.Region = markers[3];
+        archive.Roots.OfType<HIPB>().Single().LayerNames[0] = markers[4];
+        using (archive.OpenAssets()) { }
+
+        byte[] bytes = Save(archive);
+        foreach (string marker in markers)
+        {
+            int at = bytes.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(marker));
+            Assert.True(at >= 0, $"{marker} isn't in the archive.");
+            bytes[at] = 0x80;
+            bytes[at + 1] = 0xE9;
+            bytes[at + 2] = 0xFF;
+        }
+
+        var loaded = Archive.Load(new MemoryStream(bytes), SerializerFor("bfbb"));
+        Assert.Equal(bytes, Save(loaded));
+        using (var session = loaded.OpenAssets())
+            Assert.Equal("\u0080éÿME#", session.Layers.Single().Assets.Single().Name);
+        Assert.Equal(bytes, Save(loaded));
+    }
+
+    /// <summary>
     /// Adds a second <c>Layer</c> holding a copy of the fixture's only <c>Asset</c>, so committing
     /// exercises padding between two <c>Layer</c>s rather than just between two <c>Asset</c>s.
     /// </summary>

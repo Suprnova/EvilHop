@@ -37,11 +37,11 @@ public class BKDRHashTests
     public void Calculate_Null_ThrowsArgumentNullException() =>
         Assert.Throws<ArgumentNullException>(() => BKDRHash.Calculate(null!));
 
-    /// <summary>The hash as it was first written: over the bytes ASCII encoding gives the string.</summary>
+    /// <summary>The hash as it was first written: over the bytes the string is written as.</summary>
     private static uint EncodedHash(string str)
     {
         uint hash = 0;
-        foreach (byte encoded in System.Text.Encoding.ASCII.GetBytes(str))
+        foreach (byte encoded in System.Text.Encoding.Latin1.GetBytes(str))
         {
             byte b = (byte)(encoded - (encoded & (encoded >> 1) & 0x20));
             hash = b == 0 ? hash : (hash * 131) + b;
@@ -49,17 +49,28 @@ public class BKDRHashTests
         return hash;
     }
 
-    // ASCII hashed from its characters, the rest through the encoder: each must match the encoded bytes.
+    // Latin-1 hashed from its characters, the rest through the encoder: each must match the encoded bytes.
     [Theory]
     [InlineData("\u007F")]
     [InlineData("~`{|}_@^")]
     [InlineData("café_01")]
     [InlineData("\u0080")]
     [InlineData("ÿ")]
+    [InlineData("caféā_01")]
     [InlineData("中文")]
     [InlineData("a😀b")]
     [InlineData("a\uD83Db")]
     [InlineData("a\uDE00b\0")]
-    public void Calculate_AnyCharacters_MatchesTheHashOfTheirAsciiEncoding(string str) =>
+    public void Calculate_AnyCharacters_MatchesTheHashOfTheBytesWritten(string str) =>
         Assert.Equal(EncodedHash(str), BKDRHash.Calculate(str));
+
+    // Worked by hand from the games' xStrHash: each byte is masked to 8 bits and loses 0x20 when bit 6 is set.
+    [Theory]
+    [InlineData("é", 0xC9u)]
+    [InlineData("É", 0xC9u)]
+    [InlineData("\u0080", 0x80u)]
+    [InlineData("\u00A0", 0xA0u)]
+    [InlineData("aé", (0x41u * 131) + 0xC9u)]
+    public void Calculate_Latin1Character_HashesItsByte(string str, uint expected) =>
+        Assert.Equal(expected, BKDRHash.Calculate(str));
 }

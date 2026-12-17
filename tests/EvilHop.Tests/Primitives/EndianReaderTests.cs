@@ -499,6 +499,14 @@ public class EndianReaderTests
             recorder.Build(8).Fields);
     }
 
+    [Fact]
+    public void ReadChars_BytesPastAscii_ReadsEachAsItsLatin1Character()
+    {
+        using var reader = Reader(Endianness.Big, [0x41, 0x80, 0xE9, 0xFF]);
+
+        Assert.Equal("A\u0080éÿ", new string(reader.ReadChars(4)));
+    }
+
     // Every number read, and the reads built from them, without a heap array each.
     [Fact]
     public void ReadNumbers_ManyTimes_AllocateNothing()

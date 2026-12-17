@@ -18,6 +18,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Committing a session writes `AssetDefaults.FlagsOf` for a new asset whose `Physical.Flags` were never set, rather
   than `None`, which no official asset has. Flags read from an archive or assigned, `None` included, are still written
   as they are.
+- Names, dates and every other string are read and written as Latin-1 rather than ASCII, so a byte above 0x7F,
+  such as an accented letter in a name, survives a load and save instead of becoming `?`. No official archive has one
+  in an asset name, file name, date or platform string. This covers `EvilString`, `EndianReader`, `EndianWriter`,
+  cutscene sound names and sound bank sample names. A character past U+00FF, which has no byte, is still replaced.
+- `BKDRHash.Calculate` and `AssetId.FromName` hash the bytes a name is written as, as the games do. A name with a
+  character past U+007F gets a different hash than before, when the character was hashed as `?`.
 
 ## 0.7.0
 

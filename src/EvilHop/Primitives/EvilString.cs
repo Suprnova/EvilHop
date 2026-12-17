@@ -6,6 +6,11 @@ namespace EvilHop.Primitives;
 /// <summary>
 /// Provides extension methods for reading and writing EvilEngine-formatted strings.
 /// </summary>
+/// <remarks>
+/// Each byte is the character of the same value (Latin-1), so any string read is written back as the same
+/// bytes. The games copy and hash the bytes without giving them an encoding, and no official archive has
+/// one past 0x7F: which characters such bytes stood for is up to the tool that wrote them.
+/// </remarks>
 [SuppressMessage("Naming", "CA1708:Identifiers should differ by more than case", Justification = "Analyzer/extension-members mismatch. https://github.com/dotnet/sdk/issues/51716")]
 [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Analyzer/extension-members mismatch. https://github.com/dotnet/sdk/issues/51681")]
 public static class EvilString
@@ -41,7 +46,7 @@ public static class EvilString
             if (count % 2 == 0 && reader.ReadByte() != 0x00)
                 throw new InvalidDataException($"Expected 2 null bytes after string of length {count}.");
 
-            return Encoding.ASCII.GetString(bytes[..count]);
+            return Encoding.Latin1.GetString(bytes[..count]);
         }
     }
 
@@ -54,19 +59,22 @@ public static class EvilString
         /// Writes a string to the stream in an EvilEngine format and
         /// advances the stream by that formatted string's length.
         /// </summary>
-        /// <param name="str">The string to write to the stream.</param>
+        /// <param name="str">
+        /// The string to write to the stream. A character past U+00FF has no byte of its own, and is written as
+        /// the closest Latin-1 character where there is one (<c>a</c> for <c>ā</c>), or as <c>?</c>.
+        /// </param>
         /// <exception cref="ArgumentNullException"><paramref name="str"/> is <see langword="null"/>.</exception>
         public void WriteEvilString(string str)
         {
             ArgumentNullException.ThrowIfNull(str);
 
-            // The padding follows the encoded length; a character past ASCII is written as '?'.
-            int length = Encoding.ASCII.GetByteCount(str);
+            // The padding follows the encoded length.
+            int length = Encoding.Latin1.GetByteCount(str);
             int total = length + (length % 2 == 0 ? 2 : 1);
             Span<byte> bytes = total <= StackBufferSize ? stackalloc byte[StackBufferSize] : new byte[total];
             bytes = bytes[..total];
 
-            Encoding.ASCII.GetBytes(str, bytes);
+            Encoding.Latin1.GetBytes(str, bytes);
             bytes[length..].Clear();
             writer.Write(bytes);
         }

@@ -84,6 +84,10 @@ public class EndianWriterTests
     public void Write_Vector3_RespectsConstructedEndianness(Endianness endianness, byte[] expected) =>
         Assert.Equal(expected, Written(endianness, w => w.Write(new Vector3(1.5f, -2.5f, 0.5f))));
 
+    [Fact]
+    public void Write_CharactersPastAscii_WritesEachAsItsLatin1Byte() =>
+        Assert.Equal([0x41, 0x80, 0xE9, 0xFF], Written(Endianness.Big, w => w.Write("A\u0080éÿ".ToCharArray())));
+
     public static IEnumerable<object[]> AssetIdData =>
     [
         [Endianness.Big, new byte[] { 0x12, 0x34, 0x56, 0x78 }],

@@ -11,13 +11,13 @@ namespace EvilHop.Primitives;
 
 /// <summary>
 /// A <see cref="BinaryReader"/> that reads multi-byte primitives in a fixed <see cref="Primitives.Endianness"/>,
-/// decided once at construction.
+/// decided once at construction. Characters are Latin-1, a byte each.
 /// </summary>
 /// <param name="input">The stream to read from.</param>
 /// <param name="endianness">The byte order to read multi-byte fields in.</param>
 /// <param name="leaveOpen">Whether or not <paramref name="input"/> is left open after this reader is disposed.</param>
 public sealed class EndianReader(Stream input, Endianness endianness, bool leaveOpen = false)
-    : BinaryReader(input, Encoding.ASCII, leaveOpen)
+    : BinaryReader(input, Encoding.Latin1, leaveOpen)
 {
     /// <summary>The byte order this reader was constructed with.</summary>
     public Endianness Endianness { get; } = endianness;

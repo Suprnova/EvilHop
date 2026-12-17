@@ -7,13 +7,13 @@ namespace EvilHop.Primitives;
 
 /// <summary>
 /// A <see cref="BinaryWriter"/> that writes multi-byte primitives in a fixed <see cref="Primitives.Endianness"/>,
-/// decided once at construction.
+/// decided once at construction. Characters are Latin-1, a byte each.
 /// </summary>
 /// <param name="output">The stream to write to.</param>
 /// <param name="endianness">The byte order to write multi-byte fields in.</param>
 /// <param name="leaveOpen">Whether or not <paramref name="output"/> is left open after this writer is disposed.</param>
 public sealed class EndianWriter(Stream output, Endianness endianness, bool leaveOpen = false)
-    : BinaryWriter(output, Encoding.ASCII, leaveOpen)
+    : BinaryWriter(output, Encoding.Latin1, leaveOpen)
 {
     /// <summary>The byte order this writer was constructed with.</summary>
     public Endianness Endianness { get; } = endianness;

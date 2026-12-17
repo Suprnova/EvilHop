@@ -163,7 +163,7 @@ internal interface ICutsceneHeader
     }
 
     /// <summary>
-    /// Reads a fixed-<paramref name="length"/> ASCII field, null-terminated and null-padded when the
+    /// Reads a fixed-<paramref name="length"/> Latin-1 field, null-terminated and null-padded when the
     /// value is shorter than <paramref name="length"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">The field has non-zero bytes after its null terminator.</exception>
@@ -172,18 +172,18 @@ internal interface ICutsceneHeader
         byte[] bytes = fieldName is null ? reader.ReadBytes(length) : reader.ReadBytes(length, fieldName);
         int nullIndex = Array.IndexOf(bytes, (byte)0);
         if (nullIndex < 0)
-            return Encoding.ASCII.GetString(bytes); // special handling for truncated strings
+            return Encoding.Latin1.GetString(bytes); // special handling for truncated strings
         for (int i = nullIndex; i < bytes.Length; i++)
             if (bytes[i] != 0)
                 throw new InvalidDataException($"Expected null padding after byte {nullIndex} of {length}.");
 
-        return Encoding.ASCII.GetString(bytes, 0, nullIndex);
+        return Encoding.Latin1.GetString(bytes, 0, nullIndex);
     }
 
     /// <exception cref="ArgumentException"><paramref name="value"/> is longer than <paramref name="length"/> bytes.</exception>
     internal static void WriteFixedString(EndianWriter writer, string value, int length)
     {
-        byte[] bytes = Encoding.ASCII.GetBytes(value);
+        byte[] bytes = Encoding.Latin1.GetBytes(value);
         if (bytes.Length > length)
             throw new ArgumentException($"Must be at most {length} bytes.", nameof(value));
 

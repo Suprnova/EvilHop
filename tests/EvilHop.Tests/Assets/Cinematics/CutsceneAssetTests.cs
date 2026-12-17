@@ -142,6 +142,26 @@ public class CutsceneAssetTests
         Assert.Equal(data, Write(Read(data, profile, new N100FSerializer()), profile));
     }
 
+    // Both ways a sound name is read: one that ends in a null, and one that fills its field.
+    [Theory]
+    [InlineData(5)]
+    [InlineData(16)]
+    public void Read_ThenWrite_CutsceneWithSoundNameBytesPastAscii_ReproducesInputBytes(int nameLength)
+    {
+        byte[] data =
+        [
+            .. Header(numData: 0, numTime: 0, headerSize: 0x50, littleEndian: true),
+            .. Enumerable.Repeat((byte)0xE9, nameLength), .. new byte[16 - nameLength],
+            .. FixedString(string.Empty, 16),
+        ];
+        var profile = N100FSerializer.DefaultProfile.OnGameCube();
+
+        var asset = (CutsceneAsset)Read(data, profile, new N100FSerializer());
+
+        Assert.Equal(new string('é', nameLength), asset.SoundLeft);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
     [Fact]
     public void Read_ThenWrite_CutsceneWithUnparsedTail_ReproducesInputBytes()
     {

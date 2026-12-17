@@ -78,11 +78,39 @@ public class EvilStringTests
         Assert.Equal(stream.Length, stream.Position);
     }
 
-    // Every character past ASCII, each half of a surrogate pair included, is written as '?'.
+    [Fact]
+    public void EvilString_ReadThenWrite_EveryByteAStringCanHold_ReproducesThem()
+    {
+        byte[] data = [.. Enumerable.Range(1, 255).Select(b => (byte)b), 0x00];
+        using BinaryReader reader = new(new MemoryStream(data));
+
+        string value = reader.ReadEvilString();
+
+        Assert.Equal(new string([.. Enumerable.Range(1, 255).Select(b => (char)b)]), value);
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+        writer.WriteEvilString(value);
+        Assert.Equal(data, stream.ToArray());
+    }
+
+    [Fact]
+    public void EvilString_WriteEvilString_AccentedLetter_WritesItsLatin1Byte()
+    {
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+
+        writer.WriteEvilString("Décor");
+
+        Assert.Equal([0x44, 0xE9, 0x63, 0x6F, 0x72, 0x00], stream.ToArray());
+    }
+
+    // Past U+00FF there is no byte for the character: the closest Latin-1 one, or '?' for each half of a
+    // surrogate pair and anything else.
     [Theory]
     [InlineData("a😀", new byte[] { 0x61, 0x3F, 0x3F, 0x00 })]
-    [InlineData("café", new byte[] { 0x63, 0x61, 0x66, 0x3F, 0x00, 0x00 })]
-    public void EvilString_WriteEvilString_NonAscii_WritesQuestionMarks(string value, byte[] expected)
+    [InlineData("中", new byte[] { 0x3F, 0x00 })]
+    [InlineData("ā", new byte[] { 0x61, 0x00 })]
+    public void EvilString_WriteEvilString_CharacterPastLatin1_WritesAReplacement(string value, byte[] expected)
     {
         using MemoryStream stream = new();
         using BinaryWriter writer = new(stream);

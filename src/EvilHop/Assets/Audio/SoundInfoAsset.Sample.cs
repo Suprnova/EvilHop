@@ -17,7 +17,7 @@ public partial class SoundInfoAsset
     public sealed class Sample
     {
         /// <summary>
-        /// The sample's name, at most 30 ASCII characters. Unused by the game, and not stored for
+        /// The sample's name, at most 30 Latin-1 characters. Unused by the game, and not stored for
         /// samples written as basic headers - see <see cref="BankMode.BasicHeaders"/>.
         /// </summary>
         public string Name { get; set; } = string.Empty;
