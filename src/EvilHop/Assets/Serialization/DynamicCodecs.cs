@@ -45,6 +45,24 @@ internal static class DynamicCodecs
     private static void RegisterConcreteCodecs()
     {
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2BomberDynamicAsset>(DynamicKind.EnemyIN2Bomber, EnemyIN2BomberDynamicAsset.Read, EnemyIN2BomberDynamicAsset.Write, EnemyIN2BomberDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2BossUnderminerDrillDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerDrill, EnemyIN2BossUnderminerDrillDynamicAsset.Read, EnemyIN2BossUnderminerDrillDynamicAsset.Write, EnemyIN2BossUnderminerDrillDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2BossUnderminerUMDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerUM, EnemyIN2BossUnderminerUMDynamicAsset.Read, EnemyIN2BossUnderminerUMDynamicAsset.Write, EnemyIN2BossUnderminerUMDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2ChickenDynamicAsset>(DynamicKind.EnemyIN2Chicken, EnemyIN2ChickenDynamicAsset.Read, EnemyIN2ChickenDynamicAsset.Write, EnemyIN2ChickenDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2DrillerDynamicAsset>(DynamicKind.EnemyIN2Driller, EnemyIN2DrillerDynamicAsset.Read, EnemyIN2DrillerDynamicAsset.Write, EnemyIN2DrillerDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2EnforcerDynamicAsset>(DynamicKind.EnemyIN2Enforcer, EnemyIN2EnforcerDynamicAsset.Read, EnemyIN2EnforcerDynamicAsset.Write, EnemyIN2EnforcerDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2HumanoidDynamicAsset>(DynamicKind.EnemyIN2Humanoid, EnemyIN2HumanoidDynamicAsset.Read, EnemyIN2HumanoidDynamicAsset.Write, EnemyIN2HumanoidDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2RobotTankDynamicAsset>(DynamicKind.EnemyIN2RobotTank, EnemyIN2RobotTankDynamicAsset.Read, EnemyIN2RobotTankDynamicAsset.Write, EnemyIN2RobotTankDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2ScientistDynamicAsset>(DynamicKind.EnemyIN2Scientist, EnemyIN2ScientistDynamicAsset.Read, EnemyIN2ScientistDynamicAsset.Write, EnemyIN2ScientistDynamicAsset.SupportedLayouts);
+        Register<EnemyIN2ShooterDynamicAsset>(DynamicKind.EnemyIN2Shooter, EnemyIN2ShooterDynamicAsset.Read, EnemyIN2ShooterDynamicAsset.Write, EnemyIN2ShooterDynamicAsset.SupportedLayouts);
+        Register<EnemyNPCGateDynamicAsset>(DynamicKind.EnemyNPCGate, EnemyNPCGateDynamicAsset.Read, EnemyNPCGateDynamicAsset.Write, EnemyNPCGateDynamicAsset.SupportedLayouts);
+        Register<EnemyNPCWallsDynamicAsset>(DynamicKind.EnemyNPCWalls, EnemyNPCWallsDynamicAsset.Read, EnemyNPCWallsDynamicAsset.Write, EnemyNPCWallsDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSLeftArmDynamicAsset>(DynamicKind.EnemyRATSLeftArm, EnemyRATSLeftArmDynamicAsset.Read, EnemyRATSLeftArmDynamicAsset.Write, EnemyRATSLeftArmDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSRightArmDynamicAsset>(DynamicKind.EnemyRATSRightArm, EnemyRATSRightArmDynamicAsset.Read, EnemyRATSRightArmDynamicAsset.Write, EnemyRATSRightArmDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSSwarmBugDynamicAsset>(DynamicKind.EnemyRATSSwarmBug, EnemyRATSSwarmBugDynamicAsset.Read, EnemyRATSSwarmBugDynamicAsset.Write, EnemyRATSSwarmBugDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSSwarmOwlDynamicAsset>(DynamicKind.EnemyRATSSwarmOwl, EnemyRATSSwarmOwlDynamicAsset.Read, EnemyRATSSwarmOwlDynamicAsset.Write, EnemyRATSSwarmOwlDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSThiefDynamicAsset>(DynamicKind.EnemyRATSThief, EnemyRATSThiefDynamicAsset.Read, EnemyRATSThiefDynamicAsset.Write, EnemyRATSThiefDynamicAsset.SupportedLayouts);
+        Register<EnemyRATSWaiterDynamicAsset>(DynamicKind.EnemyRATSWaiter, EnemyRATSWaiterDynamicAsset.Read, EnemyRATSWaiterDynamicAsset.Write, EnemyRATSWaiterDynamicAsset.SupportedLayouts);
         Register<EnemySBBucketOTronDynamicAsset>(DynamicKind.EnemySBBucketOTron, EnemySBBucketOTronDynamicAsset.Read, EnemySBBucketOTronDynamicAsset.Write, EnemySBBucketOTronDynamicAsset.SupportedLayouts);
         Register<EnemySBCastNCrewDynamicAsset>(DynamicKind.EnemySBCastNCrew, EnemySBCastNCrewDynamicAsset.Read, EnemySBCastNCrewDynamicAsset.Write, EnemySBCastNCrewDynamicAsset.SupportedLayouts);
         Register<EnemySBCritterDynamicAsset>(DynamicKind.EnemySBCritter, EnemySBCritterDynamicAsset.Read, EnemySBCritterDynamicAsset.Write, EnemySBCritterDynamicAsset.SupportedLayouts);

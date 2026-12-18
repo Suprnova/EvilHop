@@ -19,6 +19,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `Key.TranslationIndex`; `Physical.TranslationCount` stores its count. Writing to those games rounds each time to the
   nearest frame, and throws if one is outside frames 0 to 65535, a key's time is past frame 32767, or there are more
   than 65535 keys.
+- Typed dynamics for ROTU's and Ratatouille's enemies, which read as `GenericDynamicAsset` before. ROTU's ten
+  `Enemy:IN2` kinds share `EnemyIN2DynamicAsset`: an embedded entity, then the enemy's navigation mesh, respawn
+  counter, NPC settings, interest pointer group and light kit. Ratatouille's six `Enemy:RATS` kinds share
+  `EnemyRATSDynamicAsset`, with its light kit and NPC walls, and the two swarms `EnemyRATSSwarmDynamicAsset`.
+  Ratatouille's `Enemy:NPC Gate` and `Enemy:NPC Walls` are `EnemyNPCGateDynamicAsset` and `EnemyNPCWallsDynamicAsset`.
 
 ### Changed
 

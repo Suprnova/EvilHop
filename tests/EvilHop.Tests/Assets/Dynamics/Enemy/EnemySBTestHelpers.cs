@@ -98,7 +98,7 @@ internal static class EnemySBTestHelpers
         .. new byte[24],
     ];
 
-    internal static void AssertPopulatedEntity(EnemySBDynamicAsset asset)
+    internal static void AssertPopulatedEntity(IEntity asset)
     {
         Assert.Equal((EntityFlags)0x05, asset.EntityFlags);
         Assert.Equal(2, asset.Physical.Subtype);

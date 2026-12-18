@@ -546,6 +546,104 @@ EvilHop.Assets.BFBBEvent.WaveSetLinear = 266 -> EvilHop.Assets.BFBBEvent
 EvilHop.Assets.BFBBEvent.WaveSetRipple = 267 -> EvilHop.Assets.BFBBEvent
 EvilHop.Assets.BFBBEvent.ZipLineDismount = 506 -> EvilHop.Assets.BFBBEvent
 EvilHop.Assets.BFBBEvent.ZipLineMount = 505 -> EvilHop.Assets.BFBBEvent
+EvilHop.Assets.EnemyIN2BomberDynamicAsset
+EvilHop.Assets.EnemyIN2BomberDynamicAsset.EnemyIN2BomberDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2BossUnderminerDrillDynamicAsset
+EvilHop.Assets.EnemyIN2BossUnderminerDrillDynamicAsset.EnemyIN2BossUnderminerDrillDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2BossUnderminerUMDynamicAsset
+EvilHop.Assets.EnemyIN2BossUnderminerUMDynamicAsset.EnemyIN2BossUnderminerUMDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2ChickenDynamicAsset
+EvilHop.Assets.EnemyIN2ChickenDynamicAsset.EnemyIN2ChickenDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2DrillerDynamicAsset
+EvilHop.Assets.EnemyIN2DrillerDynamicAsset.EnemyIN2DrillerDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2DynamicAsset
+EvilHop.Assets.EnemyIN2DynamicAsset.Angle.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyIN2DynamicAsset.Angle.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.ColorMultiplier.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EnemyIN2DynamicAsset.ColorMultiplier.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.EnemyIN2DynamicAsset(EvilHop.Assets.DynamicKind kind, short version) -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.EntityFlags.get -> EvilHop.Assets.EntityFlags
+EvilHop.Assets.EnemyIN2DynamicAsset.EntityFlags.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.InterestPointerGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyIN2DynamicAsset.InterestPointerGroupId.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.LightKitId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyIN2DynamicAsset.LightKitId.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.NavigationMeshId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyIN2DynamicAsset.NavigationMeshId.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyIN2DynamicAsset.Position.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.RespawnCounterId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyIN2DynamicAsset.RespawnCounterId.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.Scale.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyIN2DynamicAsset.Scale.set -> void
+EvilHop.Assets.EnemyIN2DynamicAsset.SettingsId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyIN2DynamicAsset.SettingsId.set -> void
+EvilHop.Assets.EnemyIN2EnforcerDynamicAsset
+EvilHop.Assets.EnemyIN2EnforcerDynamicAsset.EnemyIN2EnforcerDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2HumanoidDynamicAsset
+EvilHop.Assets.EnemyIN2HumanoidDynamicAsset.EnemyIN2HumanoidDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2RobotTankDynamicAsset
+EvilHop.Assets.EnemyIN2RobotTankDynamicAsset.EnemyIN2RobotTankDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2ScientistDynamicAsset
+EvilHop.Assets.EnemyIN2ScientistDynamicAsset.EnemyIN2ScientistDynamicAsset() -> void
+EvilHop.Assets.EnemyIN2ShooterDynamicAsset
+EvilHop.Assets.EnemyIN2ShooterDynamicAsset.EnemyIN2ShooterDynamicAsset() -> void
+EvilHop.Assets.EnemyNPCGateDynamicAsset
+EvilHop.Assets.EnemyNPCGateDynamicAsset.EnemyNPCGateDynamicAsset() -> void
+EvilHop.Assets.EnemyNPCGateDynamicAsset.NPCGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyNPCGateDynamicAsset.NPCGroupId.set -> void
+EvilHop.Assets.EnemyNPCGateDynamicAsset.TriggerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyNPCGateDynamicAsset.TriggerId.set -> void
+EvilHop.Assets.EnemyNPCWallsDynamicAsset
+EvilHop.Assets.EnemyNPCWallsDynamicAsset.EnemyNPCWallsDynamicAsset() -> void
+EvilHop.Assets.EnemyNPCWallsDynamicAsset.WallsGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyNPCWallsDynamicAsset.WallsGroupId.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset
+EvilHop.Assets.EnemyRATSDynamicAsset.Angle.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyRATSDynamicAsset.Angle.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.ColorMultiplier.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EnemyRATSDynamicAsset.ColorMultiplier.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.EnemyRATSDynamicAsset(EvilHop.Assets.DynamicKind kind, short version) -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.EntityFlags.get -> EvilHop.Assets.EntityFlags
+EvilHop.Assets.EnemyRATSDynamicAsset.EntityFlags.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.LightKitId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSDynamicAsset.LightKitId.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.NPCWallsId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSDynamicAsset.NPCWallsId.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyRATSDynamicAsset.Position.set -> void
+EvilHop.Assets.EnemyRATSDynamicAsset.Scale.get -> System.Numerics.Vector3
+EvilHop.Assets.EnemyRATSDynamicAsset.Scale.set -> void
+EvilHop.Assets.EnemyRATSLeftArmDynamicAsset
+EvilHop.Assets.EnemyRATSLeftArmDynamicAsset.EnemyRATSLeftArmDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSRightArmDynamicAsset
+EvilHop.Assets.EnemyRATSRightArmDynamicAsset.EnemyRATSRightArmDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSSwarmBugDynamicAsset
+EvilHop.Assets.EnemyRATSSwarmBugDynamicAsset.EnemyRATSSwarmBugDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.AttractorId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.AttractorId.set -> void
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.EnemyRATSSwarmDynamicAsset(EvilHop.Assets.DynamicKind kind, short version) -> void
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.LoopSoundId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.LoopSoundId.set -> void
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.OneShotSoundId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.OneShotSoundId.set -> void
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.RepellerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSSwarmDynamicAsset.RepellerId.set -> void
+EvilHop.Assets.EnemyRATSSwarmOwlDynamicAsset
+EvilHop.Assets.EnemyRATSSwarmOwlDynamicAsset.EnemyRATSSwarmOwlDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSThiefDynamicAsset
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.AttractorId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.AttractorId.set -> void
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.EnemyRATSThiefDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.HideCirclesGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.HideCirclesGroupId.set -> void
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.MovePointId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSThiefDynamicAsset.MovePointId.set -> void
+EvilHop.Assets.EnemyRATSWaiterDynamicAsset
+EvilHop.Assets.EnemyRATSWaiterDynamicAsset.EnemyRATSWaiterDynamicAsset() -> void
+EvilHop.Assets.EnemyRATSWaiterDynamicAsset.MovePointId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EnemyRATSWaiterDynamicAsset.MovePointId.set -> void
 EvilHop.Assets.GameEvents
 EvilHop.Assets.IncrediblesEvent
 EvilHop.Assets.IncrediblesEvent.Accelerate = 204 -> EvilHop.Assets.IncrediblesEvent
@@ -1675,6 +1773,57 @@ EvilHop.Assets.N100FEvent.WaveSetLinear = 266 -> EvilHop.Assets.N100FEvent
 EvilHop.Assets.N100FEvent.WaveSetRipple = 267 -> EvilHop.Assets.N100FEvent
 EvilHop.Assets.Physical.IAnimationAsset.TranslationCount.get -> ushort
 EvilHop.Assets.Physical.IAnimationAsset.TranslationCount.set -> void
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseFlags.get -> EvilHop.Assets.BaseAssetFlags
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseFlags.set -> void
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseId.set -> void
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseType.get -> byte
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityBaseType.set -> void
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityLinkCount.get -> byte
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.EntityLinkCount.set -> void
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.NPCFlags.get -> uint
+EvilHop.Assets.Physical.IEnemyIN2DynamicAsset.NPCFlags.set -> void
+EvilHop.Assets.Physical.IEnemyIN2RobotTankDynamicAsset
+EvilHop.Assets.Physical.IEnemyIN2RobotTankDynamicAsset.Unknown.get -> uint
+EvilHop.Assets.Physical.IEnemyIN2RobotTankDynamicAsset.Unknown.set -> void
+EvilHop.Assets.Physical.IEnemyIN2ShooterDynamicAsset
+EvilHop.Assets.Physical.IEnemyIN2ShooterDynamicAsset.Unknown.get -> uint
+EvilHop.Assets.Physical.IEnemyIN2ShooterDynamicAsset.Unknown.set -> void
+EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset
+EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset.GateFacing.get -> uint
+EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset.GateFacing.set -> void
+EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset.GateFlags.get -> uint
+EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset.GateFlags.set -> void
+EvilHop.Assets.Physical.IEnemyNPCWallsDynamicAsset
+EvilHop.Assets.Physical.IEnemyNPCWallsDynamicAsset.WallsFlags.get -> uint
+EvilHop.Assets.Physical.IEnemyNPCWallsDynamicAsset.WallsFlags.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseFlags.get -> EvilHop.Assets.BaseAssetFlags
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseFlags.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseId.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseType.get -> byte
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityBaseType.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityLinkCount.get -> byte
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.EntityLinkCount.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.NPCFlags.get -> uint
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.NPCFlags.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.NPCPerception.get -> uint
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.NPCPerception.set -> void
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.UpdateDistance.get -> float
+EvilHop.Assets.Physical.IEnemyRATSDynamicAsset.UpdateDistance.set -> void
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.MemberCount.get -> int
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.MemberCount.set -> void
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.OneShotSoundMaxTime.get -> float
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.OneShotSoundMaxTime.set -> void
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.OneShotSoundMinTime.get -> float
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.OneShotSoundMinTime.set -> void
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.SpawnRadius.get -> float
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.SpawnRadius.set -> void
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.SwarmFlags.get -> uint
+EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset.SwarmFlags.set -> void
 EvilHop.Assets.ROTUEvent
 EvilHop.Assets.ROTUEvent.Accelerate = 204 -> EvilHop.Assets.ROTUEvent
 EvilHop.Assets.ROTUEvent.Activate = 852 -> EvilHop.Assets.ROTUEvent
@@ -4623,6 +4772,13 @@ EvilHop.Assets.TSSMEvent.ZipLineDismount = 506 -> EvilHop.Assets.TSSMEvent
 EvilHop.Assets.TSSMEvent.ZipLineEnvDamage = 255 -> EvilHop.Assets.TSSMEvent
 EvilHop.Assets.TSSMEvent.ZipLineMount = 505 -> EvilHop.Assets.TSSMEvent
 const EvilHop.Assets.AnimationAsset.FramesPerSecond = 30 -> float
+override EvilHop.Assets.EnemyIN2DynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyIN2DynamicAsset!
+override EvilHop.Assets.EnemyIN2RobotTankDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyIN2RobotTankDynamicAsset!
+override EvilHop.Assets.EnemyIN2ShooterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyIN2ShooterDynamicAsset!
+override EvilHop.Assets.EnemyNPCGateDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyNPCGateDynamicAsset!
+override EvilHop.Assets.EnemyNPCWallsDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyNPCWallsDynamicAsset!
+override EvilHop.Assets.EnemyRATSDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyRATSDynamicAsset!
+override EvilHop.Assets.EnemyRATSSwarmDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEnemyRATSSwarmDynamicAsset!
 static EvilHop.Assets.GameEvents.CountOf(EvilHop.Common.GameVersion game) -> int
 static EvilHop.Assets.GameEvents.NameOf(EvilHop.Common.GameVersion game, short id) -> string?
 static EvilHop.Assets.GameEvents.TryGetId(EvilHop.Common.GameVersion game, string! name, out short id) -> bool
