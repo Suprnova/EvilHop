@@ -28,6 +28,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   (Incredibles, ROTU and Ratatouille), `CameraPresetDynamicAsset` (Incredibles), `FreezableObjectDynamicAsset`,
   `InteractionSwitchLeverDynamicAsset` and `InterestPointerDynamicAsset` (ROTU), and
   `ContextObjectSpringboardDynamicAsset` (Ratatouille).
+- Typed dynamics for six effect kinds: `EffectLightningDynamicAsset` and `EffectSmokeEmitterDynamicAsset` (TSSM,
+  Incredibles, ROTU and Ratatouille), `EffectRumbleSphericalEmitterDynamicAsset` (TSSM, Incredibles and ROTU),
+  `EffectFlamethrowerDynamicAsset` (Incredibles), `EffectLightDynamicAsset` (ROTU and Ratatouille) and
+  `EffectScreenWarpDynamicAsset` (ROTU).
 
 ### Changed
 

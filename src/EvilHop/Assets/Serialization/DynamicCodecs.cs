@@ -47,6 +47,12 @@ internal static class DynamicCodecs
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
+        Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
+        Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
+        Register<EffectLightningDynamicAsset>(DynamicKind.EffectLightning, EffectLightningDynamicAsset.Read, EffectLightningDynamicAsset.Write, EffectLightningDynamicAsset.SupportedLayouts);
+        Register<EffectRumbleSphericalEmitterDynamicAsset>(DynamicKind.EffectRumbleSphericalEmitter, EffectRumbleSphericalEmitterDynamicAsset.Read, EffectRumbleSphericalEmitterDynamicAsset.Write, EffectRumbleSphericalEmitterDynamicAsset.SupportedLayouts);
+        Register<EffectScreenWarpDynamicAsset>(DynamicKind.EffectScreenWarp, EffectScreenWarpDynamicAsset.Read, EffectScreenWarpDynamicAsset.Write, EffectScreenWarpDynamicAsset.SupportedLayouts);
+        Register<EffectSmokeEmitterDynamicAsset>(DynamicKind.EffectSmokeEmitter, EffectSmokeEmitterDynamicAsset.Read, EffectSmokeEmitterDynamicAsset.Write, EffectSmokeEmitterDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BomberDynamicAsset>(DynamicKind.EnemyIN2Bomber, EnemyIN2BomberDynamicAsset.Read, EnemyIN2BomberDynamicAsset.Write, EnemyIN2BomberDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerDrillDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerDrill, EnemyIN2BossUnderminerDrillDynamicAsset.Read, EnemyIN2BossUnderminerDrillDynamicAsset.Write, EnemyIN2BossUnderminerDrillDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerUMDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerUM, EnemyIN2BossUnderminerUMDynamicAsset.Read, EnemyIN2BossUnderminerUMDynamicAsset.Write, EnemyIN2BossUnderminerUMDynamicAsset.SupportedLayouts);

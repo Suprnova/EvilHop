@@ -100,6 +100,110 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> EffectsOf(GameVersion game)
+    {
+        var lightning = new EffectLightningDynamicAsset
+        {
+            MainTextureId = new AssetId(0xE1),
+            BranchTextureId = new AssetId(0xE2),
+            SoundId = new AssetId(0xE3),
+            SoundHit1Id = new AssetId(0xE4),
+            SoundHit2Id = new AssetId(0xE5),
+            FollowStartId = new AssetId(0xE6),
+            FollowEndId = new AssetId(0xE7),
+        };
+        lightning.Physical.StartPosition = new(-131.75f, 11.5f, -45.5f);
+        lightning.Physical.EndPosition = new(-138.25f, 10.5f, -41.75f);
+        lightning.Physical.Color = new(1, 0.8f, 0.8f, 1);
+        lightning.Physical.Thickness = 1.5f;
+        lightning.Physical.BranchSpeed = 0.25f;
+        lightning.Physical.Damage = 10;
+        lightning.Physical.KnockBackSpeed = 10;
+        lightning.Physical.CollisionEnabled = 1;
+        yield return lightning;
+
+        var smoke = new EffectSmokeEmitterDynamicAsset { AttachToId = new AssetId(0xE8), TextureId = new AssetId(0xE9) };
+        smoke.Physical.EmitterFlags = 1;
+        smoke.Physical.Location = new(-160.25f, 2.5f, 44.5f);
+        smoke.Physical.Direction = new(0, 1.5f, 0);
+        smoke.Physical.Scale = new(1, 2, 3);
+        smoke.Physical.TextureRows = 2;
+        smoke.Physical.TextureColumns = 4;
+        smoke.Physical.Rate = 30;
+        smoke.Physical.LifeMin = 2;
+        smoke.Physical.LifeMax = 4;
+        smoke.Physical.SizeMin = 0.5f;
+        smoke.Physical.SizeMax = 1.5f;
+        smoke.Physical.VelocityMin = 2;
+        smoke.Physical.VelocityMax = 3;
+        smoke.Physical.Growth = 2.5f;
+        smoke.Physical.VelocityDirection = new(0, 1, 0);
+        smoke.Physical.VelocityDirectionVary = 0.25f;
+        smoke.Physical.Wind = 1.5f;
+        smoke.Physical.ColorBirth = new(1, 1, 1, 0.8f);
+        smoke.Physical.ColorDeath = new(0, 1, 1, 1);
+        yield return smoke;
+
+        if (game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var rumble = new EffectRumbleSphericalEmitterDynamicAsset { EffectId = new AssetId(0xEA) };
+            rumble.Physical.Radius = 15;
+            rumble.Physical.Position = new(32.5f, -26.5f, 221.75f);
+            rumble.Physical.OnlyRumbleOnY = 1;
+            rumble.Physical.FallOff = 1;
+            rumble.Physical.OnlyOnFloor = 1;
+            yield return rumble;
+        }
+
+        if (game is GameVersion.Incredibles)
+        {
+            var flamethrower = new EffectFlamethrowerDynamicAsset();
+            flamethrower.Physical.Position = new(44.5f, 17f, -122.25f);
+            flamethrower.Physical.Rotation = new(90, -2, 0);
+            flamethrower.Physical.Visible = 1;
+            flamethrower.Physical.OnLength = 7;
+            flamethrower.Physical.OffLength = 1;
+            flamethrower.Physical.Color = new(1, 0.5f, 0.25f, 1);
+            flamethrower.Physical.Damage = 20;
+            flamethrower.Physical.Knockback = 10;
+            flamethrower.Physical.DamageRadius = 0.5f;
+            yield return flamethrower;
+        }
+
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            var light = new EffectLightDynamicAsset
+            {
+                LightEffectId = new AssetId(0xEB),
+                AttachId = new AssetId(0xEC),
+                LightCardId = new AssetId(0xED),
+            };
+            light.Physical.LightType = EffectLightDynamicAsset.LightKind.Point;
+            light.Physical.LightEffectSpeed = 1.3f;
+            light.Physical.LightFlags = 0x1F;
+            light.Physical.LightColor = new(1, 0.5f, 0.25f, 1);
+            light.Physical.Center = new(57.5f, -5.5f, 18.25f);
+            light.Physical.Radius = 40;
+            light.Physical.LightCardScale = 2;
+            yield return light;
+        }
+
+        if (game is GameVersion.ROTU)
+        {
+            var warp = new EffectScreenWarpDynamicAsset();
+            warp.Physical.EffectType = 2;
+            warp.Physical.WarpFlags = 1;
+            warp.Physical.Position = new(299.75f, 128f, -92.5f);
+            warp.Physical.Radius = 25;
+            warp.Physical.Duration = 1.5f;
+            warp.Physical.RepeatDelay = 3;
+            warp.Physical.Intensity = 0.5f;
+            warp.Physical.Frequency = 4;
+            warp.Physical.TriggerDistance = 200;
+            yield return warp;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -114,7 +218,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
