@@ -63,6 +63,47 @@ public class AssetCodecTests
     }
 
     [Fact]
+    public void Write_Payload_ReturnsACopyOfItsBytes()
+    {
+        byte[] bytes = [0x01, 0x02, 0x03, 0x04];
+        var asset = ReadPayload(bytes);
+
+        byte[] written = AssetCodec.Write(asset, profile);
+        Array.Fill(written, (byte)0xCD);
+
+        Assert.Equal(bytes, AssetCodec.Write(asset, profile));
+    }
+
+    [Fact]
+    public void Write_EmptyPayload_ReturnsNoBytes()
+    {
+        // A read of no bytes gives an untyped asset, so the payload is built.
+        var asset = new GenericPayloadAsset(AssetType.BinkVideo);
+
+        Assert.Empty(AssetCodec.Write(asset, profile));
+    }
+
+    [Fact]
+    public void Write_LargePayload_AllocatesLittleMoreThanItsBytes()
+    {
+        const int size = 1024 * 1024;
+        var asset = ReadPayload(new byte[size]);
+
+        long allocated = Allocations.LeastOf(() => AssetCodec.Write(asset, profile));
+
+        Assert.True(allocated < size * 3 / 2, $"Allocated {allocated} bytes for a {size}-byte payload.");
+    }
+
+    private Asset ReadPayload(byte[] bytes)
+    {
+        var header = new AssetHeader { Id = 0x1234, Type = AssetType.BinkVideo, Size = (uint)bytes.Length, Debug = new AssetDebug() };
+        var asset = AssetCodec.Read(bytes, header, profile, out var diagnostic);
+        Assert.Null(diagnostic);
+        Assert.Equal(SupportState.Payload, asset.Support);
+        return asset;
+    }
+
+    [Fact]
     public void Read_BytesThatFailToParse_ReturnsTheUntypedAssetAndADiagnostic()
     {
         var header = new AssetHeader { Id = 0x1234, Type = AssetType.Counter, Size = 3, Debug = new AssetDebug() };

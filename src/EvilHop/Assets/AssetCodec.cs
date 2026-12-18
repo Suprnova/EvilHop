@@ -65,6 +65,10 @@ public static class AssetCodec
         ArgumentNullException.ThrowIfNull(asset);
         ThrowIfNoPlatform(profile);
 
+        // As in a commit, a payload is its bytes; copied, since they may be a view's.
+        if (AssetCodecs.VerbatimPayloadOf(asset) is { } payload)
+            return payload.ToArray();
+
         using var stream = new MemoryStream();
         using (var writer = new EndianWriter(stream, profile.Endianness, leaveOpen: true))
             AssetCodecs.Write(asset, writer, profile);
