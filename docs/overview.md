@@ -56,7 +56,9 @@ their bytes unparsed. Fields reserved for a family but used by only some of its 
 through trait interfaces in [`Traits.cs`](../src/EvilHop/Assets/Traits.cs) (`IHasModel`,
 `IGrabbable`, ...). [`Layer`](../src/EvilHop/Assets/Layer.cs) groups assets the way the archive
 does; [`Link`](../src/EvilHop/Assets/Link.cs) and [`Parameter`](../src/EvilHop/Assets/Parameter.cs)
-model a `BaseAsset`'s connections to other assets.
+model a `BaseAsset`'s connections to other assets. A link's events stay numbers, since an event's meaning
+depends on the game; [`GameEvents`](../src/EvilHop/Assets/Events/GameEvents.cs) and one enum per game
+(`BFBBEvent`, `TSSMEvent`, ...) name them by the engine's own identifiers.
 
 [`AssetSession`](../src/EvilHop/Assets/Session/AssetSession.cs) is the scope that owns an archive's assets:
 opening detaches and locks `Dictionary`/`AssetStream`'s managed blocks and parses `Layer`s of

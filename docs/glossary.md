@@ -59,6 +59,9 @@ instead of failing the whole archive to load.
   [`AssetId`](../src/EvilHop/Common/AssetId.cs).
 - **AssetType** - the closed set of known asset kinds (`Model`, `Trigger`, `Sound`, ...), read from
   `AHDR.Type`. See [`AssetType`](../src/EvilHop/Common/AssetType.cs).
+- **Event** - a number naming something that happens to or is sent to an asset, such as `Enable` or
+  `Reset`. The engine keeps one list that each game extends, and some games rename or reuse a slot, so a
+  number's meaning depends on the game. See [`GameEvents`](../src/EvilHop/Assets/Events/GameEvents.cs).
 - **Link** - a `BaseAsset`'s connection to another asset: a source event, a destination event, a
   destination `AssetId`, and four `Parameter` slots. See [`Link`](../src/EvilHop/Assets/Link.cs).
 - **Parameter** - one 4-byte slot of a `Link`, whose real meaning (float, int, or asset reference)

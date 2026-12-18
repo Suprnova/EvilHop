@@ -5,6 +5,14 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Added
+
+- Link events have names: one enum per game (`N100FEvent`, `BFBBEvent`, `TSSMEvent`, `IncrediblesEvent`, `ROTUEvent`,
+  `RatatouilleEvent`) by the engine's own identifiers, and `GameEvents` to name an event or find one by name for a game
+  known at runtime. The same number can mean different things in different games, and TSSM (803 events) and the
+  Incredibles (818) don't share a table. BFBB, TSSM and Ratatouille's names come from their debug information; N100F,
+  the Incredibles and ROTU keep none, so theirs are taken from the game their events come from.
+
 ### Changed
 
 - `Serializer.Sniff` reads each block's tag and size at once and compares tags as numbers, with the same results:
