@@ -583,6 +583,302 @@ EvilHop.Assets.EffectLightningDynamicAsset.SoundHit2Id.get -> EvilHop.Common.Ass
 EvilHop.Assets.EffectLightningDynamicAsset.SoundHit2Id.set -> void
 EvilHop.Assets.EffectLightningDynamicAsset.SoundId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.EffectLightningDynamicAsset.SoundId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Attach.get -> EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData!
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Attach.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity.Bone.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity.Bone.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity.Entity() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity.EntityId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Entity.EntityId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag.EntityId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag.EntityId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag.EntityTag() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag.Tag.get -> System.Numerics.Vector3
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.EntityTag.Tag.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Fixed
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.AttachData.Fixed.Fixed() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.EffectParticleGeneratorDynamicAsset() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Motion.get -> EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData!
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Motion.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.None
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.None.None() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Duration.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Duration.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Frequency.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Frequency.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Points.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Points.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.RadiusInner.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.RadiusInner.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.RadiusOuter.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.RadiusOuter.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.Spiral() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.SpiralFlags.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.MotionData.Spiral.SpiralFlags.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Settings.get -> EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings!
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Settings.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.BurrowKickup() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.InitialDownVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.InitialDownVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.InitialUpVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.InitialUpVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Lifetime.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Lifetime.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.MaxAlpha.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.MaxAlpha.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RandomOutVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RandomOutVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RandomVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RandomVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RotationSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.RotationSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.ShrapnelEmitRate.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.ShrapnelEmitRate.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.ShrapnelId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.ShrapnelId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Size.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.BurrowKickup.Size.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Dummy
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Dummy.Dummy() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.BirthAlpha.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.BirthAlpha.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.DeathAlpha.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.DeathAlpha.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Drift.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Drift.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.EarthDust() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.InitialDownVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.InitialDownVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Lifetime.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Lifetime.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.RandomVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.RandomVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.RotationSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.RotationSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.ShrapnelEmitRate.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.ShrapnelEmitRate.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.ShrapnelId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.ShrapnelId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Size.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.EarthDust.Size.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Drift.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Drift.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Lifetime.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Lifetime.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.MaxAlpha.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.MaxAlpha.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.OutVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.OutVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Pop() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.RotationSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.RotationSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Size.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Pop.Size.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.InitialDownVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.InitialDownVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.InitialUpVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.InitialUpVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Lifetime.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Lifetime.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxAlpha.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxAlpha.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxTimeOff.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxTimeOff.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxTimeOn.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MaxTimeOn.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MinTimeOff.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MinTimeOff.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MinTimeOn.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.MinTimeOn.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Puffer() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RandomOutVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RandomOutVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RandomVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RandomVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RotationSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.RotationSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.ShrapnelEmitRate.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.ShrapnelEmitRate.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.ShrapnelId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.ShrapnelId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Size.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer.Size.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.DropLength.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.DropLength.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.DropWidth.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.DropWidth.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Rain.Rain() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.DriftForce.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.DriftForce.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxDriftDistance.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxDriftDistance.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxDriftSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxDriftSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxRotationSpeed.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxRotationSpeed.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxScale.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MaxScale.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MinScale.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.MinScale.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Snow.Snow() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.Color.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightAcceleration.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightAcceleration.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightStartMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightStartMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightStartMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightStartMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightVelocity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.HeightVelocity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.IntensityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.IntensityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.IntensityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.IntensityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.KillYOffset.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.KillYOffset.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityDirection.get -> System.Numerics.Vector3
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityDirection.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityDirectionVary.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityDirectionVary.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.VelocityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.Waterfall() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WaterfallFlags.get -> uint
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WaterfallFlags.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WidthMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WidthMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WidthMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.Waterfall.WidthMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.Color.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.IntensityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.IntensityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.IntensityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.IntensityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.LifeMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.LifeMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.LifeMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.LifeMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.RotationVelocityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.RotationVelocityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.RotationVelocityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.RotationVelocityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeBirth.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeBirth.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeDeath.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeDeath.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeVary.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.SizeVary.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityPitchMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.VelocityPitchMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallMist.WaterfallMist() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.Color.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.Gravity.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.Gravity.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.IntensityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.IntensityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.IntensityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.IntensityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.KillYOffset.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.KillYOffset.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.LifeMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.LifeMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.LifeMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.LifeMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeBirth.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeBirth.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeDeath.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeDeath.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeVary.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.SizeVary.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityPitchMax.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityPitchMax.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityPitchMin.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.VelocityPitchMin.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.SystemSettings.WaterfallSplash.WaterfallSplash() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.TextureId.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Volume.get -> EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData!
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Volume.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Box
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Box.Box() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Box.Dimensions.get -> System.Numerics.Vector3
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Box.Dimensions.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.ArcLength.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.ArcLength.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.Circle() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.Height.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.Height.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.Radius.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Circle.Radius.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.Length.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.Length.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.Line() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.LineFlags.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.LineFlags.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.Radius.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Line.Radius.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.Exclude.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.Exclude.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.Expand.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.Expand.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.Model() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.ModelFlags.get -> byte
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Model.ModelFlags.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Point
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Point.Point() -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Sphere
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Sphere.Radius.get -> float
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Sphere.Radius.set -> void
+EvilHop.Assets.EffectParticleGeneratorDynamicAsset.VolumeData.Sphere.Sphere() -> void
 EvilHop.Assets.EffectRumbleSphericalEmitterDynamicAsset
 EvilHop.Assets.EffectRumbleSphericalEmitterDynamicAsset.EffectId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.EffectRumbleSphericalEmitterDynamicAsset.EffectId.set -> void
@@ -1925,6 +2221,35 @@ EvilHop.Assets.Physical.IEffectLightningDynamicAsset.StartPosition.get -> System
 EvilHop.Assets.Physical.IEffectLightningDynamicAsset.StartPosition.set -> void
 EvilHop.Assets.Physical.IEffectLightningDynamicAsset.Thickness.get -> float
 EvilHop.Assets.Physical.IEffectLightningDynamicAsset.Thickness.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.AttachFlags.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.AttachFlags.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.AttachType.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.AttachType.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.EmitDistance.get -> float
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.EmitDistance.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.GeneratorFlags.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.GeneratorFlags.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Location.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Location.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.MotionFlags.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.MotionFlags.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.MotionType.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.MotionType.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Pitch.get -> float
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Pitch.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Rate.get -> float
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Rate.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Roll.get -> float
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Roll.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.SystemType.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.SystemType.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.VolumeFlags.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.VolumeFlags.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.VolumeType.get -> byte
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.VolumeType.set -> void
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Yaw.get -> float
+EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset.Yaw.set -> void
 EvilHop.Assets.Physical.IEffectRumbleSphericalEmitterDynamicAsset
 EvilHop.Assets.Physical.IEffectRumbleSphericalEmitterDynamicAsset.FallOff.get -> byte
 EvilHop.Assets.Physical.IEffectRumbleSphericalEmitterDynamicAsset.FallOff.set -> void
@@ -5069,6 +5394,7 @@ override EvilHop.Assets.ContextObjectSpringboardDynamicAsset.Physical.get -> Evi
 override EvilHop.Assets.EffectFlamethrowerDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectFlamethrowerDynamicAsset!
 override EvilHop.Assets.EffectLightDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectLightDynamicAsset!
 override EvilHop.Assets.EffectLightningDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectLightningDynamicAsset!
+override EvilHop.Assets.EffectParticleGeneratorDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectParticleGeneratorDynamicAsset!
 override EvilHop.Assets.EffectRumbleSphericalEmitterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectRumbleSphericalEmitterDynamicAsset!
 override EvilHop.Assets.EffectScreenWarpDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectScreenWarpDynamicAsset!
 override EvilHop.Assets.EffectSmokeEmitterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectSmokeEmitterDynamicAsset!

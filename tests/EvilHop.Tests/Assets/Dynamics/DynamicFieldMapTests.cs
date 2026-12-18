@@ -144,6 +144,56 @@ public class DynamicFieldMapTests
         smoke.Physical.ColorDeath = new(0, 1, 1, 1);
         yield return smoke;
 
+        var generator = new EffectParticleGeneratorDynamicAsset
+        {
+            TextureId = new AssetId(0xEE),
+            Attach = new EffectParticleGeneratorDynamicAsset.AttachData.Entity { EntityId = new AssetId(0xEF), Bone = 5 },
+            Motion = new EffectParticleGeneratorDynamicAsset.MotionData.Spiral
+            {
+                SpiralFlags = 1,
+                Points = 8,
+                RadiusInner = 1,
+                RadiusOuter = 2,
+                Duration = 3,
+                Frequency = 0.5f,
+            },
+            Volume = new EffectParticleGeneratorDynamicAsset.VolumeData.Circle
+            {
+                Radius = 6,
+                ArcLength = 1.5f,
+                Height = game is GameVersion.ROTU or GameVersion.Ratatouille ? 2 : 0,
+            },
+            Settings = new EffectParticleGeneratorDynamicAsset.SystemSettings.Puffer
+            {
+                MinTimeOn = 1,
+                MaxTimeOn = 2,
+                MinTimeOff = 3,
+                MaxTimeOff = 4,
+                Gravity = -9.5f,
+                Size = 1.5f,
+                RotationSpeed = 2.5f,
+                Lifetime = 3.5f,
+                MaxAlpha = 1,
+                InitialUpVelocity = 4.5f,
+                RandomOutVelocity = 5.5f,
+                ShrapnelId = new AssetId(0xF0),
+                ShrapnelEmitRate = 6.5f,
+                InitialDownVelocity = 7.5f,
+                RandomVelocity = 8.5f,
+            },
+        };
+        generator.Physical.GeneratorFlags = 0xDC;
+        generator.Physical.AttachFlags = 3;
+        generator.Physical.MotionFlags = 0x80;
+        generator.Physical.VolumeFlags = 3;
+        generator.Physical.Rate = 30;
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille) generator.Physical.EmitDistance = 50;
+        generator.Physical.Location = new(-12.5f, 4.25f, 88f);
+        generator.Physical.Yaw = 90;
+        generator.Physical.Pitch = -45;
+        generator.Physical.Roll = 10;
+        yield return generator;
+
         if (game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU)
         {
             var rumble = new EffectRumbleSphericalEmitterDynamicAsset { EffectId = new AssetId(0xEA) };

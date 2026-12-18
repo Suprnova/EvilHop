@@ -32,6 +32,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   Incredibles, ROTU and Ratatouille), `EffectRumbleSphericalEmitterDynamicAsset` (TSSM, Incredibles and ROTU),
   `EffectFlamethrowerDynamicAsset` (Incredibles), `EffectLightDynamicAsset` (ROTU and Ratatouille) and
   `EffectScreenWarpDynamicAsset` (ROTU).
+- `EffectParticleGeneratorDynamicAsset` types `effect:particle_generator` in TSSM, Incredibles, ROTU and Ratatouille.
+  Its four unions are class hierarchies chosen by their type bytes: `Attach` (`AttachData`: fixed, entity, entity
+  tag), `Motion` (`MotionData`: none, spiral), `Volume` (`VolumeData`: point, sphere, circle, line, model, box) and
+  `Settings` (`SystemSettings`: one class per particle system, from the dummy to the puffer).
 
 ### Changed
 
