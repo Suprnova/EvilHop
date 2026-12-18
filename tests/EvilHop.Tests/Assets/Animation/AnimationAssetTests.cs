@@ -4,6 +4,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using EvilHop.Tests.Assets;
 using System.Numerics;
 using static EvilHop.Assets.AnimationAsset;
 
@@ -272,15 +273,354 @@ public class AnimationAssetTests
         Assert.Equal(Contents((AnimationAsset)Read(data, profile)), Contents(mapped));
     }
 
-    [Fact]
-    public void Read_Animation_UnderROTU_DegradesToGenericAsset()
+    // The revised layout of ROTU and Ratatouille.
+
+    public static TheoryData<GameVersion> RevisedGames => [GameVersion.ROTU, GameVersion.Ratatouille];
+
+    private static FormatProfile RevisedProfile(GameVersion game) => Serializer.DefaultProfileFor(game).OnGameCube();
+
+    private static byte[] RevisedHeader(ushort boneCount, ushort timeCount, ushort keyCount, ushort translationCount, Vector3 scale) =>
+    [
+        .. U32(0x31424B53),
+        .. U32(0), // ExtractedData
+        .. U16(boneCount),
+        .. U16(timeCount),
+        .. U16(keyCount),
+        .. U16(translationCount),
+        .. F32(scale.X), .. F32(scale.Y), .. F32(scale.Z),
+    ];
+
+    private static byte[] RevisedKey(ushort frame, ushort translationIndex, short qx, short qy, short qz) =>
+        [.. U16(frame), .. U16(translationIndex), .. S16(qx), .. S16(qy), .. S16(qz)];
+
+    private static readonly byte[] Padding = [0xCD, 0xCD];
+
+    /// <summary>
+    /// Two bones over three times at frames 0, 15 and 30, with one translation, so the times and the translations
+    /// are each padded and the four offsets aren't. The second key negates W.
+    /// </summary>
+    private static byte[] RevisedPaddedTimesAndTranslations() =>
+    [
+        .. RevisedHeader(boneCount: 2, timeCount: 3, keyCount: 3, translationCount: 1, new Vector3(0.5f, 1, 2)),
+        .. RevisedKey(0, 0, 1, 2, 3),
+        .. RevisedKey(0x8000 | 15, 0, 4, 5, 6),
+        .. RevisedKey(30, 0, 7, 8, 9),
+        .. U16(0), .. U16(15), .. U16(30), .. Padding,  // Times, as frames
+        .. S16(10), .. S16(-20), .. S16(30), .. Padding, // Translations
+        .. U16(0), .. U16(1),                           // Offsets @ time 0
+        .. U16(1), .. U16(2),                           // Offsets @ time 1
+    ];
+
+    /// <summary>One bone over two times and two translations, so only the single offset is padded.</summary>
+    private static byte[] RevisedPaddedOffsets() =>
+    [
+        .. RevisedHeader(boneCount: 1, timeCount: 2, keyCount: 2, translationCount: 2, new Vector3(1, 1, 1)),
+        .. RevisedKey(3, 1, -1, -2, -3),
+        .. RevisedKey(0x8000 | 9, 0, short.MaxValue, short.MinValue, 0),
+        .. U16(3), .. U16(9),                                // Times
+        .. S16(1), .. S16(2), .. S16(3), .. S16(4), .. S16(5), .. S16(6), // Translations
+        .. U16(0), .. Padding,                              // Offsets
+    ];
+
+    public static TheoryData<GameVersion, byte[]> RevisedData => new()
     {
-        byte[] data = OneBoneOneFrameData();
+        { GameVersion.ROTU, RevisedPaddedTimesAndTranslations() },
+        { GameVersion.ROTU, RevisedPaddedOffsets() },
+        { GameVersion.Ratatouille, RevisedPaddedTimesAndTranslations() },
+        { GameVersion.Ratatouille, RevisedPaddedOffsets() },
+    };
 
-        var asset = Read(data, ROTUSerializer.DefaultProfile.OnGameCube());
+    [Theory]
+    [MemberData(nameof(RevisedGames))]
+    public void Read_RevisedAnimation_ProducesAnimationAsset(GameVersion game) =>
+        Assert.IsType<AnimationAsset>(Read(RevisedPaddedTimesAndTranslations(), RevisedProfile(game)));
 
-        Assert.IsNotType<AnimationAsset>(asset);
-        Assert.Equal(data, asset.GetUnparsedTail().ToArray());
+    [Theory]
+    [MemberData(nameof(RevisedGames))]
+    public void Read_RevisedAnimation_PopulatesHeaderAndElements(GameVersion game)
+    {
+        var asset = (AnimationAsset)Read(RevisedPaddedTimesAndTranslations(), RevisedProfile(game));
+
+        Assert.Equal(0x31424B53u, asset.Physical.Magic);
+        Assert.Equal(2, asset.Physical.BoneCount);
+        Assert.Equal(new Vector3(0.5f, 1, 2), asset.Scale);
+        Assert.Equal([0f, 0.5f, 1f], asset.Times);
+        Assert.Equal([new FixedVector3(10, -20, 30)], asset.Translations);
+        Assert.Equal(new ushort[] { 0, 1, 1, 2 }, asset.Offsets);
+        Assert.Equal(
+            [(0, false, 0, new FixedQuaternion(1, 2, 3, 0)), (1, true, 0, new FixedQuaternion(4, 5, 6, 0)), (2, false, 0, new FixedQuaternion(7, 8, 9, 0))],
+            asset.Keys.Select(key => ((int)key.TimeIndex, key.NegateW, (int)key.TranslationIndex, key.Quat)));
     }
 
+    [Theory]
+    [MemberData(nameof(RevisedData))]
+    public void Read_ThenWrite_RevisedAnimation_ReproducesInputBytes(GameVersion game, byte[] data)
+    {
+        var profile = RevisedProfile(game);
+
+        Assert.Equal(data, Write(Read(data, profile), profile));
+    }
+
+    [Theory]
+    [MemberData(nameof(RevisedGames))]
+    public void Read_ThenWrite_RevisedAnimationWithUnparsedTail_ReproducesInputBytes(GameVersion game)
+    {
+        byte[] data = [.. RevisedPaddedOffsets(), 0xDE, 0xAD, 0xBE, 0xEF];
+        var profile = RevisedProfile(game);
+
+        Assert.Equal(data, Write(Read(data, profile), profile));
+    }
+
+    [Theory]
+    [MemberData(nameof(RevisedGames))]
+    public void Read_ThenWrite_RevisedAnimationWithNoTimes_ReproducesInputBytes(GameVersion game)
+    {
+        byte[] data = RevisedHeader(boneCount: 3, timeCount: 0, keyCount: 0, translationCount: 0, Vector3.One);
+        var profile = RevisedProfile(game);
+
+        Assert.Equal(data, Write(Read(data, profile), profile));
+    }
+
+    // Every frame a time can be stored as, as seconds and back.
+    [Theory]
+    [InlineData((ushort)0)]
+    [InlineData((ushort)1)]
+    [InlineData((ushort)29)]
+    [InlineData((ushort)32767)]
+    [InlineData(ushort.MaxValue)]
+    public void Read_ThenWrite_RevisedTime_ReproducesItsFrame(ushort frame)
+    {
+        byte[] data = [.. RevisedHeader(boneCount: 0, timeCount: 1, keyCount: 0, translationCount: 0, Vector3.One), .. U16(frame), .. Padding];
+        var profile = RevisedProfile(GameVersion.ROTU);
+
+        var asset = (AnimationAsset)Read(data, profile);
+
+        Assert.Equal(frame / FramesPerSecond, Assert.Single(asset.Times));
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Theory]
+    [InlineData(0.51f, (ushort)15)]
+    [InlineData(1.49f, (ushort)45)]
+    public void Write_RevisedTimeBetweenFrames_WritesTheNearestFrame(float seconds, ushort frame)
+    {
+        var asset = new AnimationAsset();
+        asset.Times.Add(seconds);
+
+        byte[] data = Write(asset, RevisedProfile(GameVersion.ROTU));
+
+        Assert.Equal([.. U16(frame), .. Padding], data[28..]);
+    }
+
+    [Fact]
+    public void Write_RevisedAnimationBuiltFromScratch_WritesTheRevisedLayout()
+    {
+        var asset = new AnimationAsset { Scale = new Vector3(0.5f, 1, 2) };
+        asset.Physical.BoneCount = 2;
+        foreach (float time in new[] { 0f, 0.5f, 1f }) asset.Times.Add(time);
+        asset.Translations.Add(new FixedVector3(10, -20, 30));
+        asset.Keys.Add(new AnimationAsset.Key { TimeIndex = 0, Quat = new FixedQuaternion(1, 2, 3, 0) });
+        asset.Keys.Add(new AnimationAsset.Key { TimeIndex = 1, NegateW = true, Quat = new FixedQuaternion(4, 5, 6, 0) });
+        asset.Keys.Add(new AnimationAsset.Key { TimeIndex = 2, Quat = new FixedQuaternion(7, 8, 9, 0) });
+        foreach (ushort offset in new ushort[] { 0, 1, 1, 2 }) asset.Offsets.Add(offset);
+
+        Assert.Equal(RevisedPaddedTimesAndTranslations(), Write(asset, RevisedProfile(GameVersion.Ratatouille)));
+    }
+
+    [Fact]
+    public void Write_RevisedKeyWithWAndTran_WritesNeitherOfThem()
+    {
+        var asset = new AnimationAsset();
+        asset.Times.Add(0f);
+        asset.Keys.Add(new AnimationAsset.Key { Quat = new FixedQuaternion(1, 2, 3, 4), Tran = new FixedVector3(5, 6, 7) });
+
+        byte[] data = Write(asset, RevisedProfile(GameVersion.ROTU));
+
+        Assert.Equal(RevisedKey(0, 0, 1, 2, 3), data[28..38]);
+    }
+
+    [Fact]
+    public void Read_RevisedKeyFrameNoTimeHas_ThrowsInvalidDataException()
+    {
+        byte[] data =
+        [
+            .. RevisedHeader(boneCount: 0, timeCount: 1, keyCount: 1, translationCount: 0, Vector3.One),
+            .. RevisedKey(0x8000 | 7, 0, 0, 0, 0),
+            .. U16(6), .. Padding,
+        ];
+
+        var ex = Assert.Throws<InvalidDataException>(() => Read(data, RevisedProfile(GameVersion.ROTU)));
+
+        Assert.Equal("Key 0's frame 7 isn't the frame of any of the animation's 1 times.", ex.Message);
+    }
+
+    [Fact]
+    public void Read_RevisedTimesOutOfOrder_StillFindsEachKeysTime()
+    {
+        byte[] data =
+        [
+            .. RevisedHeader(boneCount: 0, timeCount: 3, keyCount: 1, translationCount: 0, Vector3.One),
+            .. RevisedKey(5, 0, 0, 0, 0),
+            .. U16(9), .. U16(1), .. U16(5), .. Padding,
+        ];
+        var profile = RevisedProfile(GameVersion.ROTU);
+
+        var asset = (AnimationAsset)Read(data, profile);
+
+        Assert.Equal(2, Assert.Single(asset.Keys).TimeIndex);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(ushort.MaxValue)]
+    public void Write_RevisedKeyTimeIndexPastTheTimes_ThrowsInvalidOperationException(ushort timeIndex)
+    {
+        var asset = new AnimationAsset();
+        asset.Times.Add(0f);
+        asset.Keys.Add(new AnimationAsset.Key { TimeIndex = timeIndex });
+
+        var ex = Assert.Throws<InvalidOperationException>(() => Write(asset, RevisedProfile(GameVersion.ROTU)));
+
+        Assert.Equal($"Key 0's TimeIndex {timeIndex} is past the animation's 1 times.", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(32768f / 30)]
+    [InlineData(65535f / 30)]
+    public void Write_RevisedKeyAtAFrameItCantReferTo_ThrowsInvalidOperationException(float seconds)
+    {
+        var asset = new AnimationAsset();
+        asset.Times.Add(seconds);
+        asset.Keys.Add(new AnimationAsset.Key());
+
+        Assert.Throws<InvalidOperationException>(() => Write(asset, RevisedProfile(GameVersion.ROTU)));
+    }
+
+    [Theory]
+    [InlineData(-1f / 30)]
+    [InlineData(65536f / 30)]
+    [InlineData(float.NaN)]
+    public void Write_RevisedTimeOutsideTheFramesATimeCanBe_ThrowsInvalidOperationException(float seconds)
+    {
+        var asset = new AnimationAsset();
+        asset.Times.Add(seconds);
+
+        Assert.Throws<InvalidOperationException>(() => Write(asset, RevisedProfile(GameVersion.ROTU)));
+    }
+
+    [Theory]
+    [InlineData(65536u)]
+    [InlineData(uint.MaxValue)]
+    public void Write_RevisedKeyCountPastSixteenBits_ThrowsOverflowException(uint keyCount)
+    {
+        var asset = new AnimationAsset();
+        asset.Physical.KeyCount = keyCount;
+
+        Assert.Throws<OverflowException>(() => Write(asset, RevisedProfile(GameVersion.ROTU)));
+    }
+
+    [Fact]
+    public void Read_RevisedAnimation_TranslationCountKeepsDerivingAfterTranslationsAreMutated()
+    {
+        var asset = (AnimationAsset)Read(RevisedPaddedTimesAndTranslations(), RevisedProfile(GameVersion.ROTU));
+        Assert.Equal((ushort)1, asset.Physical.TranslationCount);
+
+        asset.Translations.Add(new FixedVector3(1, 2, 3));
+
+        Assert.Equal((ushort)2, asset.Physical.TranslationCount);
+    }
+
+    [Fact]
+    public void TranslationCount_DisagreeingWithTranslations_IsStoredIndependently()
+    {
+        var asset = new AnimationAsset();
+        asset.Translations.Add(new FixedVector3(1, 2, 3));
+
+        asset.Physical.TranslationCount = 6;
+
+        Assert.Equal((ushort)6, asset.Physical.TranslationCount);
+        Assert.Single(asset.Translations);
+    }
+
+    /// <summary>
+    /// A revised animation of two bones with more keys, times, translations and offsets than one 4 KiB chunk holds
+    /// of each, every value distinct and some negative or past <see cref="short.MaxValue"/>.
+    /// </summary>
+    private static AnimationAsset ManyRevisedElements()
+    {
+        var asset = new AnimationAsset { Scale = new Vector3(1, 2, 3) };
+        asset.Physical.BoneCount = 2;
+        for (int i = 0; i < 2101; i++) asset.Times.Add(i / FramesPerSecond);
+        for (int i = 0; i < 701; i++) asset.Translations.Add(new FixedVector3((short)(i * 7), (short)(i * -13), (short)(i * 101)));
+        for (int i = 0; i < 500; i++)
+            asset.Keys.Add(new AnimationAsset.Key
+            {
+                TimeIndex = (ushort)(i * 4),
+                NegateW = i % 3 == 0,
+                TranslationIndex = (ushort)(i % 701),
+                Quat = new FixedQuaternion((short)i, (short)-i, (short)(i * 97), 0),
+            });
+        for (int i = 0; i < 2 * 2100; i++) asset.Offsets.Add((ushort)(i * 29));
+        return asset;
+    }
+
+    private static object RevisedContents(AnimationAsset asset) => (
+        asset.Keys.Select(key => (key.TimeIndex, key.NegateW, key.TranslationIndex, key.Quat)).ToArray(),
+        asset.Times.ToArray(),
+        asset.Translations.ToArray(),
+        asset.Offsets.ToArray());
+
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public void Write_ThenRead_RevisedAnimationOfMoreElementsThanAChunk_ReproducesThem(Platform platform)
+    {
+        var profile = Serializer.Create(GameVersion.ROTU, platform).Profile;
+        var asset = ManyRevisedElements();
+
+        byte[] data = Write(asset, profile);
+        var read = (AnimationAsset)Read(data, profile);
+
+        // An odd number of times and of translations, so each is padded; the offsets aren't.
+        Assert.Equal(28 + 500 * 10 + (2101 * 2 + 2) + (701 * 6 + 2) + 4200 * 2, data.Length);
+        Assert.Equal(RevisedContents(asset), RevisedContents(read));
+        Assert.Equal(data, Write(read, profile));
+    }
+
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public void FieldMap_RevisedAnimationInAnArchive_NamesEveryFieldForItsMember(Platform platform)
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.ROTU, platform));
+        using (var session = archive.OpenAssets())
+        {
+            var layer = session.CreateLayer(LayerType.Default);
+            var asset = ManyRevisedElements();
+            asset.Id = new AssetId(100);
+            asset.Name = "anim";
+            layer.Add(asset);
+        }
+        using var stream = new MemoryStream();
+        archive.Save(stream);
+
+        var view = Archive.Load(new MemoryStream(stream.ToArray()), GameVersion.ROTU, platform).ReadAssets();
+
+        Assert.IsType<AnimationAsset>(Assert.Single(view.Layers.SelectMany(l => l.Assets)));
+        FieldMapTests.AssertNoneMisnamed(view);
+    }
+
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public void Read_RevisedAnimationWhileMappingFields_ReadsWhatItReadsOtherwise(Platform platform)
+    {
+        var profile = Serializer.Create(GameVersion.ROTU, platform).Profile;
+        byte[] data = Write(ManyRevisedElements(), profile);
+        var (header, debug) = HeaderFor();
+        using var stream = new MemoryStream(data);
+        using var reader = new EndianReader(stream, profile.Endianness) { Recorder = new FieldRecorder(stream, profile.Endianness) };
+
+        var mapped = (AnimationAsset)AssetCodecs.Read(reader, header, debug, profile);
+
+        Assert.Equal(RevisedContents((AnimationAsset)Read(data, profile)), RevisedContents(mapped));
+    }
 }

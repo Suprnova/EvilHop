@@ -1,4 +1,9 @@
 #nullable enable
+EvilHop.Assets.AnimationAsset.Key.NegateW.get -> bool
+EvilHop.Assets.AnimationAsset.Key.NegateW.set -> void
+EvilHop.Assets.AnimationAsset.Key.TranslationIndex.get -> ushort
+EvilHop.Assets.AnimationAsset.Key.TranslationIndex.set -> void
+EvilHop.Assets.AnimationAsset.Translations.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.AnimationAsset.FixedVector3>!
 EvilHop.Assets.BFBBEvent
 EvilHop.Assets.BFBBEvent.Accelerate = 204 -> EvilHop.Assets.BFBBEvent
 EvilHop.Assets.BFBBEvent.AddText = 338 -> EvilHop.Assets.BFBBEvent
@@ -1668,6 +1673,8 @@ EvilHop.Assets.N100FEvent.WaitForInput = 293 -> EvilHop.Assets.N100FEvent
 EvilHop.Assets.N100FEvent.WatchTarget = 219 -> EvilHop.Assets.N100FEvent
 EvilHop.Assets.N100FEvent.WaveSetLinear = 266 -> EvilHop.Assets.N100FEvent
 EvilHop.Assets.N100FEvent.WaveSetRipple = 267 -> EvilHop.Assets.N100FEvent
+EvilHop.Assets.Physical.IAnimationAsset.TranslationCount.get -> ushort
+EvilHop.Assets.Physical.IAnimationAsset.TranslationCount.set -> void
 EvilHop.Assets.ROTUEvent
 EvilHop.Assets.ROTUEvent.Accelerate = 204 -> EvilHop.Assets.ROTUEvent
 EvilHop.Assets.ROTUEvent.Activate = 852 -> EvilHop.Assets.ROTUEvent
@@ -4615,6 +4622,7 @@ EvilHop.Assets.TSSMEvent.WaterhoseStop = 602 -> EvilHop.Assets.TSSMEvent
 EvilHop.Assets.TSSMEvent.ZipLineDismount = 506 -> EvilHop.Assets.TSSMEvent
 EvilHop.Assets.TSSMEvent.ZipLineEnvDamage = 255 -> EvilHop.Assets.TSSMEvent
 EvilHop.Assets.TSSMEvent.ZipLineMount = 505 -> EvilHop.Assets.TSSMEvent
+const EvilHop.Assets.AnimationAsset.FramesPerSecond = 30 -> float
 static EvilHop.Assets.GameEvents.CountOf(EvilHop.Common.GameVersion game) -> int
 static EvilHop.Assets.GameEvents.NameOf(EvilHop.Common.GameVersion game, short id) -> string?
 static EvilHop.Assets.GameEvents.TryGetId(EvilHop.Common.GameVersion game, string! name, out short id) -> bool

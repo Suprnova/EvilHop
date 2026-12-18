@@ -12,6 +12,13 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   known at runtime. The same number can mean different things in different games, and TSSM (803 events) and the
   Incredibles (818) don't share a table. BFBB, TSSM and Ratatouille's names come from their debug information; N100F,
   the Incredibles and ROTU keep none, so theirs are taken from the game their events come from.
+- `AnimationAsset` reads ROTU and Ratatouille animations, which read as untyped before. Their keys are 10 bytes and
+  refer to times by frame: `Times` is still in seconds (frames at `AnimationAsset.FramesPerSecond`, 30), and
+  `Key.TimeIndex` is still an index into it. Rotations keep only X, Y and Z, with `Key.NegateW` for the sign of the W
+  the game rebuilds, and translations are shared in `AnimationAsset.Translations`, which a key picks by
+  `Key.TranslationIndex`; `Physical.TranslationCount` stores its count. Writing to those games rounds each time to the
+  nearest frame, and throws if one is outside frames 0 to 65535, a key's time is past frame 32767, or there are more
+  than 65535 keys.
 
 ### Changed
 
