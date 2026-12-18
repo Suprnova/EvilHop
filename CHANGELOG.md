@@ -26,6 +26,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   for an archive cut short now says how many bytes were expected.
 - `AssetCodec.Write` copies a payload's bytes once, as a session's commit does, rather than writing them through a
   stream: a 1 MiB payload allocated twice its size and now allocates its size.
+- `ReadEvilString` accepts any value in the padding byte after an even-length string, as every game does: it threw
+  `InvalidDataException` unless the byte was 0, so an archive the games would load failed to open. The byte is still
+  written as 0, so an archive with another value there isn't written back byte for byte.
 
 ### Fixed
 

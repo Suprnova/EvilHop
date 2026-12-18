@@ -34,14 +34,35 @@ public class EvilStringTests
         Assert.Equal(expected, value);
     }
 
-    [Fact]
-    public void EvilString_ReadEvilString_NonZeroPaddingByte_ThrowsInvalidDataException()
+    // The games read the padding byte and ignore its value.
+    [Theory]
+    [InlineData(0x01)]
+    [InlineData(0x33)]
+    [InlineData(0xFF)]
+    public void EvilString_ReadEvilString_NonZeroPaddingByte_ReadsTheStringAndSkipsThePadding(byte padding)
     {
-        using BinaryReader reader = new(new MemoryStream([0x41, 0x42, 0x00, 0x01]));
+        using BinaryReader reader = new(new MemoryStream([0x41, 0x42, 0x00, padding, 0x43, 0x00]));
 
-        var ex = Assert.Throws<InvalidDataException>(() => reader.ReadEvilString());
+        string first = reader.ReadEvilString();
+        string second = reader.ReadEvilString();
 
-        Assert.Equal("Expected 2 null bytes after string of length 2.", ex.Message);
+        Assert.Equal("AB", first);
+        Assert.Equal("C", second);
+    }
+
+    [Theory]
+    [InlineData(0x01)]
+    [InlineData(0x33)]
+    [InlineData(0xFF)]
+    public void EvilString_ReadThenWrite_NonZeroPaddingByte_WritesZeroPadding(byte padding)
+    {
+        using BinaryReader reader = new(new MemoryStream([0x41, 0x42, 0x00, padding]));
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+
+        writer.WriteEvilString(reader.ReadEvilString());
+
+        Assert.Equal([0x41, 0x42, 0x00, 0x00], stream.ToArray());
     }
 
     [Theory]

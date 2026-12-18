@@ -10,6 +10,11 @@ namespace EvilHop.Primitives;
 /// Each byte is the character of the same value (Latin-1), so any string read is written back as the same
 /// bytes. The games copy and hash the bytes without giving them an encoding, and no official archive has
 /// one past 0x7F: which characters such bytes stood for is up to the tool that wrote them.
+/// <para>
+/// A string and its terminator take an even number of bytes, so an even-length string is followed by one
+/// byte of padding. Every game reads that byte and ignores its value, so any value is read and 0 is
+/// written: a file with another value there loads in the game, and is written back with 0.
+/// </para>
 /// </remarks>
 [SuppressMessage("Naming", "CA1708:Identifiers should differ by more than case", Justification = "Analyzer/extension-members mismatch. https://github.com/dotnet/sdk/issues/51716")]
 [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Analyzer/extension-members mismatch. https://github.com/dotnet/sdk/issues/51681")]
@@ -22,7 +27,6 @@ public static class EvilString
         /// past that string.
         /// </summary>
         /// <returns>A string read from the stream.</returns>
-        /// <exception cref="InvalidDataException">The padding byte after an even-length string isn't 0.</exception>
         /// <exception cref="EndOfStreamException">The stream ends before the string's terminator or padding.</exception>
         public string ReadEvilString()
         {
@@ -43,8 +47,9 @@ public static class EvilString
                 bytes[count++] = current;
             }
 
-            if (count % 2 == 0 && reader.ReadByte() != 0x00)
-                throw new InvalidDataException($"Expected 2 null bytes after string of length {count}.");
+            // The games read the padding without looking at it (HIPLReadString).
+            if (count % 2 == 0)
+                reader.ReadByte();
 
             return Encoding.Latin1.GetString(bytes[..count]);
         }

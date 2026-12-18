@@ -238,19 +238,21 @@ public abstract class SerializerContractTests
     }
 
     [Fact]
-    public void Read_MalformedStringTerminator_ThrowsInvalidDataException()
+    public void Read_NonZeroStringPadding_ReadsTheBlock()
     {
         var content = BlockBytes.Content(w =>
         {
             w.Write(0);
             w.Write("ab"u8.ToArray());
             w.Write((byte)0x00);
-            w.Write((byte)0x01); // malformed second null byte
+            w.Write((byte)0x01); // padding the games read and ignore
         });
         byte[] bytes = BlockBytes.Build("PCRT", content);
         using var stream = new MemoryStream(bytes);
 
-        Assert.Throws<InvalidDataException>(() => CreateSerializer().Read(stream));
+        var root = Assert.Single(CreateSerializer().Read(stream));
+
+        Assert.Equal("ab", Assert.IsType<PackageCreated>(root).CreatedDateString);
     }
 
     [Fact]
