@@ -16,8 +16,15 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   layer's asset IDs are each one read or write rather than one for every number. The bytes are the same. An archive
   of 5,000 assets loads about 16% faster and saves 9% faster in memory, more to a file. The `EndOfStreamException`
   for an archive cut short now says how many bytes were expected.
+- `AssetCodec.Write` copies a payload's bytes once, as a session's commit does, rather than writing them through a
+  stream: a 1 MiB payload allocated twice its size and now allocates its size.
 
 ### Fixed
+
+- `Serializer.Sniff` counts asset-type markers only for an archive that holds one of some game's. An archive with none
+  and a date outside every game's range, such as one a tool saved without `HIPB`, resolved to Ratatouille, the only
+  four-string-`PLAT` game without markers. It's now ambiguous among Incredibles, TSSM, ROTU and Ratatouille. Every
+  archive in the local corpus of 8,865 sniffs as before.
 
 - `FormatProfile.ToString` no longer throws for a profile that states no platform, nor does `SniffResult.ToString` for
   an archive that doesn't name one, as no N100F release archive does.

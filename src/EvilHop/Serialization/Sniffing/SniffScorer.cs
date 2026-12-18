@@ -15,8 +15,9 @@ internal static class SniffScorer
     /// </summary>
     public static SniffResult Score(SniffSignals signals)
     {
+        bool markersCount = HasAnyMarker(signals);
         var candidates = Enum.GetValues<GameVersion>()
-            .Select(game => new SniffCandidate(game, ComputeScore(game, signals), SniffProfileBuilder.Build(game, signals)))
+            .Select(game => new SniffCandidate(game, ComputeScore(game, signals, markersCount), SniffProfileBuilder.Build(game, signals)))
             .ToList();
 
         double topScore = candidates.Max(c => c.Score);
@@ -32,9 +33,17 @@ internal static class SniffScorer
     /// </summary>
     public static SniffResult ScoreFixed(GameVersion game, SniffSignals signals)
     {
-        var candidate = new SniffCandidate(game, ComputeScore(game, signals), SniffProfileBuilder.Build(game, signals));
+        var candidate = new SniffCandidate(game, ComputeScore(game, signals, HasAnyMarker(signals)), SniffProfileBuilder.Build(game, signals));
         return new SniffResult(SniffConfidence.Resolved, [candidate], signals, SniffProfileBuilder.DerivePlatform(signals).Source, GameFixed: true);
     }
+
+    /// <summary>
+    /// Whether <paramref name="signals"/> hold a marker asset type of any game: only then is the marker
+    /// fraction evidence.
+    /// </summary>
+    private static bool HasAnyMarker(SniffSignals signals) =>
+        Enum.GetValues<GameVersion>().Any(game =>
+            GameSignatures.For(game).AssetTypeMarkers is string[] markers && markers.Any(signals.AssetTypes.Contains));
 
     /// <summary>
     /// Four weighted sub-scores in <c>[0, 1]</c> (client version, PLAT shape, asset-type marker
@@ -46,8 +55,12 @@ internal static class SniffScorer
     /// weighted close together, a marker-less archive would let the two marker-less candidates
     /// (N100F, Ratatouille) out-score the correct marker-bearing one on averaging alone even when
     /// its date lands squarely in the right range.
+    /// The marker fraction applies only when <paramref name="markersCount"/>, that is when the file holds a
+    /// marker of some game. A file with none says nothing about markers, and scoring 0 on them would put every
+    /// game with markers below the two without, so that a file outside every date range, such as one a tool
+    /// saved, would resolve to Ratatouille.
     /// </summary>
-    private static double ComputeScore(GameVersion game, SniffSignals signals)
+    private static double ComputeScore(GameVersion game, SniffSignals signals, bool markersCount)
     {
         var signature = GameSignatures.For(game);
 
@@ -64,7 +77,7 @@ internal static class SniffScorer
         };
         double? platShapeFit = observedShape is PlatShape shape ? (shape == signature.PlatShape ? 1.0 : 0.0) : null;
 
-        double? markerFit = signature.AssetTypeMarkers is string[] markers
+        double? markerFit = markersCount && signature.AssetTypeMarkers is string[] markers
             ? (double)markers.Count(signals.AssetTypes.Contains) / markers.Length
             : null;
 

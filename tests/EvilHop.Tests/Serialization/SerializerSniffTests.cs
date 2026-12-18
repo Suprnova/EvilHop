@@ -156,6 +156,44 @@ public class SerializerSniffTests
     }
 
     [Fact]
+    public void Sniff_NoMarkersAndADateOutsideEveryRange_IsAmbiguousAmongTheFourStringGames()
+    {
+        // A file a tool saved: a modern date and no game's marker types, so nothing tells the four games
+        // with a four-string PLAT apart, and Ratatouille's lack of markers mustn't decide it.
+        byte[] bytes = new SniffFixture
+        {
+            ClientVersion = ClientVersion.Default,
+            PlatformStrings = FourStringPlat,
+            AssetTypes = [FourCC(AssetType.Counter)],
+            Created = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
+        }.Build();
+
+        var result = Serializer.Sniff(new MemoryStream(bytes));
+
+        Assert.Equal(SniffConfidence.Ambiguous, result.Confidence);
+        Assert.Equal(
+            [GameVersion.Incredibles, GameVersion.TSSM, GameVersion.ROTU, GameVersion.Ratatouille],
+            result.Candidates.Select(c => c.Game));
+    }
+
+    [Fact]
+    public void Sniff_NoMarkersAndADateInOneGamesRange_ResolvesThatGame()
+    {
+        byte[] bytes = new SniffFixture
+        {
+            ClientVersion = ClientVersion.Default,
+            PlatformStrings = FourStringPlat,
+            AssetTypes = [FourCC(AssetType.Counter)],
+            Created = new DateTimeOffset(2005, 10, 1, 0, 0, 0, TimeSpan.Zero)
+        }.Build();
+
+        var result = Serializer.Sniff(new MemoryStream(bytes));
+
+        Assert.Equal(SniffConfidence.Resolved, result.Confidence);
+        Assert.Equal(GameVersion.ROTU, Assert.Single(result.Candidates).Game);
+    }
+
+    [Fact]
     public void Sniff_N100FPrototype_NoDpakPaddingObserved_StreamDataHasPaddingFieldIsFalse()
     {
         byte[] bytes = new SniffFixture
