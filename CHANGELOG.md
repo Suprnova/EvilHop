@@ -24,6 +24,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   counter, NPC settings, interest pointer group and light kit. Ratatouille's six `Enemy:RATS` kinds share
   `EnemyRATSDynamicAsset`, with its light kit and NPC walls, and the two swarms `EnemyRATSSwarmDynamicAsset`.
   Ratatouille's `Enemy:NPC Gate` and `Enemy:NPC Walls` are `EnemyNPCGateDynamicAsset` and `EnemyNPCWallsDynamicAsset`.
+- Typed dynamics for seven more kinds: `VentDynamicAsset` (TSSM, ROTU and Ratatouille), `INPickupDynamicAsset`
+  (Incredibles, ROTU and Ratatouille), `CameraPresetDynamicAsset` (Incredibles), `FreezableObjectDynamicAsset`,
+  `InteractionSwitchLeverDynamicAsset` and `InterestPointerDynamicAsset` (ROTU), and
+  `ContextObjectSpringboardDynamicAsset` (Ratatouille).
 
 ### Changed
 
