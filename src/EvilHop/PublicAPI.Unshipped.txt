@@ -218,6 +218,8 @@ EvilHop.Assets.Physical.ITextBoxDynamicAsset.InsetRight.get -> float
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.InsetRight.set -> void
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.InsetTop.get -> float
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.InsetTop.set -> void
+EvilHop.Assets.Physical.ITextBoxDynamicAsset.LayoutVersion.get -> short
+EvilHop.Assets.Physical.ITextBoxDynamicAsset.LayoutVersion.set -> void
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.MaxHeight.get -> float
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.MaxHeight.set -> void
 EvilHop.Assets.Physical.ITextBoxDynamicAsset.ShadowColor.get -> EvilHop.Primitives.Rgba

@@ -25,7 +25,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `CameraTransitionTimeDynamicAsset` (ROTU and Ratatouille), `BoulderGeneratorDynamicAsset` (BFBB, TSSM, Incredibles
   and ROTU; BFBB's last four words are an initial axis and angular velocity, the others' a rotation and flags) and
   `TextBoxDynamicAsset` (BFBB version 1, TSSM and Incredibles version 3, ROTU and Ratatouille version 4), laid out by
-  the version written; a new text box is version 1.
+  the version written; a new text box is version 1. A text box whose body is another version's size is read and
+  written in that version's layout, recorded in `Physical.LayoutVersion`: a community-made TSSM archive stores
+  version 1's 84 bytes under version 3.
 
 ### Breaking
 
@@ -33,9 +35,6 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Changed
 
-- A text box whose body is shorter than its version's layout, as a community-made TSSM archive stores BFBB's 84 bytes
-  under version 3, no longer reads as a `GenericDynamicAsset`: reading it runs past its body, so it degrades to raw
-  bytes with a diagnostic. It still writes back byte for byte.
 - Writing a ROTU or Ratatouille `AnimationAsset` writes its translations 4 KiB at a time, as it already did its keys,
   frames and offsets, rather than each coordinate through its own stream call. Writing ROTU's GameCube release
   animations takes about 4% less time; an animation of thousands of translations writes 2 to 3 times as fast. The

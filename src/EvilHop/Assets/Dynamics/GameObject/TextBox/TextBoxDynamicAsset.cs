@@ -15,6 +15,8 @@ namespace EvilHop.Assets;
 /// shadow; and <see cref="GameVersion.ROTU"/> and <see cref="GameVersion.Ratatouille"/> version 4, which adds
 /// <see cref="Physical.ITextBoxDynamicAsset.YAsBottom"/> and <see cref="Physical.ITextBoxDynamicAsset.AutoCenterOnScreen"/>.
 /// A new instance is version 1: set <see cref="Physical.IDynamicAsset.Version"/> to the game's version for the others.
+/// The body is laid out by <see cref="Physical.ITextBoxDynamicAsset.LayoutVersion"/>, which follows the version unless
+/// the body read was another version's length.
 /// </remarks>
 public sealed partial class TextBoxDynamicAsset()
     : DynamicAsset(DynamicKind.TextBox, version: 1), Physical.ITextBoxDynamicAsset
@@ -27,6 +29,14 @@ public sealed partial class TextBoxDynamicAsset()
 
     /// <inheritdoc cref="Asset.Physical"/>
     public override Physical.ITextBoxDynamicAsset Physical => this;
+
+    private short? _overriddenLayoutVersion;
+    short Physical.ITextBoxDynamicAsset.LayoutVersion
+    {
+        get => _overriddenLayoutVersion ?? Physical.Version;
+        // prevents equivalent layout assignments from being interpretted as an "override"
+        set => _overriddenLayoutVersion = value == Physical.Version ? null : value;
+    }
 
     private Vector2 _boundsPosition;
     Vector2 Physical.ITextBoxDynamicAsset.BoundsPosition { get => _boundsPosition; set => _boundsPosition = value; }
@@ -94,9 +104,21 @@ public sealed partial class TextBoxDynamicAsset()
         (GameVersion.Ratatouille, 4),
     };
 
+    /// <summary>The size, in bytes, of a body in <paramref name="layout"/>'s layout.</summary>
+    private static int SizeOf(short layout) => layout switch { >= 4 => 120, 3 => 116, _ => 84 };
+
+    /// <summary>The layout whose body is <paramref name="size"/> bytes, if any is.</summary>
+    private static short? LayoutOfSize(int size) => size switch { 84 => 1, 116 => 3, 120 => 4, _ => null };
+
     internal static void Read(TextBoxDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
+        // a community-made TSSM archive stores version 1's body under version 3, so a body that is another
+        // layout's size is read in that layout
+        int bodySize = (int)(reader.BaseStream.Length - reader.BaseStream.Position) - Link.SizeOf(profile) * asset.Physical.LinkCount;
         short version = asset.Physical.Version;
+        if (bodySize != SizeOf(version) && LayoutOfSize(bodySize) is { } fitted)
+            version = fitted;
+        asset.Physical.LayoutVersion = version;
         reader.ReadAssetId(asset, static (o, v) => o.TextId = v);
         reader.ReadVector2(asset, static (o, v) => o.Physical.BoundsPosition = v);
         reader.ReadVector2(asset, static (o, v) => o.Physical.BoundsSize = v);
@@ -129,7 +151,7 @@ public sealed partial class TextBoxDynamicAsset()
 
     internal static void Write(TextBoxDynamicAsset asset, EndianWriter writer, FormatProfile profile)
     {
-        short version = asset.Physical.Version;
+        short version = asset.Physical.LayoutVersion;
         writer.Write(asset.TextId);
         writer.Write(asset.Physical.BoundsPosition);
         writer.Write(asset.Physical.BoundsSize);
@@ -168,6 +190,14 @@ public static partial class Physical
     /// </summary>
     public interface ITextBoxDynamicAsset : IDynamicAsset
     {
+        /// <summary>The version whose layout the body is stored in.</summary>
+        /// <remarks>
+        /// Defaults to <see cref="IDynamicAsset.Version"/>, as every shipped text box has it. A body read at another
+        /// version's length is read, and written back, in that version's layout: a community-made
+        /// <see cref="GameVersion.TSSM"/> archive stores version 1's 84 bytes under version 3.
+        /// </remarks>
+        short LayoutVersion { get; set; }
+
         /// <summary>Unknown. Named <c>bounds.x</c> and <c>bounds.y</c> in the game's source.</summary>
         Vector2 BoundsPosition { get; set; }
 

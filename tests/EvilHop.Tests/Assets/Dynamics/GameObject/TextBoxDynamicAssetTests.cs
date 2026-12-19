@@ -83,10 +83,48 @@ public class TextBoxDynamicAssetTests
         Assert.Empty(asset.GetUnparsedTail().ToArray());
     }
 
-    // a community-made TSSM archive stores BFBB's 84-byte body under version 3; the game reads 116 bytes from it
+    // a community-made TSSM archive stores version 1's 84-byte body under version 3
     [Fact]
-    public void Read_VersionThreeWithVersionOneBody_Throws() =>
-        Assert.Throws<EndOfStreamException>(() => Read([.. Prefix(DynamicKind.TextBox, 0, 3), .. Body(1)], ProfileFor(GameVersion.TSSM)));
+    public void Read_VersionThreeWithVersionOneBody_ReadsVersionOneLayout()
+    {
+        var asset = Assert.IsType<TextBoxDynamicAsset>(Read([.. Prefix(DynamicKind.TextBox, 0, 3), .. Body(1)], ProfileFor(GameVersion.TSSM)));
+
+        Assert.Equal(3, asset.Physical.Version);
+        Assert.Equal(1, asset.Physical.LayoutVersion);
+        Assert.Equal(new AssetId(0xD2), asset.Backdrop.TextureId);
+        Assert.Empty(asset.GetUnparsedTail().ToArray());
+    }
+
+    [Fact]
+    public void ReadAndWrite_VersionThreeWithVersionOneBodyAndLinks_RoundTripsBytes()
+    {
+        var profile = ProfileFor(GameVersion.TSSM);
+        byte[] data = [.. Prefix(DynamicKind.TextBox, 1, 3), .. Body(1), .. LinkBytes(3, 4, 0x77)];
+
+        var asset = Read(data, profile);
+
+        Assert.Equal(1, ((TextBoxDynamicAsset)asset).Physical.LayoutVersion);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Fact]
+    public void Read_UnknownBodySize_ReadsVersionLayout()
+    {
+        var asset = Assert.IsType<TextBoxDynamicAsset>(
+            Read([.. Prefix(DynamicKind.TextBox, 0, 3), .. Body(3), 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF], ProfileFor(GameVersion.TSSM)));
+
+        Assert.Equal(3, asset.Physical.LayoutVersion);
+        Assert.Equal([0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF], asset.GetUnparsedTail().ToArray());
+    }
+
+    [Fact]
+    public void LayoutVersion_FollowsVersion()
+    {
+        var asset = new TextBoxDynamicAsset();
+        asset.Physical.Version = 4;
+
+        Assert.Equal(4, asset.Physical.LayoutVersion);
+    }
 
     [Fact]
     public void Read_UnsupportedVersion_ProducesGenericDynamicAsset() =>
