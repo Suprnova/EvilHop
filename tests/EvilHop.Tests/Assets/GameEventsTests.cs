@@ -106,9 +106,35 @@ public class GameEventsTests
     [InlineData(GameVersion.BFBB, "5")]
     [InlineData(GameVersion.BFBB, "Enable, Disable")]
     [InlineData(GameVersion.Ratatouille, "Open")]
+    [InlineData(GameVersion.BFBB, "")]
+    [InlineData(GameVersion.TSSM, " Impact")]
+    [InlineData(GameVersion.TSSM, "Impact ")]
     public void TryGetId_NameTheGameDoesNotHave_ReturnsFalse(GameVersion game, string name)
     {
         Assert.False(GameEvents.TryGetId(game, name, out short id));
         Assert.Equal(0, id);
+    }
+
+    [Theory]
+    [MemberData(nameof(Games))]
+    public void TryGetId_EveryNameOfAGame_ReturnsTheEventItNames(GameVersion game, Type _, int count)
+    {
+        for (short expected = 0; expected < count; expected++)
+        {
+            Assert.True(GameEvents.TryGetId(game, GameEvents.NameOf(game, expected)!, out short id));
+            Assert.Equal(expected, id);
+        }
+    }
+
+    [Fact]
+    public void TryGetId_NullName_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => GameEvents.TryGetId(GameVersion.BFBB, null!, out _));
+    }
+
+    [Fact]
+    public void TryGetId_GameWithoutEvents_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => GameEvents.TryGetId((GameVersion)(-1), "Unknown", out _));
     }
 }

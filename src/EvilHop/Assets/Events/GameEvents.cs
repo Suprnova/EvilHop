@@ -1,4 +1,5 @@
 using EvilHop.Common;
+using System.Collections.Frozen;
 using System.Globalization;
 
 namespace EvilHop.Assets;
@@ -71,24 +72,29 @@ public static class GameEvents
     public static bool TryGetId(GameVersion game, string name, out short id)
     {
         ArgumentNullException.ThrowIfNull(name);
-        short? found = game switch
+        var ids = game switch
         {
-            GameVersion.N100F => Find<N100FEvent>(name),
-            GameVersion.BFBB => Find<BFBBEvent>(name),
-            GameVersion.TSSM => Find<TSSMEvent>(name),
-            GameVersion.Incredibles => Find<IncrediblesEvent>(name),
-            GameVersion.ROTU => Find<ROTUEvent>(name),
-            GameVersion.Ratatouille => Find<RatatouilleEvent>(name),
+            GameVersion.N100F => Ids<N100FEvent>.ByName,
+            GameVersion.BFBB => Ids<BFBBEvent>.ByName,
+            GameVersion.TSSM => Ids<TSSMEvent>.ByName,
+            GameVersion.Incredibles => Ids<IncrediblesEvent>.ByName,
+            GameVersion.ROTU => Ids<ROTUEvent>.ByName,
+            GameVersion.Ratatouille => Ids<RatatouilleEvent>.ByName,
             _ => throw new ArgumentOutOfRangeException(nameof(game), game, null),
         };
-        id = found ?? 0;
-        return found is not null;
+        return ids.TryGetValue(name, out id);
     }
 
-    /// <summary>The event named <paramref name="name"/>, or <see langword="null"/> when there's none.</summary>
+    /// <summary>
+    /// <typeparamref name="T"/>'s events by name, built the first time a game's name is looked up.
+    /// </summary>
     /// <remarks>
-    /// Not <see cref="Enum.TryParse{TEnum}(string, out TEnum)"/>, which also takes a number or a list of names.
+    /// Not <see cref="Enum.TryParse{TEnum}(string, out TEnum)"/>, which also takes a number or a list of names, nor
+    /// <see cref="Enum.IsDefined(Type, object)"/>, which searches every name on each call.
     /// </remarks>
-    private static short? Find<T>(string name) where T : struct, Enum =>
-        Enum.IsDefined(typeof(T), name) ? Convert.ToInt16(Enum.Parse<T>(name), CultureInfo.InvariantCulture) : null;
+    private static class Ids<T> where T : struct, Enum
+    {
+        public static readonly FrozenDictionary<string, short> ByName = Enum.GetValues<T>().ToFrozenDictionary(
+            value => value.ToString(), value => Convert.ToInt16(value, CultureInfo.InvariantCulture), StringComparer.Ordinal);
+    }
 }

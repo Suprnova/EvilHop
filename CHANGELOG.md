@@ -11,6 +11,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   frames and offsets, rather than each coordinate through its own stream call. Writing ROTU's GameCube release
   animations takes about 4% less time; an animation of thousands of translations writes 2 to 3 times as fast. The
   bytes are the same.
+- `GameEvents.TryGetId` looks a name up in a table built the first time it's called for each game, rather than
+  searching every name of the game's enum, and no longer allocates. A lookup takes about 10 ns, where the names last in
+  a table took up to 1.2 µs. It finds and rejects the same names.
 
 ## 0.9.0
 
