@@ -44,6 +44,7 @@ internal static class DynamicCodecs
     /// </summary>
     private static void RegisterConcreteCodecs()
     {
+        Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
@@ -82,11 +83,13 @@ internal static class DynamicCodecs
         Register<EnemySBStandardDynamicAsset>(DynamicKind.EnemySBStandard, EnemySBStandardDynamicAsset.Read, EnemySBStandardDynamicAsset.Write, EnemySBStandardDynamicAsset.SupportedLayouts);
         Register<EnemySBSupplyCrateDynamicAsset>(DynamicKind.EnemySBSupplyCrate, EnemySBSupplyCrateDynamicAsset.Read, EnemySBSupplyCrateDynamicAsset.Write, EnemySBSupplyCrateDynamicAsset.SupportedLayouts);
         Register<EnemySBTurretDynamicAsset>(DynamicKind.EnemySBTurret, EnemySBTurretDynamicAsset.Read, EnemySBTurretDynamicAsset.Write, EnemySBTurretDynamicAsset.SupportedLayouts);
+        Register<FlameEmitterDynamicAsset>(DynamicKind.FlameEmitter, FlameEmitterDynamicAsset.Read, FlameEmitterDynamicAsset.Write, FlameEmitterDynamicAsset.SupportedLayouts);
         Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
         Register<InteractionSwitchLeverDynamicAsset>(DynamicKind.InteractionSwitchLever, InteractionSwitchLeverDynamicAsset.Read, InteractionSwitchLeverDynamicAsset.Write, InteractionSwitchLeverDynamicAsset.SupportedLayouts);
         Register<InterestPointerDynamicAsset>(DynamicKind.InterestPointer, InterestPointerDynamicAsset.Read, InterestPointerDynamicAsset.Write, InterestPointerDynamicAsset.SupportedLayouts);
+        Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
         Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);

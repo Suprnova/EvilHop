@@ -436,7 +436,7 @@ quirks follow the naming `<Type>Has<Fields>`: `EntityHasExtendedFields`, `LinkHa
 `EnvironmentHasExtendedFields`,
 `NPCHasExtendedFields`, `SurfaceHasDamageFields`, `VillainHasTaskWidgetSecondId`, `TimerHasRandomRange`,
 `DestructibleObjectHasSwapEffects`, `BoulderHasSoundFalloff`, `ShrapnelHasExtendedFragFields`,
-`ShrapnelSoundHasExtendedFields`, `ShrapnelProjectileHasIntermediateFields`, `UIHasForceAlphaWrite`. Adding one means a new
+`ShrapnelSoundHasExtendedFields`, `ShrapnelProjectileHasIntermediateFields`, `UIHasForceAlphaWrite`, `FlameEmitterHasSound`. Adding one means a new
 `FormatProfile` parameter with a `<param>` doc naming the builds it's false for, the branch in the
 type's `Read`/`Write`, and the `BuildProfiles.json` entry.
 

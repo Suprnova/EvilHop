@@ -1,4 +1,135 @@
 #nullable enable
+EvilHop.Assets.AudioConversationDynamicAsset
+EvilHop.Assets.AudioConversationDynamicAsset.AudioConversationDynamicAsset() -> void
+EvilHop.Assets.AudioConversationDynamicAsset.SoundGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.AudioConversationDynamicAsset.SoundGroupId.set -> void
+EvilHop.Assets.FlameEmitterDynamicAsset
+EvilHop.Assets.FlameEmitterDynamicAsset.DriverId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.FlameEmitterDynamicAsset.DriverId.set -> void
+EvilHop.Assets.FlameEmitterDynamicAsset.FlameEmitterDynamicAsset() -> void
+EvilHop.Assets.FlameEmitterDynamicAsset.SoundId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.FlameEmitterDynamicAsset.SoundId.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset
+EvilHop.Assets.LaserBeamDynamicAsset.AttachToId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.LaserBeamDynamicAsset.AttachToId.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.Beam.get -> EvilHop.Assets.LaserBeamDynamicAsset.BeamData!
+EvilHop.Assets.LaserBeamDynamicAsset.Beam.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.BeamData() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.BlendMode.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.BlendMode.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Color.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.FadeDist.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.FadeDist.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.MaxDist.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.MaxDist.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Taper.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Taper.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.TextureId.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Thickness.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Thickness.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Volume.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.BeamData.Volume.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimation.get -> EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData!
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimation.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Flicker
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Flicker.Dummy.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Flicker.Dummy.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Flicker.Flicker() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.None
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.None.None() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.Frequency.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.Frequency.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.GlowMax.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.GlowMax.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.GlowMin.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.GlowMin.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.IntensityMax.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.IntensityMax.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.IntensityMin.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.IntensityMin.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.ColorAnimationData.Pulse.Pulse() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.LaserBeamDynamicAsset() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.Ribbon.get -> EvilHop.Assets.LaserBeamDynamicAsset.RibbonData!
+EvilHop.Assets.LaserBeamDynamicAsset.Ribbon.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.BlendMode.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.BlendMode.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Glow.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Glow.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.LifeTime.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.LifeTime.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Orient.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Orient.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.ResponseCurve.get -> byte
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.ResponseCurve.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.RibbonData() -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Scale.get -> float
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.Scale.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.LaserBeamDynamicAsset.RibbonData.TextureId.set -> void
+EvilHop.Assets.LaserBeamDynamicAsset.TargetId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.LaserBeamDynamicAsset.TargetId.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Damage.get -> float
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Damage.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.DamageBoxHeightRatio.get -> float
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.DamageBoxHeightRatio.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Direction.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Direction.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.EmitterFlags.get -> uint
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.EmitterFlags.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.HeatRandom.get -> float
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.HeatRandom.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Knockback.get -> float
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Knockback.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Location.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Location.set -> void
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Scale.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Scale.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.AttachBone.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.AttachBone.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.BeamFlags.get -> uint
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.BeamFlags.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.ColorAnimType.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.ColorAnimType.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamageNPC.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamageNPC.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamageOther.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamageOther.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamagePlayer.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.DamagePlayer.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeInTime.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeInTime.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeInType.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeInType.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeOutTime.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeOutTime.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeOutType.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.FadeOutType.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Knockback.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Knockback.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Movement.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Movement.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Origin.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Origin.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.OriginEmitterId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.OriginEmitterId.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.SegmentDist.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.SegmentDist.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Speed.get -> float
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.Speed.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.StrikeEmitterId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.StrikeEmitterId.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.TargetBone.get -> byte
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.TargetBone.set -> void
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.TargetOffset.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.ILaserBeamDynamicAsset.TargetOffset.set -> void
 EvilHop.Assets.Physical.IUIBoxDynamicAsset
 EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.get -> float
 EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.set -> void
@@ -159,11 +290,15 @@ EvilHop.Assets.UITextUserStringDynamicAsset.SoftMaxChars.get -> byte
 EvilHop.Assets.UITextUserStringDynamicAsset.SoftMaxChars.set -> void
 EvilHop.Assets.UITextUserStringDynamicAsset.UITextUserStringDynamicAsset() -> void
 *REMOVED*EvilHop.Serialization.FormatProfile.Deconstruct(out EvilHop.Common.GameVersion Game, out EvilHop.Common.Platform? Platform, out EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, out bool StreamDataHasPaddingField, out bool EntityHasPadding, out bool EntityHasExtendedFields, out bool PickupTypesHasPulseFields, out bool LinkHasExtendedFields, out bool TriggerHasDirectionAndFlags, out bool CameraHasExtendedFields, out bool AnimationTableHasStateSpeed, out bool EnvironmentHasExtendedFields, out bool NPCHasExtendedFields, out bool SurfaceHasDamageFields, out bool VillainHasTaskWidgetSecondId, out bool TimerHasRandomRange, out bool DestructibleObjectHasSwapEffects, out bool BoulderHasSoundFalloff, out bool ShrapnelHasExtendedFragFields, out bool ShrapnelSoundHasExtendedFields, out bool ShrapnelProjectileHasIntermediateFields) -> void
-EvilHop.Serialization.FormatProfile.Deconstruct(out EvilHop.Common.GameVersion Game, out EvilHop.Common.Platform? Platform, out EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, out bool StreamDataHasPaddingField, out bool EntityHasPadding, out bool EntityHasExtendedFields, out bool PickupTypesHasPulseFields, out bool LinkHasExtendedFields, out bool TriggerHasDirectionAndFlags, out bool CameraHasExtendedFields, out bool AnimationTableHasStateSpeed, out bool EnvironmentHasExtendedFields, out bool NPCHasExtendedFields, out bool SurfaceHasDamageFields, out bool VillainHasTaskWidgetSecondId, out bool TimerHasRandomRange, out bool DestructibleObjectHasSwapEffects, out bool BoulderHasSoundFalloff, out bool ShrapnelHasExtendedFragFields, out bool ShrapnelSoundHasExtendedFields, out bool ShrapnelProjectileHasIntermediateFields, out bool UIHasForceAlphaWrite) -> void
+EvilHop.Serialization.FormatProfile.Deconstruct(out EvilHop.Common.GameVersion Game, out EvilHop.Common.Platform? Platform, out EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, out bool StreamDataHasPaddingField, out bool EntityHasPadding, out bool EntityHasExtendedFields, out bool PickupTypesHasPulseFields, out bool LinkHasExtendedFields, out bool TriggerHasDirectionAndFlags, out bool CameraHasExtendedFields, out bool AnimationTableHasStateSpeed, out bool EnvironmentHasExtendedFields, out bool NPCHasExtendedFields, out bool SurfaceHasDamageFields, out bool VillainHasTaskWidgetSecondId, out bool TimerHasRandomRange, out bool DestructibleObjectHasSwapEffects, out bool BoulderHasSoundFalloff, out bool ShrapnelHasExtendedFragFields, out bool ShrapnelSoundHasExtendedFields, out bool ShrapnelProjectileHasIntermediateFields, out bool UIHasForceAlphaWrite, out bool FlameEmitterHasSound) -> void
+EvilHop.Serialization.FormatProfile.FlameEmitterHasSound.get -> bool
+EvilHop.Serialization.FormatProfile.FlameEmitterHasSound.init -> void
 *REMOVED*EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false) -> void
-EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false, bool UIHasForceAlphaWrite = true) -> void
+EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false, bool UIHasForceAlphaWrite = true, bool FlameEmitterHasSound = true) -> void
 EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.get -> bool
 EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.init -> void
+override EvilHop.Assets.FlameEmitterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IFlameEmitterDynamicAsset!
+override EvilHop.Assets.LaserBeamDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ILaserBeamDynamicAsset!
 override EvilHop.Assets.UIBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIBoxDynamicAsset!
 override EvilHop.Assets.UIDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIDynamicAsset!
 override EvilHop.Assets.UIImageDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIImageDynamicAsset!

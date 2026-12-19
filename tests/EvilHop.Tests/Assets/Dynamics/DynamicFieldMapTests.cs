@@ -316,6 +316,59 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> GroupTwoOf(GameVersion game)
+    {
+        var flame = new FlameEmitterDynamicAsset();
+        flame.Physical.EmitterFlags = 2;
+        flame.Physical.Location = new(1, 2, 3);
+        flame.Physical.Direction = new(0, 1, 0);
+        flame.Physical.Scale = new(2, 3.5f, 1);
+        flame.Physical.HeatRandom = 0.1f;
+        flame.Physical.Damage = 15;
+        flame.Physical.Knockback = 10;
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            flame.Physical.Version = 5;
+            flame.Physical.DamageBoxHeightRatio = 0.33f;
+            flame.DriverId = new AssetId(0xA2);
+        }
+        if (game != GameVersion.TSSM) flame.SoundId = new AssetId(0xA1);
+        yield return flame;
+
+        if (game is GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var laser = new LaserBeamDynamicAsset
+            {
+                AttachToId = new AssetId(0xA3),
+                TargetId = new AssetId(0xA4),
+                Beam = new() { TextureId = new AssetId(0xA5), Thickness = 0.25f, MaxDist = 100, Volume = 3, Color = new(1, 1, 1, 1) },
+                Ribbon = new() { TextureId = new AssetId(0xA6), LifeTime = 1, Glow = 4 },
+                ColorAnimation = new LaserBeamDynamicAsset.ColorAnimationData.Pulse { Frequency = 2, GlowMax = 0.75f },
+            };
+            laser.Physical.BeamFlags = 0x210;
+            laser.Physical.Origin = new(1, 2, 3);
+            laser.Physical.Speed = 100;
+            laser.Physical.Movement = 2;
+            laser.Physical.FadeInType = 2;
+            laser.Physical.FadeInTime = 0.1f;
+            laser.Physical.DamagePlayer = 10;
+            laser.Physical.DamageOther = 30;
+            if (game == GameVersion.ROTU)
+            {
+                laser.Physical.Version = 4;
+                laser.Physical.TargetOffset = new(4, 5, 6);
+            }
+            else
+            {
+                laser.Physical.DamageNPC = 20;
+            }
+            yield return laser;
+        }
+
+        if (game == GameVersion.ROTU)
+            yield return new AudioConversationDynamicAsset { SoundGroupId = new AssetId(0xA7) };
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -330,7 +383,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

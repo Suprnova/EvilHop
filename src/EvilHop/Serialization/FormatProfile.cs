@@ -153,6 +153,11 @@ namespace EvilHop.Serialization;
 /// and three bytes of padding - independent of <see cref="GameVersion.TSSM"/>, whose images never have it. True everywhere
 /// except Incredibles' <c>prototype_2004-07-19</c> build, which predates the field.
 /// </param>
+/// <param name="FlameEmitterHasSound">
+/// Whether an <see cref="GameVersion.Incredibles"/> <see cref="FlameEmitterDynamicAsset"/> of version 4 ends with
+/// <see cref="FlameEmitterDynamicAsset.SoundId"/>. True everywhere except Incredibles' <c>prototype_2004-07-19</c> build,
+/// which predates the field; other games' version 4 emitters never have it, and version 5 emitters always do.
+/// </param>
 /// <remarks>
 /// Constructed exactly once per game as a <c>DefaultProfile</c> and adjusted everywhere else with
 /// the <see langword="with"/> keyword. Every <c>DefaultProfile</c> states no platform.
@@ -179,7 +184,8 @@ public sealed record FormatProfile(
     bool ShrapnelHasExtendedFragFields = true,
     bool ShrapnelSoundHasExtendedFields = true,
     bool ShrapnelProjectileHasIntermediateFields = false,
-    bool UIHasForceAlphaWrite = true)
+    bool UIHasForceAlphaWrite = true,
+    bool FlameEmitterHasSound = true)
 {
     /// <summary>
     /// The byte order of an asset's own fields, as opposed to the block envelope's, which is always
@@ -223,6 +229,7 @@ public sealed record FormatProfile(
             $"ShrapnelSoundHasExtendedFields = {ShrapnelSoundHasExtendedFields}, " +
             $"ShrapnelProjectileHasIntermediateFields = {ShrapnelProjectileHasIntermediateFields}, " +
             $"UIHasForceAlphaWrite = {UIHasForceAlphaWrite}, " +
+            $"FlameEmitterHasSound = {FlameEmitterHasSound}, " +
             $"Endianness = {endianness}");
         return true;
     }

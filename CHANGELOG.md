@@ -14,10 +14,17 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   and Ratatouille), which extends `UITextDynamicAsset`.
 - `FormatProfile.UIHasForceAlphaWrite`, false for the Incredibles' 2004-07-19 prototype, whose UI boxes and images
   end before `forceAlphaWrite`.
+- Typed dynamics for three more kinds: `LaserBeamDynamicAsset` (Incredibles version 2, ROTU version 4), its color
+  animation a class hierarchy chosen by its type byte (`ColorAnimationData`: none, pulse, flicker);
+  `FlameEmitterDynamicAsset` (TSSM and Incredibles version 4, ROTU and Ratatouille version 5); and
+  `AudioConversationDynamicAsset` (ROTU). Both version pairs lay the kind out by the version written, so a new laser
+  beam or flame emitter for ROTU or Ratatouille sets `Physical.Version` to that game's.
+- `FormatProfile.FlameEmitterHasSound`, false for the Incredibles' 2004-07-19 prototype, whose flame emitters end
+  before `SoundId`.
 
 ### Breaking
 
-- `FormatProfile`'s constructor and `Deconstruct` gain `UIHasForceAlphaWrite`.
+- `FormatProfile`'s constructor and `Deconstruct` gain `UIHasForceAlphaWrite` and `FlameEmitterHasSound`.
 
 ### Changed
 
