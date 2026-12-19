@@ -254,6 +254,68 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> UIOf(GameVersion game)
+    {
+        var controller = new UIControllerDynamicAsset();
+        UITestHelpers.SetUI(controller);
+        yield return controller;
+
+        var text = new UITextDynamicAsset { TextId = new AssetId(0xF1) };
+        UITestHelpers.SetUI(text);
+        text.Physical.Font = 1;
+        text.Physical.FontSizeW = 0x12;
+        text.Physical.FontSizeH = 0x14;
+        text.Physical.JustifyY = 0xBD;
+        text.Physical.TextFlags = 3;
+        text.Physical.ShadowColor = new(0, 0, 0, 1);
+        text.Physical.ShadowOffset = new(2, -2);
+        text.Physical.TextScale = new(1, 1.5f);
+        yield return text;
+
+        var image = new UIImageDynamicAsset { TextureId = new AssetId(0xF2) };
+        UITestHelpers.SetUI(image);
+        image.Physical.UV2 = new(1, 0.25f);
+        image.Physical.Rotation = 90;
+        image.Physical.ImageFlags = 5;
+        image.Physical.AddressModeU = 1;
+        image.Physical.Color1 = new(1, 1, 1, 1);
+        if (game != GameVersion.TSSM) image.Physical.ForceAlphaWrite = 1;
+        yield return image;
+
+        var box = new UIBoxDynamicAsset();
+        UITestHelpers.SetUI(box);
+        foreach (var (part, i) in box.Parts.Select((part, i) => (part, i)))
+        {
+            part.TextureId = new AssetId(0xF3 + (uint)i);
+            part.Color = new(1, 1, 1, 1);
+            part.UV3 = new(0.3125f, 1);
+            part.Rotation = i * 90;
+            part.Enabled = 1;
+        }
+        box.Physical.BorderWidth = 4;
+        box.Physical.CenterHeightPerUV = 0.5f;
+        box.Physical.ScaleHSide = 1;
+        box.Physical.StretchUVsOnMotionScale = 1;
+        box.Physical.ForceAlphaWrite = 1;
+        yield return box;
+
+        if (game is GameVersion.TSSM or GameVersion.ROTU)
+        {
+            var model = new UIModelDynamicAsset();
+            UITestHelpers.SetUI(model);
+            model.Physical.ModelId = new AssetId(0xFC);
+            model.Physical.AnimListId = new AssetId(0xFD);
+            yield return model;
+        }
+
+        if (game is not GameVersion.TSSM)
+        {
+            var userString = new UITextUserStringDynamicAsset { TextId = new AssetId(0xFE), HardMaxChars = 0x20, SoftMaxChars = 0x10 };
+            UITestHelpers.SetUI(userString);
+            yield return userString;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -268,7 +330,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

@@ -1,1 +1,171 @@
 #nullable enable
+EvilHop.Assets.Physical.IUIBoxDynamicAsset
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderWidth.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderWidth.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.CenterHeightPerUV.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.CenterHeightPerUV.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.CenterWidthPerUV.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.CenterWidthPerUV.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ForceAlphaWrite.get -> byte
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ForceAlphaWrite.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.HeightPerUV.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.HeightPerUV.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleCenter.get -> byte
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleCenter.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleHSide.get -> byte
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleHSide.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleVSide.get -> byte
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.ScaleVSide.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.StretchUVsOnMotionScale.get -> byte
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.StretchUVsOnMotionScale.set -> void
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.WidthPerUV.get -> float
+EvilHop.Assets.Physical.IUIBoxDynamicAsset.WidthPerUV.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset
+EvilHop.Assets.Physical.IUIDynamicAsset.Brightness.get -> byte
+EvilHop.Assets.Physical.IUIDynamicAsset.Brightness.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.Color.get -> uint
+EvilHop.Assets.Physical.IUIDynamicAsset.Color.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.Custom.get -> uint
+EvilHop.Assets.Physical.IUIDynamicAsset.Custom.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.Height.get -> float
+EvilHop.Assets.Physical.IUIDynamicAsset.Height.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IUIDynamicAsset.Position.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.UIFlags.get -> uint
+EvilHop.Assets.Physical.IUIDynamicAsset.UIFlags.set -> void
+EvilHop.Assets.Physical.IUIDynamicAsset.Width.get -> float
+EvilHop.Assets.Physical.IUIDynamicAsset.Width.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset
+EvilHop.Assets.Physical.IUIImageDynamicAsset.AddressModeU.get -> byte
+EvilHop.Assets.Physical.IUIImageDynamicAsset.AddressModeU.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.AddressModeV.get -> byte
+EvilHop.Assets.Physical.IUIImageDynamicAsset.AddressModeV.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color1.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color1.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color2.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color2.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color3.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color3.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color4.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Color4.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.ForceAlphaWrite.get -> byte
+EvilHop.Assets.Physical.IUIImageDynamicAsset.ForceAlphaWrite.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.ImageFlags.get -> ushort
+EvilHop.Assets.Physical.IUIImageDynamicAsset.ImageFlags.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Rotation.get -> float
+EvilHop.Assets.Physical.IUIImageDynamicAsset.Rotation.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV1.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV1.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV2.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV2.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV3.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV3.set -> void
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV4.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUIImageDynamicAsset.UV4.set -> void
+EvilHop.Assets.Physical.IUIModelDynamicAsset
+EvilHop.Assets.Physical.IUIModelDynamicAsset.AnimListId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IUIModelDynamicAsset.AnimListId.set -> void
+EvilHop.Assets.Physical.IUIModelDynamicAsset.ModelId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IUIModelDynamicAsset.ModelId.set -> void
+EvilHop.Assets.Physical.IUIModelDynamicAsset.SurfaceId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IUIModelDynamicAsset.SurfaceId.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset
+EvilHop.Assets.Physical.IUITextDynamicAsset.Font.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.Font.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSizeH.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSizeH.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSizeW.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSizeW.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSpacingX.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSpacingX.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSpacingY.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.FontSpacingY.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.JustifyX.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.JustifyX.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.JustifyY.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.JustifyY.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.ShadowColor.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IUITextDynamicAsset.ShadowColor.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.ShadowOffset.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUITextDynamicAsset.ShadowOffset.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetBottom.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetBottom.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetLeft.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetLeft.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetRight.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetRight.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetTop.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextBoxInsetTop.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextFlags.get -> byte
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextFlags.set -> void
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextScale.get -> System.Numerics.Vector2
+EvilHop.Assets.Physical.IUITextDynamicAsset.TextScale.set -> void
+EvilHop.Assets.UIBoxDynamicAsset
+EvilHop.Assets.UIBoxDynamicAsset.Part
+EvilHop.Assets.UIBoxDynamicAsset.Part.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.UIBoxDynamicAsset.Part.Color.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.Enabled.get -> byte
+EvilHop.Assets.UIBoxDynamicAsset.Part.Enabled.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.Part() -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.Rotation.get -> int
+EvilHop.Assets.UIBoxDynamicAsset.Part.Rotation.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIBoxDynamicAsset.Part.TextureId.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV1.get -> System.Numerics.Vector2
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV1.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV2.get -> System.Numerics.Vector2
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV2.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV3.get -> System.Numerics.Vector2
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV3.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV4.get -> System.Numerics.Vector2
+EvilHop.Assets.UIBoxDynamicAsset.Part.UV4.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.Parts.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Assets.UIBoxDynamicAsset.Part!>
+EvilHop.Assets.UIBoxDynamicAsset.Parts.set -> void
+EvilHop.Assets.UIBoxDynamicAsset.UIBoxDynamicAsset() -> void
+EvilHop.Assets.UIControllerDynamicAsset
+EvilHop.Assets.UIControllerDynamicAsset.UIControllerDynamicAsset() -> void
+EvilHop.Assets.UIDynamicAsset
+EvilHop.Assets.UIDynamicAsset.AutoMenuDownId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.AutoMenuDownId.set -> void
+EvilHop.Assets.UIDynamicAsset.AutoMenuLeftId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.AutoMenuLeftId.set -> void
+EvilHop.Assets.UIDynamicAsset.AutoMenuRightId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.AutoMenuRightId.set -> void
+EvilHop.Assets.UIDynamicAsset.AutoMenuUpId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.AutoMenuUpId.set -> void
+EvilHop.Assets.UIDynamicAsset.CustomWidgetId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.CustomWidgetId.set -> void
+EvilHop.Assets.UIDynamicAsset.SelectedMotionId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.SelectedMotionId.set -> void
+EvilHop.Assets.UIDynamicAsset.UIDynamicAsset(EvilHop.Assets.DynamicKind kind, short version) -> void
+EvilHop.Assets.UIDynamicAsset.UnselectedMotionId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIDynamicAsset.UnselectedMotionId.set -> void
+EvilHop.Assets.UIImageDynamicAsset
+EvilHop.Assets.UIImageDynamicAsset.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UIImageDynamicAsset.TextureId.set -> void
+EvilHop.Assets.UIImageDynamicAsset.UIImageDynamicAsset() -> void
+EvilHop.Assets.UIModelDynamicAsset
+EvilHop.Assets.UIModelDynamicAsset.UIModelDynamicAsset() -> void
+EvilHop.Assets.UITextDynamicAsset
+EvilHop.Assets.UITextDynamicAsset.TextId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.UITextDynamicAsset.TextId.set -> void
+EvilHop.Assets.UITextDynamicAsset.UITextDynamicAsset() -> void
+EvilHop.Assets.UITextUserStringDynamicAsset
+EvilHop.Assets.UITextUserStringDynamicAsset.HardMaxChars.get -> byte
+EvilHop.Assets.UITextUserStringDynamicAsset.HardMaxChars.set -> void
+EvilHop.Assets.UITextUserStringDynamicAsset.SoftMaxChars.get -> byte
+EvilHop.Assets.UITextUserStringDynamicAsset.SoftMaxChars.set -> void
+EvilHop.Assets.UITextUserStringDynamicAsset.UITextUserStringDynamicAsset() -> void
+*REMOVED*EvilHop.Serialization.FormatProfile.Deconstruct(out EvilHop.Common.GameVersion Game, out EvilHop.Common.Platform? Platform, out EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, out bool StreamDataHasPaddingField, out bool EntityHasPadding, out bool EntityHasExtendedFields, out bool PickupTypesHasPulseFields, out bool LinkHasExtendedFields, out bool TriggerHasDirectionAndFlags, out bool CameraHasExtendedFields, out bool AnimationTableHasStateSpeed, out bool EnvironmentHasExtendedFields, out bool NPCHasExtendedFields, out bool SurfaceHasDamageFields, out bool VillainHasTaskWidgetSecondId, out bool TimerHasRandomRange, out bool DestructibleObjectHasSwapEffects, out bool BoulderHasSoundFalloff, out bool ShrapnelHasExtendedFragFields, out bool ShrapnelSoundHasExtendedFields, out bool ShrapnelProjectileHasIntermediateFields) -> void
+EvilHop.Serialization.FormatProfile.Deconstruct(out EvilHop.Common.GameVersion Game, out EvilHop.Common.Platform? Platform, out EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, out bool StreamDataHasPaddingField, out bool EntityHasPadding, out bool EntityHasExtendedFields, out bool PickupTypesHasPulseFields, out bool LinkHasExtendedFields, out bool TriggerHasDirectionAndFlags, out bool CameraHasExtendedFields, out bool AnimationTableHasStateSpeed, out bool EnvironmentHasExtendedFields, out bool NPCHasExtendedFields, out bool SurfaceHasDamageFields, out bool VillainHasTaskWidgetSecondId, out bool TimerHasRandomRange, out bool DestructibleObjectHasSwapEffects, out bool BoulderHasSoundFalloff, out bool ShrapnelHasExtendedFragFields, out bool ShrapnelSoundHasExtendedFields, out bool ShrapnelProjectileHasIntermediateFields, out bool UIHasForceAlphaWrite) -> void
+*REMOVED*EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false) -> void
+EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false, bool UIHasForceAlphaWrite = true) -> void
+EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.get -> bool
+EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.init -> void
+override EvilHop.Assets.UIBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIBoxDynamicAsset!
+override EvilHop.Assets.UIDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIDynamicAsset!
+override EvilHop.Assets.UIImageDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIImageDynamicAsset!
+override EvilHop.Assets.UIModelDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIModelDynamicAsset!
+override EvilHop.Assets.UITextDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUITextDynamicAsset!

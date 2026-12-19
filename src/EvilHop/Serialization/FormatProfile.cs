@@ -147,6 +147,12 @@ namespace EvilHop.Serialization;
 /// projectiles were authored after the initial fields were added but before the final extended layout
 /// (0x90 / 144 bytes) was introduced.
 /// </param>
+/// <param name="UIHasForceAlphaWrite">
+/// Whether a <see cref="UIBoxDynamicAsset"/> and a <see cref="UIImageDynamicAsset"/> end with
+/// <see cref="Physical.IUIBoxDynamicAsset.ForceAlphaWrite"/> and <see cref="Physical.IUIImageDynamicAsset.ForceAlphaWrite"/>
+/// and three bytes of padding - independent of <see cref="GameVersion.TSSM"/>, whose images never have it. True everywhere
+/// except Incredibles' <c>prototype_2004-07-19</c> build, which predates the field.
+/// </param>
 /// <remarks>
 /// Constructed exactly once per game as a <c>DefaultProfile</c> and adjusted everywhere else with
 /// the <see langword="with"/> keyword. Every <c>DefaultProfile</c> states no platform.
@@ -172,7 +178,8 @@ public sealed record FormatProfile(
     bool BoulderHasSoundFalloff = true,
     bool ShrapnelHasExtendedFragFields = true,
     bool ShrapnelSoundHasExtendedFields = true,
-    bool ShrapnelProjectileHasIntermediateFields = false)
+    bool ShrapnelProjectileHasIntermediateFields = false,
+    bool UIHasForceAlphaWrite = true)
 {
     /// <summary>
     /// The byte order of an asset's own fields, as opposed to the block envelope's, which is always
@@ -215,6 +222,7 @@ public sealed record FormatProfile(
             $"ShrapnelHasExtendedFragFields = {ShrapnelHasExtendedFragFields}, " +
             $"ShrapnelSoundHasExtendedFields = {ShrapnelSoundHasExtendedFields}, " +
             $"ShrapnelProjectileHasIntermediateFields = {ShrapnelProjectileHasIntermediateFields}, " +
+            $"UIHasForceAlphaWrite = {UIHasForceAlphaWrite}, " +
             $"Endianness = {endianness}");
         return true;
     }

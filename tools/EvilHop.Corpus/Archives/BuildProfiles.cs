@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace EvilHop.Corpus.Archives;
 
-internal sealed record ProfileOverride(bool? StreamDataHasPaddingField, PlatformFieldOrder? PlatformFieldOrder, bool? EntityHasPadding, bool? EntityHasExtendedFields, bool? PickupTypesHasPulseFields, bool? LinkHasExtendedFields, bool? TriggerHasDirectionAndFlags, bool? CameraHasExtendedFields, bool? AnimationTableHasStateSpeed, bool? EnvironmentHasExtendedFields, bool? NPCHasExtendedFields, bool? SurfaceHasDamageFields, bool? VillainHasTaskWidgetSecondId, bool? TimerHasRandomRange, bool? DestructibleObjectHasSwapEffects, bool? BoulderHasSoundFalloff, bool? ShrapnelHasExtendedFragFields, bool? ShrapnelSoundHasExtendedFields, bool? ShrapnelProjectileHasIntermediateFields, Platform? Platform)
+internal sealed record ProfileOverride(bool? StreamDataHasPaddingField, PlatformFieldOrder? PlatformFieldOrder, bool? EntityHasPadding, bool? EntityHasExtendedFields, bool? PickupTypesHasPulseFields, bool? LinkHasExtendedFields, bool? TriggerHasDirectionAndFlags, bool? CameraHasExtendedFields, bool? AnimationTableHasStateSpeed, bool? EnvironmentHasExtendedFields, bool? NPCHasExtendedFields, bool? SurfaceHasDamageFields, bool? VillainHasTaskWidgetSecondId, bool? TimerHasRandomRange, bool? DestructibleObjectHasSwapEffects, bool? BoulderHasSoundFalloff, bool? ShrapnelHasExtendedFragFields, bool? ShrapnelSoundHasExtendedFields, bool? ShrapnelProjectileHasIntermediateFields, bool? UIHasForceAlphaWrite, Platform? Platform)
 {
     public FormatProfile ApplyTo(FormatProfile profile) => profile with
     {
@@ -29,6 +29,7 @@ internal sealed record ProfileOverride(bool? StreamDataHasPaddingField, Platform
         ShrapnelHasExtendedFragFields = ShrapnelHasExtendedFragFields ?? profile.ShrapnelHasExtendedFragFields,
         ShrapnelSoundHasExtendedFields = ShrapnelSoundHasExtendedFields ?? profile.ShrapnelSoundHasExtendedFields,
         ShrapnelProjectileHasIntermediateFields = ShrapnelProjectileHasIntermediateFields ?? profile.ShrapnelProjectileHasIntermediateFields,
+        UIHasForceAlphaWrite = UIHasForceAlphaWrite ?? profile.UIHasForceAlphaWrite,
         Platform = Platform ?? profile.Platform
     };
 }

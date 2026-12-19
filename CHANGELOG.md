@@ -5,6 +5,20 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Added
+
+- Typed dynamics for the six UI kinds, over an abstract `UIDynamicAsset` holding the fields every UI element has (its
+  motions, its auto-menu neighbours and its custom widget logical, the rest on `Physical`): `UITextDynamicAsset`,
+  `UIImageDynamicAsset`, `UIBoxDynamicAsset` (its nine `Part`s) and `UIControllerDynamicAsset` (TSSM, Incredibles,
+  ROTU and Ratatouille), `UIModelDynamicAsset` (TSSM and ROTU) and `UITextUserStringDynamicAsset` (Incredibles, ROTU
+  and Ratatouille), which extends `UITextDynamicAsset`.
+- `FormatProfile.UIHasForceAlphaWrite`, false for the Incredibles' 2004-07-19 prototype, whose UI boxes and images
+  end before `forceAlphaWrite`.
+
+### Breaking
+
+- `FormatProfile`'s constructor and `Deconstruct` gain `UIHasForceAlphaWrite`.
+
 ### Changed
 
 - Writing a ROTU or Ratatouille `AnimationAsset` writes its translations 4 KiB at a time, as it already did its keys,

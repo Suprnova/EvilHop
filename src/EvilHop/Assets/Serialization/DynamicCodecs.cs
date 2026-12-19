@@ -94,6 +94,12 @@ internal static class DynamicCodecs
         Register<TalkBoxDynamicAsset>(DynamicKind.TalkBox, TalkBoxDynamicAsset.Read, TalkBoxDynamicAsset.Write, TalkBoxDynamicAsset.SupportedLayouts);
         Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
         Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);
+        Register<UIBoxDynamicAsset>(DynamicKind.UIBox, UIBoxDynamicAsset.Read, UIBoxDynamicAsset.Write, UIBoxDynamicAsset.SupportedLayouts);
+        Register<UIControllerDynamicAsset>(DynamicKind.UIController, UIControllerDynamicAsset.Read, UIControllerDynamicAsset.Write, UIControllerDynamicAsset.SupportedLayouts);
+        Register<UIImageDynamicAsset>(DynamicKind.UIImage, UIImageDynamicAsset.Read, UIImageDynamicAsset.Write, UIImageDynamicAsset.SupportedLayouts);
+        Register<UIModelDynamicAsset>(DynamicKind.UIModel, UIModelDynamicAsset.Read, UIModelDynamicAsset.Write, UIModelDynamicAsset.SupportedLayouts);
+        Register<UITextDynamicAsset>(DynamicKind.UIText, UITextDynamicAsset.Read, UITextDynamicAsset.Write, UITextDynamicAsset.SupportedLayouts);
+        Register<UITextUserStringDynamicAsset>(DynamicKind.UITextUserString, UITextUserStringDynamicAsset.Read, UITextUserStringDynamicAsset.Write, UITextUserStringDynamicAsset.SupportedLayouts);
         Register<VentDynamicAsset>(DynamicKind.Vent, VentDynamicAsset.Read, VentDynamicAsset.Write, VentDynamicAsset.SupportedLayouts);
     }
 
