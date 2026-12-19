@@ -3,6 +3,15 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Changed
+
+- Writing a ROTU or Ratatouille `AnimationAsset` writes its translations 4 KiB at a time, as it already did its keys,
+  frames and offsets, rather than each coordinate through its own stream call. Writing ROTU's GameCube release
+  animations takes about 4% less time; an animation of thousands of translations writes 2 to 3 times as fast. The
+  bytes are the same.
+
 ## 0.9.0
 
 ### Added

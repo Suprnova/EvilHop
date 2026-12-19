@@ -311,11 +311,28 @@ public sealed partial class AnimationAsset
         WriteUInt16sInChunks(writer, frames);
         WriteRevisedPadding(writer, frames.Length * sizeof(ushort));
 
-        foreach (var translation in asset._translations)
+        const int translationSize = 3 * sizeof(short);
+        var translations = CollectionsMarshal.AsSpan(asset._translations);
+        for (int start = 0; start < translations.Length; start += ChunkSize / translationSize)
         {
-            writer.Write(translation.X);
-            writer.Write(translation.Y);
-            writer.Write(translation.Z);
+            var batch = translations.Slice(start, Math.Min(translations.Length - start, ChunkSize / translationSize));
+            for (int i = 0; i < batch.Length; i++)
+            {
+                var entry = buffer[(i * translationSize)..];
+                if (bigEndian)
+                {
+                    BinaryPrimitives.WriteInt16BigEndian(entry, batch[i].X);
+                    BinaryPrimitives.WriteInt16BigEndian(entry[2..], batch[i].Y);
+                    BinaryPrimitives.WriteInt16BigEndian(entry[4..], batch[i].Z);
+                }
+                else
+                {
+                    BinaryPrimitives.WriteInt16LittleEndian(entry, batch[i].X);
+                    BinaryPrimitives.WriteInt16LittleEndian(entry[2..], batch[i].Y);
+                    BinaryPrimitives.WriteInt16LittleEndian(entry[4..], batch[i].Z);
+                }
+            }
+            writer.Write(buffer[..(batch.Length * translationSize)]);
         }
         WriteRevisedPadding(writer, asset._translations.Count * 3 * sizeof(short));
 
