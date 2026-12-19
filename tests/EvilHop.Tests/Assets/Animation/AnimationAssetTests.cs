@@ -471,6 +471,43 @@ public class AnimationAssetTests
         Assert.Equal(data, Write(asset, profile));
     }
 
+    [Fact]
+    public void Read_RevisedTimesOutOfOrderWithARepeatedFrame_FindsEachKeysFirstTimeOfIt()
+    {
+        // A binary search for frame 5 lands on 1 and misses; frame 9 it finds at 1 and frame 1 at 0.
+        byte[] data =
+        [
+            .. RevisedHeader(boneCount: 0, timeCount: 4, keyCount: 4, translationCount: 0, Vector3.One),
+            .. RevisedKey(5, 0, 0, 0, 0),
+            .. RevisedKey(9, 0, 0, 0, 0),
+            .. RevisedKey(5, 0, 0, 0, 0),
+            .. RevisedKey(1, 0, 0, 0, 0),
+            .. U16(1), .. U16(9), .. U16(5), .. U16(5),
+        ];
+        var profile = RevisedProfile(GameVersion.ROTU);
+
+        var asset = (AnimationAsset)Read(data, profile);
+
+        Assert.Equal([2, 1, 2, 0], asset.Keys.Select(key => (int)key.TimeIndex));
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Fact]
+    public void Read_RevisedTimesOutOfOrderAndAKeyFrameNoTimeHas_ThrowsInvalidDataException()
+    {
+        byte[] data =
+        [
+            .. RevisedHeader(boneCount: 0, timeCount: 3, keyCount: 2, translationCount: 0, Vector3.One),
+            .. RevisedKey(5, 0, 0, 0, 0),
+            .. RevisedKey(7, 0, 0, 0, 0),
+            .. U16(9), .. U16(1), .. U16(5), .. Padding,
+        ];
+
+        var ex = Assert.Throws<InvalidDataException>(() => Read(data, RevisedProfile(GameVersion.ROTU)));
+
+        Assert.Equal("Key 1's frame 7 isn't the frame of any of the animation's 3 times.", ex.Message);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(ushort.MaxValue)]

@@ -128,8 +128,9 @@ public sealed partial class AnimationAsset
         else ReadOffsetsNamed(asset, reader, offsetCount);
         SkipRevisedPadding(reader, offsetCount * sizeof(ushort));
 
+        Dictionary<ushort, ushort>? firstTimeOfFrame = null;
         for (int i = 0; i < asset._keys.Count; i++)
-            asset._keys[i].TimeIndex = TimeIndexOf(frames, asset._keys[i].TimeIndex, i);
+            asset._keys[i].TimeIndex = TimeIndexOf(frames, asset._keys[i].TimeIndex, i, ref firstTimeOfFrame);
 
         asset.Physical.KeyCount = keyCount;
         asset.Physical.TimeCount = timeCount;
@@ -137,14 +138,29 @@ public sealed partial class AnimationAsset
     }
 
     /// <summary>The index in <paramref name="frames"/> of key <paramref name="key"/>'s <paramref name="frame"/>.</summary>
+    /// <param name="frames">The animation's times, as frames.</param>
+    /// <param name="frame">The key's frame.</param>
+    /// <param name="key">The key's index, for the exception.</param>
+    /// <param name="firstTimeOfFrame">
+    /// The first time of each frame, built from <paramref name="frames"/> the first time a binary search misses and
+    /// kept for the animation's other keys.
+    /// </param>
     /// <exception cref="InvalidDataException">No time has that frame.</exception>
-    private static ushort TimeIndexOf(ushort[] frames, ushort frame, int key)
+    private static ushort TimeIndexOf(ushort[] frames, ushort frame, int key, ref Dictionary<ushort, ushort>? firstTimeOfFrame)
     {
-        // Times ascend in every shipped animation, but a frame is found wherever it is.
+        // Times ascend in every shipped animation, but a frame is found wherever it is. Searching the times for each
+        // key a binary search misses would take a time for every pair of keys and times.
         int index = Array.BinarySearch(frames, frame);
-        if (index < 0) index = Array.IndexOf(frames, frame);
-        if (index < 0) throw new InvalidDataException($"Key {key}'s frame {frame} isn't the frame of any of the animation's {frames.Length} times.");
-        return (ushort)index;
+        if (index >= 0) return (ushort)index;
+
+        if (firstTimeOfFrame is null)
+        {
+            firstTimeOfFrame = new Dictionary<ushort, ushort>(frames.Length);
+            for (int i = 0; i < frames.Length; i++) firstTimeOfFrame.TryAdd(frames[i], (ushort)i);
+        }
+        return firstTimeOfFrame.TryGetValue(frame, out ushort first)
+            ? first
+            : throw new InvalidDataException($"Key {key}'s frame {frame} isn't the frame of any of the animation's {frames.Length} times.");
     }
 
     private static int OffsetCountOf(int timeCount, int boneCount) => Math.Max(timeCount - 1, 0) * boneCount;

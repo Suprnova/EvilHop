@@ -15,6 +15,13 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   searching every name of the game's enum, and no longer allocates. A lookup takes about 10 ns, where the names last in
   a table took up to 1.2 µs. It finds and rejects the same names.
 
+### Fixed
+
+- Reading a ROTU or Ratatouille `AnimationAsset` whose times are out of order no longer searches every time for each
+  key whose frame a binary search misses; it builds a table of each frame's first time once. An animation of 65535
+  keys and times, all out of order, read about 10 times as slowly as one in order and now reads as fast. Each key
+  finds the same time as before.
+
 ## 0.9.0
 
 ### Added
