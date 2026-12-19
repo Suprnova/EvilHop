@@ -42,7 +42,7 @@ public class AssetCodecTests
 
             var asset = AssetCodec.Read(BytesOf(header), header, profile, out var diagnostic);
 
-            Assert.Null(diagnostic);
+            Assert.Equal(view.Diagnostics.Where(d => d.AssetId == expected.Id).Select(d => d.Message).FirstOrDefault(), diagnostic?.Message);
             Assert.Equal(expected.GetType(), asset.GetType());
             Assert.Equal(expected.Id, asset.Id);
             Assert.Equal(expected.Name, asset.Name);

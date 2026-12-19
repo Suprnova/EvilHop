@@ -45,13 +45,16 @@ internal static class DynamicCodecs
     private static void RegisterConcreteCodecs()
     {
         Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
+        Register<BoulderGeneratorDynamicAsset>(DynamicKind.BoulderGenerator, BoulderGeneratorDynamicAsset.Read, BoulderGeneratorDynamicAsset.Write, BoulderGeneratorDynamicAsset.SupportedLayouts);
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
+        Register<CameraTransitionTimeDynamicAsset>(DynamicKind.CameraTransitionTime, CameraTransitionTimeDynamicAsset.Read, CameraTransitionTimeDynamicAsset.Write, CameraTransitionTimeDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
         Register<EffectLightningDynamicAsset>(DynamicKind.EffectLightning, EffectLightningDynamicAsset.Read, EffectLightningDynamicAsset.Write, EffectLightningDynamicAsset.SupportedLayouts);
         Register<EffectParticleGeneratorDynamicAsset>(DynamicKind.EffectParticleGenerator, EffectParticleGeneratorDynamicAsset.Read, EffectParticleGeneratorDynamicAsset.Write, EffectParticleGeneratorDynamicAsset.SupportedLayouts);
+        Register<EffectRumbleDynamicAsset>(DynamicKind.EffectRumble, EffectRumbleDynamicAsset.Read, EffectRumbleDynamicAsset.Write, EffectRumbleDynamicAsset.SupportedLayouts);
         Register<EffectRumbleSphericalEmitterDynamicAsset>(DynamicKind.EffectRumbleSphericalEmitter, EffectRumbleSphericalEmitterDynamicAsset.Read, EffectRumbleSphericalEmitterDynamicAsset.Write, EffectRumbleSphericalEmitterDynamicAsset.SupportedLayouts);
         Register<EffectScreenWarpDynamicAsset>(DynamicKind.EffectScreenWarp, EffectScreenWarpDynamicAsset.Read, EffectScreenWarpDynamicAsset.Write, EffectScreenWarpDynamicAsset.SupportedLayouts);
         Register<EffectSmokeEmitterDynamicAsset>(DynamicKind.EffectSmokeEmitter, EffectSmokeEmitterDynamicAsset.Read, EffectSmokeEmitterDynamicAsset.Write, EffectSmokeEmitterDynamicAsset.SupportedLayouts);
@@ -97,6 +100,7 @@ internal static class DynamicCodecs
         Register<TalkBoxDynamicAsset>(DynamicKind.TalkBox, TalkBoxDynamicAsset.Read, TalkBoxDynamicAsset.Write, TalkBoxDynamicAsset.SupportedLayouts);
         Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
         Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);
+        Register<TextBoxDynamicAsset>(DynamicKind.TextBox, TextBoxDynamicAsset.Read, TextBoxDynamicAsset.Write, TextBoxDynamicAsset.SupportedLayouts);
         Register<UIBoxDynamicAsset>(DynamicKind.UIBox, UIBoxDynamicAsset.Read, UIBoxDynamicAsset.Write, UIBoxDynamicAsset.SupportedLayouts);
         Register<UIControllerDynamicAsset>(DynamicKind.UIController, UIControllerDynamicAsset.Read, UIControllerDynamicAsset.Write, UIControllerDynamicAsset.SupportedLayouts);
         Register<UIImageDynamicAsset>(DynamicKind.UIImage, UIImageDynamicAsset.Read, UIImageDynamicAsset.Write, UIImageDynamicAsset.SupportedLayouts);

@@ -369,6 +369,61 @@ public class DynamicFieldMapTests
             yield return new AudioConversationDynamicAsset { SoundGroupId = new AssetId(0xA7) };
     }
 
+    private static IEnumerable<DynamicAsset> GroupThreeOf(GameVersion game)
+    {
+        var rumble = new EffectRumbleDynamicAsset();
+        rumble.Physical.Time = 0.5f;
+        rumble.Physical.Intensity = 0.3f;
+        rumble.Physical.RumbleId = 2;
+        rumble.Physical.Priority = 0x80;
+        rumble.Physical.RumbleType = 3;
+        rumble.Physical.RumbleInPause = 1;
+        rumble.Physical.Param1 = 1;
+        rumble.Physical.ShakeMagnitude = 0.1f;
+        rumble.Physical.ShakeY = 1;
+        yield return rumble;
+
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            var transition = new CameraTransitionTimeDynamicAsset { DestinationCameraId = new AssetId(0xB1) };
+            transition.Physical.TransitionFlags = 4;
+            transition.Physical.Time = 2;
+            transition.Physical.Acceleration = 1.5f;
+            transition.Physical.Deceleration = 0.5f;
+            yield return transition;
+        }
+
+        if (game != GameVersion.Ratatouille)
+        {
+            var boulders = new BoulderGeneratorDynamicAsset { ObjectId = new AssetId(0xB2) };
+            boulders.Physical.Offset = new(1, 2, 3);
+            boulders.Physical.OffsetRand = 0.5f;
+            boulders.Physical.InitialVelocity = new(0, -2, 5);
+            boulders.Physical.VelocityAngleRand = 45;
+            boulders.Physical.Rotation = new(0, 90, 0);
+            boulders.Physical.GeneratorFlags = 1;
+            yield return boulders;
+        }
+
+        var textBox = new TextBoxDynamicAsset
+        {
+            TextId = new AssetId(0xB3),
+            Backdrop = new() { Type = 3, Color = new(0, 0, 0, 0.5f), TextureId = new AssetId(0xB4), BorderU = 0.2f },
+        };
+        textBox.Physical.Version = game is GameVersion.ROTU or GameVersion.Ratatouille ? (short)4 : (short)3;
+        textBox.Physical.BoundsPosition = new(0.1f, 0.2f);
+        textBox.Physical.BoundsSize = new(0.8f, 0.4f);
+        textBox.Physical.AutoCenterOnScreen = 1;
+        textBox.Physical.Font = 3;
+        textBox.Physical.Size = new(0.03f, 0.05f);
+        textBox.Physical.Color = new(1, 1, 1, 1);
+        textBox.Physical.InsetLeft = 0.01f;
+        textBox.Physical.YJustify = 2;
+        textBox.Physical.Expand = 100;
+        textBox.Physical.ShadowOffset = new(2, -2);
+        yield return textBox;
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -383,7 +438,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
