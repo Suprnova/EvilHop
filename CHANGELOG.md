@@ -57,6 +57,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `HUDMeterFontDynamicAsset.FontContext`.
 - Typed dynamics for five more Incredibles kinds: `TurretDynamicAsset`, `EffectUberLaserDynamicAsset`,
   `TrainJunctionDynamicAsset`, `RbandCameraAssetDynamicAsset` and `EffectLensFlareSourceDynamicAsset`.
+- Typed dynamics for five more kinds: `BulletTimeDynamicAsset` and `BulletMarkDynamicAsset` (Incredibles and ROTU),
+  `LogicTaskDynamicAsset` (Ratatouille), `HUDMeterUnitDynamicAsset` (BFBB and TSSM, on `HUDMeterDynamicAsset`) and
+  `EffectLightEffectStrobeDynamicAsset` (ROTU).
 
 ### Breaking
 

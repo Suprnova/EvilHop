@@ -46,6 +46,8 @@ internal static class DynamicCodecs
     {
         Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
         Register<BoulderGeneratorDynamicAsset>(DynamicKind.BoulderGenerator, BoulderGeneratorDynamicAsset.Read, BoulderGeneratorDynamicAsset.Write, BoulderGeneratorDynamicAsset.SupportedLayouts);
+        Register<BulletMarkDynamicAsset>(DynamicKind.BulletMark, BulletMarkDynamicAsset.Read, BulletMarkDynamicAsset.Write, BulletMarkDynamicAsset.SupportedLayouts);
+        Register<BulletTimeDynamicAsset>(DynamicKind.BulletTime, BulletTimeDynamicAsset.Read, BulletTimeDynamicAsset.Write, BulletTimeDynamicAsset.SupportedLayouts);
         Register<BungeeDropDynamicAsset>(DynamicKind.BungeeDrop, BungeeDropDynamicAsset.Read, BungeeDropDynamicAsset.Write, BungeeDropDynamicAsset.SupportedLayouts);
         Register<BungeeHookDynamicAsset>(DynamicKind.BungeeHook, BungeeHookDynamicAsset.Read, BungeeHookDynamicAsset.Write, BungeeHookDynamicAsset.SupportedLayouts);
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
@@ -63,6 +65,7 @@ internal static class DynamicCodecs
         Register<EffectLensFlareSourceDynamicAsset>(DynamicKind.EffectLensFlareSource, EffectLensFlareSourceDynamicAsset.Read, EffectLensFlareSourceDynamicAsset.Write, EffectLensFlareSourceDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
         Register<EffectLightEffectFlickerDynamicAsset>(DynamicKind.EffectLightEffectFlicker, EffectLightEffectFlickerDynamicAsset.Read, EffectLightEffectFlickerDynamicAsset.Write, EffectLightEffectFlickerDynamicAsset.SupportedLayouts);
+        Register<EffectLightEffectStrobeDynamicAsset>(DynamicKind.EffectLightEffectStrobe, EffectLightEffectStrobeDynamicAsset.Read, EffectLightEffectStrobeDynamicAsset.Write, EffectLightEffectStrobeDynamicAsset.SupportedLayouts);
         Register<EffectLightningDynamicAsset>(DynamicKind.EffectLightning, EffectLightningDynamicAsset.Read, EffectLightningDynamicAsset.Write, EffectLightningDynamicAsset.SupportedLayouts);
         Register<EffectParticleGeneratorDynamicAsset>(DynamicKind.EffectParticleGenerator, EffectParticleGeneratorDynamicAsset.Read, EffectParticleGeneratorDynamicAsset.Write, EffectParticleGeneratorDynamicAsset.SupportedLayouts);
         Register<EffectRumbleDynamicAsset>(DynamicKind.EffectRumble, EffectRumbleDynamicAsset.Read, EffectRumbleDynamicAsset.Write, EffectRumbleDynamicAsset.SupportedLayouts);
@@ -109,6 +112,7 @@ internal static class DynamicCodecs
         Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
         Register<HUDImageDynamicAsset>(DynamicKind.HUDImage, HUDImageDynamicAsset.Read, HUDImageDynamicAsset.Write, HUDImageDynamicAsset.SupportedLayouts);
         Register<HUDMeterFontDynamicAsset>(DynamicKind.HUDMeterFont, HUDMeterFontDynamicAsset.Read, HUDMeterFontDynamicAsset.Write, HUDMeterFontDynamicAsset.SupportedLayouts);
+        Register<HUDMeterUnitDynamicAsset>(DynamicKind.HUDMeterUnit, HUDMeterUnitDynamicAsset.Read, HUDMeterUnitDynamicAsset.Write, HUDMeterUnitDynamicAsset.SupportedLayouts);
         Register<HUDModelDynamicAsset>(DynamicKind.HUDModel, HUDModelDynamicAsset.Read, HUDModelDynamicAsset.Write, HUDModelDynamicAsset.SupportedLayouts);
         Register<HUDTextDynamicAsset>(DynamicKind.HUDText, HUDTextDynamicAsset.Read, HUDTextDynamicAsset.Write, HUDTextDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
@@ -123,6 +127,7 @@ internal static class DynamicCodecs
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
         Register<LogicFunctionGeneratorDynamicAsset>(DynamicKind.LogicFunctionGenerator, LogicFunctionGeneratorDynamicAsset.Read, LogicFunctionGeneratorDynamicAsset.Write, LogicFunctionGeneratorDynamicAsset.SupportedLayouts);
         Register<LogicReferenceDynamicAsset>(DynamicKind.LogicReference, LogicReferenceDynamicAsset.Read, LogicReferenceDynamicAsset.Write, LogicReferenceDynamicAsset.SupportedLayouts);
+        Register<LogicTaskDynamicAsset>(DynamicKind.LogicTask, LogicTaskDynamicAsset.Read, LogicTaskDynamicAsset.Write, LogicTaskDynamicAsset.SupportedLayouts);
         Register<NPCCoverPointDynamicAsset>(DynamicKind.NPCCoverPoint, NPCCoverPointDynamicAsset.Read, NPCCoverPointDynamicAsset.Write, NPCCoverPointDynamicAsset.SupportedLayouts);
         Register<NPCGroupDynamicAsset>(DynamicKind.NPCGroup, NPCGroupDynamicAsset.Read, NPCGroupDynamicAsset.Write, NPCGroupDynamicAsset.SupportedLayouts);
         Register<NPCNPCCustomAVDynamicAsset>(DynamicKind.NPCNPCCustomAV, NPCNPCCustomAVDynamicAsset.Read, NPCNPCCustomAVDynamicAsset.Write, NPCNPCCustomAVDynamicAsset.SupportedLayouts);

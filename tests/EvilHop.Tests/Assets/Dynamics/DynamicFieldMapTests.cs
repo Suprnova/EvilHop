@@ -826,6 +826,49 @@ public class DynamicFieldMapTests
         yield return source;
     }
 
+    private static IEnumerable<DynamicAsset> GroupTwelveOf(GameVersion game)
+    {
+        if (game is GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var time = new BulletTimeDynamicAsset();
+            time.Physical.OriginalScale = 4;
+            time.Physical.GlobalFlag = 1;
+            yield return time;
+
+            var mark = new BulletMarkDynamicAsset { TextureId = new AssetId(0x141) };
+            mark.Physical.Lifetime = 30;
+            yield return mark;
+        }
+
+        if (game == GameVersion.ROTU)
+        {
+            var strobe = new EffectLightEffectStrobeDynamicAsset();
+            strobe.Physical.MinColor = new(1, 0.5f, 0.25f, 1);
+            strobe.Physical.RandomTimeMin = 4;
+            yield return strobe;
+        }
+
+        if (game == GameVersion.Ratatouille)
+        {
+            var task = new LogicTaskDynamicAsset();
+            task.Physical.CheckpointId = new AssetId(0x142);
+            task.Physical.Required = 1;
+            task.Physical.InitialAvailability = LogicTaskDynamicAsset.TaskAvailability.Available;
+            task.Physical.RequiredTaskIds = task.Physical.RequiredTaskIds.SetItem(3, new AssetId(0x143));
+            yield return task;
+        }
+
+        if (game is GameVersion.BFBB or GameVersion.TSSM)
+        {
+            var meter = new HUDMeterUnitDynamicAsset { IncrementSoundId = new AssetId(0x144) };
+            meter.Physical.MaxValue = 3;
+            meter.Physical.Model1Id = new AssetId(0x145);
+            meter.Physical.Model1Size = new(500, 128, 0);
+            meter.Physical.FillForward = 1;
+            yield return meter;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -840,7 +883,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
