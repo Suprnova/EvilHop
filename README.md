@@ -16,7 +16,7 @@ Asset codec support falls into three states, per type:
 
 - **Typed** - the asset's fields are modeled and read/written individually. Most gameplay-relevant types are here.
 - **Payload** - the asset wraps an embedded file (a RenderWare model, a Bink video, audio) that is imported and exported as a whole blob rather than parsed field-by-field. This is the intended shape for these types, not a gap: `BinkVideo`, `BSP`, `JSP`, `Model`, `RawImage`, `Sound`, `StreamingSound`, `StreamingTexture`, `Texture`.
-- **Untyped** - no codec exists yet. The asset reads through its shape's generic prefix if available and remains byte-preserved. Not yet supported: most `Dynamic` types.
+- **Untyped** - no codec exists yet. The asset reads through its shape's generic prefix if available and remains byte-preserved. Every dynamic kind with a known name that ships in a game is typed except BFBB's `Taxi` and ROTU's `InteractionLift` (version 2). Not yet supported: those two, and the five dynamic kinds whose names aren't known (`Unknown1` to `Unknown5`).
 
 Every asset says which it is (`asset.Support`), including one that degraded to untyped because its parse failed; `AssetSupport.Of` answers for an asset type or a dynamic kind under a game before anything is read.
 
