@@ -48,6 +48,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `DashCameraSplineDynamicAsset` (Incredibles) and `HUDTextDynamicAsset` (BFBB, TSSM, Incredibles and Ratatouille).
   `HUDTextDynamicAsset` and `HUDImageDynamicAsset` share a `HUDDynamicAsset` base for the location and size every HUD
   element has.
+- Typed dynamics for five more kinds: `InteractionLaunchDynamicAsset` and `LogicFunctionGeneratorDynamicAsset`
+  (Incredibles), `VentTypeDynamicAsset` (TSSM, ROTU and Ratatouille), `HUDModelDynamicAsset` (BFBB and TSSM) and
+  `EffectLightEffectFlickerDynamicAsset` (ROTU and Ratatouille).
 
 ### Breaking
 

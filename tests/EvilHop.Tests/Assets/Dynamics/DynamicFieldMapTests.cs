@@ -694,6 +694,51 @@ public class DynamicFieldMapTests
             yield return new DashCameraSplineDynamicAsset { SplineId = new AssetId(0x10B) };
     }
 
+    private static IEnumerable<DynamicAsset> GroupNineOf(GameVersion game)
+    {
+        if (game == GameVersion.Incredibles)
+        {
+            var launch = new InteractionLaunchDynamicAsset { LaunchObjectId = new AssetId(0x111), TargetId = new AssetId(0x112) };
+            launch.Physical.LaunchType = 0x0ACEA99D;
+            launch.Physical.Height = 7;
+            launch.Physical.LaunchFlags = 1;
+            yield return launch;
+
+            var generator = new LogicFunctionGeneratorDynamicAsset();
+            generator.Physical.MiddleCycleWidth = 0.1f;
+            generator.Physical.EndTime = 36;
+            generator.Physical.EndEnabled = 1;
+            yield return generator;
+        }
+
+        if (game is GameVersion.TSSM or GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            yield return new VentTypeDynamicAsset
+            {
+                IdleEmitterId = new AssetId(0x113),
+                WarnSoundId = new AssetId(0x114),
+                DamageEmitterId = new AssetId(0x115),
+            };
+        }
+
+        if (game is GameVersion.BFBB or GameVersion.TSSM)
+        {
+            var model = new HUDModelDynamicAsset { ModelId = new AssetId(0x116) };
+            model.Physical.Location = new(335, 38, 0.5f);
+            model.Physical.Size = new(35, 32, 0);
+            yield return model;
+        }
+
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            var flicker = new EffectLightEffectFlickerDynamicAsset();
+            flicker.Physical.MaxColorVariation = new(0.3f, 0.5f, 0.75f, 1);
+            flicker.Physical.RandomFlickerRate = 0.2f;
+            flicker.Physical.FlickerFlags = 1;
+            yield return flicker;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -708,7 +753,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

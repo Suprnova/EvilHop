@@ -58,6 +58,7 @@ internal static class DynamicCodecs
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectGrassDynamicAsset>(DynamicKind.EffectGrass, EffectGrassDynamicAsset.Read, EffectGrassDynamicAsset.Write, EffectGrassDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
+        Register<EffectLightEffectFlickerDynamicAsset>(DynamicKind.EffectLightEffectFlicker, EffectLightEffectFlickerDynamicAsset.Read, EffectLightEffectFlickerDynamicAsset.Write, EffectLightEffectFlickerDynamicAsset.SupportedLayouts);
         Register<EffectLightningDynamicAsset>(DynamicKind.EffectLightning, EffectLightningDynamicAsset.Read, EffectLightningDynamicAsset.Write, EffectLightningDynamicAsset.SupportedLayouts);
         Register<EffectParticleGeneratorDynamicAsset>(DynamicKind.EffectParticleGenerator, EffectParticleGeneratorDynamicAsset.Read, EffectParticleGeneratorDynamicAsset.Write, EffectParticleGeneratorDynamicAsset.SupportedLayouts);
         Register<EffectRumbleDynamicAsset>(DynamicKind.EffectRumble, EffectRumbleDynamicAsset.Read, EffectRumbleDynamicAsset.Write, EffectRumbleDynamicAsset.SupportedLayouts);
@@ -101,16 +102,19 @@ internal static class DynamicCodecs
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
         Register<HUDImageDynamicAsset>(DynamicKind.HUDImage, HUDImageDynamicAsset.Read, HUDImageDynamicAsset.Write, HUDImageDynamicAsset.SupportedLayouts);
+        Register<HUDModelDynamicAsset>(DynamicKind.HUDModel, HUDModelDynamicAsset.Read, HUDModelDynamicAsset.Write, HUDModelDynamicAsset.SupportedLayouts);
         Register<HUDTextDynamicAsset>(DynamicKind.HUDText, HUDTextDynamicAsset.Read, HUDTextDynamicAsset.Write, HUDTextDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
         Register<IncrediblesIconDynamicAsset>(DynamicKind.IncrediblesIcon, IncrediblesIconDynamicAsset.Read, IncrediblesIconDynamicAsset.Write, IncrediblesIconDynamicAsset.SupportedLayouts);
+        Register<InteractionLaunchDynamicAsset>(DynamicKind.InteractionLaunch, InteractionLaunchDynamicAsset.Read, InteractionLaunchDynamicAsset.Write, InteractionLaunchDynamicAsset.SupportedLayouts);
         Register<InteractionLiftDynamicAsset>(DynamicKind.InteractionLift, InteractionLiftDynamicAsset.Read, InteractionLiftDynamicAsset.Write, InteractionLiftDynamicAsset.SupportedLayouts);
         Register<InteractionSwitchLeverDynamicAsset>(DynamicKind.InteractionSwitchLever, InteractionSwitchLeverDynamicAsset.Read, InteractionSwitchLeverDynamicAsset.Write, InteractionSwitchLeverDynamicAsset.SupportedLayouts);
         Register<InteractionTurnDynamicAsset>(DynamicKind.InteractionTurn, InteractionTurnDynamicAsset.Read, InteractionTurnDynamicAsset.Write, InteractionTurnDynamicAsset.SupportedLayouts);
         Register<InterestPointerDynamicAsset>(DynamicKind.InterestPointer, InterestPointerDynamicAsset.Read, InterestPointerDynamicAsset.Write, InterestPointerDynamicAsset.SupportedLayouts);
         Register<JSPExtraDataDynamicAsset>(DynamicKind.JSPExtraData, JSPExtraDataDynamicAsset.Read, JSPExtraDataDynamicAsset.Write, JSPExtraDataDynamicAsset.SupportedLayouts);
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
+        Register<LogicFunctionGeneratorDynamicAsset>(DynamicKind.LogicFunctionGenerator, LogicFunctionGeneratorDynamicAsset.Read, LogicFunctionGeneratorDynamicAsset.Write, LogicFunctionGeneratorDynamicAsset.SupportedLayouts);
         Register<LogicReferenceDynamicAsset>(DynamicKind.LogicReference, LogicReferenceDynamicAsset.Read, LogicReferenceDynamicAsset.Write, LogicReferenceDynamicAsset.SupportedLayouts);
         Register<NPCCoverPointDynamicAsset>(DynamicKind.NPCCoverPoint, NPCCoverPointDynamicAsset.Read, NPCCoverPointDynamicAsset.Write, NPCCoverPointDynamicAsset.SupportedLayouts);
         Register<NPCGroupDynamicAsset>(DynamicKind.NPCGroup, NPCGroupDynamicAsset.Read, NPCGroupDynamicAsset.Write, NPCGroupDynamicAsset.SupportedLayouts);
@@ -133,6 +137,7 @@ internal static class DynamicCodecs
         Register<UITextDynamicAsset>(DynamicKind.UIText, UITextDynamicAsset.Read, UITextDynamicAsset.Write, UITextDynamicAsset.SupportedLayouts);
         Register<UITextUserStringDynamicAsset>(DynamicKind.UITextUserString, UITextUserStringDynamicAsset.Read, UITextUserStringDynamicAsset.Write, UITextUserStringDynamicAsset.SupportedLayouts);
         Register<VentDynamicAsset>(DynamicKind.Vent, VentDynamicAsset.Read, VentDynamicAsset.Write, VentDynamicAsset.SupportedLayouts);
+        Register<VentTypeDynamicAsset>(DynamicKind.VentType, VentTypeDynamicAsset.Read, VentTypeDynamicAsset.Write, VentTypeDynamicAsset.SupportedLayouts);
     }
 
     /// <summary>
