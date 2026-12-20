@@ -3,7 +3,7 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
-## Unreleased
+## 0.10.0
 
 ### Added
 
@@ -34,9 +34,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `JSPExtraDataDynamicAsset` (TSSM and ROTU).
 - Typed dynamics for five more kinds: `InteractionLiftDynamicAsset` (Incredibles version 1 and ROTU version 2, laid
   out by the version written; ROTU's adds a trigger and whether it starts active, and drops the slipping fields),
-  `IncrediblesIconDynamicAsset`
-  (Incredibles), `CheckpointDynamicAsset` (ROTU and Ratatouille), `LogicReferenceDynamicAsset` (TSSM, Incredibles,
-  ROTU and Ratatouille) and `NPCGroupDynamicAsset` (Incredibles).
+  `IncrediblesIconDynamicAsset` (Incredibles), `CheckpointDynamicAsset` (ROTU and Ratatouille),
+  `LogicReferenceDynamicAsset` (TSSM, Incredibles, ROTU and Ratatouille) and `NPCGroupDynamicAsset` (Incredibles).
 - Typed dynamics for five more kinds: `GrappleDynamicAsset`, `CameraParamAssetDynamicAsset` and
   `TrainCarDynamicAsset` (Incredibles; a train car embeds an entity, so it is an `IHasModel` with its own position,
   angle and scale), `NPCSettingsDynamicAsset` (BFBB) and `NPCNPCCustomAVDynamicAsset` (ROTU).
