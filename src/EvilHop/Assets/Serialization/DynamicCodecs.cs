@@ -47,6 +47,7 @@ internal static class DynamicCodecs
         Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
         Register<BoulderGeneratorDynamicAsset>(DynamicKind.BoulderGenerator, BoulderGeneratorDynamicAsset.Read, BoulderGeneratorDynamicAsset.Write, BoulderGeneratorDynamicAsset.SupportedLayouts);
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
+        Register<CameraParamAssetDynamicAsset>(DynamicKind.CameraParamAsset, CameraParamAssetDynamicAsset.Read, CameraParamAssetDynamicAsset.Write, CameraParamAssetDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<CameraTransitionTimeDynamicAsset>(DynamicKind.CameraTransitionTime, CameraTransitionTimeDynamicAsset.Read, CameraTransitionTimeDynamicAsset.Write, CameraTransitionTimeDynamicAsset.SupportedLayouts);
         Register<CheckpointDynamicAsset>(DynamicKind.Checkpoint, CheckpointDynamicAsset.Read, CheckpointDynamicAsset.Write, CheckpointDynamicAsset.SupportedLayouts);
@@ -93,6 +94,7 @@ internal static class DynamicCodecs
         Register<FlameEmitterDynamicAsset>(DynamicKind.FlameEmitter, FlameEmitterDynamicAsset.Read, FlameEmitterDynamicAsset.Write, FlameEmitterDynamicAsset.SupportedLayouts);
         Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
+        Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
         Register<IncrediblesIconDynamicAsset>(DynamicKind.IncrediblesIcon, IncrediblesIconDynamicAsset.Read, IncrediblesIconDynamicAsset.Write, IncrediblesIconDynamicAsset.SupportedLayouts);
@@ -103,6 +105,8 @@ internal static class DynamicCodecs
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
         Register<LogicReferenceDynamicAsset>(DynamicKind.LogicReference, LogicReferenceDynamicAsset.Read, LogicReferenceDynamicAsset.Write, LogicReferenceDynamicAsset.SupportedLayouts);
         Register<NPCGroupDynamicAsset>(DynamicKind.NPCGroup, NPCGroupDynamicAsset.Read, NPCGroupDynamicAsset.Write, NPCGroupDynamicAsset.SupportedLayouts);
+        Register<NPCNPCCustomAVDynamicAsset>(DynamicKind.NPCNPCCustomAV, NPCNPCCustomAVDynamicAsset.Read, NPCNPCCustomAVDynamicAsset.Write, NPCNPCCustomAVDynamicAsset.SupportedLayouts);
+        Register<NPCSettingsDynamicAsset>(DynamicKind.NPCSettings, NPCSettingsDynamicAsset.Read, NPCSettingsDynamicAsset.Write, NPCSettingsDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
         Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);
@@ -111,6 +115,7 @@ internal static class DynamicCodecs
         Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
         Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);
         Register<TextBoxDynamicAsset>(DynamicKind.TextBox, TextBoxDynamicAsset.Read, TextBoxDynamicAsset.Write, TextBoxDynamicAsset.SupportedLayouts);
+        Register<TrainCarDynamicAsset>(DynamicKind.TrainCar, TrainCarDynamicAsset.Read, TrainCarDynamicAsset.Write, TrainCarDynamicAsset.SupportedLayouts);
         Register<UIBoxDynamicAsset>(DynamicKind.UIBox, UIBoxDynamicAsset.Read, UIBoxDynamicAsset.Write, UIBoxDynamicAsset.SupportedLayouts);
         Register<UIControllerDynamicAsset>(DynamicKind.UIController, UIControllerDynamicAsset.Read, UIControllerDynamicAsset.Write, UIControllerDynamicAsset.SupportedLayouts);
         Register<UIImageDynamicAsset>(DynamicKind.UIImage, UIImageDynamicAsset.Read, UIImageDynamicAsset.Write, UIImageDynamicAsset.SupportedLayouts);

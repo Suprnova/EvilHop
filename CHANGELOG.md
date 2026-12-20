@@ -36,6 +36,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   out differently, its fields unnamed, and still reads as a `GenericDynamicAsset`), `IncrediblesIconDynamicAsset`
   (Incredibles), `CheckpointDynamicAsset` (ROTU and Ratatouille), `LogicReferenceDynamicAsset` (TSSM, Incredibles,
   ROTU and Ratatouille) and `NPCGroupDynamicAsset` (Incredibles).
+- Typed dynamics for five more kinds: `GrappleDynamicAsset`, `CameraParamAssetDynamicAsset` and
+  `TrainCarDynamicAsset` (Incredibles; a train car embeds an entity, so it is an `IHasModel` with its own position,
+  angle and scale), `NPCSettingsDynamicAsset` (BFBB) and `NPCNPCCustomAVDynamicAsset` (ROTU).
 
 ### Breaking
 

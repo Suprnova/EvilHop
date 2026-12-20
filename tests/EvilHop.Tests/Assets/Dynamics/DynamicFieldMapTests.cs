@@ -530,6 +530,61 @@ public class DynamicFieldMapTests
         yield return new LogicReferenceDynamicAsset { InitialId = new AssetId(0xEA) };
     }
 
+    private static IEnumerable<DynamicAsset> GroupSixOf(GameVersion game)
+    {
+        if (game == GameVersion.BFBB)
+        {
+            var settings = new NPCSettingsDynamicAsset();
+            settings.Physical.BasisType = 2;
+            settings.Physical.AllowPatrol = 1;
+            settings.Physical.AssumeFieldOfView = 1;
+            settings.Physical.DuploSpawnDelay = 2.5f;
+            settings.Physical.DuploSpawnLifeMax = -1;
+            yield return settings;
+        }
+
+        if (game == GameVersion.Incredibles)
+        {
+            var grapple = new GrappleDynamicAsset { ObjectId = new AssetId(0xF1) };
+            grapple.Physical.Offset = new(0.5f, -1.5f, 2);
+            grapple.Physical.GrappleFlags = 3;
+            yield return grapple;
+
+            var camera = new CameraParamAssetDynamicAsset();
+            camera.Physical.Position = new(-191, 14, -130);
+            camera.Physical.FovFilterPeriod = 2;
+            camera.Physical.EndFov = 0.25f;
+            yield return camera;
+
+            var car = new TrainCarDynamicAsset
+            {
+                Position = new(1, 2, 3),
+                Scale = new(1, 1, 1),
+                ParentCarId = new AssetId(0xF2),
+                StartSplineId = new AssetId(0xF3),
+            };
+            car.Physical.EntityBaseFlags = (BaseAssetFlags)0x1D;
+            car.Physical.ModelId = new AssetId(0xF4);
+            car.Physical.FrontAxleDistance = 1.5f;
+            car.Physical.AxleWidth = 2;
+            car.Physical.HaveSparks = 1;
+            car.Physical.NavigationMeshGroupIndex = 2;
+            yield return car;
+        }
+
+        if (game == GameVersion.ROTU)
+        {
+            var customAV = new NPCNPCCustomAVDynamicAsset();
+            customAV.Physical.AnimationId = 0xF5;
+            customAV.Physical.SoundGroupId = new AssetId(0xF6);
+            customAV.Physical.WaitOnSound = 1;
+            customAV.Physical.FaceTargetId = new AssetId(0xF7);
+            customAV.Physical.SpeedMax = 1.2f;
+            customAV.Physical.RandomStartTime = 1;
+            yield return customAV;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -544,7 +599,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
