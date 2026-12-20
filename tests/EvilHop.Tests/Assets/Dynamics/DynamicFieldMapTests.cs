@@ -631,6 +631,69 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> GroupEightOf(GameVersion game)
+    {
+        if (game is GameVersion.TSSM or GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var water = new EffectWaterBodyDynamicAsset
+            {
+                BodyId = new AssetId(0x101),
+                RefractionFacadeId = new AssetId(0x102),
+                ReflectionFacadeId = new AssetId(0x103),
+            };
+            water.Physical.WaterFlags = 3;
+            water.Physical.MotionType = 0xC909F279;
+            yield return water;
+        }
+
+        if (game is GameVersion.BFBB or GameVersion.TSSM or GameVersion.Incredibles or GameVersion.Ratatouille)
+        {
+            var tweak = new CameraTweakDynamicAsset();
+            tweak.Physical.Priority = 5;
+            tweak.Physical.PitchAdjust = -10;
+            if (game == GameVersion.Ratatouille)
+            {
+                tweak.Physical.Version = 2;
+                tweak.Physical.FovAdjust = -30;
+            }
+
+            yield return tweak;
+
+            var text = new HUDTextDynamicAsset { TextBoxId = new AssetId(0x104), TextId = new AssetId(0x105) };
+            text.Physical.Location = new(500, 72, 0);
+            text.Physical.Size = new(190, 48, 0);
+            yield return text;
+        }
+
+        if (game is GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var rubble = new RubbleGeneratorDynamicAsset
+            {
+                SpawnFromId = new AssetId(0x106),
+                SpawnToId = new AssetId(0x107),
+                LandSoundGroupId = new AssetId(0x108),
+                Models = { new AssetId(0x109), new AssetId(0x10A) },
+            };
+            rubble.Physical.SpawnRate = 0.4f;
+            if (game == GameVersion.ROTU)
+            {
+                rubble.Physical.Version = 8;
+                rubble.Physical.MaxLaunchAngle = 45;
+                rubble.Physical.MinRotations = 2;
+            }
+            else
+            {
+                rubble.Physical.MaxVelocity = 13;
+                rubble.Physical.MaxRotationCount = 3;
+            }
+
+            yield return rubble;
+        }
+
+        if (game == GameVersion.Incredibles)
+            yield return new DashCameraSplineDynamicAsset { SplineId = new AssetId(0x10B) };
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -645,7 +708,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

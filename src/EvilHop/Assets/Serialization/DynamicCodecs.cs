@@ -51,8 +51,10 @@ internal static class DynamicCodecs
         Register<CameraParamAssetDynamicAsset>(DynamicKind.CameraParamAsset, CameraParamAssetDynamicAsset.Read, CameraParamAssetDynamicAsset.Write, CameraParamAssetDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<CameraTransitionTimeDynamicAsset>(DynamicKind.CameraTransitionTime, CameraTransitionTimeDynamicAsset.Read, CameraTransitionTimeDynamicAsset.Write, CameraTransitionTimeDynamicAsset.SupportedLayouts);
+        Register<CameraTweakDynamicAsset>(DynamicKind.CameraTweak, CameraTweakDynamicAsset.Read, CameraTweakDynamicAsset.Write, CameraTweakDynamicAsset.SupportedLayouts);
         Register<CheckpointDynamicAsset>(DynamicKind.Checkpoint, CheckpointDynamicAsset.Read, CheckpointDynamicAsset.Write, CheckpointDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
+        Register<DashCameraSplineDynamicAsset>(DynamicKind.DashCameraSpline, DashCameraSplineDynamicAsset.Read, DashCameraSplineDynamicAsset.Write, DashCameraSplineDynamicAsset.SupportedLayouts);
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectGrassDynamicAsset>(DynamicKind.EffectGrass, EffectGrassDynamicAsset.Read, EffectGrassDynamicAsset.Write, EffectGrassDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
@@ -65,6 +67,7 @@ internal static class DynamicCodecs
         Register<EffectSmokeEmitterDynamicAsset>(DynamicKind.EffectSmokeEmitter, EffectSmokeEmitterDynamicAsset.Read, EffectSmokeEmitterDynamicAsset.Write, EffectSmokeEmitterDynamicAsset.SupportedLayouts);
         Register<EffectSparkEmitterDynamicAsset>(DynamicKind.EffectSparkEmitter, EffectSparkEmitterDynamicAsset.Read, EffectSparkEmitterDynamicAsset.Write, EffectSparkEmitterDynamicAsset.SupportedLayouts);
         Register<EffectSpotlightDynamicAsset>(DynamicKind.EffectSpotlight, EffectSpotlightDynamicAsset.Read, EffectSpotlightDynamicAsset.Write, EffectSpotlightDynamicAsset.SupportedLayouts);
+        Register<EffectWaterBodyDynamicAsset>(DynamicKind.EffectWaterBody, EffectWaterBodyDynamicAsset.Read, EffectWaterBodyDynamicAsset.Write, EffectWaterBodyDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BomberDynamicAsset>(DynamicKind.EnemyIN2Bomber, EnemyIN2BomberDynamicAsset.Read, EnemyIN2BomberDynamicAsset.Write, EnemyIN2BomberDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerDrillDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerDrill, EnemyIN2BossUnderminerDrillDynamicAsset.Read, EnemyIN2BossUnderminerDrillDynamicAsset.Write, EnemyIN2BossUnderminerDrillDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerUMDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerUM, EnemyIN2BossUnderminerUMDynamicAsset.Read, EnemyIN2BossUnderminerUMDynamicAsset.Write, EnemyIN2BossUnderminerUMDynamicAsset.SupportedLayouts);
@@ -98,6 +101,7 @@ internal static class DynamicCodecs
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
         Register<HUDImageDynamicAsset>(DynamicKind.HUDImage, HUDImageDynamicAsset.Read, HUDImageDynamicAsset.Write, HUDImageDynamicAsset.SupportedLayouts);
+        Register<HUDTextDynamicAsset>(DynamicKind.HUDText, HUDTextDynamicAsset.Read, HUDTextDynamicAsset.Write, HUDTextDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
         Register<IncrediblesIconDynamicAsset>(DynamicKind.IncrediblesIcon, IncrediblesIconDynamicAsset.Read, IncrediblesIconDynamicAsset.Write, IncrediblesIconDynamicAsset.SupportedLayouts);
@@ -116,6 +120,7 @@ internal static class DynamicCodecs
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
         Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);
         Register<RingControlDynamicAsset>(DynamicKind.RingControl, RingControlDynamicAsset.Read, RingControlDynamicAsset.Write, RingControlDynamicAsset.SupportedLayouts);
+        Register<RubbleGeneratorDynamicAsset>(DynamicKind.RubbleGenerator, RubbleGeneratorDynamicAsset.Read, RubbleGeneratorDynamicAsset.Write, RubbleGeneratorDynamicAsset.SupportedLayouts);
         Register<TalkBoxDynamicAsset>(DynamicKind.TalkBox, TalkBoxDynamicAsset.Read, TalkBoxDynamicAsset.Write, TalkBoxDynamicAsset.SupportedLayouts);
         Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
         Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);

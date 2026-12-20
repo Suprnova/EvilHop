@@ -42,6 +42,12 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Typed dynamics for five more kinds: `EffectGrassDynamicAsset` and `InteractionTurnDynamicAsset` (Incredibles),
   `HUDImageDynamicAsset` (Incredibles and Ratatouille), and `NPCCoverPointDynamicAsset` and
   `CameraBinaryPOIDynamicAsset` (ROTU).
+- Typed dynamics for five more kinds: `EffectWaterBodyDynamicAsset` (TSSM, Incredibles and ROTU),
+  `CameraTweakDynamicAsset` (BFBB, TSSM and Incredibles version 1; Ratatouille's version 2),
+  `RubbleGeneratorDynamicAsset` (Incredibles version 5 and ROTU version 8, with its list of `Models`),
+  `DashCameraSplineDynamicAsset` (Incredibles) and `HUDTextDynamicAsset` (BFBB, TSSM, Incredibles and Ratatouille).
+  `HUDTextDynamicAsset` and `HUDImageDynamicAsset` share a `HUDDynamicAsset` base for the location and size every HUD
+  element has.
 
 ### Breaking
 
