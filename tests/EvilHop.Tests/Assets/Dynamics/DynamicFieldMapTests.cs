@@ -494,11 +494,11 @@ public class DynamicFieldMapTests
                 BackwardScriptId = new AssetId(0xE2),
                 LiftObjectId = new AssetId(0xE3),
                 StandPointerId = new AssetId(0xE4),
+                ButtonFrequency = 4,
+                SlipSpeed = 0.3f,
+                DropGravity = 90,
+                Tilts = true,
             };
-            lift.Physical.ButtonFrequency = 4;
-            lift.Physical.SlipSpeed = 0.3f;
-            lift.Physical.DropGravity = 90;
-            lift.Physical.LiftFlags = 1;
             yield return lift;
 
             var icon = new IncrediblesIconDynamicAsset();
@@ -511,6 +511,23 @@ public class DynamicFieldMapTests
             var group = new NPCGroupDynamicAsset();
             group.Physical.MaxAttackers = 3;
             yield return group;
+        }
+
+        if (game == GameVersion.ROTU)
+        {
+            var lift = new InteractionLiftDynamicAsset
+            {
+                TriggerId = new AssetId(0xEB),
+                StartsActive = true,
+                ForwardScriptId = new AssetId(0xEC),
+                LiftObjectId = new AssetId(0xED),
+                StandPointerId = new AssetId(0xEE),
+                ProgressSpeed = 1.5f,
+                FinalPosition = 4,
+                Tilts = true,
+            };
+            lift.Physical.Version = 2;
+            yield return lift;
         }
 
         if (game is GameVersion.ROTU or GameVersion.Ratatouille)

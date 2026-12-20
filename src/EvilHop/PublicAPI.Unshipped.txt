@@ -270,13 +270,31 @@ EvilHop.Assets.InteractionLaunchDynamicAsset.TargetId.set -> void
 EvilHop.Assets.InteractionLiftDynamicAsset
 EvilHop.Assets.InteractionLiftDynamicAsset.BackwardScriptId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.InteractionLiftDynamicAsset.BackwardScriptId.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.ButtonFrequency.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.ButtonFrequency.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.DropGravity.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.DropGravity.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.FinalPosition.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.FinalPosition.set -> void
 EvilHop.Assets.InteractionLiftDynamicAsset.ForwardScriptId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.InteractionLiftDynamicAsset.ForwardScriptId.set -> void
 EvilHop.Assets.InteractionLiftDynamicAsset.InteractionLiftDynamicAsset() -> void
 EvilHop.Assets.InteractionLiftDynamicAsset.LiftObjectId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.InteractionLiftDynamicAsset.LiftObjectId.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.ProgressSpeed.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.ProgressSpeed.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.SlipSpeed.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.SlipSpeed.set -> void
 EvilHop.Assets.InteractionLiftDynamicAsset.StandPointerId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.InteractionLiftDynamicAsset.StandPointerId.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.StartsActive.get -> bool
+EvilHop.Assets.InteractionLiftDynamicAsset.StartsActive.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.Tilts.get -> bool
+EvilHop.Assets.InteractionLiftDynamicAsset.Tilts.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.TossSpeed.get -> float
+EvilHop.Assets.InteractionLiftDynamicAsset.TossSpeed.set -> void
+EvilHop.Assets.InteractionLiftDynamicAsset.TriggerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.InteractionLiftDynamicAsset.TriggerId.set -> void
 EvilHop.Assets.InteractionTurnDynamicAsset
 EvilHop.Assets.InteractionTurnDynamicAsset.BackwardScriptId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.InteractionTurnDynamicAsset.BackwardScriptId.set -> void
@@ -880,21 +898,6 @@ EvilHop.Assets.Physical.IInteractionLaunchDynamicAsset.LaunchType.get -> uint
 EvilHop.Assets.Physical.IInteractionLaunchDynamicAsset.LaunchType.set -> void
 EvilHop.Assets.Physical.IInteractionLaunchDynamicAsset.LeavesBone.get -> uint
 EvilHop.Assets.Physical.IInteractionLaunchDynamicAsset.LeavesBone.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.ButtonFrequency.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.ButtonFrequency.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.DropGravity.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.DropGravity.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.FinalPosition.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.FinalPosition.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.LiftFlags.get -> uint
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.LiftFlags.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.ProgressSpeed.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.ProgressSpeed.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.SlipSpeed.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.SlipSpeed.set -> void
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.TossSpeed.get -> float
-EvilHop.Assets.Physical.IInteractionLiftDynamicAsset.TossSpeed.set -> void
 EvilHop.Assets.Physical.IInteractionTurnDynamicAsset
 EvilHop.Assets.Physical.IInteractionTurnDynamicAsset.GoalIncrement.get -> int
 EvilHop.Assets.Physical.IInteractionTurnDynamicAsset.GoalIncrement.set -> void
@@ -1578,7 +1581,6 @@ override EvilHop.Assets.HUDMeterUnitDynamicAsset.Physical.get -> EvilHop.Assets.
 override EvilHop.Assets.HangableDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IHangableDynamicAsset!
 override EvilHop.Assets.IncrediblesIconDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IIncrediblesIconDynamicAsset!
 override EvilHop.Assets.InteractionLaunchDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IInteractionLaunchDynamicAsset!
-override EvilHop.Assets.InteractionLiftDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IInteractionLiftDynamicAsset!
 override EvilHop.Assets.InteractionTurnDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IInteractionTurnDynamicAsset!
 override EvilHop.Assets.LaserBeamDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ILaserBeamDynamicAsset!
 override EvilHop.Assets.LogicFunctionGeneratorDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ILogicFunctionGeneratorDynamicAsset!
