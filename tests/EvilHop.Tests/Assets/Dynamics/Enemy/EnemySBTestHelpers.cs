@@ -124,6 +124,16 @@ internal static class EnemySBTestHelpers
         return bytes;
     }
 
+    internal static byte[] UInt16(ushort value, Endianness endianness)
+    {
+        var bytes = new byte[2];
+        if (endianness == Endianness.Big)
+            BinaryPrimitives.WriteUInt16BigEndian(bytes, value);
+        else
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes, value);
+        return bytes;
+    }
+
     internal static byte[] Int32(int value, Endianness endianness)
     {
         var bytes = new byte[4];
