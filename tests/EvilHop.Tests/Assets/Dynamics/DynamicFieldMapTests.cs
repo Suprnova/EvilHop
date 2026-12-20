@@ -484,6 +484,52 @@ public class DynamicFieldMapTests
             yield return new JSPExtraDataDynamicAsset { JSPId = new AssetId(0xC7), GroupId = new AssetId(0xC8) };
     }
 
+    private static IEnumerable<DynamicAsset> GroupFiveOf(GameVersion game)
+    {
+        if (game == GameVersion.Incredibles)
+        {
+            var lift = new InteractionLiftDynamicAsset
+            {
+                ForwardScriptId = new AssetId(0xE1),
+                BackwardScriptId = new AssetId(0xE2),
+                LiftObjectId = new AssetId(0xE3),
+                StandPointerId = new AssetId(0xE4),
+            };
+            lift.Physical.ButtonFrequency = 4;
+            lift.Physical.SlipSpeed = 0.3f;
+            lift.Physical.DropGravity = 90;
+            lift.Physical.LiftFlags = 1;
+            yield return lift;
+
+            var icon = new IncrediblesIconDynamicAsset();
+            icon.Physical.Position = new(-119, 11, -125);
+            icon.Physical.Pitch = -90;
+            icon.Physical.Radius = 10;
+            icon.Physical.IconFlags = 1;
+            yield return icon;
+
+            var group = new NPCGroupDynamicAsset();
+            group.Physical.MaxAttackers = 3;
+            yield return group;
+        }
+
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            var checkpoint = new CheckpointDynamicAsset
+            {
+                TriggerId = new AssetId(0xE5),
+                ScriptId = new AssetId(0xE6),
+                CameraId = new AssetId(0xE7),
+                MrIncrediblePointerId = new AssetId(0xE8),
+                FrozonePointerId = new AssetId(0xE9),
+            };
+            checkpoint.Physical.Number = 6;
+            yield return checkpoint;
+        }
+
+        yield return new LogicReferenceDynamicAsset { InitialId = new AssetId(0xEA) };
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -498,7 +544,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

@@ -32,6 +32,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `HangableDynamicAsset` (Incredibles and ROTU), `EffectScreenFadeDynamicAsset` (TSSM, ROTU and Ratatouille),
   `EffectSparkEmitterDynamicAsset` (ROTU and Ratatouille) with its `GlintData` and `LightData`, and
   `JSPExtraDataDynamicAsset` (TSSM and ROTU).
+- Typed dynamics for five more kinds: `InteractionLiftDynamicAsset` (Incredibles version 1; ROTU's version 2 is laid
+  out differently, its fields unnamed, and still reads as a `GenericDynamicAsset`), `IncrediblesIconDynamicAsset`
+  (Incredibles), `CheckpointDynamicAsset` (ROTU and Ratatouille), `LogicReferenceDynamicAsset` (TSSM, Incredibles,
+  ROTU and Ratatouille) and `NPCGroupDynamicAsset` (Incredibles).
 
 ### Breaking
 

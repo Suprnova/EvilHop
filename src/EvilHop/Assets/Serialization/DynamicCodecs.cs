@@ -49,6 +49,7 @@ internal static class DynamicCodecs
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<CameraTransitionTimeDynamicAsset>(DynamicKind.CameraTransitionTime, CameraTransitionTimeDynamicAsset.Read, CameraTransitionTimeDynamicAsset.Write, CameraTransitionTimeDynamicAsset.SupportedLayouts);
+        Register<CheckpointDynamicAsset>(DynamicKind.Checkpoint, CheckpointDynamicAsset.Read, CheckpointDynamicAsset.Write, CheckpointDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
@@ -94,10 +95,14 @@ internal static class DynamicCodecs
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
+        Register<IncrediblesIconDynamicAsset>(DynamicKind.IncrediblesIcon, IncrediblesIconDynamicAsset.Read, IncrediblesIconDynamicAsset.Write, IncrediblesIconDynamicAsset.SupportedLayouts);
+        Register<InteractionLiftDynamicAsset>(DynamicKind.InteractionLift, InteractionLiftDynamicAsset.Read, InteractionLiftDynamicAsset.Write, InteractionLiftDynamicAsset.SupportedLayouts);
         Register<InteractionSwitchLeverDynamicAsset>(DynamicKind.InteractionSwitchLever, InteractionSwitchLeverDynamicAsset.Read, InteractionSwitchLeverDynamicAsset.Write, InteractionSwitchLeverDynamicAsset.SupportedLayouts);
         Register<InterestPointerDynamicAsset>(DynamicKind.InterestPointer, InterestPointerDynamicAsset.Read, InterestPointerDynamicAsset.Write, InterestPointerDynamicAsset.SupportedLayouts);
         Register<JSPExtraDataDynamicAsset>(DynamicKind.JSPExtraData, JSPExtraDataDynamicAsset.Read, JSPExtraDataDynamicAsset.Write, JSPExtraDataDynamicAsset.SupportedLayouts);
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
+        Register<LogicReferenceDynamicAsset>(DynamicKind.LogicReference, LogicReferenceDynamicAsset.Read, LogicReferenceDynamicAsset.Write, LogicReferenceDynamicAsset.SupportedLayouts);
+        Register<NPCGroupDynamicAsset>(DynamicKind.NPCGroup, NPCGroupDynamicAsset.Read, NPCGroupDynamicAsset.Write, NPCGroupDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
         Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);
