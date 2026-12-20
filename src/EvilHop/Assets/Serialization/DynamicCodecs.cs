@@ -56,8 +56,11 @@ internal static class DynamicCodecs
         Register<EffectParticleGeneratorDynamicAsset>(DynamicKind.EffectParticleGenerator, EffectParticleGeneratorDynamicAsset.Read, EffectParticleGeneratorDynamicAsset.Write, EffectParticleGeneratorDynamicAsset.SupportedLayouts);
         Register<EffectRumbleDynamicAsset>(DynamicKind.EffectRumble, EffectRumbleDynamicAsset.Read, EffectRumbleDynamicAsset.Write, EffectRumbleDynamicAsset.SupportedLayouts);
         Register<EffectRumbleSphericalEmitterDynamicAsset>(DynamicKind.EffectRumbleSphericalEmitter, EffectRumbleSphericalEmitterDynamicAsset.Read, EffectRumbleSphericalEmitterDynamicAsset.Write, EffectRumbleSphericalEmitterDynamicAsset.SupportedLayouts);
+        Register<EffectScreenFadeDynamicAsset>(DynamicKind.EffectScreenFade, EffectScreenFadeDynamicAsset.Read, EffectScreenFadeDynamicAsset.Write, EffectScreenFadeDynamicAsset.SupportedLayouts);
         Register<EffectScreenWarpDynamicAsset>(DynamicKind.EffectScreenWarp, EffectScreenWarpDynamicAsset.Read, EffectScreenWarpDynamicAsset.Write, EffectScreenWarpDynamicAsset.SupportedLayouts);
         Register<EffectSmokeEmitterDynamicAsset>(DynamicKind.EffectSmokeEmitter, EffectSmokeEmitterDynamicAsset.Read, EffectSmokeEmitterDynamicAsset.Write, EffectSmokeEmitterDynamicAsset.SupportedLayouts);
+        Register<EffectSparkEmitterDynamicAsset>(DynamicKind.EffectSparkEmitter, EffectSparkEmitterDynamicAsset.Read, EffectSparkEmitterDynamicAsset.Write, EffectSparkEmitterDynamicAsset.SupportedLayouts);
+        Register<EffectSpotlightDynamicAsset>(DynamicKind.EffectSpotlight, EffectSpotlightDynamicAsset.Read, EffectSpotlightDynamicAsset.Write, EffectSpotlightDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BomberDynamicAsset>(DynamicKind.EnemyIN2Bomber, EnemyIN2BomberDynamicAsset.Read, EnemyIN2BomberDynamicAsset.Write, EnemyIN2BomberDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerDrillDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerDrill, EnemyIN2BossUnderminerDrillDynamicAsset.Read, EnemyIN2BossUnderminerDrillDynamicAsset.Write, EnemyIN2BossUnderminerDrillDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BossUnderminerUMDynamicAsset>(DynamicKind.EnemyIN2BossUnderminerUM, EnemyIN2BossUnderminerUMDynamicAsset.Read, EnemyIN2BossUnderminerUMDynamicAsset.Write, EnemyIN2BossUnderminerUMDynamicAsset.SupportedLayouts);
@@ -89,9 +92,11 @@ internal static class DynamicCodecs
         Register<FlameEmitterDynamicAsset>(DynamicKind.FlameEmitter, FlameEmitterDynamicAsset.Read, FlameEmitterDynamicAsset.Write, FlameEmitterDynamicAsset.SupportedLayouts);
         Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
+        Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);
         Register<INPickupDynamicAsset>(DynamicKind.INPickup, INPickupDynamicAsset.Read, INPickupDynamicAsset.Write, INPickupDynamicAsset.SupportedLayouts);
         Register<InteractionSwitchLeverDynamicAsset>(DynamicKind.InteractionSwitchLever, InteractionSwitchLeverDynamicAsset.Read, InteractionSwitchLeverDynamicAsset.Write, InteractionSwitchLeverDynamicAsset.SupportedLayouts);
         Register<InterestPointerDynamicAsset>(DynamicKind.InterestPointer, InterestPointerDynamicAsset.Read, InterestPointerDynamicAsset.Write, InterestPointerDynamicAsset.SupportedLayouts);
+        Register<JSPExtraDataDynamicAsset>(DynamicKind.JSPExtraData, JSPExtraDataDynamicAsset.Read, JSPExtraDataDynamicAsset.Write, JSPExtraDataDynamicAsset.SupportedLayouts);
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);

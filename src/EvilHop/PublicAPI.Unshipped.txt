@@ -13,12 +13,78 @@ EvilHop.Assets.CameraTransitionTimeDynamicAsset.DestinationCameraId.get -> EvilH
 EvilHop.Assets.CameraTransitionTimeDynamicAsset.DestinationCameraId.set -> void
 EvilHop.Assets.EffectRumbleDynamicAsset
 EvilHop.Assets.EffectRumbleDynamicAsset.EffectRumbleDynamicAsset() -> void
+EvilHop.Assets.EffectScreenFadeDynamicAsset
+EvilHop.Assets.EffectScreenFadeDynamicAsset.EffectScreenFadeDynamicAsset() -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.AttachToId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.AttachToId.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.EffectSparkEmitterDynamicAsset() -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.Glint.get -> EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData!
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.Glint.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.GlintData() -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthMax.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthMax.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthMin.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthMin.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthRand.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.LengthRand.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.GlintData.TextureId.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.Light.get -> EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData!
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.Light.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Color.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Down.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Down.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.LightData() -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Max.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Max.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Radius.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Radius.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Up.get -> float
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.LightData.Up.set -> void
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.SoundId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSparkEmitterDynamicAsset.SoundId.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset
+EvilHop.Assets.EffectSpotlightDynamicAsset.AttachToId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSpotlightDynamicAsset.AttachToId.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.EffectSpotlightDynamicAsset() -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.Flare.get -> EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData!
+EvilHop.Assets.EffectSpotlightDynamicAsset.Flare.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.Color.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.Color.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.FlareData() -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.GlowMax.get -> byte
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.GlowMax.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.GlowMin.get -> byte
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.GlowMin.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.SizeMax.get -> float
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.SizeMax.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.SizeMin.get -> float
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.SizeMin.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSpotlightDynamicAsset.FlareData.TextureId.set -> void
+EvilHop.Assets.EffectSpotlightDynamicAsset.TargetId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.EffectSpotlightDynamicAsset.TargetId.set -> void
 EvilHop.Assets.FlameEmitterDynamicAsset
 EvilHop.Assets.FlameEmitterDynamicAsset.DriverId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.FlameEmitterDynamicAsset.DriverId.set -> void
 EvilHop.Assets.FlameEmitterDynamicAsset.FlameEmitterDynamicAsset() -> void
 EvilHop.Assets.FlameEmitterDynamicAsset.SoundId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.FlameEmitterDynamicAsset.SoundId.set -> void
+EvilHop.Assets.HangableDynamicAsset
+EvilHop.Assets.HangableDynamicAsset.HangableDynamicAsset() -> void
+EvilHop.Assets.HangableDynamicAsset.ObjectId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.HangableDynamicAsset.ObjectId.set -> void
+EvilHop.Assets.JSPExtraDataDynamicAsset
+EvilHop.Assets.JSPExtraDataDynamicAsset.GroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.JSPExtraDataDynamicAsset.GroupId.set -> void
+EvilHop.Assets.JSPExtraDataDynamicAsset.JSPExtraDataDynamicAsset() -> void
+EvilHop.Assets.JSPExtraDataDynamicAsset.JSPId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.JSPExtraDataDynamicAsset.JSPId.set -> void
 EvilHop.Assets.LaserBeamDynamicAsset
 EvilHop.Assets.LaserBeamDynamicAsset.AttachToId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.LaserBeamDynamicAsset.AttachToId.set -> void
@@ -141,6 +207,67 @@ EvilHop.Assets.Physical.IEffectRumbleDynamicAsset.ShakeY.get -> byte
 EvilHop.Assets.Physical.IEffectRumbleDynamicAsset.ShakeY.set -> void
 EvilHop.Assets.Physical.IEffectRumbleDynamicAsset.Time.get -> float
 EvilHop.Assets.Physical.IEffectRumbleDynamicAsset.Time.set -> void
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.Destination.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.Destination.set -> void
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.FadeDownTime.get -> float
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.FadeDownTime.set -> void
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.FadeUpTime.get -> float
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.FadeUpTime.set -> void
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.WaitTime.get -> float
+EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset.WaitTime.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.DirectionVary.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.DirectionVary.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.EmitterFlags.get -> uint
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.EmitterFlags.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Gravity.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Gravity.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.LifetimeMin.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.LifetimeMin.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.LifetimeRand.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.LifetimeRand.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Period.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Period.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.PeriodRand.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.PeriodRand.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Pitch.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Pitch.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Position.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Position.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SizeMin.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SizeMin.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SizeRand.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SizeRand.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SparkCount.get -> int
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.SparkCount.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.TextureId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.TextureId.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.UpdateDistance.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.UpdateDistance.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.VelocityMin.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.VelocityMin.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.VelocityRand.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.VelocityRand.set -> void
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Yaw.get -> float
+EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset.Yaw.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.AttachBone.get -> byte
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.AttachBone.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.AuraColor.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.AuraColor.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.LightColor.get -> EvilHop.Primitives.Rgba
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.LightColor.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.MaxDist.get -> float
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.MaxDist.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.Radius.get -> float
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.Radius.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.SpotlightFlags.get -> uint
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.SpotlightFlags.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.TargetBone.get -> byte
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.TargetBone.set -> void
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.ViewAngle.get -> float
+EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset.ViewAngle.set -> void
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Damage.get -> float
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Damage.set -> void
@@ -158,6 +285,21 @@ EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Location.get -> System.Numeric
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Location.set -> void
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Scale.get -> System.Numerics.Vector3
 EvilHop.Assets.Physical.IFlameEmitterDynamicAsset.Scale.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset
+EvilHop.Assets.Physical.IHangableDynamicAsset.HangFlags.get -> uint
+EvilHop.Assets.Physical.IHangableDynamicAsset.HangFlags.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.HangHandle.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IHangableDynamicAsset.HangHandle.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.MaxAngularVelocity.get -> float
+EvilHop.Assets.Physical.IHangableDynamicAsset.MaxAngularVelocity.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.MinArcDegrees.get -> float
+EvilHop.Assets.Physical.IHangableDynamicAsset.MinArcDegrees.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.OffGravity.get -> float
+EvilHop.Assets.Physical.IHangableDynamicAsset.OffGravity.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.OnGravity.get -> float
+EvilHop.Assets.Physical.IHangableDynamicAsset.OnGravity.set -> void
+EvilHop.Assets.Physical.IHangableDynamicAsset.Pivot.get -> System.Numerics.Vector3
+EvilHop.Assets.Physical.IHangableDynamicAsset.Pivot.set -> void
 EvilHop.Assets.Physical.ILaserBeamDynamicAsset
 EvilHop.Assets.Physical.ILaserBeamDynamicAsset.AttachBone.get -> byte
 EvilHop.Assets.Physical.ILaserBeamDynamicAsset.AttachBone.set -> void
@@ -428,7 +570,11 @@ EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.init -> void
 override EvilHop.Assets.BoulderGeneratorDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBoulderGeneratorDynamicAsset!
 override EvilHop.Assets.CameraTransitionTimeDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ICameraTransitionTimeDynamicAsset!
 override EvilHop.Assets.EffectRumbleDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectRumbleDynamicAsset!
+override EvilHop.Assets.EffectScreenFadeDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectScreenFadeDynamicAsset!
+override EvilHop.Assets.EffectSparkEmitterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectSparkEmitterDynamicAsset!
+override EvilHop.Assets.EffectSpotlightDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectSpotlightDynamicAsset!
 override EvilHop.Assets.FlameEmitterDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IFlameEmitterDynamicAsset!
+override EvilHop.Assets.HangableDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IHangableDynamicAsset!
 override EvilHop.Assets.LaserBeamDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ILaserBeamDynamicAsset!
 override EvilHop.Assets.TextBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITextBoxDynamicAsset!
 override EvilHop.Assets.UIBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIBoxDynamicAsset!

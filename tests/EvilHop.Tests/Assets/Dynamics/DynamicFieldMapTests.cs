@@ -424,6 +424,66 @@ public class DynamicFieldMapTests
         yield return textBox;
     }
 
+    private static IEnumerable<DynamicAsset> GroupFourOf(GameVersion game)
+    {
+        if (game != GameVersion.Ratatouille)
+        {
+            var spotlight = new EffectSpotlightDynamicAsset
+            {
+                AttachToId = new AssetId(0xC1),
+                TargetId = new AssetId(0xC2),
+                Flare = new() { TextureId = new AssetId(0xC3), Color = new(1, 1, 1, 1), SizeMin = 1, GlowMax = 20 },
+            };
+            spotlight.Physical.SpotlightFlags = 5;
+            spotlight.Physical.AttachBone = 2;
+            spotlight.Physical.Radius = 0.25f;
+            spotlight.Physical.MaxDist = 20;
+            spotlight.Physical.LightColor = new(1, 0, 0, 1);
+            yield return spotlight;
+        }
+
+        if (game is GameVersion.Incredibles or GameVersion.ROTU)
+        {
+            var hangable = new HangableDynamicAsset { ObjectId = new AssetId(0xC4) };
+            hangable.Physical.Pivot = new(0, 5, 0);
+            hangable.Physical.HangHandle = new(0, -4.5f, 0);
+            hangable.Physical.OnGravity = 30;
+            hangable.Physical.MinArcDegrees = 15;
+            hangable.Physical.HangFlags = 0xF;
+            yield return hangable;
+        }
+
+        if (game != GameVersion.Incredibles)
+        {
+            var fade = new EffectScreenFadeDynamicAsset();
+            fade.Physical.Destination = new(0, 0, 0, 1);
+            fade.Physical.FadeDownTime = 0.5f;
+            fade.Physical.WaitTime = 1;
+            fade.Physical.FadeUpTime = -1;
+            yield return fade;
+        }
+
+        if (game is GameVersion.ROTU or GameVersion.Ratatouille)
+        {
+            var sparks = new EffectSparkEmitterDynamicAsset
+            {
+                AttachToId = new AssetId(0xC5),
+                SoundId = new AssetId(0xC6),
+                Glint = new() { LengthMin = 0.3f, LengthMax = 0.5f },
+                Light = new() { Color = new(1, 0.7f, 0.1f, 1), Radius = 5 },
+            };
+            sparks.Physical.UpdateDistance = 50;
+            sparks.Physical.EmitterFlags = 2;
+            sparks.Physical.Position = new(1, 2, 3);
+            sparks.Physical.SparkCount = 30;
+            sparks.Physical.Gravity = 20;
+            yield return sparks;
+        }
+
+        if (game is GameVersion.TSSM or GameVersion.ROTU)
+            yield return new JSPExtraDataDynamicAsset { JSPId = new AssetId(0xC7), GroupId = new AssetId(0xC8) };
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -438,7 +498,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

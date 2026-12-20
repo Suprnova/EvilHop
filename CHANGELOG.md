@@ -28,6 +28,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   the version written; a new text box is version 1. A text box whose body is another version's size is read and
   written in that version's layout, recorded in `Physical.LayoutVersion`: a community-made TSSM archive stores
   version 1's 84 bytes under version 3.
+- Typed dynamics for five more kinds: `EffectSpotlightDynamicAsset` (TSSM, Incredibles and ROTU) with its `FlareData`,
+  `HangableDynamicAsset` (Incredibles and ROTU), `EffectScreenFadeDynamicAsset` (TSSM, ROTU and Ratatouille),
+  `EffectSparkEmitterDynamicAsset` (ROTU and Ratatouille) with its `GlintData` and `LightData`, and
+  `JSPExtraDataDynamicAsset` (TSSM and ROTU).
 
 ### Breaking
 
