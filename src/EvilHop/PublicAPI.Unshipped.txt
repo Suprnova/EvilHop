@@ -1,4 +1,12 @@
 #nullable enable
+EvilHop.Assets.AnalogDeflectionDynamicAsset
+EvilHop.Assets.AnalogDeflectionDynamicAsset.AnalogDeflectionDynamicAsset() -> void
+EvilHop.Assets.AnalogDeflectionDynamicAsset.OutputIds.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.AnalogDeflectionDynamicAsset.OutputIds.set -> void
+EvilHop.Assets.AnalogDirectionDynamicAsset
+EvilHop.Assets.AnalogDirectionDynamicAsset.AnalogDirectionDynamicAsset() -> void
+EvilHop.Assets.AnalogDirectionDynamicAsset.OutputIds.get -> System.Collections.Immutable.ImmutableArray<EvilHop.Common.AssetId>
+EvilHop.Assets.AnalogDirectionDynamicAsset.OutputIds.set -> void
 EvilHop.Assets.AudioConversationDynamicAsset
 EvilHop.Assets.AudioConversationDynamicAsset.AudioConversationDynamicAsset() -> void
 EvilHop.Assets.AudioConversationDynamicAsset.SoundGroupId.get -> EvilHop.Common.AssetId
@@ -69,6 +77,14 @@ EvilHop.Assets.CheckpointDynamicAsset.ScriptId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.CheckpointDynamicAsset.ScriptId.set -> void
 EvilHop.Assets.CheckpointDynamicAsset.TriggerId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.CheckpointDynamicAsset.TriggerId.set -> void
+EvilHop.Assets.ContextObjectPoleSwingDynamicAsset
+EvilHop.Assets.ContextObjectPoleSwingDynamicAsset.ContextObjectPoleSwingDynamicAsset() -> void
+EvilHop.Assets.ContextObjectPoleSwingDynamicAsset.PoleId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.ContextObjectPoleSwingDynamicAsset.PoleId.set -> void
+EvilHop.Assets.ContextObjectTightropeDynamicAsset
+EvilHop.Assets.ContextObjectTightropeDynamicAsset.ContextObjectTightropeDynamicAsset() -> void
+EvilHop.Assets.ContextObjectTightropeDynamicAsset.CurveId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.ContextObjectTightropeDynamicAsset.CurveId.set -> void
 EvilHop.Assets.DashCameraSplineDynamicAsset
 EvilHop.Assets.DashCameraSplineDynamicAsset.DashCameraSplineDynamicAsset() -> void
 EvilHop.Assets.DashCameraSplineDynamicAsset.SplineId.get -> EvilHop.Common.AssetId
@@ -369,6 +385,14 @@ EvilHop.Assets.NPCNPCCustomAVDynamicAsset
 EvilHop.Assets.NPCNPCCustomAVDynamicAsset.NPCNPCCustomAVDynamicAsset() -> void
 EvilHop.Assets.NPCSettingsDynamicAsset
 EvilHop.Assets.NPCSettingsDynamicAsset.NPCSettingsDynamicAsset() -> void
+EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset
+EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset.Axis.get -> uint
+EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset.Axis.set -> void
+EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset.Stick.get -> uint
+EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset.Stick.set -> void
+EvilHop.Assets.Physical.IAnalogDirectionDynamicAsset
+EvilHop.Assets.Physical.IAnalogDirectionDynamicAsset.Stick.get -> uint
+EvilHop.Assets.Physical.IAnalogDirectionDynamicAsset.Stick.set -> void
 EvilHop.Assets.Physical.IBoulderGeneratorDynamicAsset
 EvilHop.Assets.Physical.IBoulderGeneratorDynamicAsset.AngularVelocity.get -> float
 EvilHop.Assets.Physical.IBoulderGeneratorDynamicAsset.AngularVelocity.set -> void
@@ -551,6 +575,16 @@ EvilHop.Assets.Physical.ICarryingCarryablePropertyUsePropertySwipeDynamicAsset.U
 EvilHop.Assets.Physical.ICheckpointDynamicAsset
 EvilHop.Assets.Physical.ICheckpointDynamicAsset.Number.get -> uint
 EvilHop.Assets.Physical.ICheckpointDynamicAsset.Number.set -> void
+EvilHop.Assets.Physical.IContextObjectPoleSwingDynamicAsset
+EvilHop.Assets.Physical.IContextObjectPoleSwingDynamicAsset.Length.get -> float
+EvilHop.Assets.Physical.IContextObjectPoleSwingDynamicAsset.Length.set -> void
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.FallBelow.get -> byte
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.FallBelow.set -> void
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.ObjectId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.ObjectId.set -> void
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.TightropeFlags.get -> byte
+EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset.TightropeFlags.set -> void
 EvilHop.Assets.Physical.IEffectGrassDynamicAsset
 EvilHop.Assets.Physical.IEffectGrassDynamicAsset.Animate.get -> float
 EvilHop.Assets.Physical.IEffectGrassDynamicAsset.Animate.set -> void
@@ -1018,6 +1052,35 @@ EvilHop.Assets.Physical.INPCSettingsDynamicAsset.ReduceCollide.get -> byte
 EvilHop.Assets.Physical.INPCSettingsDynamicAsset.ReduceCollide.set -> void
 EvilHop.Assets.Physical.INPCSettingsDynamicAsset.UseNavSplines.get -> byte
 EvilHop.Assets.Physical.INPCSettingsDynamicAsset.UseNavSplines.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillFlowRate.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillFlowRate.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputMax.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputMax.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputMin.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputMin.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputType.get -> uint
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillInputType.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillOutputId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillOutputId.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillWeight.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FillWeight.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FlowOutputId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FlowOutputId.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FoamWeight.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.FoamWeight.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.SpillWeight.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.SpillWeight.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputId.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputMax.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputMax.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputMin.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputMin.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputType.get -> uint
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.TiltInputType.set -> void
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.Volume.get -> float
+EvilHop.Assets.Physical.IPourWidgetDynamicAsset.Volume.set -> void
 EvilHop.Assets.Physical.IRbandCameraAssetDynamicAsset
 EvilHop.Assets.Physical.IRbandCameraAssetDynamicAsset.DampConstant.get -> float
 EvilHop.Assets.Physical.IRbandCameraAssetDynamicAsset.DampConstant.set -> void
@@ -1176,6 +1239,21 @@ EvilHop.Assets.Physical.ITurretDynamicAsset.YawRange.get -> float
 EvilHop.Assets.Physical.ITurretDynamicAsset.YawRange.set -> void
 EvilHop.Assets.Physical.ITurretDynamicAsset.YawSpeed.get -> float
 EvilHop.Assets.Physical.ITurretDynamicAsset.YawSpeed.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.Axis.get -> uint
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.Axis.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.DefaultValue.get -> float
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.DefaultValue.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.InputMax.get -> float
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.InputMax.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.InputMin.get -> float
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.InputMin.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.OutputMax.get -> float
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.OutputMax.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.OutputMin.get -> float
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.OutputMin.set -> void
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.TwiddlerType.get -> uint
+EvilHop.Assets.Physical.ITwiddlerDynamicAsset.TwiddlerType.set -> void
 EvilHop.Assets.Physical.IUIBoxDynamicAsset
 EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.get -> float
 EvilHop.Assets.Physical.IUIBoxDynamicAsset.BorderHeight.set -> void
@@ -1279,6 +1357,12 @@ EvilHop.Assets.Physical.IUITextDynamicAsset.TextFlags.get -> byte
 EvilHop.Assets.Physical.IUITextDynamicAsset.TextFlags.set -> void
 EvilHop.Assets.Physical.IUITextDynamicAsset.TextScale.get -> System.Numerics.Vector2
 EvilHop.Assets.Physical.IUITextDynamicAsset.TextScale.set -> void
+EvilHop.Assets.PourWidgetDynamicAsset
+EvilHop.Assets.PourWidgetDynamicAsset.FillInputId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.PourWidgetDynamicAsset.FillInputId.set -> void
+EvilHop.Assets.PourWidgetDynamicAsset.PourWidgetDynamicAsset() -> void
+EvilHop.Assets.PourWidgetDynamicAsset.ScoreCounterId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.PourWidgetDynamicAsset.ScoreCounterId.set -> void
 EvilHop.Assets.RbandCameraAssetDynamicAsset
 EvilHop.Assets.RbandCameraAssetDynamicAsset.RbandCameraAssetDynamicAsset() -> void
 EvilHop.Assets.RubbleGeneratorDynamicAsset
@@ -1348,6 +1432,10 @@ EvilHop.Assets.TurretDynamicAsset.LaserSoundGroupId.set -> void
 EvilHop.Assets.TurretDynamicAsset.TargetTextureId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.TurretDynamicAsset.TargetTextureId.set -> void
 EvilHop.Assets.TurretDynamicAsset.TurretDynamicAsset() -> void
+EvilHop.Assets.TwiddlerDynamicAsset
+EvilHop.Assets.TwiddlerDynamicAsset.TwiddleeId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TwiddlerDynamicAsset.TwiddleeId.set -> void
+EvilHop.Assets.TwiddlerDynamicAsset.TwiddlerDynamicAsset() -> void
 EvilHop.Assets.UIBoxDynamicAsset
 EvilHop.Assets.UIBoxDynamicAsset.Part
 EvilHop.Assets.UIBoxDynamicAsset.Part.Color.get -> EvilHop.Primitives.Rgba
@@ -1426,9 +1514,13 @@ EvilHop.Serialization.FormatProfile.FlameEmitterHasSound.init -> void
 EvilHop.Serialization.FormatProfile.FormatProfile(EvilHop.Common.GameVersion Game, EvilHop.Common.Platform? Platform, EvilHop.Serialization.PlatformFieldOrder PlatformFieldOrder, bool StreamDataHasPaddingField, bool EntityHasPadding = false, bool EntityHasExtendedFields = true, bool PickupTypesHasPulseFields = true, bool LinkHasExtendedFields = true, bool TriggerHasDirectionAndFlags = true, bool CameraHasExtendedFields = true, bool AnimationTableHasStateSpeed = true, bool EnvironmentHasExtendedFields = true, bool NPCHasExtendedFields = true, bool SurfaceHasDamageFields = true, bool VillainHasTaskWidgetSecondId = true, bool TimerHasRandomRange = true, bool DestructibleObjectHasSwapEffects = true, bool BoulderHasSoundFalloff = true, bool ShrapnelHasExtendedFragFields = true, bool ShrapnelSoundHasExtendedFields = true, bool ShrapnelProjectileHasIntermediateFields = false, bool UIHasForceAlphaWrite = true, bool FlameEmitterHasSound = true) -> void
 EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.get -> bool
 EvilHop.Serialization.FormatProfile.UIHasForceAlphaWrite.init -> void
+const EvilHop.Assets.AnalogDeflectionDynamicAsset.OutputSlots = 2 -> int
+const EvilHop.Assets.AnalogDirectionDynamicAsset.OutputSlots = 2 -> int
 const EvilHop.Assets.LogicMissionDynamicAsset.RequiredMissionSlots = 4 -> int
 const EvilHop.Assets.LogicMissionDynamicAsset.TaskSlots = 16 -> int
 const EvilHop.Assets.LogicTaskDynamicAsset.RequiredTaskSlots = 16 -> int
+override EvilHop.Assets.AnalogDeflectionDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IAnalogDeflectionDynamicAsset!
+override EvilHop.Assets.AnalogDirectionDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IAnalogDirectionDynamicAsset!
 override EvilHop.Assets.BoulderGeneratorDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBoulderGeneratorDynamicAsset!
 override EvilHop.Assets.BulletMarkDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBulletMarkDynamicAsset!
 override EvilHop.Assets.BulletTimeDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IBulletTimeDynamicAsset!
@@ -1443,6 +1535,8 @@ override EvilHop.Assets.CarryingCarryablePropertyDynamicAsset.Physical.get -> Ev
 override EvilHop.Assets.CarryingCarryablePropertyGenericUsePropertyDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ICarryingCarryablePropertyGenericUsePropertyDynamicAsset!
 override EvilHop.Assets.CarryingCarryablePropertyUsePropertySwipeDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ICarryingCarryablePropertyUsePropertySwipeDynamicAsset!
 override EvilHop.Assets.CheckpointDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ICheckpointDynamicAsset!
+override EvilHop.Assets.ContextObjectPoleSwingDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IContextObjectPoleSwingDynamicAsset!
+override EvilHop.Assets.ContextObjectTightropeDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IContextObjectTightropeDynamicAsset!
 override EvilHop.Assets.EffectGrassDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectGrassDynamicAsset!
 override EvilHop.Assets.EffectLensFlareElementDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectLensFlareElementDynamicAsset!
 override EvilHop.Assets.EffectLensFlareSourceDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IEffectLensFlareSourceDynamicAsset!
@@ -1476,12 +1570,14 @@ override EvilHop.Assets.NPCCoverPointDynamicAsset.Physical.get -> EvilHop.Assets
 override EvilHop.Assets.NPCGroupDynamicAsset.Physical.get -> EvilHop.Assets.Physical.INPCGroupDynamicAsset!
 override EvilHop.Assets.NPCNPCCustomAVDynamicAsset.Physical.get -> EvilHop.Assets.Physical.INPCNPCCustomAVDynamicAsset!
 override EvilHop.Assets.NPCSettingsDynamicAsset.Physical.get -> EvilHop.Assets.Physical.INPCSettingsDynamicAsset!
+override EvilHop.Assets.PourWidgetDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IPourWidgetDynamicAsset!
 override EvilHop.Assets.RbandCameraAssetDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRbandCameraAssetDynamicAsset!
 override EvilHop.Assets.RubbleGeneratorDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IRubbleGeneratorDynamicAsset!
 override EvilHop.Assets.TextBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITextBoxDynamicAsset!
 override EvilHop.Assets.TrainCarDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITrainCarDynamicAsset!
 override EvilHop.Assets.TrainJunctionDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITrainJunctionDynamicAsset!
 override EvilHop.Assets.TurretDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITurretDynamicAsset!
+override EvilHop.Assets.TwiddlerDynamicAsset.Physical.get -> EvilHop.Assets.Physical.ITwiddlerDynamicAsset!
 override EvilHop.Assets.UIBoxDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIBoxDynamicAsset!
 override EvilHop.Assets.UIDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIDynamicAsset!
 override EvilHop.Assets.UIImageDynamicAsset.Physical.get -> EvilHop.Assets.Physical.IUIImageDynamicAsset!

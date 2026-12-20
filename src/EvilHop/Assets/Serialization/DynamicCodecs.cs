@@ -44,6 +44,8 @@ internal static class DynamicCodecs
     /// </summary>
     private static void RegisterConcreteCodecs()
     {
+        Register<AnalogDeflectionDynamicAsset>(DynamicKind.AnalogDeflection, AnalogDeflectionDynamicAsset.Read, AnalogDeflectionDynamicAsset.Write, AnalogDeflectionDynamicAsset.SupportedLayouts);
+        Register<AnalogDirectionDynamicAsset>(DynamicKind.AnalogDirection, AnalogDirectionDynamicAsset.Read, AnalogDirectionDynamicAsset.Write, AnalogDirectionDynamicAsset.SupportedLayouts);
         Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
         Register<BoulderGeneratorDynamicAsset>(DynamicKind.BoulderGenerator, BoulderGeneratorDynamicAsset.Read, BoulderGeneratorDynamicAsset.Write, BoulderGeneratorDynamicAsset.SupportedLayouts);
         Register<BulletMarkDynamicAsset>(DynamicKind.BulletMark, BulletMarkDynamicAsset.Read, BulletMarkDynamicAsset.Write, BulletMarkDynamicAsset.SupportedLayouts);
@@ -62,7 +64,9 @@ internal static class DynamicCodecs
         Register<CarryingCarryablePropertyUsePropertyRepelDynamicAsset>(DynamicKind.CarryingCarryablePropertyUsePropertyRepel, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.Read, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.Write, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.SupportedLayouts);
         Register<CarryingCarryablePropertyUsePropertySwipeDynamicAsset>(DynamicKind.CarryingCarryablePropertyUsePropertySwipe, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.Read, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.Write, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.SupportedLayouts);
         Register<CheckpointDynamicAsset>(DynamicKind.Checkpoint, CheckpointDynamicAsset.Read, CheckpointDynamicAsset.Write, CheckpointDynamicAsset.SupportedLayouts);
+        Register<ContextObjectPoleSwingDynamicAsset>(DynamicKind.ContextObjectPoleSwing, ContextObjectPoleSwingDynamicAsset.Read, ContextObjectPoleSwingDynamicAsset.Write, ContextObjectPoleSwingDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
+        Register<ContextObjectTightropeDynamicAsset>(DynamicKind.ContextObjectTightrope, ContextObjectTightropeDynamicAsset.Read, ContextObjectTightropeDynamicAsset.Write, ContextObjectTightropeDynamicAsset.SupportedLayouts);
         Register<DashCameraSplineDynamicAsset>(DynamicKind.DashCameraSpline, DashCameraSplineDynamicAsset.Read, DashCameraSplineDynamicAsset.Write, DashCameraSplineDynamicAsset.SupportedLayouts);
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectGrassDynamicAsset>(DynamicKind.EffectGrass, EffectGrassDynamicAsset.Read, EffectGrassDynamicAsset.Write, EffectGrassDynamicAsset.SupportedLayouts);
@@ -141,6 +145,7 @@ internal static class DynamicCodecs
         Register<NPCNPCCustomAVDynamicAsset>(DynamicKind.NPCNPCCustomAV, NPCNPCCustomAVDynamicAsset.Read, NPCNPCCustomAVDynamicAsset.Write, NPCNPCCustomAVDynamicAsset.SupportedLayouts);
         Register<NPCSettingsDynamicAsset>(DynamicKind.NPCSettings, NPCSettingsDynamicAsset.Read, NPCSettingsDynamicAsset.Write, NPCSettingsDynamicAsset.SupportedLayouts);
         Register<PointerDynamicAsset>(DynamicKind.Pointer, PointerDynamicAsset.Read, PointerDynamicAsset.Write, PointerDynamicAsset.SupportedLayouts);
+        Register<PourWidgetDynamicAsset>(DynamicKind.PourWidget, PourWidgetDynamicAsset.Read, PourWidgetDynamicAsset.Write, PourWidgetDynamicAsset.SupportedLayouts);
         Register<RaceTimerDynamicAsset>(DynamicKind.RaceTimer, RaceTimerDynamicAsset.Read, RaceTimerDynamicAsset.Write, RaceTimerDynamicAsset.SupportedLayouts);
         Register<RbandCameraAssetDynamicAsset>(DynamicKind.RbandCameraAsset, RbandCameraAssetDynamicAsset.Read, RbandCameraAssetDynamicAsset.Write, RbandCameraAssetDynamicAsset.SupportedLayouts);
         Register<RingDynamicAsset>(DynamicKind.Ring, RingDynamicAsset.Read, RingDynamicAsset.Write, RingDynamicAsset.SupportedLayouts);
@@ -153,6 +158,7 @@ internal static class DynamicCodecs
         Register<TrainCarDynamicAsset>(DynamicKind.TrainCar, TrainCarDynamicAsset.Read, TrainCarDynamicAsset.Write, TrainCarDynamicAsset.SupportedLayouts);
         Register<TrainJunctionDynamicAsset>(DynamicKind.TrainJunction, TrainJunctionDynamicAsset.Read, TrainJunctionDynamicAsset.Write, TrainJunctionDynamicAsset.SupportedLayouts);
         Register<TurretDynamicAsset>(DynamicKind.Turret, TurretDynamicAsset.Read, TurretDynamicAsset.Write, TurretDynamicAsset.SupportedLayouts);
+        Register<TwiddlerDynamicAsset>(DynamicKind.Twiddler, TwiddlerDynamicAsset.Read, TwiddlerDynamicAsset.Write, TwiddlerDynamicAsset.SupportedLayouts);
         Register<UIBoxDynamicAsset>(DynamicKind.UIBox, UIBoxDynamicAsset.Read, UIBoxDynamicAsset.Write, UIBoxDynamicAsset.SupportedLayouts);
         Register<UIControllerDynamicAsset>(DynamicKind.UIController, UIControllerDynamicAsset.Read, UIControllerDynamicAsset.Write, UIControllerDynamicAsset.SupportedLayouts);
         Register<UIImageDynamicAsset>(DynamicKind.UIImage, UIImageDynamicAsset.Read, UIImageDynamicAsset.Write, UIImageDynamicAsset.SupportedLayouts);

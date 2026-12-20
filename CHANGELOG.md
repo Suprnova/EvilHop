@@ -63,6 +63,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Typed dynamics for eight more Ratatouille kinds: `LogicMissionDynamicAsset`, `HUDCompassObjectDynamicAsset`,
   `HUDCompassSystemDynamicAsset`, `CarryingCarryableObjectDynamicAsset` (an embedded simple object), and four carryable
   property kinds on a new `CarryingCarryablePropertyDynamicAsset` base.
+- Typed dynamics for the last six named Ratatouille kinds: `ContextObjectTightropeDynamicAsset`,
+  `ContextObjectPoleSwingDynamicAsset`, `TwiddlerDynamicAsset`, `PourWidgetDynamicAsset`,
+  `AnalogDirectionDynamicAsset` and `AnalogDeflectionDynamicAsset`.
 
 ### Breaking
 

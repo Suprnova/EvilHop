@@ -916,6 +916,39 @@ public class DynamicFieldMapTests
         yield return attract;
     }
 
+    private static IEnumerable<DynamicAsset> GroupFourteenOf(GameVersion game)
+    {
+        if (game != GameVersion.Ratatouille)
+            yield break;
+
+        var tightrope = new ContextObjectTightropeDynamicAsset { CurveId = new AssetId(0x161) };
+        tightrope.Physical.TightropeFlags = 1;
+        yield return tightrope;
+
+        var pole = new ContextObjectPoleSwingDynamicAsset { PoleId = new AssetId(0x162) };
+        pole.Physical.Length = 3;
+        yield return pole;
+
+        var twiddler = new TwiddlerDynamicAsset { TwiddleeId = new AssetId(0x163) };
+        twiddler.Physical.Axis = 2;
+        twiddler.Physical.OutputMax = -120;
+        yield return twiddler;
+
+        var pour = new PourWidgetDynamicAsset { FillInputId = new AssetId(0x164), ScoreCounterId = new AssetId(0x165) };
+        pour.Physical.Volume = 10;
+        pour.Physical.TiltInputId = new AssetId(0x166);
+        pour.Physical.FoamWeight = -1;
+        yield return pour;
+
+        var direction = new AnalogDirectionDynamicAsset { OutputIds = [new AssetId(0x167), new AssetId(0x168)] };
+        direction.Physical.Stick = 1;
+        yield return direction;
+
+        var deflection = new AnalogDeflectionDynamicAsset { OutputIds = [new AssetId(0x169), AssetId.None] };
+        deflection.Physical.Axis = 1;
+        yield return deflection;
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -930,7 +963,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).Concat(GroupThirteenOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).Concat(GroupThirteenOf(game)).Concat(GroupFourteenOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
