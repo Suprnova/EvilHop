@@ -739,6 +739,53 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> GroupTenOf(GameVersion game)
+    {
+        if (game == GameVersion.Incredibles)
+        {
+            var splash = new EffectSplashDynamicAsset { SoundGroupId = new AssetId(0x121) };
+            splash.Physical.Position = new(-1.5f, 3.15f, -399);
+            splash.Physical.MotionType = 0x063CFD72;
+            yield return splash;
+
+            var element = new EffectLensFlareElementDynamicAsset { TextureId = new AssetId(0x122) };
+            element.Physical.Width = 0.3f;
+            element.Physical.U1 = 1;
+            element.Physical.Color = new(1, 0.5f, 0.25f, 1);
+            element.Physical.Mode = 2;
+            yield return element;
+        }
+
+        if (game is GameVersion.BFBB or GameVersion.TSSM)
+        {
+            var drop = new BungeeDropDynamicAsset { MarkerId = new AssetId(0x123) };
+            drop.Physical.SetViewAngle = 1;
+            drop.Physical.ViewAngle = 110;
+            yield return drop;
+
+            var hook = new BungeeHookDynamicAsset { EntityId = new AssetId(0x124) };
+            hook.Physical.Center = new(1, 2, 3);
+            hook.Physical.DetachAcceleration = 25;
+            hook.Physical.CameraUnused1 = new(4, 5, 6);
+            hook.Physical.CollisionHitVelocity = 0.2f;
+            yield return hook;
+
+            var meter = new HUDMeterFontDynamicAsset
+            {
+                IncrementSoundId = new AssetId(0x125),
+                DecrementSoundId = new AssetId(0x126),
+                Font = new() { FontId = 2, Height = 18, DropColor = new(0, 0.5f, 0.25f, 1) },
+            };
+            meter.Physical.Location = new(260, 52, 0);
+            meter.Physical.MaxValue = 10;
+            if (game == GameVersion.TSSM)
+                meter.Physical.Version = 2;
+            else
+                meter.Physical.CounterMode = 1;
+            yield return meter;
+        }
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -753,7 +800,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

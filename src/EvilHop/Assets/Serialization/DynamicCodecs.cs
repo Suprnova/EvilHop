@@ -46,6 +46,8 @@ internal static class DynamicCodecs
     {
         Register<AudioConversationDynamicAsset>(DynamicKind.AudioConversation, AudioConversationDynamicAsset.Read, AudioConversationDynamicAsset.Write, AudioConversationDynamicAsset.SupportedLayouts);
         Register<BoulderGeneratorDynamicAsset>(DynamicKind.BoulderGenerator, BoulderGeneratorDynamicAsset.Read, BoulderGeneratorDynamicAsset.Write, BoulderGeneratorDynamicAsset.SupportedLayouts);
+        Register<BungeeDropDynamicAsset>(DynamicKind.BungeeDrop, BungeeDropDynamicAsset.Read, BungeeDropDynamicAsset.Write, BungeeDropDynamicAsset.SupportedLayouts);
+        Register<BungeeHookDynamicAsset>(DynamicKind.BungeeHook, BungeeHookDynamicAsset.Read, BungeeHookDynamicAsset.Write, BungeeHookDynamicAsset.SupportedLayouts);
         Register<BusStopDynamicAsset>(DynamicKind.BusStop, BusStopDynamicAsset.Read, BusStopDynamicAsset.Write, BusStopDynamicAsset.SupportedLayouts);
         Register<CameraBinaryPOIDynamicAsset>(DynamicKind.CameraBinaryPOI, CameraBinaryPOIDynamicAsset.Read, CameraBinaryPOIDynamicAsset.Write, CameraBinaryPOIDynamicAsset.SupportedLayouts);
         Register<CameraParamAssetDynamicAsset>(DynamicKind.CameraParamAsset, CameraParamAssetDynamicAsset.Read, CameraParamAssetDynamicAsset.Write, CameraParamAssetDynamicAsset.SupportedLayouts);
@@ -57,6 +59,7 @@ internal static class DynamicCodecs
         Register<DashCameraSplineDynamicAsset>(DynamicKind.DashCameraSpline, DashCameraSplineDynamicAsset.Read, DashCameraSplineDynamicAsset.Write, DashCameraSplineDynamicAsset.SupportedLayouts);
         Register<EffectFlamethrowerDynamicAsset>(DynamicKind.EffectFlamethrower, EffectFlamethrowerDynamicAsset.Read, EffectFlamethrowerDynamicAsset.Write, EffectFlamethrowerDynamicAsset.SupportedLayouts);
         Register<EffectGrassDynamicAsset>(DynamicKind.EffectGrass, EffectGrassDynamicAsset.Read, EffectGrassDynamicAsset.Write, EffectGrassDynamicAsset.SupportedLayouts);
+        Register<EffectLensFlareElementDynamicAsset>(DynamicKind.EffectLensFlareElement, EffectLensFlareElementDynamicAsset.Read, EffectLensFlareElementDynamicAsset.Write, EffectLensFlareElementDynamicAsset.SupportedLayouts);
         Register<EffectLightDynamicAsset>(DynamicKind.EffectLight, EffectLightDynamicAsset.Read, EffectLightDynamicAsset.Write, EffectLightDynamicAsset.SupportedLayouts);
         Register<EffectLightEffectFlickerDynamicAsset>(DynamicKind.EffectLightEffectFlicker, EffectLightEffectFlickerDynamicAsset.Read, EffectLightEffectFlickerDynamicAsset.Write, EffectLightEffectFlickerDynamicAsset.SupportedLayouts);
         Register<EffectLightningDynamicAsset>(DynamicKind.EffectLightning, EffectLightningDynamicAsset.Read, EffectLightningDynamicAsset.Write, EffectLightningDynamicAsset.SupportedLayouts);
@@ -67,6 +70,7 @@ internal static class DynamicCodecs
         Register<EffectScreenWarpDynamicAsset>(DynamicKind.EffectScreenWarp, EffectScreenWarpDynamicAsset.Read, EffectScreenWarpDynamicAsset.Write, EffectScreenWarpDynamicAsset.SupportedLayouts);
         Register<EffectSmokeEmitterDynamicAsset>(DynamicKind.EffectSmokeEmitter, EffectSmokeEmitterDynamicAsset.Read, EffectSmokeEmitterDynamicAsset.Write, EffectSmokeEmitterDynamicAsset.SupportedLayouts);
         Register<EffectSparkEmitterDynamicAsset>(DynamicKind.EffectSparkEmitter, EffectSparkEmitterDynamicAsset.Read, EffectSparkEmitterDynamicAsset.Write, EffectSparkEmitterDynamicAsset.SupportedLayouts);
+        Register<EffectSplashDynamicAsset>(DynamicKind.EffectSplash, EffectSplashDynamicAsset.Read, EffectSplashDynamicAsset.Write, EffectSplashDynamicAsset.SupportedLayouts);
         Register<EffectSpotlightDynamicAsset>(DynamicKind.EffectSpotlight, EffectSpotlightDynamicAsset.Read, EffectSpotlightDynamicAsset.Write, EffectSpotlightDynamicAsset.SupportedLayouts);
         Register<EffectWaterBodyDynamicAsset>(DynamicKind.EffectWaterBody, EffectWaterBodyDynamicAsset.Read, EffectWaterBodyDynamicAsset.Write, EffectWaterBodyDynamicAsset.SupportedLayouts);
         Register<EnemyIN2BomberDynamicAsset>(DynamicKind.EnemyIN2Bomber, EnemyIN2BomberDynamicAsset.Read, EnemyIN2BomberDynamicAsset.Write, EnemyIN2BomberDynamicAsset.SupportedLayouts);
@@ -102,6 +106,7 @@ internal static class DynamicCodecs
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
         Register<HUDImageDynamicAsset>(DynamicKind.HUDImage, HUDImageDynamicAsset.Read, HUDImageDynamicAsset.Write, HUDImageDynamicAsset.SupportedLayouts);
+        Register<HUDMeterFontDynamicAsset>(DynamicKind.HUDMeterFont, HUDMeterFontDynamicAsset.Read, HUDMeterFontDynamicAsset.Write, HUDMeterFontDynamicAsset.SupportedLayouts);
         Register<HUDModelDynamicAsset>(DynamicKind.HUDModel, HUDModelDynamicAsset.Read, HUDModelDynamicAsset.Write, HUDModelDynamicAsset.SupportedLayouts);
         Register<HUDTextDynamicAsset>(DynamicKind.HUDText, HUDTextDynamicAsset.Read, HUDTextDynamicAsset.Write, HUDTextDynamicAsset.SupportedLayouts);
         Register<HangableDynamicAsset>(DynamicKind.Hangable, HangableDynamicAsset.Read, HangableDynamicAsset.Write, HangableDynamicAsset.SupportedLayouts);

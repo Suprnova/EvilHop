@@ -51,6 +51,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Typed dynamics for five more kinds: `InteractionLaunchDynamicAsset` and `LogicFunctionGeneratorDynamicAsset`
   (Incredibles), `VentTypeDynamicAsset` (TSSM, ROTU and Ratatouille), `HUDModelDynamicAsset` (BFBB and TSSM) and
   `EffectLightEffectFlickerDynamicAsset` (ROTU and Ratatouille).
+- Typed dynamics for five more kinds: `EffectSplashDynamicAsset` and `EffectLensFlareElementDynamicAsset`
+  (Incredibles), and `BungeeDropDynamicAsset`, `BungeeHookDynamicAsset` and `HUDMeterFontDynamicAsset` (BFBB and
+  TSSM). The font meter's meter fields sit on a new `HUDMeterDynamicAsset` base, and its font on
+  `HUDMeterFontDynamicAsset.FontContext`.
 
 ### Breaking
 
