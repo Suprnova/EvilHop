@@ -56,6 +56,11 @@ internal static class DynamicCodecs
         Register<CameraPresetDynamicAsset>(DynamicKind.CameraPreset, CameraPresetDynamicAsset.Read, CameraPresetDynamicAsset.Write, CameraPresetDynamicAsset.SupportedLayouts);
         Register<CameraTransitionTimeDynamicAsset>(DynamicKind.CameraTransitionTime, CameraTransitionTimeDynamicAsset.Read, CameraTransitionTimeDynamicAsset.Write, CameraTransitionTimeDynamicAsset.SupportedLayouts);
         Register<CameraTweakDynamicAsset>(DynamicKind.CameraTweak, CameraTweakDynamicAsset.Read, CameraTweakDynamicAsset.Write, CameraTweakDynamicAsset.SupportedLayouts);
+        Register<CarryingCarryableObjectDynamicAsset>(DynamicKind.CarryingCarryableObject, CarryingCarryableObjectDynamicAsset.Read, CarryingCarryableObjectDynamicAsset.Write, CarryingCarryableObjectDynamicAsset.SupportedLayouts);
+        Register<CarryingCarryablePropertyGenericUsePropertyDynamicAsset>(DynamicKind.CarryingCarryablePropertyGenericUseProperty, CarryingCarryablePropertyGenericUsePropertyDynamicAsset.Read, CarryingCarryablePropertyGenericUsePropertyDynamicAsset.Write, CarryingCarryablePropertyGenericUsePropertyDynamicAsset.SupportedLayouts);
+        Register<CarryingCarryablePropertyUsePropertyAttractDynamicAsset>(DynamicKind.CarryingCarryablePropertyUsePropertyAttract, CarryingCarryablePropertyUsePropertyAttractDynamicAsset.Read, CarryingCarryablePropertyUsePropertyAttractDynamicAsset.Write, CarryingCarryablePropertyUsePropertyAttractDynamicAsset.SupportedLayouts);
+        Register<CarryingCarryablePropertyUsePropertyRepelDynamicAsset>(DynamicKind.CarryingCarryablePropertyUsePropertyRepel, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.Read, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.Write, CarryingCarryablePropertyUsePropertyRepelDynamicAsset.SupportedLayouts);
+        Register<CarryingCarryablePropertyUsePropertySwipeDynamicAsset>(DynamicKind.CarryingCarryablePropertyUsePropertySwipe, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.Read, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.Write, CarryingCarryablePropertyUsePropertySwipeDynamicAsset.SupportedLayouts);
         Register<CheckpointDynamicAsset>(DynamicKind.Checkpoint, CheckpointDynamicAsset.Read, CheckpointDynamicAsset.Write, CheckpointDynamicAsset.SupportedLayouts);
         Register<ContextObjectSpringboardDynamicAsset>(DynamicKind.ContextObjectSpringboard, ContextObjectSpringboardDynamicAsset.Read, ContextObjectSpringboardDynamicAsset.Write, ContextObjectSpringboardDynamicAsset.SupportedLayouts);
         Register<DashCameraSplineDynamicAsset>(DynamicKind.DashCameraSpline, DashCameraSplineDynamicAsset.Read, DashCameraSplineDynamicAsset.Write, DashCameraSplineDynamicAsset.SupportedLayouts);
@@ -110,6 +115,8 @@ internal static class DynamicCodecs
         Register<FlythroughDynamicAsset>(DynamicKind.Flythrough, FlythroughDynamicAsset.Read, FlythroughDynamicAsset.Write, FlythroughDynamicAsset.SupportedLayouts);
         Register<FreezableObjectDynamicAsset>(DynamicKind.FreezableObject, FreezableObjectDynamicAsset.Read, FreezableObjectDynamicAsset.Write, FreezableObjectDynamicAsset.SupportedLayouts);
         Register<GrappleDynamicAsset>(DynamicKind.Grapple, GrappleDynamicAsset.Read, GrappleDynamicAsset.Write, GrappleDynamicAsset.SupportedLayouts);
+        Register<HUDCompassObjectDynamicAsset>(DynamicKind.HUDCompassObject, HUDCompassObjectDynamicAsset.Read, HUDCompassObjectDynamicAsset.Write, HUDCompassObjectDynamicAsset.SupportedLayouts);
+        Register<HUDCompassSystemDynamicAsset>(DynamicKind.HUDCompassSystem, HUDCompassSystemDynamicAsset.Read, HUDCompassSystemDynamicAsset.Write, HUDCompassSystemDynamicAsset.SupportedLayouts);
         Register<HUDImageDynamicAsset>(DynamicKind.HUDImage, HUDImageDynamicAsset.Read, HUDImageDynamicAsset.Write, HUDImageDynamicAsset.SupportedLayouts);
         Register<HUDMeterFontDynamicAsset>(DynamicKind.HUDMeterFont, HUDMeterFontDynamicAsset.Read, HUDMeterFontDynamicAsset.Write, HUDMeterFontDynamicAsset.SupportedLayouts);
         Register<HUDMeterUnitDynamicAsset>(DynamicKind.HUDMeterUnit, HUDMeterUnitDynamicAsset.Read, HUDMeterUnitDynamicAsset.Write, HUDMeterUnitDynamicAsset.SupportedLayouts);
@@ -126,6 +133,7 @@ internal static class DynamicCodecs
         Register<JSPExtraDataDynamicAsset>(DynamicKind.JSPExtraData, JSPExtraDataDynamicAsset.Read, JSPExtraDataDynamicAsset.Write, JSPExtraDataDynamicAsset.SupportedLayouts);
         Register<LaserBeamDynamicAsset>(DynamicKind.LaserBeam, LaserBeamDynamicAsset.Read, LaserBeamDynamicAsset.Write, LaserBeamDynamicAsset.SupportedLayouts);
         Register<LogicFunctionGeneratorDynamicAsset>(DynamicKind.LogicFunctionGenerator, LogicFunctionGeneratorDynamicAsset.Read, LogicFunctionGeneratorDynamicAsset.Write, LogicFunctionGeneratorDynamicAsset.SupportedLayouts);
+        Register<LogicMissionDynamicAsset>(DynamicKind.LogicMission, LogicMissionDynamicAsset.Read, LogicMissionDynamicAsset.Write, LogicMissionDynamicAsset.SupportedLayouts);
         Register<LogicReferenceDynamicAsset>(DynamicKind.LogicReference, LogicReferenceDynamicAsset.Read, LogicReferenceDynamicAsset.Write, LogicReferenceDynamicAsset.SupportedLayouts);
         Register<LogicTaskDynamicAsset>(DynamicKind.LogicTask, LogicTaskDynamicAsset.Read, LogicTaskDynamicAsset.Write, LogicTaskDynamicAsset.SupportedLayouts);
         Register<NPCCoverPointDynamicAsset>(DynamicKind.NPCCoverPoint, NPCCoverPointDynamicAsset.Read, NPCCoverPointDynamicAsset.Write, NPCCoverPointDynamicAsset.SupportedLayouts);

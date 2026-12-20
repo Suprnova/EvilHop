@@ -869,6 +869,53 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> GroupThirteenOf(GameVersion game)
+    {
+        if (game != GameVersion.Ratatouille)
+            yield break;
+
+        var mission = new LogicMissionDynamicAsset();
+        mission.TaskIds = mission.TaskIds.SetItem(2, new AssetId(0x151));
+        mission.Physical.RequiredMissionIds = mission.Physical.RequiredMissionIds.SetItem(1, new AssetId(0x152));
+        mission.Physical.InitialLockStatus = LogicMissionDynamicAsset.MissionStatus.Unlocked;
+        mission.Physical.LoadInSlot = 1;
+        yield return mission;
+
+        var compassObject = new HUDCompassObjectDynamicAsset { ObjectId = new AssetId(0x153), CompassSystemId = new AssetId(0x154) };
+        compassObject.Physical.Location = new(44.5f, 0.25f, 139);
+        yield return compassObject;
+
+        var compassSystem = new HUDCompassSystemDynamicAsset { TextureId = new AssetId(0x155) };
+        compassSystem.Physical.MaxDistance = 150;
+        compassSystem.Physical.BeadOpacity = 255;
+        yield return compassSystem;
+
+        var carryable = new CarryingCarryableObjectDynamicAsset { Position = new(1, 2, 3), PropertyId = new AssetId(0x156) };
+        carryable.Physical.EntityBaseFlags = (BaseAssetFlags)0x1D;
+        carryable.Physical.ModelId = new AssetId(0x157);
+        carryable.Physical.AnimationSpeed = 1;
+        carryable.Physical.Collision = SimpleObjectAsset.CollisionKind.Static;
+        yield return carryable;
+
+        var generic = new CarryingCarryablePropertyGenericUsePropertyDynamicAsset();
+        generic.Physical.AnimCode = 0x6B2CBBF5;
+        generic.Physical.UseAnimCode = 0x0B53B316;
+        yield return generic;
+
+        var swipe = new CarryingCarryablePropertyUsePropertySwipeDynamicAsset();
+        swipe.Physical.DestroyDrop = 1;
+        swipe.Physical.UseAnimCode = 0x9FA5B359;
+        yield return swipe;
+
+        var repel = new CarryingCarryablePropertyUsePropertyRepelDynamicAsset();
+        repel.Physical.ShrapnelId = new AssetId(0x158);
+        yield return repel;
+
+        var attract = new CarryingCarryablePropertyUsePropertyAttractDynamicAsset();
+        attract.Physical.AnimCode = 0x6B2CBBF5;
+        yield return attract;
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -883,7 +930,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).Concat(GroupThirteenOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
