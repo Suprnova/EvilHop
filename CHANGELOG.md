@@ -55,6 +55,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   (Incredibles), and `BungeeDropDynamicAsset`, `BungeeHookDynamicAsset` and `HUDMeterFontDynamicAsset` (BFBB and
   TSSM). The font meter's meter fields sit on a new `HUDMeterDynamicAsset` base, and its font on
   `HUDMeterFontDynamicAsset.FontContext`.
+- Typed dynamics for five more Incredibles kinds: `TurretDynamicAsset`, `EffectUberLaserDynamicAsset`,
+  `TrainJunctionDynamicAsset`, `RbandCameraAssetDynamicAsset` and `EffectLensFlareSourceDynamicAsset`.
 
 ### Breaking
 

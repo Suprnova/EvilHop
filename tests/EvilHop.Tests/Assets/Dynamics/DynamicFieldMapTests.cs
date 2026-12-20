@@ -786,6 +786,46 @@ public class DynamicFieldMapTests
         }
     }
 
+    private static IEnumerable<DynamicAsset> GroupElevenOf(GameVersion game)
+    {
+        if (game != GameVersion.Incredibles)
+            yield break;
+
+        var turret = new TurretDynamicAsset
+        {
+            BaseObjectId = new AssetId(0x131),
+            GunObjectId = new AssetId(0x132),
+            FinalPointerId = new AssetId(0x133),
+            TargetTextureId = new AssetId(0x134),
+        };
+        turret.Physical.HitPoints = 25;
+        turret.Physical.Damage = 100;
+        turret.Physical.LaserColor = new(1, 0, 0, 1);
+        turret.Physical.Offset1 = new(-1, 1.75f, 3);
+        turret.Physical.TargetTextureSize = new(64, 32);
+        yield return turret;
+
+        var laser = new EffectUberLaserDynamicAsset { StartMarkerId = new AssetId(0x135), EndMarkerId = new AssetId(0x136) };
+        laser.Physical.Time = 5;
+        yield return laser;
+
+        var junction = new TrainJunctionDynamicAsset { InSplineId = new AssetId(0x137), OutSpline1Id = new AssetId(0x138) };
+        junction.Physical.Out1IsForward = 1;
+        junction.Physical.OutSpline2Id = new AssetId(0x139);
+        yield return junction;
+
+        var rband = new RbandCameraAssetDynamicAsset();
+        rband.Physical.SpringConstant = 3.5f;
+        rband.Physical.VerticalOffset = 2;
+        yield return rband;
+
+        var source = new EffectLensFlareSourceDynamicAsset();
+        source.Physical.ElementId = new AssetId(0x13A);
+        source.Physical.ElementCount = 4;
+        source.Physical.ConeAngle = 90;
+        yield return source;
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -800,7 +840,7 @@ public class DynamicFieldMapTests
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
         var archive = Archive.Create(Serializer.Create(game, platform));
-        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).ToArray();
+        var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).ToArray();
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);
