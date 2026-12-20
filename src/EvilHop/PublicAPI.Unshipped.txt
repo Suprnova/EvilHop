@@ -1376,6 +1376,24 @@ EvilHop.Assets.RubbleGeneratorDynamicAsset.SpawnFromId.get -> EvilHop.Common.Ass
 EvilHop.Assets.RubbleGeneratorDynamicAsset.SpawnFromId.set -> void
 EvilHop.Assets.RubbleGeneratorDynamicAsset.SpawnToId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.RubbleGeneratorDynamicAsset.SpawnToId.set -> void
+EvilHop.Assets.TaxiDynamicAsset
+EvilHop.Assets.TaxiDynamicAsset.TaxiDynamicAsset() -> void
+EvilHop.Assets.TaxiDynamicAsset.CameraId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.CameraId.set -> void
+EvilHop.Assets.TaxiDynamicAsset.InvisibleDelay.get -> float
+EvilHop.Assets.TaxiDynamicAsset.InvisibleDelay.set -> void
+EvilHop.Assets.TaxiDynamicAsset.MarkerId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.MarkerId.set -> void
+EvilHop.Assets.TaxiDynamicAsset.PortalDelay.get -> float
+EvilHop.Assets.TaxiDynamicAsset.PortalDelay.set -> void
+EvilHop.Assets.TaxiDynamicAsset.PortalId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.PortalId.set -> void
+EvilHop.Assets.TaxiDynamicAsset.TalkBoxId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.TalkBoxId.set -> void
+EvilHop.Assets.TaxiDynamicAsset.TaxiId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.TaxiId.set -> void
+EvilHop.Assets.TaxiDynamicAsset.TextId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.TaxiDynamicAsset.TextId.set -> void
 EvilHop.Assets.TextBoxDynamicAsset
 EvilHop.Assets.TextBoxDynamicAsset.Backdrop.get -> EvilHop.Assets.TextBoxDynamicAsset.BackdropData!
 EvilHop.Assets.TextBoxDynamicAsset.Backdrop.set -> void

@@ -949,6 +949,22 @@ public class DynamicFieldMapTests
         yield return deflection;
     }
 
+    // BFBB isn't in Archives: the groups above add kinds to every game they don't exclude, BFBB among them.
+    private static IEnumerable<DynamicAsset> BFBBOnly()
+    {
+        yield return new TaxiDynamicAsset
+        {
+            MarkerId = new AssetId(0x16A),
+            CameraId = new AssetId(0x16B),
+            PortalId = new AssetId(0x16C),
+            TalkBoxId = new AssetId(0x16D),
+            TextId = new AssetId(0x16E),
+            TaxiId = new AssetId(0x16F),
+            InvisibleDelay = 1,
+            PortalDelay = 2.5f,
+        };
+    }
+
     public static TheoryData<GameVersion, Platform> Archives => new()
     {
         { GameVersion.TSSM, Platform.GameCube },
@@ -962,8 +978,17 @@ public class DynamicFieldMapTests
     [MemberData(nameof(Archives))]
     public void FieldMap_EveryKindTypedForTheGame_NamesEveryFieldForItsMember(GameVersion game, Platform platform)
     {
-        var archive = Archive.Create(Serializer.Create(game, platform));
         var kinds = KindsOf(game).Concat(EffectsOf(game)).Concat(UIOf(game)).Concat(GroupTwoOf(game)).Concat(GroupThreeOf(game)).Concat(GroupFourOf(game)).Concat(GroupFiveOf(game)).Concat(GroupSixOf(game)).Concat(GroupSevenOf(game)).Concat(GroupEightOf(game)).Concat(GroupNineOf(game)).Concat(GroupTenOf(game)).Concat(GroupElevenOf(game)).Concat(GroupTwelveOf(game)).Concat(GroupThirteenOf(game)).Concat(GroupFourteenOf(game)).ToArray();
+        AssertRoundTripNamesEveryField(game, platform, kinds);
+    }
+
+    [Fact]
+    public void FieldMap_BFBBOnlyKinds_NamesEveryFieldForItsMember() =>
+        AssertRoundTripNamesEveryField(GameVersion.BFBB, Platform.GameCube, [.. BFBBOnly()]);
+
+    private static void AssertRoundTripNamesEveryField(GameVersion game, Platform platform, DynamicAsset[] kinds)
+    {
+        var archive = Archive.Create(Serializer.Create(game, platform));
         using (var session = archive.OpenAssets())
         {
             var layer = session.CreateLayer(LayerType.Default);

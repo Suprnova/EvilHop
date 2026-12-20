@@ -153,6 +153,7 @@ internal static class DynamicCodecs
         Register<RubbleGeneratorDynamicAsset>(DynamicKind.RubbleGenerator, RubbleGeneratorDynamicAsset.Read, RubbleGeneratorDynamicAsset.Write, RubbleGeneratorDynamicAsset.SupportedLayouts);
         Register<TalkBoxDynamicAsset>(DynamicKind.TalkBox, TalkBoxDynamicAsset.Read, TalkBoxDynamicAsset.Write, TalkBoxDynamicAsset.SupportedLayouts);
         Register<TaskBoxDynamicAsset>(DynamicKind.TaskBox, TaskBoxDynamicAsset.Read, TaskBoxDynamicAsset.Write, TaskBoxDynamicAsset.SupportedLayouts);
+        Register<TaxiDynamicAsset>(DynamicKind.Taxi, TaxiDynamicAsset.Read, TaxiDynamicAsset.Write, TaxiDynamicAsset.SupportedLayouts);
         Register<TeleportDynamicAsset>(DynamicKind.Teleport, TeleportDynamicAsset.Read, TeleportDynamicAsset.Write, TeleportDynamicAsset.SupportedLayouts);
         Register<TextBoxDynamicAsset>(DynamicKind.TextBox, TextBoxDynamicAsset.Read, TextBoxDynamicAsset.Write, TextBoxDynamicAsset.SupportedLayouts);
         Register<TrainCarDynamicAsset>(DynamicKind.TrainCar, TrainCarDynamicAsset.Read, TrainCarDynamicAsset.Write, TrainCarDynamicAsset.SupportedLayouts);

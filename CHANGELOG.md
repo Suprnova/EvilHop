@@ -66,6 +66,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Typed dynamics for the last six named Ratatouille kinds: `ContextObjectTightropeDynamicAsset`,
   `ContextObjectPoleSwingDynamicAsset`, `TwiddlerDynamicAsset`, `PourWidgetDynamicAsset`,
   `AnalogDirectionDynamicAsset` and `AnalogDeflectionDynamicAsset`.
+- `TaxiDynamicAsset` (BFBB), a taxi stop that rides SpongeBob through a portal.
 
 ### Breaking
 
