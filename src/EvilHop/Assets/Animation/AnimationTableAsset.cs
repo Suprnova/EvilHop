@@ -3,6 +3,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using static EvilHop.Assets.Serialization.FieldReads;
 
@@ -14,9 +15,10 @@ namespace EvilHop.Assets;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each <see cref="File"/> references its raw animation data - and each
-/// <see cref="State"/> its playback effects, if any - via offsets into a trailing pool
-/// this type does not individually parse; see <see cref="Asset.GetUnparsedTail"/>.
+/// The games' tables hold every state's <see cref="State.Effects"/> and then every file's
+/// <see cref="File.RawIndices"/>, in order, after the states. A table with those bytes laid out in any other way keeps
+/// them in its <see cref="Asset.GetUnparsedTail"/>, with the offsets into them as they were read and both lists empty.
+/// Once any state has effects or any file has indices, writing works every offset out.
 /// </para>
 /// <seealso href="https://heavyironmodding.org/wiki/ATBL">Heavy Iron Modding documentation</seealso>
 /// </remarks>
@@ -79,10 +81,15 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         GameVersion.ROTU,
         GameVersion.Ratatouille,
     };
+
+    /// <summary>The bytes before <see cref="Raw"/>.</summary>
+    private const int HeaderSize = 20;
+
     internal static AnimationTableAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {
         var asset = new AnimationTableAsset();
         AssetFields.Populate(asset, header, debug);
+        long start = reader.BaseStream.Position;
 
         reader.ReadUInt32(PhysicalPrefix + "Magic");
         uint rawCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.RawCount));
@@ -92,9 +99,15 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
 
         for (uint i = 0; i < rawCount; i++) asset.Raw.Add(reader.Element(nameof(asset.Raw), asset.Raw.Count).ReadAssetId());
 
-        for (uint i = 0; i < fileCount; i++) using (reader.Field(nameof(asset.Files), asset.Files.Count)) asset.Files.Add(File.Read(reader, profile));
+        for (uint i = 0; i < fileCount; i++) using (reader.Field(nameof(asset.Files), asset.Files.Count)) asset.Files.Add(File.Read(reader));
 
         for (uint i = 0; i < stateCount; i++) using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile));
+
+        if (HasPoolInOrder(asset, reader, start, profile))
+        {
+            for (int i = 0; i < asset.States.Count; i++) using (reader.Field(nameof(asset.States), i)) State.ReadEffects(asset.States[i], reader, profile);
+            for (int i = 0; i < asset.Files.Count; i++) using (reader.Field(nameof(asset.Files), i)) File.ReadRawIndices(asset.Files[i], reader);
+        }
 
         asset.Physical.RawCount = rawCount;
         asset.Physical.FileCount = fileCount;
@@ -103,8 +116,55 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         return asset;
     }
 
+    /// <summary>
+    /// Whether every offset of <paramref name="asset"/>'s states and files is where <see cref="Write"/> would put it: the
+    /// effects of each state and then the indices of each file, from where <paramref name="reader"/> is. Leaves
+    /// <paramref name="reader"/> there.
+    /// </summary>
+    private static bool HasPoolInOrder(AnimationTableAsset asset, EndianReader reader, long start, FormatProfile profile)
+    {
+        var stream = reader.BaseStream;
+        long pool = stream.Position, next = pool - start, end = stream.Length - start;
+        int lengthOffset = Effect.DataLengthOffsetOf(profile);
+        Span<byte> effect = stackalloc byte[Effect.HeaderSizeOf(profile)];
+        try
+        {
+            foreach (var state in asset.States)
+            {
+                if (state.EffectOffset != next && state is not { EffectCount: 0, EffectOffset: 0 }) return false;
+                for (uint i = 0; i < state.EffectCount; i++)
+                {
+                    if (next + effect.Length > end) return false;
+                    stream.Position = start + next;
+                    stream.ReadExactly(effect);
+                    if (UInt32At(effect) != state.StateId) return false;
+                    next += effect.Length + UInt32At(effect[lengthOffset..]);
+                }
+            }
+            foreach (var file in asset.Files)
+            {
+                if (file.RawDataOffset != next) return false;
+                next += (long)file.NumAnimsX * file.NumAnimsY * sizeof(uint);
+            }
+            return next <= end;
+        }
+        finally
+        {
+            stream.Position = pool;
+        }
+
+        uint UInt32At(ReadOnlySpan<byte> bytes) => reader.Endianness is Endianness.Big
+            ? BinaryPrimitives.ReadUInt32BigEndian(bytes)
+            : BinaryPrimitives.ReadUInt32LittleEndian(bytes);
+    }
+
     internal static void Write(AnimationTableAsset asset, EndianWriter writer, FormatProfile profile)
     {
+        long nextEffect = HeaderSize + (long)asset.Raw.Count * sizeof(uint) + (long)asset.Files.Count * File.Size
+            + (long)asset.States.Count * State.SizeOf(profile);
+        long nextIndex = nextEffect + asset.States.Sum(state => state.Effects.Sum(effect => (long)Effect.SizeOf(effect, profile)));
+        bool hasPool = asset.States.Any(state => state.Effects.Count > 0) || asset.Files.Any(file => file.RawIndices.Count > 0);
+
         writer.Write(0x4C425441u); // Magic
         writer.Write(asset.Physical.RawCount);
         writer.Write(asset.Physical.FileCount);
@@ -113,9 +173,25 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
 
         foreach (var id in asset.Raw) writer.Write(id);
 
-        foreach (var file in asset.Files) File.Write(file, writer, profile);
+        foreach (var file in asset.Files)
+        {
+            File.Write(file, writer, hasPool ? checked((uint)nextIndex) : file.RawDataOffset);
+            nextIndex += (long)file.RawIndices.Count * sizeof(uint);
+        }
 
-        foreach (var state in asset.States) State.Write(state, writer, profile);
+        foreach (var state in asset.States)
+        {
+            // Zero for a state without effects is as good as the offset its effects would be at, and some tables have it.
+            bool keepsOffset = !hasPool || state is { Effects.Count: 0, EffectOffset: 0 };
+            State.Write(state, writer, profile, keepsOffset ? state.EffectOffset : checked((uint)nextEffect));
+            foreach (var effect in state.Effects) nextEffect += Effect.SizeOf(effect, profile);
+        }
+
+        foreach (var state in asset.States)
+            foreach (var effect in state.Effects) Effect.Write(effect, writer, profile, state.StateId);
+
+        foreach (var file in asset.Files)
+            foreach (uint index in file.RawIndices) writer.Write(index);
 
         writer.Write(asset.GetUnparsedTail());
     }

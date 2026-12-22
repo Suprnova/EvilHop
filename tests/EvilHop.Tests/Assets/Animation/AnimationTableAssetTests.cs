@@ -139,8 +139,7 @@ public class AnimationTableAssetTests
     [Fact]
     public void Read_ThenWrite_AnimationTableWithMultipleEntriesAndEffectData_ReproducesInputBytes()
     {
-        // The bytes between the state array and the trailing raw-index pool are effect records this
-        // type doesn't individually parse; they must still round-trip byte-exact via the unparsed tail.
+        // These bytes aren't laid out as the offsets say, so they must round-trip in the unparsed tail.
         byte[] data =
         [
             .. TableHeader(rawCount: 2, fileCount: 2, stateCount: 2, constructFunc: 1),
@@ -173,15 +172,215 @@ public class AnimationTableAssetTests
         Assert.Equal(data, Write(Read(data, profile), profile));
     }
 
-    private static byte[] N100FTableData(bool hasSpeed = true) =>
+    /// <summary>A table with an effect of <paramref name="data"/> on its first state, laid out as the games' are.</summary>
+    private static byte[] EffectTableData(GameVersion game, byte[] data, uint kind = 1, uint? effectState = null, uint? effectOffset = null, uint? rawOffset = null, uint? dataLength = null)
+    {
+        const uint pool = 20 + 2 * 4 + 32 + 2 * 28;
+        uint length = dataLength ?? (uint)data.Length;
+        byte[] effect = game is GameVersion.BFBB
+            ? [.. U32(effectState ?? 0x11111111), .. F32(0.5f), .. F32(-1.0f), .. U32(0x21), .. U32(kind), .. U32(length), .. data]
+            : [.. U32(effectState ?? 0x11111111), .. F32(0.5f), .. F32(-1.0f), .. U32(length), 0x21, (byte)kind, 75, 0x6D, .. data];
+        uint indices = pool + (uint)effect.Length;
+        return
+        [
+            .. TableHeader(rawCount: 2, fileCount: 1, stateCount: 2, constructFunc: 1),
+            .. U32(0xAAAAAAAA), .. U32(0xBBBBBBBB), // Raw
+            .. File(0x4000, 1.0f, 0.0f, 1, 2, rawOffset ?? indices, -1, -1, -1),
+            .. State(0x11111111, 0, 1, effectOffset ?? pool, 1.0f, 0, 0),
+            .. State(0x22222222, 0, 0, indices, 1.0f, 0, 0),
+            .. effect,
+            .. U32(1), .. U32(0), // the file's raw indices
+        ];
+    }
+
+    private static byte[] SoundData => [.. U32(0x55667788), .. F32(0.75f), .. F32(2.0f), .. U32(128), .. U32(3), .. F32(10.0f)];
+
+    private static byte[] SoundGroupData => [.. U32(0x55667788), 0x02, 0xCC, 0xCD, 0xCE];
+
+    [Fact]
+    public void Read_StateWithASound_PopulatesTheEffect()
+    {
+        var asset = (AnimationTableAsset)Read(EffectTableData(GameVersion.BFBB, SoundData));
+
+        var effect = Assert.Single(asset.States[0].Effects);
+        Assert.Equal(0.5f, effect.StartTime);
+        Assert.Equal(-1.0f, effect.EndTime);
+        Assert.Equal(AnimationTableAsset.Effect.Behavior.StartsAtStartTime | AnimationTableAsset.Effect.Behavior.Persists, effect.Flags);
+        Assert.Equal(AnimationTableAsset.EffectKind.Sound, effect.Kind);
+        Assert.Equal(100, effect.Probability);
+        var sound = Assert.IsType<AnimationTableAsset.EffectData.Sound>(effect.Data);
+        Assert.Equal(new AssetId(0x55667788), sound.SoundId);
+        Assert.Equal(0.75f, sound.Volume);
+        Assert.Equal(2.0f, sound.Pitch);
+        Assert.Equal(128u, sound.Priority);
+        Assert.Equal(3u, sound.SoundFlags);
+        Assert.Equal(10.0f, sound.Radius);
+        Assert.Empty(asset.States[1].Effects);
+        Assert.Equal([1u, 0u], asset.Files[0].RawIndices);
+        Assert.True(asset.GetUnparsedTail().IsEmpty);
+    }
+
+    [Theory]
+    [InlineData(GameVersion.TSSM, 2)]
+    [InlineData(GameVersion.TSSM, 1)]
+    [InlineData(GameVersion.Incredibles, 2)]
+    [InlineData(GameVersion.ROTU, 2)]
+    [InlineData(GameVersion.Ratatouille, 2)]
+    public void Read_StateWithASoundGroup_PopulatesTheEffect(GameVersion game, uint kind)
+    {
+        var asset = (AnimationTableAsset)Read(EffectTableData(game, SoundGroupData, kind), Serializer.DefaultProfileFor(game).OnGameCube());
+
+        var effect = Assert.Single(asset.States[0].Effects);
+        Assert.Equal(0.5f, effect.StartTime);
+        Assert.Equal((AnimationTableAsset.Effect.Behavior)0x21, effect.Flags);
+        Assert.Equal((AnimationTableAsset.EffectKind)kind, effect.Kind);
+        Assert.Equal(75, effect.Probability);
+        var group = Assert.IsType<AnimationTableAsset.EffectData.SoundGroup>(effect.Data);
+        Assert.Equal(new AssetId(0x55667788), group.SoundGroupId);
+        Assert.Equal(2, group.Count);
+        Assert.Equal([1u, 0u], asset.Files[0].RawIndices);
+        Assert.True(asset.GetUnparsedTail().IsEmpty);
+    }
+
+    public static TheoryData<GameVersion, uint, byte[]> UnknownEffects => new()
+    {
+        { GameVersion.BFBB, 0, SoundData },
+        { GameVersion.BFBB, 1, SoundGroupData },
+        { GameVersion.BFBB, 1, [] },
+        { GameVersion.TSSM, 3, SoundGroupData },
+        { GameVersion.TSSM, 2, SoundData },
+    };
+
+    [Theory]
+    [MemberData(nameof(UnknownEffects))]
+    public void Read_EffectInNoKnownLayout_KeepsItsBytes(GameVersion game, uint kind, byte[] data)
+    {
+        var profile = Serializer.DefaultProfileFor(game).OnGameCube();
+        byte[] table = EffectTableData(game, data, kind);
+
+        var asset = (AnimationTableAsset)Read(table, profile);
+
+        Assert.Equal(data, Assert.IsType<AnimationTableAsset.EffectData.Raw>(Assert.Single(asset.States[0].Effects).Data).Bytes);
+        Assert.Equal(table, Write(asset, profile));
+    }
+
+    [Fact]
+    public void Read_ThenWrite_TableWithEffects_ReproducesInputBytes()
+    {
+        byte[] sounds = EffectTableData(GameVersion.BFBB, SoundData), groups = EffectTableData(GameVersion.TSSM, SoundGroupData, kind: 2);
+        var tssm = TSSMSerializer.DefaultProfile.OnGameCube();
+
+        Assert.Equal(sounds, Write(Read(sounds)));
+        Assert.Equal(groups, Write(Read(groups, tssm), tssm));
+    }
+
+    public static TheoryData<byte[]> TablesLaidOutOtherwise =>
     [
-        .. TableHeader(rawCount: 1, fileCount: 1, stateCount: 2, constructFunc: 1),
-        .. U32(0xAAAAAAAA), // Raw[0]
-        .. File(0xF0, 0.0f, -1.0f, 1, 1, 0x60, -1, -1, -1),
-        .. U32(0x11111111), .. U32(0), .. U32(0), .. U32(0x60), .. hasSpeed ? F32(1.5f) : [],
-        .. U32(0x22222222), .. U32(0), .. U32(0), .. U32(0x60), .. hasSpeed ? F32(2.0f) : [],
-        .. U32(0), // trailing raw-index pool
+        EffectTableData(GameVersion.BFBB, SoundData, effectOffset: 0x78),
+        EffectTableData(GameVersion.BFBB, SoundData, rawOffset: 0x74),
+        EffectTableData(GameVersion.BFBB, SoundData, effectState: 0x22222222),
+        EffectTableData(GameVersion.BFBB, SoundData, dataLength: 0xFFFFFFFF),
+        EffectTableData(GameVersion.BFBB, SoundData)[..^4],
+        EffectTableData(GameVersion.BFBB, SoundData)[..^40],
     ];
+
+    [Theory]
+    [MemberData(nameof(TablesLaidOutOtherwise))]
+    public void Read_ThenWrite_TableLaidOutOtherwise_KeepsItInTheUnparsedTail(byte[] data)
+    {
+        var asset = (AnimationTableAsset)Read(data);
+
+        Assert.All(asset.States, state => Assert.Empty(state.Effects));
+        Assert.Empty(asset.Files[0].RawIndices);
+        Assert.Equal(1u, asset.States[0].EffectCount);
+        Assert.False(asset.GetUnparsedTail().IsEmpty);
+        Assert.Equal(data, Write(asset));
+    }
+
+    [Fact]
+    public void Read_ThenWrite_StatesWithoutEffectsAtOffsetZero_ReproducesInputBytes()
+    {
+        byte[] data =
+        [
+            .. TableHeader(rawCount: 1, fileCount: 1, stateCount: 2, constructFunc: 1),
+            .. U32(0xAAAAAAAA), // Raw[0]
+            .. File(0xF0, 0.0f, -1.0f, 1, 1, 0x70, -1, -1, -1),
+            .. State(0x11111111, 0, 0, 0, 1.0f, 0, 0),
+            .. State(0x22222222, 0, 0, 0x70, 1.0f, 0, 0),
+            .. U32(0), // the file's raw index
+        ];
+
+        var asset = (AnimationTableAsset)Read(data);
+
+        Assert.Equal([0u], asset.Files[0].RawIndices);
+        Assert.Equal(data, Write(asset));
+    }
+
+    [Fact]
+    public void Read_ThenWrite_BytesAfterTheRawIndices_AreTheUnparsedTail()
+    {
+        byte[] data = [.. EffectTableData(GameVersion.BFBB, SoundData), 0xDE, 0xAD];
+
+        var asset = (AnimationTableAsset)Read(data);
+
+        Assert.Single(asset.States[0].Effects);
+        Assert.Equal([0xDE, 0xAD], asset.GetUnparsedTail().ToArray());
+        Assert.Equal(data, Write(asset));
+    }
+
+    [Theory]
+    [InlineData(GameVersion.BFBB)]
+    [InlineData(GameVersion.N100F)]
+    [InlineData(GameVersion.TSSM)]
+    public void Write_EffectsAndIndicesAdded_WorksEveryOffsetOut(GameVersion game)
+    {
+        var profile = Serializer.DefaultProfileFor(game).OnGameCube();
+        var asset = (AnimationTableAsset)Read(EffectTableData(GameVersion.BFBB, SoundData));
+        asset.States[1].Effects.Add(new() { StartTime = 1.5f, Kind = AnimationTableAsset.EffectKind.None, Data = new AnimationTableAsset.EffectData.Raw { Bytes = [1, 2, 3, 4] } });
+        asset.Files.Add(new() { NumAnimsX = 1, NumAnimsY = 1 });
+        asset.Files[1].RawIndices.Add(1);
+        asset.Raw.Add(new AssetId(0xCCCCCCCC));
+
+        var written = (AnimationTableAsset)Read(Write(asset, profile), profile);
+
+        Assert.True(written.GetUnparsedTail().IsEmpty);
+        Assert.Equal(2, written.States.Count);
+        Assert.Equal(0.5f, Assert.Single(written.States[0].Effects).StartTime);
+        Assert.Equal(1.5f, Assert.Single(written.States[1].Effects).StartTime);
+        Assert.Equal(1u, written.States[1].EffectCount);
+        Assert.Equal([1u, 0u], written.Files[0].RawIndices);
+        Assert.Equal([1u], written.Files[1].RawIndices);
+    }
+
+    [Fact]
+    public void EffectCount_DisagreeingWithEffects_IsStoredIndependently()
+    {
+        var state = new AnimationTableAsset.State();
+        state.Effects.Add(new());
+        Assert.Equal(1u, state.EffectCount);
+
+        state.EffectCount = 3;
+        state.Effects.Add(new());
+        Assert.Equal(3u, state.EffectCount);
+
+        state.EffectCount = 2;
+        state.Effects.Clear();
+        Assert.Equal(0u, state.EffectCount);
+    }
+
+    private static byte[] N100FTableData(bool hasSpeed = true)
+    {
+        uint pool = hasSpeed ? 0x60u : 0x58u;
+        return
+        [
+            .. TableHeader(rawCount: 1, fileCount: 1, stateCount: 2, constructFunc: 1),
+            .. U32(0xAAAAAAAA), // Raw[0]
+            .. File(0xF0, 0.0f, -1.0f, 1, 1, pool, -1, -1, -1),
+            .. U32(0x11111111), .. U32(0), .. U32(0), .. U32(pool), .. hasSpeed ? F32(1.5f) : [],
+            .. U32(0x22222222), .. U32(0), .. U32(0), .. U32(pool), .. hasSpeed ? F32(2.0f) : [],
+            .. U32(0), // the file's raw index
+        ];
+    }
 
     [Fact]
     public void Read_AnimationTableUnderN100F_ReadsStatesWithoutSubStateFields()
@@ -192,7 +391,8 @@ public class AnimationTableAssetTests
         Assert.Equal(0x22222222u, asset.States[1].StateId);
         Assert.Equal(2.0f, asset.States[1].Speed);
         Assert.Equal(0u, asset.States[1].SubStateId);
-        Assert.Equal(4, asset.GetUnparsedTail().Length);
+        Assert.Equal([0u], asset.Files[0].RawIndices);
+        Assert.True(asset.GetUnparsedTail().IsEmpty);
     }
 
     [Fact]
@@ -213,7 +413,8 @@ public class AnimationTableAssetTests
         var asset = (AnimationTableAsset)Read(data, profile);
 
         Assert.Equal(0x22222222u, asset.States[1].StateId);
-        Assert.Equal(4, asset.GetUnparsedTail().Length);
+        Assert.Equal([0u], asset.Files[0].RawIndices);
+        Assert.True(asset.GetUnparsedTail().IsEmpty);
         Assert.Equal(data, Write(asset, profile));
     }
 

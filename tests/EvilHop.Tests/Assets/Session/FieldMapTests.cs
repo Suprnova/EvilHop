@@ -155,6 +155,8 @@ public partial class FieldMapTests
     internal static readonly string[] Memberless =
     [
         "AnimationTableAsset Physical.Magic",
+        "AnimationTableAsset States[].Effects[].Physical.DataLength",
+        "AnimationTableAsset States[].Effects[].Physical.StateId",
         "ButtonAsset Motion.Type",
         "CreditsAsset Sections[].Hunks[].Physical.Size",
         "CreditsAsset Sections[].Hunks[].Physical.Text1Offset",

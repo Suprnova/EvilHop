@@ -1,6 +1,6 @@
 using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
-using EvilHop.Serialization;
+using System.Collections.ObjectModel;
 
 namespace EvilHop.Assets;
 
@@ -38,10 +38,15 @@ public partial class AnimationTableAsset
         public ushort NumAnimsY { get; set; }
 
         /// <summary>
-        /// An internal byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data,
-        /// to this file's <see cref="NumAnimsX"/>*<see cref="NumAnimsY"/> indices into
-        /// <see cref="Raw"/>. Not individually resolved; preserved via
-        /// <see cref="Asset.GetUnparsedTail"/>.
+        /// The index into <see cref="Raw"/> of each animation of the blend grid, <see cref="NumAnimsX"/> to a row and
+        /// <see cref="NumAnimsY"/> rows.
+        /// </summary>
+        public Collection<uint> RawIndices { get; } = [];
+
+        /// <summary>
+        /// The byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data, that
+        /// <see cref="RawIndices"/> were read at. Written only when no file of the table has indices and no state has
+        /// effects; otherwise writing works it out.
         /// </summary>
         public uint RawDataOffset { get; set; }
 
@@ -60,7 +65,16 @@ public partial class AnimationTableAsset
         /// </summary>
         public int EndPose { get; set; }
 
-        internal static File Read(EndianReader reader, FormatProfile _)
+        /// <summary>The bytes a file takes, but for its <see cref="RawIndices"/>.</summary>
+        internal const int Size = 32;
+
+        internal static void ReadRawIndices(File value, EndianReader reader)
+        {
+            for (int count = value.NumAnimsX * value.NumAnimsY; value.RawIndices.Count < count;)
+                value.RawIndices.Add(reader.Element(nameof(value.RawIndices), value.RawIndices.Count).ReadUInt32());
+        }
+
+        internal static File Read(EndianReader reader)
         {
             var value = new File();
             reader.ReadUInt32(value, static (File o, Behavior v) => o.Flags = v);
@@ -75,14 +89,14 @@ public partial class AnimationTableAsset
             return value;
         }
 
-        internal static void Write(File value, EndianWriter writer, FormatProfile _)
+        internal static void Write(File value, EndianWriter writer, uint rawDataOffset)
         {
             writer.Write((uint)value.Flags);
             writer.Write(value.Duration);
             writer.Write(value.TimeOffset);
             writer.Write(value.NumAnimsX);
             writer.Write(value.NumAnimsY);
-            writer.Write(value.RawDataOffset);
+            writer.Write(rawDataOffset);
             writer.Write(value.Physics);
             writer.Write(value.StartPose);
             writer.Write(value.EndPose);

@@ -1,4 +1,57 @@
 #nullable enable
+EvilHop.Assets.AnimationTableAsset.Effect
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.None = 0 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.Persists = 32 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.SkipsWhenEnteredPartway = 16 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.StartsAtStartTime = 1 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.StartsWhenNotReached = 8 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.StartsWhenPassed = 4 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Behavior.StopsAtEndTime = 2 -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Data.get -> EvilHop.Assets.AnimationTableAsset.EffectData!
+EvilHop.Assets.AnimationTableAsset.Effect.Data.set -> void
+EvilHop.Assets.AnimationTableAsset.Effect.Effect() -> void
+EvilHop.Assets.AnimationTableAsset.Effect.EndTime.get -> float
+EvilHop.Assets.AnimationTableAsset.Effect.EndTime.set -> void
+EvilHop.Assets.AnimationTableAsset.Effect.Flags.get -> EvilHop.Assets.AnimationTableAsset.Effect.Behavior
+EvilHop.Assets.AnimationTableAsset.Effect.Flags.set -> void
+EvilHop.Assets.AnimationTableAsset.Effect.Kind.get -> EvilHop.Assets.AnimationTableAsset.EffectKind
+EvilHop.Assets.AnimationTableAsset.Effect.Kind.set -> void
+EvilHop.Assets.AnimationTableAsset.Effect.Probability.get -> byte
+EvilHop.Assets.AnimationTableAsset.Effect.Probability.set -> void
+EvilHop.Assets.AnimationTableAsset.Effect.StartTime.get -> float
+EvilHop.Assets.AnimationTableAsset.Effect.StartTime.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData
+EvilHop.Assets.AnimationTableAsset.EffectData.Raw
+EvilHop.Assets.AnimationTableAsset.EffectData.Raw.Bytes.get -> byte[]!
+EvilHop.Assets.AnimationTableAsset.EffectData.Raw.Bytes.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Raw.Raw() -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Pitch.get -> float
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Pitch.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Priority.get -> uint
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Priority.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Radius.get -> float
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Radius.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Sound() -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.SoundFlags.get -> uint
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.SoundFlags.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.SoundId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.SoundId.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Volume.get -> float
+EvilHop.Assets.AnimationTableAsset.EffectData.Sound.Volume.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup.Count.get -> byte
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup.Count.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup.SoundGroup() -> void
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup.SoundGroupId.get -> EvilHop.Common.AssetId
+EvilHop.Assets.AnimationTableAsset.EffectData.SoundGroup.SoundGroupId.set -> void
+EvilHop.Assets.AnimationTableAsset.EffectKind
+EvilHop.Assets.AnimationTableAsset.EffectKind.None = 0 -> EvilHop.Assets.AnimationTableAsset.EffectKind
+EvilHop.Assets.AnimationTableAsset.EffectKind.Sound = 1 -> EvilHop.Assets.AnimationTableAsset.EffectKind
+EvilHop.Assets.AnimationTableAsset.EffectKind.SoundGroup = 2 -> EvilHop.Assets.AnimationTableAsset.EffectKind
+EvilHop.Assets.AnimationTableAsset.File.RawIndices.get -> System.Collections.ObjectModel.Collection<uint>!
+EvilHop.Assets.AnimationTableAsset.State.Effects.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.AnimationTableAsset.Effect!>!
 EvilHop.Assets.EntityMotion.Kind
 EvilHop.Assets.EntityMotion.Kind.ExtendRetract = 0 -> EvilHop.Assets.EntityMotion.Kind
 EvilHop.Assets.EntityMotion.Kind.Mechanism = 4 -> EvilHop.Assets.EntityMotion.Kind

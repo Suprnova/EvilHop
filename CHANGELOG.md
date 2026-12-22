@@ -16,6 +16,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `FieldEntry.IsBaseType` and `FieldPath.IsBaseType`, set for a field that stores a runtime base type, as
   `Physical.BaseType` does. Both are part of a `FieldEntry`'s equality.
 - `EntityMotion.Kind`, the enum a map's `Motion.Type` stores.
+- `AnimationTableAsset.State.Effects`, the sounds and sound groups a state plays with their times, flags and chance, and
+  `AnimationTableAsset.File.RawIndices`, the `Raw` animations each file plays. They were left in the asset's unparsed
+  tail. Writing works out where they go, so either can be added to, and `State.EffectCount` follows `Effects`. A table
+  whose bytes aren't laid out as the games' are still keeps them in the tail.
 
 ### Changed
 

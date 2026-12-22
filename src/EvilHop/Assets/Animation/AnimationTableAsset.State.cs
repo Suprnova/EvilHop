@@ -2,6 +2,7 @@ using EvilHop.Assets.Serialization;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Collections.ObjectModel;
 
 namespace EvilHop.Assets;
 
@@ -24,16 +25,28 @@ public partial class AnimationTableAsset
         public uint FileIndex { get; set; }
 
         /// <summary>
-        /// The number of playback effects (sounds, etc.) attached to this state, starting at
-        /// <see cref="EffectOffset"/>. Not individually resolved; preserved via
-        /// <see cref="Asset.GetUnparsedTail"/>.
+        /// What this state starts as its animation plays, such as sounds.
         /// </summary>
-        public uint EffectCount { get; set; }
+        public Collection<Effect> Effects { get; } = [];
+
+        private uint? _overriddenEffectCount;
 
         /// <summary>
-        /// An internal byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data,
-        /// to this state's <see cref="EffectCount"/> effect records. Not individually resolved; preserved
-        /// via <see cref="Asset.GetUnparsedTail"/>.
+        /// The number of <see cref="Effects"/> stored for this state.
+        /// </summary>
+        /// <remarks>
+        /// When disagreements with <see cref="Effects"/>.Count exist, this field wins during serialization.
+        /// </remarks>
+        public uint EffectCount
+        {
+            get => _overriddenEffectCount ?? (uint)Effects.Count;
+            set => _overriddenEffectCount = value == (uint)Effects.Count ? null : value;
+        }
+
+        /// <summary>
+        /// The byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data, that
+        /// <see cref="Effects"/> were read at. Written only when no state of the table has effects and no file has
+        /// indices, or when this state has no effects and this is zero; otherwise writing works it out.
         /// </summary>
         public uint EffectOffset { get; set; }
 
@@ -60,6 +73,18 @@ public partial class AnimationTableAsset
         /// </remarks>
         public uint SubStateCount { get; set; }
 
+        /// <summary>The bytes a state takes in <paramref name="profile"/>'s game, but for its <see cref="Effects"/>.</summary>
+        internal static int SizeOf(FormatProfile profile) =>
+            (profile.AnimationTableHasStateSpeed ? 20 : 16) + (profile.Game is GameVersion.N100F ? 0 : 8);
+
+        internal static void ReadEffects(State value, EndianReader reader, FormatProfile profile)
+        {
+            uint count = value.EffectCount;
+            while (value.Effects.Count < count)
+                using (reader.Field(nameof(value.Effects), value.Effects.Count)) value.Effects.Add(Effect.Read(reader, profile));
+            value.EffectCount = count;
+        }
+
         internal static State Read(EndianReader reader, FormatProfile profile)
         {
             var state = new State();
@@ -77,12 +102,12 @@ public partial class AnimationTableAsset
             return state;
         }
 
-        internal static void Write(State value, EndianWriter writer, FormatProfile profile)
+        internal static void Write(State value, EndianWriter writer, FormatProfile profile, uint effectOffset)
         {
             writer.Write(value.StateId);
             writer.Write(value.FileIndex);
             writer.Write(value.EffectCount);
-            writer.Write(value.EffectOffset);
+            writer.Write(effectOffset);
             if (profile.AnimationTableHasStateSpeed)
                 writer.Write(value.Speed);
             if (profile.Game != GameVersion.N100F)
