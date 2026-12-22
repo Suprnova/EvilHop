@@ -19,6 +19,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ### Changed
 
+- `AssetView.Describe` names the fields of a `CreditsAsset`'s body, and a `PortalAsset`'s `SceneId`. The fields of an
+  encrypted body are where they are stored, with their bytes still encrypted.
 - `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer
   takes linear time instead of quadratic.
 

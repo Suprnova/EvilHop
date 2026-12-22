@@ -94,6 +94,11 @@ public enum FieldKind
 /// The byte order the field is read in: the platform's, or another where a codec reads part of an asset in a fixed
 /// order (a spline's header, an environment's <c>LoldHeight</c>). Bytes no read names take the platform's.
 /// </param>
+/// <remarks>
+/// It says what the bytes hold as they are stored, except in a <see cref="CreditsAsset"/> whose
+/// <see cref="CreditsAsset.IsEncrypted"/> is set: the fields of its <see cref="CreditsAsset.Sections"/> are where they
+/// are stored, but their bytes have to be decrypted to read them.
+/// </remarks>
 public sealed record FieldEntry(uint Offset, uint Size, string Path, FieldSurface Surface, FieldKind Kind, Endianness Endianness)
 {
     /// <summary>

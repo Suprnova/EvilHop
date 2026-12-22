@@ -102,7 +102,7 @@ public sealed class PortalAsset() : BaseAsset(AssetType.Portal, baseType: 0x10)
     /// </summary>
     private static string ReadSceneId(EndianReader reader, FormatProfile profile)
     {
-        uint value = reader.ReadUInt32();
+        uint value = reader.ReadUInt32(nameof(SceneId));
         // N100F and BFBB store the ID byte-reversed; the game swaps it back whenever its last
         // character isn't a digit.
         if (StoresSceneIdReversed(profile)) value = BinaryPrimitives.ReverseEndianness(value);

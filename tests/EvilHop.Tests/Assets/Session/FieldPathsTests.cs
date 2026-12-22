@@ -234,7 +234,7 @@ public partial class FieldPathsTests
     /// <summary>
     /// The reads a listing can't hold: they are made of a copy of the asset's bytes, which its map gives as one field.
     /// </summary>
-    private static readonly string[] ReadFromACopy = ["CreditsAsset", "SoundInfoAsset"];
+    private static readonly string[] ReadFromACopy = ["SoundInfoAsset"];
 
     /// <summary>The scopes whose every read is <see cref="FieldMap.Unnamed"/>, so no path a listing holds is under them.</summary>
     private static readonly string[] ScopesOfUnnamedReads = ["DiscoFloorAsset.States"];

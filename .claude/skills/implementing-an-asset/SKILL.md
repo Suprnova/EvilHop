@@ -458,7 +458,8 @@ and the field's `EnumType` comes from it. Cast only when the stored number isn't
 `ParticleSystemAsset`'s blend functions, and add the field to `FieldPathsTests.StoredInAnotherForm`. A runtime
 base type is `reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v)`. A struct goes by `ref`:
 `reader.ReadUInt16(ref value, static (ref o, v) => o.VertexA = v)`. The setter must be `static`, or naming
-throws: one that captures allocates a delegate at every read. Build nested types with a bare constructor and setter reads, not an object initializer.
+throws: one that captures allocates a delegate at every read. Build nested types with a bare constructor and
+setter reads, not an object initializer.
 A `Field`/`Element` read that needs the profile passes it, `reader.Field(nameof(Red), profile, static
 (r, p) => ParticleInterpolation.Read(r, p))`. Where there is no member to assign,
 name the read with `nameof`: a count read into a local (`reader.ReadUInt16(PhysicalPrefix +
@@ -467,7 +468,9 @@ $"{nameof(Params)}[0]")`), or an element of a list read in a loop (`reader.Eleme
 i).ReadAssetId()`). A nested type's reads go inside a scope, `using (reader.Field(nameof(asset.Events),
 i))` or `reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`; a pointer,
 handle or cache the game fills at load is `reader.SkipRuntime(n, "<the game's field name>")`, never
-padding; and the tail is `reader.ReadUnparsedTail()`. A read with no name maps as `Unnamed`;
+padding; and the tail is `reader.ReadUnparsedTail()`. A part stored encoded, such as Credits' encrypted body, is
+decoded into a copy and read through `reader.Decoded(copy, start)`, which maps its fields where they are stored;
+bytes decoded some other way take their name from `reader.SkipDecoded(n, name)`. A read with no name maps as `Unnamed`;
 `FieldMapTests.Describe_EveryNamedField*` checks every named field resolves to its member and holds
 its value.
 

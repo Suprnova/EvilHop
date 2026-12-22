@@ -311,6 +311,57 @@ public class FieldMapTests
             Names(map));
     }
 
+    private static AssetView ViewOfCredits(bool isEncrypted)
+    {
+        var archive = Archive.Create(Serializer.Create(GameVersion.TSSM, Platform.Xbox));
+        using (var session = archive.OpenAssets())
+        {
+            var section = new CreditsAsset.Section { Duration = 3 };
+            section.Presets.Add(new CreditsAsset.Preset { Alignment = CreditsAsset.Alignment.Texture });
+            section.Hunks.Add(new CreditsAsset.Hunk { Text1 = "Cast", Text2 = "Crew!!!" });
+            var credits = new CreditsAsset { Id = new AssetId(CreditsId), IsEncrypted = isEncrypted };
+            credits.Sections.Add(section);
+            credits.SetUnparsedTail(Tail);
+            session.CreateLayer(LayerType.Default).Add(credits);
+        }
+
+        using var stream = new MemoryStream();
+        archive.Save(stream);
+        return Archive.Load(new MemoryStream(stream.ToArray()), GameVersion.TSSM, Platform.Xbox).ReadAssets();
+    }
+
+    // The body is read from a decrypted copy, and its fields belong where the bytes they were decrypted from are.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Describe_CreditsWithABody_NamesItsFieldsWhereTheyAreStored(bool isEncrypted)
+    {
+        var credits = ViewOfCredits(isEncrypted);
+        var asset = Assert.Single(Assert.Single(credits.Layers).Assets);
+
+        var map = credits.Describe(asset);
+
+        const uint sectionStart = 24, presetStart = sectionStart + 56, hunkStart = presetStart + 76, textStart = hunkStart + 24;
+        Assert.Equal((uint)credits.GetBytes(asset).Length, map.Length);
+        Assert.Equal(("Sections[0].Duration", sectionStart + 4), PathAndOffsetAt(map, sectionStart + 4));
+        Assert.Equal(("Sections[0].Presets[0].Alignment", presetStart + 2), PathAndOffsetAt(map, presetStart + 2));
+        Assert.Equal(("Sections[0].Presets[0].Textures[1].TextureId", presetStart + 12 + 32), PathAndOffsetAt(map, presetStart + 12 + 32));
+        Assert.Equal(("Sections[0].Hunks[0].PresetIndex", hunkStart + 4), PathAndOffsetAt(map, hunkStart + 4));
+        Assert.Equal(("Sections[0].Hunks[0].Text1", textStart), PathAndOffsetAt(map, textStart + 4));
+        Assert.Equal(("Sections[0].Hunks[0].Text1.Padding", textStart + 5), PathAndOffsetAt(map, textStart + 7));
+        Assert.Equal(("Sections[0].Hunks[0].Text2", textStart + 8), PathAndOffsetAt(map, textStart + 15));
+        Assert.Equal((FieldMap.UnparsedTail, textStart + 16), PathAndOffsetAt(map, textStart + 16));
+    }
+
+    private static (string, uint) PathAndOffsetAt(FieldMap map, uint offset)
+    {
+        var field = map.Locate(offset)!.Value.Field;
+        return (field.Path, field.Offset);
+    }
+
+    [Fact]
+    public void Describe_CreditsStoredAsIs_HoldItsMembersValues() => AssertNoneMisnamed(ViewOfCredits(isEncrypted: false));
+
     [Fact]
     public void Describe_Group_NamesEachItemUnderItsIndex()
     {

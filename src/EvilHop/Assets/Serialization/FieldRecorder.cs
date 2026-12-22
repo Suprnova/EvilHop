@@ -18,6 +18,10 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
 {
     private const string Padding = nameof(Padding);
 
+    /// <summary>The stream being read: the asset's, or a copy of its bytes from <see cref="_origin"/> on.</summary>
+    private Stream _stream = stream;
+    private long _origin;
+
     private readonly List<FieldEntry> _reads = [];
     private bool _inOrder = true;
     /// <summary>Each open scope's path, the scopes before it joined in: a field's path is the innermost's and its name.</summary>
@@ -62,6 +66,12 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
     /// <summary>Closes the innermost scope.</summary>
     public void Pop() => _scopes.RemoveAt(_scopes.Count - 1);
 
+    /// <summary>
+    /// Records the reads from here on, made from <paramref name="copy"/>, as reads of the bytes it was decoded from:
+    /// the asset's from <paramref name="origin"/> on.
+    /// </summary>
+    public void Follow(Stream copy, long origin) => (_stream, _origin) = (copy, origin);
+
     /// <summary>Every read recorded, in the order made, including those a later read of the same bytes replaces.</summary>
     public IReadOnlyList<FieldEntry> Reads => _reads;
 
@@ -71,9 +81,11 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
     /// </summary>
     public long Enter(FieldKind kind, Endianness order)
     {
-        if (_depth++ == 0) input?.Provide(stream, _next?.Path ?? PathOf(FieldMap.Unnamed), kind, order, _reads);
-        return stream.Position;
+        if (_depth++ == 0) input?.Provide(_stream, _next?.Path ?? PathOf(FieldMap.Unnamed), kind, order, _reads);
+        return Position;
     }
+
+    private long Position => _origin + _stream.Position;
 
     /// <summary>
     /// Ends the read that started at <paramref name="start"/> in <paramref name="order"/>, recording it if it is outermost.
@@ -84,9 +96,9 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
 
         var named = _next ?? new Naming(PathOf(FieldMap.Unnamed), FieldSurface.Logical);
         _next = null;
-        if (stream.Position <= start) return;
+        if (Position <= start) return;
 
-        var field = new FieldEntry((uint)start, (uint)(stream.Position - start), named.Path, named.Surface, kind, order)
+        var field = new FieldEntry((uint)start, (uint)(Position - start), named.Path, named.Surface, kind, order)
         {
             EnumType = named.EnumType,
             IsBaseType = named.IsBaseType,

@@ -710,6 +710,28 @@ internal static class FieldReads
         }
 
         /// <summary>
+        /// Passes over <paramref name="count"/> bytes the codec has already decoded, as the field <paramref name="name"/>.
+        /// </summary>
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public void SkipDecoded(long count, string name)
+        {
+            if (count < 0) throw NegativeLength(count, name);
+            reader.Recorder?.Name(name);
+            reader.SkipBytes(count);
+        }
+
+        /// <summary>
+        /// A reader over <paramref name="copy"/>, the bytes from <paramref name="start"/> on decoded, whose reads are
+        /// recorded as reads of those bytes. This reader records nothing more.
+        /// </summary>
+        public EndianReader Decoded(byte[] copy, long start)
+        {
+            var stream = new MemoryStream(copy);
+            reader.Recorder?.Follow(stream, start);
+            return new EndianReader(stream, reader.Endianness) { Recorder = reader.Recorder };
+        }
+
+        /// <summary>
         /// Reads every remaining byte as the asset's <see cref="FieldMap.UnparsedTail"/>.
         /// </summary>
         public byte[] ReadUnparsedTail() => reader.ReadUnmodeled(FieldMap.UnparsedTail);

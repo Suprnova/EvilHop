@@ -263,8 +263,9 @@ it is named for the game's field on the `Runtime` surface (`reader.SkipRuntime`)
 holds a live value that padding never does.
 A payload is one unmodeled field, and an asset whose parse fails maps as one `UnparsedTail`.
 A field the codec translates on its way through (N100F's text length, a particle system's blend
-functions) is named for its member and holds the member's stored form, so its bytes decode to the
-value on disk, not to the member's value.
+functions, a portal's scene ID) is named for its member and holds the member's stored form, so its bytes
+decode to the value on disk, not to the member's value. Credits read their body from a decrypted copy, which
+the recorder follows, so its fields are mapped where they are stored, their bytes still encrypted.
 
 [`FieldPaths`](../src/EvilHop/Assets/Session/FieldPaths.cs) lists the paths every map of a class can hold
 under a profile, with no asset at hand, and gets them the same way: the codecs run over made-up bytes with

@@ -35,6 +35,10 @@ internal static class FieldInputs
             "Physical.LinkCount=1 Kind=5"),
         [AssetType.CameraCurve] = Inputs("Physical.NumBeads=1"),
         [AssetType.CollisionTable] = Inputs("Physical.Count=1"),
+        [AssetType.Credits] = Inputs(
+            "Sections[0].Presets.Length=1",
+            "Sections[0].Presets.Length=1 Sections[0].Presets[0].Alignment=4",
+            "Sections[0].Unnamed=88 Sections[0].Hunks[0].Unnamed=32 Sections[0].Hunks[0].Unnamed#2=104 Sections[0].Hunks[0].Unnamed#3=108"),
         [AssetType.Cutscene] = Inputs("Physical.NumData=1 Physical.HeaderSize=512"),
         [AssetType.CutsceneTable] = Inputs(
             "Physical.Count=1 Cutscenes[0].Physical.NumData=1 Cutscenes[0].Physical.HeaderSize=512"),

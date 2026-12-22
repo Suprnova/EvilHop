@@ -76,8 +76,8 @@ public partial class CreditsAsset
                 PresetIndex = presetIndex,
                 StartTime = t0,
                 EndTime = t1,
-                Text1 = ReadInlineText(body, text1Offset, hunkStart + HunkHeaderSize, hunkEnd),
-                Text2 = ReadInlineText(body, text2Offset, hunkStart + HunkHeaderSize, hunkEnd),
+                Text1 = ReadInlineText(reader, nameof(Text1), body, text1Offset, hunkStart + HunkHeaderSize, hunkEnd),
+                Text2 = ReadInlineText(reader, nameof(Text2), body, text2Offset, hunkStart + HunkHeaderSize, hunkEnd),
             };
 
             reader.BaseStream.Position = hunkEnd;
@@ -112,7 +112,7 @@ public partial class CreditsAsset
         /// </summary>
         /// <exception cref="InvalidDataException">The string starts or ends outside the hunk.</exception>
         /// <exception cref="EndOfStreamException">The body ends before the string does.</exception>
-        private static string? ReadInlineText(ReadOnlySpan<byte> body, uint offsetFromAssetStart, long textStart, long hunkEnd)
+        private static string? ReadInlineText(EndianReader reader, string name, ReadOnlySpan<byte> body, uint offsetFromAssetStart, long textStart, long hunkEnd)
         {
             if (offsetFromAssetStart == 0)
                 return null;
@@ -129,7 +129,12 @@ public partial class CreditsAsset
                     ? new EndOfStreamException($"Hunk text at {offsetFromAssetStart} runs past the end of the asset, {body.Length + HeaderSize}.")
                     : new InvalidDataException($"Hunk text at {offsetFromAssetStart} runs past its hunk's end, {hunkEnd + HeaderSize}.");
 
-            return Encoding.Latin1.GetString(text[..length]);
+            string value = Encoding.Latin1.GetString(text[..length]);
+            int stored = length + 1;
+            reader.BaseStream.Position = position;
+            reader.SkipDecoded(stored, name);
+            reader.SkipPadding(Math.Min(PaddedTextLength(value), text.Length) - stored);
+            return value;
         }
 
         /// <summary>Writes <paramref name="text"/>, if any, null-terminated and zero-padded to <paramref name="paddedLength"/>.</summary>

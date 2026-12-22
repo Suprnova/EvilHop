@@ -97,13 +97,15 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         reader.ReadSingle(asset, static (o, v) => o.Duration = v);
         reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TotalSize)); // derived from the body instead
 
-        byte[] body = reader.ReadRemainingBytes();
+        // Each field read from the body below takes its place in the map.
+        long bodyStart = reader.BaseStream.Position;
+        byte[] body = reader.ReadUnparsedTail();
         if (asset.Physical.State is State.Encrypted)
             Decrypt(body);
 
-        using var bodyReader = new EndianReader(new MemoryStream(body), profile.Endianness);
+        using var bodyReader = reader.Decoded(body, bodyStart);
         while (body.Length - bodyReader.BaseStream.Position >= SectionHeaderSize)
-            asset.Sections.Add(Section.Read(bodyReader, body, profile));
+            using (bodyReader.Field(nameof(asset.Sections), asset.Sections.Count)) asset.Sections.Add(Section.Read(bodyReader, body, profile));
 
         asset.SetUnparsedTail(body[(int)bodyReader.BaseStream.Position..]);
         return asset;
