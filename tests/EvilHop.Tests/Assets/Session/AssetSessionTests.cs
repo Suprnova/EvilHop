@@ -1402,6 +1402,31 @@ public class AssetSessionTests
     }
 
     [Fact]
+    public void OpenAssets_EachAsset_RecordsTheSizeItWasReadFrom()
+    {
+        var archive = LoadRepaired("n100f");
+        var sizes = archive.Roots.OfType<Dictionary>().Single().AssetTable.Headers
+            .GroupBy(h => h.Id).ToDictionary(g => new AssetId(g.Key), g => (int)g.First().Size);
+
+        var session = archive.OpenAssets();
+
+        Assert.All(session.Layers.SelectMany(l => l.Assets), asset => Assert.Equal(sizes[asset.Id], asset.LastSize));
+    }
+
+    [Fact]
+    public void Commit_EditedAsset_RecordsTheSizeItSerializedTo()
+    {
+        var archive = LoadRepaired("n100f");
+        var session = archive.OpenAssets();
+        var asset = (PayloadAsset)session.Layers[0].Assets[0];
+        asset.Data = (byte[])[0x01, 0x02, 0x03];
+
+        session.Commit();
+
+        Assert.Equal(3, asset.LastSize);
+    }
+
+    [Fact]
     public void Commit_LeavesTheDataItsPayloadsShareAsItWas()
     {
         var archive = LoadRepaired("n100f");

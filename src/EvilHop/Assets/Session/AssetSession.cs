@@ -430,10 +430,8 @@ public sealed class AssetSession : IDisposable
         var serialized = new ReadOnlyMemory<byte>[count];
         var checksums = new uint[count];
 
-        // One stream for every asset, emptied before each, so each still starts at position 0: some
-        // codecs align to the position they write at.
-        using var scratch = new MemoryStream();
-        using var writer = new EndianWriter(scratch, _profile.Endianness, leaveOpen: true);
+        using var stream = new FreshBufferStream();
+        using var writer = new EndianWriter(stream, _profile.Endianness, leaveOpen: true);
         for (int i = 0; i < count; i++)
         {
             var asset = ordered[i];
@@ -445,9 +443,10 @@ public sealed class AssetSession : IDisposable
             }
             else
             {
-                serialized[i] = Serialize(asset, scratch, writer);
+                serialized[i] = Serialize(asset, stream, writer);
                 checksums[i] = Crc32Mpeg2.Compute(serialized[i].Span);
             }
+            asset.LastSize = serialized[i].Length;
         }
 
         // An ID is changed when any asset that has it differs from what that ID's asset was at open.
@@ -758,13 +757,22 @@ public sealed class AssetSession : IDisposable
         return data;
     }
 
-    /// <summary>Writes <paramref name="asset"/> into <paramref name="scratch"/>, emptied first, and returns its bytes.</summary>
-    private byte[] Serialize(Asset asset, MemoryStream scratch, EndianWriter writer)
+    /// <summary>
+    /// Writes <paramref name="asset"/> into a new array of <paramref name="stream"/>'s and returns its
+    /// bytes, a slice of that array rather than a copy.
+    /// </summary>
+    /// <remarks>
+    /// The array starts at <see cref="Asset.LastSize"/>, which an asset left as it was read fills
+    /// exactly, so it is allocated once. A shared <see cref="MemoryStream"/> grew to the largest asset and
+    /// each was then copied out of it: a 35 MB cutscene cost 68 MB that way. Each asset also starts at
+    /// position 0, as it must: some codecs align to the position they write at.
+    /// </remarks>
+    private ReadOnlyMemory<byte> Serialize(Asset asset, FreshBufferStream stream, EndianWriter writer)
     {
-        scratch.Position = 0;
-        scratch.SetLength(0);
+        stream.Restart(asset.LastSize);
         AssetCodecs.Write(asset, writer, _profile);
-        return scratch.ToArray();
+        writer.Flush();
+        return stream.Written;
     }
 
     /// <summary>A stretch of <see cref="StreamData"/> data: <see cref="Bytes"/> copied, or <see cref="Length"/> bytes of fill when null.</summary>

@@ -25,6 +25,10 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   instead of 1,073) and takes a quarter less time. Writing to a `StreamData.Data` array taken before `OpenAssets()`
   now changes the session's payloads with it. A payload kept after its session is committed keeps the whole
   archive's original data alive while it lives, not just its own bytes.
+- `AssetSession.Commit` writes each typed asset into an array sized to what it last read or serialized to, and keeps
+  it, instead of writing into one shared buffer and copying each asset out. Across the test corpus's 2,179 NTSC-U
+  archives, committing allocates 21% less (19.5 GB instead of 24.8), and none allocates more. A commit no longer allocates
+  twice an asset's size for its largest one: BFBB's `b303.HOP`, with a 35 MB cutscene, allocated 68 MB for it.
 
 ### Fixed
 

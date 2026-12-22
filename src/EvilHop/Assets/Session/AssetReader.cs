@@ -276,7 +276,8 @@ internal static class AssetReader
     /// <summary>
     /// Gives <paramref name="asset"/> the checksum its <see cref="AssetDebug"/> declared, against a
     /// baseline of what its data, <paramref name="bytes"/>, actually hashes to: <paramref name="computed"/>,
-    /// or once something needs it when that is <see langword="null"/>.
+    /// or once something needs it when that is <see langword="null"/>. Also records their length as
+    /// <see cref="Asset.LastSize"/>.
     /// </summary>
     /// <remarks>
     /// Setting <see cref="Asset.ComputedChecksum"/> first is what makes the two agreeing the normal
@@ -285,6 +286,7 @@ internal static class AssetReader
     /// </remarks>
     private static Asset AdoptChecksum(Asset asset, uint? computed, AssetDebug debug, ReadOnlyMemory<byte> bytes)
     {
+        asset.LastSize = bytes.Length;
         if (computed is not { } value)
         {
             asset.DeferChecksum(debug.Checksum, bytes);

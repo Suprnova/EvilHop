@@ -155,6 +155,12 @@ public abstract class Asset(AssetType type) : Physical.IAsset
     }
 
     /// <summary>
+    /// How many bytes this asset was last read from or serialized to, or 0 before either: what a
+    /// commit expects it to serialize to, so it can size the buffer it writes into once.
+    /// </summary>
+    internal int LastSize { get; set; }
+
+    /// <summary>
     /// Returns the bytes that this <see cref="Asset"/> was unable to parse from its
     /// slice of <see cref="StreamData"/>.
     /// </summary>
