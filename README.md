@@ -10,13 +10,13 @@ EvilHop is alpha software, and breaking changes between versions are expected; [
 dotnet add package EvilHop
 ```
 
-EvilHop works in trimmed and Native AOT apps. An x64 app published with Native AOT should target at least x86-64-v2, any x64 CPU from 2008 on:
+EvilHop works in trimmed and Native AOT apps. A .NET 10 x64 app published with Native AOT should target at least x86-64-v2, any x64 CPU from 2008 on:
 
 ```xml
 <IlcInstructionSet>x86-64-v2</IlcInstructionSet>
 ```
 
-EvilHop checksums every asset when it opens and commits an archive, and the default AOT instruction set leaves out the vectorized code that computes them. Without the setting, merging one BFBB archive into another is no faster than in EvilHop 0.10.0; with it, those merges take 16–63% less time. JIT apps choose for themselves at run time and need nothing.
+EvilHop checksums every asset when it opens and commits an archive, and .NET 10's default AOT instruction set leaves out the vectorized code that computes them. Without the setting, merging one BFBB archive into another is no faster than in EvilHop 0.10.0; with it, those merges take 16–63% less time. JIT apps choose for themselves at run time and need nothing.
 
 The block layer is complete: every serializer round-trips every archive tested byte-for-byte, including unknown fields and padding. The asset layer opens an archive through a session, parsing its blocks into typed `Asset`s and rebuilding them unconditionally on commit.
 
