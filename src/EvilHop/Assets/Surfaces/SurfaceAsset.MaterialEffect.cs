@@ -45,7 +45,7 @@ public partial class SurfaceAsset
         internal static MaterialEffect Read(EndianReader reader, FormatProfile _)
         {
             var value = new MaterialEffect();
-            reader.ReadUInt32(value, static (o, v) => o.Flags = (MaterialFlags)v);
+            reader.ReadUInt32(value, static (MaterialEffect o, MaterialFlags v) => o.Flags = v);
             reader.ReadAssetId(value, static (o, v) => o.BumpMapId = v);
             reader.ReadAssetId(value, static (o, v) => o.EnvMapId = v);
             reader.ReadSingle(value, static (o, v) => o.Shininess = v);

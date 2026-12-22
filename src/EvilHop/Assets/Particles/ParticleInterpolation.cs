@@ -37,7 +37,7 @@ public sealed partial class ParticleInterpolation
         var value = new ParticleInterpolation();
         reader.ReadSingle(value, static (o, v) => o.Start = v);
         reader.ReadSingle(value, static (o, v) => o.End = v);
-        reader.ReadUInt32(value, static (o, v) => o.Mode = (InterpolationMode)v);
+        reader.ReadUInt32(value, static (ParticleInterpolation o, InterpolationMode v) => o.Mode = v);
         reader.ReadSingle(value, static (o, v) => o.Frequency = v);
         reader.ReadSingle(value, static (o, v) => o.InverseFrequency = v);
         return value;

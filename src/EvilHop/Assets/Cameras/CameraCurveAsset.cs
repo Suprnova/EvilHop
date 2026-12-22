@@ -76,9 +76,9 @@ public sealed partial class CameraCurveAsset() : BaseAsset(AssetType.CameraCurve
 
         reader.ReadByte(asset, static (o, v) => o.Physical.Version = v);
         reader.SkipPadding(3); // padding, always zero
-        reader.ReadInt32(asset, static (o, v) => o.CameraType = (CameraKind)v);
+        reader.ReadInt32(asset, static (CameraCurveAsset o, CameraKind v) => o.CameraType = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.CameraFlags = v);
-        reader.ReadInt32(asset, static (o, v) => o.TransitionType = (CameraTransitionKind)v);
+        reader.ReadInt32(asset, static (CameraCurveAsset o, CameraTransitionKind v) => o.TransitionType = v);
         reader.ReadSingle(asset, static (o, v) => o.TransitionTime = v);
         reader.ReadAssetId(asset, static (o, v) => o.CurveId1 = v);
         reader.ReadAssetId(asset, static (o, v) => o.CurveId2 = v);

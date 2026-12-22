@@ -248,6 +248,13 @@ object exists) names itself with `nameof`. A test resolves every named field of 
 member, by the same paths the index's references use, and checks that its bytes decode to the
 member's value.
 
+A field that stores an enum gives it as its `EnumType`, so its number can be shown by name. The setter
+takes the enum instead of casting to it, `static (LightAsset o, Shape v) => o.Kind = v`, and the read
+converts the stored number: the enum is written once, no reflection finds it, and it can only be given when
+the number stored is the enum's own. A codec that changes the number on its way in, as a particle system's
+does its blend functions, has to cast, and its field gives none. A test compares every field's `EnumType` with
+its member's type. A runtime base type has no enum to name it, so its field is marked `IsBaseType`.
+
 Every byte is mapped whether or not a read names it. A read with no name is `Unnamed`, padding a codec
 discards is named for the field before it, bytes a codec seeks past are `Unread`, and bytes after the
 last read are the `UnparsedTail`, so every map covers its asset exactly and names arrive type by type.

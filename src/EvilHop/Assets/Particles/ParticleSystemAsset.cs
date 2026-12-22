@@ -81,10 +81,10 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         reader.ReadInt32(asset, static (o, v) => o.Physical.SystemType = v);
         reader.ReadAssetId(asset, static (o, v) => o.ParentId = v);
         reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
-        reader.ReadByte(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadByte(asset, static (ParticleSystemAsset o, Behavior v) => o.Flags = v);
         reader.ReadByte(asset, static (o, v) => o.Priority = v);
         reader.ReadUInt16(asset, static (o, v) => o.MaxParticles = v);
-        reader.ReadByte(asset, static (o, v) => o.RenderFunction = (RenderingFunction)v);
+        reader.ReadByte(asset, static (ParticleSystemAsset o, RenderingFunction v) => o.RenderFunction = v);
         reader.ReadByte(asset, static (o, v) => o.SourceBlend = (RwBlendFunction)(byte)(v + 1));
         reader.ReadByte(asset, static (o, v) => o.DestinationBlend = (RwBlendFunction)(byte)(v + 1));
         reader.ReadByte(asset, static (o, v) => o.Physical.CommandCount = v);

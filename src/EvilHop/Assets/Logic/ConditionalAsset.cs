@@ -57,8 +57,8 @@ public sealed partial class ConditionalAsset() : BaseAsset(AssetType.Conditional
         BaseAssetPrefix.Read(asset, reader);
 
         reader.ReadUInt32(asset, static (o, v) => o.EvaluationAmount = v);
-        reader.ReadUInt32(asset, static (o, v) => o.Variable = (VariableKind)v);
-        reader.ReadUInt32(asset, static (o, v) => o.Operation = (Operational)v);
+        reader.ReadUInt32(asset, static (ConditionalAsset o, VariableKind v) => o.Variable = v);
+        reader.ReadUInt32(asset, static (ConditionalAsset o, Operational v) => o.Operation = v);
 
         if (profile.Game is not GameVersion.N100F)
             reader.ReadAssetId(asset, static (o, v) => o.TargetId = v);

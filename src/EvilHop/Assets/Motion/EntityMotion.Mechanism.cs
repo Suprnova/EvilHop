@@ -75,10 +75,10 @@ public partial class EntityMotion
         internal static new Mechanism Read(EndianReader reader, FormatProfile profile)
         {
             var motion = new Mechanism();
-            reader.ReadByte(motion, static (o, v) => o.Movement = (Sequence)v);
-            reader.ReadByte(motion, static (o, v) => o.Loop = (LoopBehavior)v);
-            reader.ReadByte(motion, static (o, v) => o.SlideAxis = (Axis)v);
-            reader.ReadByte(motion, static (o, v) => o.RotateAxis = (Axis)v);
+            reader.ReadByte(motion, static (Mechanism o, Sequence v) => o.Movement = v);
+            reader.ReadByte(motion, static (Mechanism o, LoopBehavior v) => o.Loop = v);
+            reader.ReadByte(motion, static (Mechanism o, Axis v) => o.SlideAxis = v);
+            reader.ReadByte(motion, static (Mechanism o, Axis v) => o.RotateAxis = v);
             if (!IsBFBBOrEarlier(profile.Game))
             {
                 reader.ReadByte(motion, static (o, v) => o.ScaleAxis = v);

@@ -192,6 +192,148 @@ internal static class FieldReads
         }
 
         /// <summary>
+        /// Reads with <see cref="EndianReader.ReadByte"/> as the field <paramref name="name"/>, which stores a
+        /// <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public TEnum ReadByte<TEnum>(string name) where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(name, typeof(TEnum));
+            return ToEnum<TEnum>(reader.ReadByte());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadInt16"/> as the field <paramref name="name"/>, which stores a
+        /// <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public TEnum ReadInt16<TEnum>(string name) where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(name, typeof(TEnum));
+            return ToEnum<TEnum>(reader.ReadInt16());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadUInt16"/> as the field <paramref name="name"/>, which stores a
+        /// <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public TEnum ReadUInt16<TEnum>(string name) where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(name, typeof(TEnum));
+            return ToEnum<TEnum>(reader.ReadUInt16());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadInt32"/> as the field <paramref name="name"/>, which stores a
+        /// <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public TEnum ReadInt32<TEnum>(string name) where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(name, typeof(TEnum));
+            return ToEnum<TEnum>(reader.ReadInt32());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadUInt32"/> as the field <paramref name="name"/>, which stores a
+        /// <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public TEnum ReadUInt32<TEnum>(string name) where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(name, typeof(TEnum));
+            return ToEnum<TEnum>(reader.ReadUInt32());
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadByte"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadByte<TTarget, TEnum>(TTarget target, Action<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(target, ToEnum<TEnum>(reader.ReadByte()));
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadInt16"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadInt16<TTarget, TEnum>(TTarget target, Action<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(target, ToEnum<TEnum>(reader.ReadInt16()));
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadUInt16"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadUInt16<TTarget, TEnum>(TTarget target, Action<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(target, ToEnum<TEnum>(reader.ReadUInt16()));
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadInt32"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadInt32<TTarget, TEnum>(TTarget target, Action<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(target, ToEnum<TEnum>(reader.ReadInt32()));
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadUInt32"/> into the member of <paramref name="target"/> that
+        /// <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadUInt32<TTarget, TEnum>(TTarget target, Action<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(target, ToEnum<TEnum>(reader.ReadUInt32()));
+        }
+
+        /// <summary>
+        /// Reads with <see cref="EndianReader.ReadUInt32"/> into the member of the struct <paramref name="target"/>
+        /// that <paramref name="set"/> assigns, named for that member, which stores a <typeparamref name="TEnum"/>'s own value.
+        /// </summary>
+        public void ReadUInt32<TTarget, TEnum>(ref TTarget target, RefAction<TTarget, TEnum> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : struct
+            where TEnum : struct, Enum
+        {
+            reader.Recorder?.Name(SetterPath(setter), typeof(TEnum));
+            set(ref target, ToEnum<TEnum>(reader.ReadUInt32()));
+        }
+
+        /// <summary>
+        /// Reads a runtime base type, the byte the game knows an object's class by, as the field <paramref name="name"/>.
+        /// </summary>
+        public byte ReadBaseType(string name)
+        {
+            reader.Recorder?.NameBaseType(name);
+            return reader.ReadByte();
+        }
+
+        /// <summary>
+        /// Reads a runtime base type, the byte the game knows an object's class by, into the member of
+        /// <paramref name="target"/> that <paramref name="set"/> assigns, named for that member.
+        /// </summary>
+        public void ReadBaseType<TTarget>(TTarget target, Action<TTarget, byte> set, [CallerArgumentExpression(nameof(set))] string setter = "")
+            where TTarget : class
+        {
+            reader.Recorder?.NameBaseType(SetterPath(setter));
+            set(target, reader.ReadByte());
+        }
+
+        /// <summary>
         /// Reads with <see cref="EndianReader.ReadByte"/> into the member of <paramref name="target"/> that
         /// <paramref name="set"/> assigns, named for that member.
         /// </summary>
@@ -596,6 +738,17 @@ internal static class FieldReads
     /// Each setter's path, parsed once. A setter is source text the compiler passes, so there are as
     /// many as there are reads in the codecs, and a map built reads them again for every field.
     /// </summary>
+    /// <summary>
+    /// The <typeparamref name="TEnum"/> a stored number is, cut to the enum's size as a cast would.
+    /// </summary>
+    private static TEnum ToEnum<TEnum>(long stored) where TEnum : struct, Enum => Unsafe.SizeOf<TEnum>() switch
+    {
+        sizeof(byte) => Unsafe.BitCast<byte, TEnum>((byte)stored),
+        sizeof(ushort) => Unsafe.BitCast<ushort, TEnum>((ushort)stored),
+        sizeof(uint) => Unsafe.BitCast<uint, TEnum>((uint)stored),
+        _ => Unsafe.BitCast<long, TEnum>(stored),
+    };
+
     private static readonly ConcurrentDictionary<string, string> SetterPaths = new(StringComparer.Ordinal);
 
     /// <summary>

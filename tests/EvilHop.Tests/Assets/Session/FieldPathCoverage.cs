@@ -17,6 +17,10 @@ internal static class FieldPathCoverage
     /// </summary>
     public const string CodecRegistry = "Codec registry";
 
+    /// <summary>Every codec that reads under <paramref name="profile"/> but the ones other tests register for types of their own.</summary>
+    public static IEnumerable<FieldCodec> CodecsOf(FormatProfile profile) =>
+        FieldPaths.CodecsOf(profile).Where(codec => Enum.IsDefined(codec.Type) && (codec.Kind == default || Enum.IsDefined(codec.Kind)));
+
     /// <summary>
     /// Every game and platform's profile, and each game's with every switch the other way, so between them the codecs
     /// take both sides of each.

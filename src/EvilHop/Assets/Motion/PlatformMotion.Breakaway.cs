@@ -58,12 +58,12 @@ public partial class PlatformMotion
             {
                 reader.ReadAssetId(motion, static (o, v) => o.BustModelId = v);
                 reader.ReadSingle(motion, static (o, v) => o.ResetDelay = v);
-                if (game is GameVersion.BFBB) reader.ReadUInt32(motion, static (o, v) => o.BreakFlags = (BreakawayBehavior)v);
+                if (game is GameVersion.BFBB) reader.ReadUInt32(motion, static (Breakaway o, BreakawayBehavior v) => o.BreakFlags = v);
             }
             else
             {
                 reader.ReadSingle(motion, static (o, v) => o.ResetDelay = v);
-                reader.ReadUInt32(motion, static (o, v) => o.BreakFlags = (BreakawayBehavior)v);
+                reader.ReadUInt32(motion, static (Breakaway o, BreakawayBehavior v) => o.BreakFlags = v);
                 reader.ReadSingle(motion, static (o, v) => o.CollisionOffTime = v);
             }
             return motion;

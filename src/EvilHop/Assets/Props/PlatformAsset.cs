@@ -103,9 +103,9 @@ public sealed class PlatformAsset() : EntityAsset(AssetType.Platform, baseType: 
 
         // Subtype derives from PlatformType, which derives from Motion - reassigned once both are read.
         byte subtype = asset.Physical.Subtype;
-        var platformType = (PlatformType)reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.PlatformType));
+        var platformType = reader.ReadByte<PlatformType>(PhysicalPrefix + nameof(asset.Physical.PlatformType));
         reader.SkipPadding(1);
-        reader.ReadUInt16(asset, static (o, v) => o.Physical.PlatformFlags = (Behavior)v);
+        reader.ReadUInt16(asset, static (PlatformAsset o, Behavior v) => o.Physical.PlatformFlags = v);
 
         if (platformType <= PlatformType.Pendulum)
         {

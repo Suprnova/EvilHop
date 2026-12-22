@@ -93,7 +93,7 @@ public sealed partial class CreditsAsset() : Asset(AssetType.Credits), Physical.
         reader.ReadUInt32(asset, static (o, v) => o.Physical.Magic = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.Version = v);
         reader.ReadAssetId(asset, static (o, v) => o.Physical.CreditsId = v);
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.State = (State)v);
+        reader.ReadUInt32(asset, static (CreditsAsset o, State v) => o.Physical.State = v);
         reader.ReadSingle(asset, static (o, v) => o.Duration = v);
         reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TotalSize)); // derived from the body instead
 

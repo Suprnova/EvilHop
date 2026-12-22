@@ -57,7 +57,7 @@ public sealed class GustAsset() : BaseAsset(AssetType.Gust, baseType: 0x1C)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadUInt32(asset, static (GustAsset o, Behavior v) => o.Flags = v);
         reader.ReadAssetId(asset, static (o, v) => o.VolumeId = v);
         reader.ReadAssetId(asset, static (o, v) => o.EffectVolumeId = v);
         reader.ReadVector3(asset, static (o, v) => o.Velocity = v);

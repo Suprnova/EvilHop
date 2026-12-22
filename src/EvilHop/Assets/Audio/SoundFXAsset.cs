@@ -99,7 +99,7 @@ public sealed class SoundFXAsset() : BaseAsset(AssetType.SoundFX, baseType: 0x13
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadUInt16(asset, static (o, v) => o.Physical.SFXFlags = (Behavior)v);
+        reader.ReadUInt16(asset, static (SoundFXAsset o, Behavior v) => o.Physical.SFXFlags = v);
         reader.ReadUInt16(asset, static (o, v) => o.Frequency = v);
         reader.ReadSingle(asset, static (o, v) => o.FrequencyMultiplier = v);
         reader.ReadAssetId(asset, static (o, v) => o.SoundId = v);

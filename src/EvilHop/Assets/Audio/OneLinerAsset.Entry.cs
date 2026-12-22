@@ -90,7 +90,7 @@ public partial class OneLinerAsset
             reader.ReadInt16(entry, static (o, v) => o.EventType = v);
             reader.ReadInt16(entry, static (o, v) => o.PlaysInMusicChannel = v != 0);
             reader.SkipRuntime(4, "Data"); // m_pData, the per-PlayerType data
-            reader.ReadInt32(entry, static (o, v) => o.Kind = (PlayerKind)v);
+            reader.ReadInt32(entry, static (Entry o, PlayerKind v) => o.Kind = v);
             reader.ReadInt32(entry, static (o, v) => o.FirstParam = v);
             reader.ReadSingle(entry, static (o, v) => o.SecondParam = v);
             return entry;

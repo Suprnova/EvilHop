@@ -140,7 +140,7 @@ public sealed class CutsceneAsset() : Asset(AssetType.Cutscene), ICutsceneHeader
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();
-            reader.ReadUInt32(ref value, static (ref o, v) => o.ModelKind = (ModelKind)v);
+            reader.ReadUInt32(ref value, static (ref Entry o, ModelKind v) => o.ModelKind = v);
             reader.ReadAssetId(ref value, static (ref o, v) => o.AssetId = v);
             reader.ReadUInt32(ref value, static (ref o, v) => o.ChunkSize = v);
             reader.ReadUInt32(ref value, static (ref o, v) => o.FileOffset = v);

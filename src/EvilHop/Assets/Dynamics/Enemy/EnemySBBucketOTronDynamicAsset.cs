@@ -44,7 +44,7 @@ public sealed class EnemySBBucketOTronDynamicAsset()
     {
         ReadEntity(asset, reader, profile);
         reader.ReadAssetId(asset, static (o, v) => o.SpawnGroupId = v);
-        reader.ReadInt32(asset, static (o, v) => o.Physical.SpawnMode = (BucketSpawnMode)v);
+        reader.ReadInt32(asset, static (EnemySBBucketOTronDynamicAsset o, BucketSpawnMode v) => o.Physical.SpawnMode = v);
         reader.ReadSingle(asset, static (o, v) => o.Physical.SpawnDelay = v);
         reader.ReadInt32(asset, static (o, v) => o.Physical.BucketFlags = v);
         reader.ReadInt32(asset, static (o, v) => o.Physical.MaxSpawn = v);

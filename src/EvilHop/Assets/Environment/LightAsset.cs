@@ -59,10 +59,10 @@ public sealed class LightAsset() : BaseAsset(AssetType.Light, baseType: 0x25)
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(asset, static (o, v) => o.Kind = (Shape)v);
-        reader.ReadByte(asset, static (o, v) => o.Effect = (Pattern)v);
+        reader.ReadByte(asset, static (LightAsset o, Shape v) => o.Kind = v);
+        reader.ReadByte(asset, static (LightAsset o, Pattern v) => o.Effect = v);
         reader.SkipPadding(2); // padding, always zero
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadUInt32(asset, static (LightAsset o, Behavior v) => o.Flags = v);
         reader.ReadRgba(asset, static (o, v) => o.Color = v);
         reader.ReadVector3(asset, static (o, v) => o.Direction = v);
         reader.ReadSingle(asset, static (o, v) => o.ConeAngle = v);

@@ -72,7 +72,7 @@ public partial class LightKitAsset
         internal static Light Read(EndianReader reader, FormatProfile _)
         {
             var light = new Light();
-            reader.ReadUInt32(light, static (o, v) => o.Type = (Shape)v);
+            reader.ReadUInt32(light, static (Light o, Shape v) => o.Type = v);
             reader.ReadRgba(light, static (o, v) => o.Color = v);
             reader.ReadVector3(light, static (o, v) => o.Right = v);
 

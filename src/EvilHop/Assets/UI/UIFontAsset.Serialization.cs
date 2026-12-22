@@ -15,7 +15,7 @@ public sealed partial class UIFontAsset
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (UIFlags)v);
+        reader.ReadUInt32(asset, static (UIFontAsset o, UIFlags v) => o.Flags = v);
         reader.ReadUInt16(asset, static (o, v) => o.Width = v);
         reader.ReadUInt16(asset, static (o, v) => o.Height = v);
         reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
@@ -24,8 +24,8 @@ public sealed partial class UIFontAsset
         reader.ReadVector2(asset, static (o, v) => o.BottomRightUV = v);
         reader.ReadVector2(asset, static (o, v) => o.BottomLeftUV = v);
 
-        reader.ReadUInt16(asset, static (o, v) => o.FontFlags = (Behavior)v);
-        reader.ReadByte(asset, static (o, v) => o.Mode = (FormattingMode)v);
+        reader.ReadUInt16(asset, static (UIFontAsset o, Behavior v) => o.FontFlags = v);
+        reader.ReadByte(asset, static (UIFontAsset o, FormattingMode v) => o.Mode = v);
         reader.ReadByte(asset, static (o, v) => o.FontId = v);
         reader.ReadAssetId(asset, static (o, v) => o.TextId = v);
         reader.ReadRgba32(asset, static (o, v) => o.BackdropColor = v);

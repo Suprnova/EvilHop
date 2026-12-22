@@ -92,7 +92,7 @@ public partial class SoundInfoAsset
             dataSize = reader.ReadInt32($"{nameof(Data)}.Length");
             reader.ReadUInt32(sample, static (o, v) => o.LoopStart = v);
             reader.ReadUInt32(sample, static (o, v) => o.LoopEnd = v);
-            reader.ReadUInt32(sample, static (o, v) => o.Mode = (SampleMode)v);
+            reader.ReadUInt32(sample, static (Sample o, SampleMode v) => o.Mode = v);
             reader.ReadUInt32(sample, static (o, v) => o.SampleRate = v);
             reader.ReadUInt16(sample, static (o, v) => o.Volume = v);
             reader.ReadInt16(sample, static (o, v) => o.Pan = v);

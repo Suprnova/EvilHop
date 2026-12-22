@@ -96,6 +96,22 @@ public enum FieldKind
 /// </param>
 public sealed record FieldEntry(uint Offset, uint Size, string Path, FieldSurface Surface, FieldKind Kind, Endianness Endianness)
 {
+    /// <summary>
+    /// The enum whose value the field stores, with <see cref="FlagsAttribute"/> when it stores flags, or
+    /// <see langword="null"/> when it stores none.
+    /// </summary>
+    /// <remarks>
+    /// Only when the number stored is the enum's own: a <see cref="ParticleSystemAsset"/>'s blend functions are stored one
+    /// less than their <see cref="RwBlendFunction"/>, so theirs is <see langword="null"/>.
+    /// </remarks>
+    public Type? EnumType { get; init; }
+
+    /// <summary>
+    /// Whether the field stores a runtime base type, the number the game knows an object's class by, as
+    /// <see cref="Physical.IBaseAsset.BaseType"/> does. No enum names them.
+    /// </summary>
+    public bool IsBaseType { get; init; }
+
     /// <summary>The offset just past the field's last byte.</summary>
     public uint End => Offset + Size;
 }

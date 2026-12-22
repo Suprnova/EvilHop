@@ -19,9 +19,9 @@ internal static class BaseAssetPrefix
     public static void Read(BaseAsset asset, EndianReader reader)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.BaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.BaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.BaseType = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.LinkCount = v);
-        reader.ReadInt16(asset, static (o, v) => o.Physical.BaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (BaseAsset o, BaseAssetFlags v) => o.Physical.BaseFlags = v);
     }
 
     /// <summary>
@@ -53,10 +53,10 @@ internal static class EntityAssetPrefix
     /// </param>
     public static void Read(IEntity entity, EndianReader reader, FormatProfile profile)
     {
-        reader.ReadByte(entity, static (o, v) => o.EntityFlags = (EntityFlags)v);
+        reader.ReadByte(entity, static (IEntity o, EntityFlags v) => o.EntityFlags = v);
         reader.ReadByte(entity, static (o, v) => o.Physical.Subtype = v);
         reader.ReadByte(entity, static (o, v) => o.Physical.PFlags = v);
-        reader.ReadByte(entity, static (o, v) => o.Physical.CollisionFlags = (CollisionFlags)v);
+        reader.ReadByte(entity, static (IEntity o, CollisionFlags v) => o.Physical.CollisionFlags = v);
 
         // Read and discarded, never modelled - it is always zero where it exists.
         if (profile.EntityHasPadding) reader.SkipPadding(4);
@@ -144,7 +144,7 @@ internal static class DynamicAssetPrefix
     /// </summary>
     public static void Read(DynamicAsset asset, EndianReader reader)
     {
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.Kind = (DynamicKind)v);
+        reader.ReadUInt32(asset, static (DynamicAsset o, DynamicKind v) => o.Physical.Kind = v);
         reader.ReadInt16(asset, static (o, v) => o.Physical.Version = v);
         reader.ReadInt16(asset, static (o, v) => o.Physical.Handle = v);
     }

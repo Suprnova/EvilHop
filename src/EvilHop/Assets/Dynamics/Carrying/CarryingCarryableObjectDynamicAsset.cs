@@ -97,14 +97,14 @@ public sealed class CarryingCarryableObjectDynamicAsset()
     internal static void Read(CarryingCarryableObjectDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.EntityBaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.EntityBaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.EntityLinkCount = v);
-        reader.ReadInt16(asset, static (o, v) => o.Physical.EntityBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (CarryingCarryableObjectDynamicAsset o, BaseAssetFlags v) => o.Physical.EntityBaseFlags = v);
         EntityAssetPrefix.Read(asset, reader, profile);
         reader.ReadSingle(asset, static (o, v) => o.Physical.AnimationSpeed = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.InitialAnimationState = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.Collision = (SimpleObjectAsset.CollisionKind)v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.SimpleFlags = (SimpleObjectAsset.Behavior)v);
+        reader.ReadByte(asset, static (CarryingCarryableObjectDynamicAsset o, SimpleObjectAsset.CollisionKind v) => o.Physical.Collision = v);
+        reader.ReadByte(asset, static (CarryingCarryableObjectDynamicAsset o, SimpleObjectAsset.Behavior v) => o.Physical.SimpleFlags = v);
         reader.SkipPadding(2); // always zero
         reader.ReadAssetId(asset, static (o, v) => o.PropertyId = v);
     }

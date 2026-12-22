@@ -89,8 +89,8 @@ public sealed partial class MovePointAsset() : BaseAsset(AssetType.MovePoint, ba
 
         reader.ReadVector3(asset, static (o, v) => o.Position = v);
         reader.ReadUInt16(asset, static (o, v) => o.Weight = v);
-        reader.ReadByte(asset, static (o, v) => o.Kind = (PathKind)v);
-        reader.ReadByte(asset, static (o, v) => o.Role = (BezierRole)v);
+        reader.ReadByte(asset, static (MovePointAsset o, PathKind v) => o.Kind = v);
+        reader.ReadByte(asset, static (MovePointAsset o, BezierRole v) => o.Role = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.FlagsProps = v);
         reader.SkipPadding(1); // pad, always zero
         int numPoints = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.NumPoints));

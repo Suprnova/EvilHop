@@ -90,13 +90,15 @@ instead of failing the whole archive to load.
 - **Field map** - a [`FieldMap`](../src/EvilHop/Assets/Session/FieldMap.cs) from `AssetView.Describe`:
   every byte of one asset as a `FieldEntry` with its member path (`Physical.BaseFlags`,
   `Links[2].Params[1]`), offset, size, surface (`Logical`, `Physical`, `Unmodeled`, or `Runtime` for a
-  slot the game fills at load), kind and byte
-  order (the platform's, or a fixed one a codec reads part of an asset in), and
+  slot the game fills at load), kind, byte
+  order (the platform's, or a fixed one a codec reads part of an asset in) and the enum it stores, if any, and
   `Locate`, which says which field sits at an offset. Bytes no read names are `Unnamed`, `Unread` or
   the `UnparsedTail`.
 - **Field path** - a [`FieldPath`](../src/EvilHop/Assets/Session/FieldPaths.cs) from `FieldPaths.Of`: a member
   path the field maps of an asset class can hold, whichever asset it is, with every index written `[]`
-  (`Links[].Params[]`), and the field's surface and kind.
+  (`Links[].Params[]`), and the field's surface, kind and enum.
+- **Base type** - the number the game knows an object's class by at runtime, stored in every `BaseAsset`'s header
+  (`Physical.BaseType`). No enum names them; a field that stores one has `IsBaseType` set.
 - **Field input** - a [`FieldInput`](../src/EvilHop/Assets/Serialization/FieldInput.cs): made-up bytes for a
   codec, given as the values of a few fields, which take it down one branch so that `FieldPaths` lists the
   fields it reads there.

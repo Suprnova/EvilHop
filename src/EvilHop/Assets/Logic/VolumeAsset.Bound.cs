@@ -33,7 +33,7 @@ public sealed partial class VolumeAsset
         /// <exception cref="InvalidDataException">The stored <see cref="ShapeKind"/> is unknown.</exception>
         internal static Bound Read(EndianReader reader, FormatProfile profile)
         {
-            var kind = (ShapeKind)reader.ReadByte(nameof(Kind));
+            var kind = reader.ReadByte<ShapeKind>(nameof(Kind));
             reader.SkipPadding(3); // padding, always zero
 
             long start = reader.BaseStream.Position;

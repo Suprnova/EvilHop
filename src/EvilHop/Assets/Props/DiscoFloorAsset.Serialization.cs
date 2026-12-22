@@ -37,7 +37,7 @@ public sealed partial class DiscoFloorAsset
 
         long bodyStart = reader.BaseStream.Position;
 
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadUInt32(asset, static (DiscoFloorAsset o, Behavior v) => o.Flags = v);
         reader.ReadSingle(asset, static (o, v) => o.TransitionDuration = v);
         reader.ReadSingle(asset, static (o, v) => o.StateDuration = v);
         uint offPrefixOffset = reader.ReadUInt32();

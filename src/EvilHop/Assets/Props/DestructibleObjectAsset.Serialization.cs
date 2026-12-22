@@ -19,9 +19,9 @@ public sealed partial class DestructibleObjectAsset
         reader.ReadUInt32(asset, static (o, v) => o.InitialAnimationState = v);
         reader.ReadUInt32(asset, static (o, v) => o.Health = v);
         reader.ReadAssetId(asset, static (o, v) => o.SpawnItemId = v);
-        reader.ReadUInt32(asset, static (o, v) => o.HitFlags = (DamageSource)v);
+        reader.ReadUInt32(asset, static (DestructibleObjectAsset o, DamageSource v) => o.HitFlags = v);
         reader.ReadByte(asset, static (o, v) => o.CollisionType = v);
-        reader.ReadByte(asset, static (o, v) => o.FxType = (Effect)v);
+        reader.ReadByte(asset, static (DestructibleObjectAsset o, Effect v) => o.FxType = v);
         reader.SkipPadding(2); // padding, always zero
         reader.ReadSingle(asset, static (o, v) => o.BlastRadius = v);
         reader.ReadSingle(asset, static (o, v) => o.BlastStrength = v);

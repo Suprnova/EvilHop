@@ -115,9 +115,9 @@ public sealed class TrainCarDynamicAsset()
     internal static void Read(TrainCarDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.EntityBaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.EntityBaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.EntityLinkCount = v);
-        reader.ReadInt16(asset, static (o, v) => o.Physical.EntityBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (TrainCarDynamicAsset o, BaseAssetFlags v) => o.Physical.EntityBaseFlags = v);
         EntityAssetPrefix.Read(asset, reader, profile);
         reader.ReadAssetId(asset, static (o, v) => o.ParentCarId = v);
         reader.ReadAssetId(asset, static (o, v) => o.StartSplineId = v);

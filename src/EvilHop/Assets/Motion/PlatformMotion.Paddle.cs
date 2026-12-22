@@ -84,7 +84,7 @@ public partial class PlatformMotion
             reader.ReadSingle(motion, static (o, v) => o.OrientationLoop = v);
             motion.Orientations = [.. Enumerable.Range(0, count).Select(i => reader.Element(nameof(Orientations), i).ReadSingle())];
             reader.SkipPadding(sizeof(float) * (MaxOrientations - count));
-            reader.ReadUInt32(motion, static (o, v) => o.PaddleFlags = (PaddleBehavior)v);
+            reader.ReadUInt32(motion, static (Paddle o, PaddleBehavior v) => o.PaddleFlags = v);
             reader.ReadSingle(motion, static (o, v) => o.RotateSpeed = v);
             reader.ReadSingle(motion, static (o, v) => o.AccelTime = v);
             reader.ReadSingle(motion, static (o, v) => o.DecelTime = v);

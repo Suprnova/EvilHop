@@ -15,20 +15,20 @@ public sealed partial class SurfaceAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(asset, static (o, v) => o.Damage = (DamageKind)v);
+        reader.ReadByte(asset, static (SurfaceAsset o, DamageKind v) => o.Damage = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.GameSticky = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.GameDamageFlags = (DamageBehavior)v);
+        reader.ReadByte(asset, static (SurfaceAsset o, DamageBehavior v) => o.Physical.GameDamageFlags = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.SurfType = v);
         reader.SkipPadding(1); // padding, always zero
         reader.ReadByte(asset, static (o, v) => o.SlideStartAngle = v);
         reader.ReadByte(asset, static (o, v) => o.SlideStopAngle = v);
-        reader.ReadByte(asset, static (o, v) => o.PhysFlags = (PhysicsBehavior)v);
+        reader.ReadByte(asset, static (SurfaceAsset o, PhysicsBehavior v) => o.PhysFlags = v);
         reader.ReadSingle(asset, static (o, v) => o.Friction = v);
 
         using (reader.Field(nameof(asset.MaterialFx))) asset.MaterialFx = MaterialEffect.Read(reader, profile);
         using (reader.Field(nameof(asset.ColorFx))) asset.ColorFx = ColorEffect.Read(reader, profile);
 
-        var textureAnimFlags = (AnimationSlot)reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TextureAnimFlags));
+        var textureAnimFlags = reader.ReadUInt32<AnimationSlot>(PhysicalPrefix + nameof(asset.Physical.TextureAnimFlags));
         var textureAnim0 = reader.Element(nameof(asset.TextureAnims), 0, profile, static (r, p) => TextureEffect.Read(r, p));
         var textureAnim1 = reader.Element(nameof(asset.TextureAnims), 1, profile, static (r, p) => TextureEffect.Read(r, p));
         textureAnim0.IsEnabled = textureAnimFlags.HasFlag(AnimationSlot.Slot0);
@@ -36,7 +36,7 @@ public sealed partial class SurfaceAsset
         asset.TextureAnims = [textureAnim0, textureAnim1];
         asset.Physical.TextureAnimFlags = textureAnimFlags;
 
-        var uvfxFlags = (UVSlot)reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.UvfxFlags));
+        var uvfxFlags = reader.ReadUInt32<UVSlot>(PhysicalPrefix + nameof(asset.Physical.UvfxFlags));
         var uvfx0 = reader.Element(nameof(asset.Uvfxs), 0, profile, static (r, p) => UVEffect.Read(r, p));
         var uvfx1 = reader.Element(nameof(asset.Uvfxs), 1, profile, static (r, p) => UVEffect.Read(r, p));
         uvfx0.IsEnabled = uvfxFlags.HasFlag(UVSlot.Slot0);

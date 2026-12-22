@@ -81,7 +81,7 @@ public sealed class LogicMissionDynamicAsset()
     {
         asset.Physical.RequiredMissionIds = [.. Enumerable.Range(0, RequiredMissionSlots)
             .Select(i => reader.Element(PhysicalPrefix + nameof(asset.Physical.RequiredMissionIds), i).ReadAssetId())];
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.InitialLockStatus = (MissionStatus)v);
+        reader.ReadUInt32(asset, static (LogicMissionDynamicAsset o, MissionStatus v) => o.Physical.InitialLockStatus = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.OnceOnly = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.LoadInSlot = v);
         reader.SkipPadding(2); // always zero

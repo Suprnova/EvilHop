@@ -95,9 +95,9 @@ public abstract class EnemyIN2DynamicAsset(DynamicKind kind, short version)
     internal static void ReadEnemy(EnemyIN2DynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.EntityBaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.EntityBaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.EntityLinkCount = v);
-        reader.ReadInt16(asset, static (o, v) => o.Physical.EntityBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (EnemyIN2DynamicAsset o, BaseAssetFlags v) => o.Physical.EntityBaseFlags = v);
         EntityAssetPrefix.Read(asset, reader, profile);
         reader.ReadAssetId(asset, static (o, v) => o.NavigationMeshId = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.NPCFlags = v);

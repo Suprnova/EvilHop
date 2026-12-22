@@ -11,6 +11,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   profile)` gives every path `AssetView.Describe` can give for one, each index written `[]`, with its surface and kind.
   An abstract class lists the fields its own members can have: `Links[].CheckAssetId` for `BaseAsset`.
   `FieldPaths.ClassesOf(profile)` gives the classes there are.
+- `FieldEntry.EnumType` and `FieldPath.EnumType`, the enum whose value a field stores: `BaseAssetFlags` for
+  `Physical.BaseFlags`. They are `null` where none is stored, or where the number stored isn't the enum's own.
+- `FieldEntry.IsBaseType` and `FieldPath.IsBaseType`, set for a field that stores a runtime base type, as
+  `Physical.BaseType` does. Both are part of a `FieldEntry`'s equality.
+- `EntityMotion.Kind`, the enum a map's `Motion.Type` stores.
 
 ### Changed
 

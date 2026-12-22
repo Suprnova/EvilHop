@@ -92,7 +92,7 @@ public sealed class TriggerAsset() : EntityAsset(AssetType.Trigger, baseType: 0x
         if (profile.TriggerHasDirectionAndFlags)
         {
             reader.ReadVector3(asset, static (o, v) => o.Direction = v);
-            reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+            reader.ReadUInt32(asset, static (TriggerAsset o, Behavior v) => o.Flags = v);
         }
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

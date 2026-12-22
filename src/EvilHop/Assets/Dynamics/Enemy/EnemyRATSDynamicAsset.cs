@@ -91,9 +91,9 @@ public abstract class EnemyRATSDynamicAsset(DynamicKind kind, short version)
     internal static void ReadEnemy(EnemyRATSDynamicAsset asset, EndianReader reader, FormatProfile profile)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.EntityBaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.EntityBaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.EntityLinkCount = v);
-        reader.ReadInt16(asset, static (o, v) => o.Physical.EntityBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (EnemyRATSDynamicAsset o, BaseAssetFlags v) => o.Physical.EntityBaseFlags = v);
         EntityAssetPrefix.Read(asset, reader, profile);
         reader.ReadAssetId(asset, static (o, v) => o.LightKitId = v);
         reader.ReadAssetId(asset, static (o, v) => o.NPCWallsId = v);

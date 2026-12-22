@@ -38,7 +38,7 @@ public partial class SoundInfoAsset
         {
             var value = new Sound();
             reader.ReadAssetId(value, static (o, v) => o.SoundAssetId = v);
-            reader.ReadByte(value, static (o, v) => o.Flags = (Identity)v);
+            reader.ReadByte(value, static (Sound o, Identity v) => o.Flags = v);
             reader.ReadByte(value, static (o, v) => o.SampleIndex = v);
             reader.ReadByte(value, static (o, v) => o.SoundBankIndex = v);
             reader.ReadByte(value, static (o, v) => o.SoundInfoIndex = v);

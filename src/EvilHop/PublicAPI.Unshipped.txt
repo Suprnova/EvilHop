@@ -1,8 +1,24 @@
 #nullable enable
+EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.ExtendRetract = 0 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.Mechanism = 4 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.MovePoint = 3 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.None = 6 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.Orbit = 1 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.Pendulum = 5 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.EntityMotion.Kind.Spline = 2 -> EvilHop.Assets.EntityMotion.Kind
+EvilHop.Assets.FieldEntry.EnumType.get -> System.Type?
+EvilHop.Assets.FieldEntry.EnumType.init -> void
+EvilHop.Assets.FieldEntry.IsBaseType.get -> bool
+EvilHop.Assets.FieldEntry.IsBaseType.init -> void
 EvilHop.Assets.FieldPath
 EvilHop.Assets.FieldPath.<Clone>$() -> EvilHop.Assets.FieldPath!
+EvilHop.Assets.FieldPath.EnumType.get -> System.Type?
+EvilHop.Assets.FieldPath.EnumType.init -> void
 EvilHop.Assets.FieldPath.Equals(EvilHop.Assets.FieldPath? other) -> bool
 EvilHop.Assets.FieldPath.FieldPath() -> void
+EvilHop.Assets.FieldPath.IsBaseType.get -> bool
+EvilHop.Assets.FieldPath.IsBaseType.init -> void
 EvilHop.Assets.FieldPath.Kind.get -> EvilHop.Assets.FieldKind
 EvilHop.Assets.FieldPath.Kind.init -> void
 EvilHop.Assets.FieldPath.Path.get -> string!

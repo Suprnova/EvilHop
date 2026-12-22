@@ -24,7 +24,7 @@ public sealed partial class BoulderAsset
         reader.ReadSingle(asset, static (o, v) => o.MaxAngularVelocity = v);
         reader.ReadSingle(asset, static (o, v) => o.Stickiness = v);
         reader.ReadSingle(asset, static (o, v) => o.BounceDamping = v);
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (Behavior)v);
+        reader.ReadUInt32(asset, static (BoulderAsset o, Behavior v) => o.Flags = v);
         reader.ReadSingle(asset, static (o, v) => o.KillTimer = v);
         reader.ReadUInt32(asset, static (o, v) => o.Hitpoints = v);
         reader.ReadAssetId(asset, static (o, v) => o.BounceSoundId = v);

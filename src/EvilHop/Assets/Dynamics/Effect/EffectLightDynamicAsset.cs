@@ -74,7 +74,7 @@ public sealed class EffectLightDynamicAsset()
 
     internal static void Read(EffectLightDynamicAsset asset, EndianReader reader, FormatProfile _)
     {
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.LightType = (LightKind)v);
+        reader.ReadUInt32(asset, static (EffectLightDynamicAsset o, LightKind v) => o.Physical.LightType = v);
         reader.ReadAssetId(asset, static (o, v) => o.LightEffectId = v);
         reader.ReadSingle(asset, static (o, v) => o.Physical.LightEffectSpeed = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.LightFlags = v);

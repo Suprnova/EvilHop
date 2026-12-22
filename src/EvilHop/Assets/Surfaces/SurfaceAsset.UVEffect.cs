@@ -81,7 +81,7 @@ public partial class SurfaceAsset
         internal static UVEffect Read(EndianReader reader, FormatProfile profile)
         {
             var uvfx = new UVEffect();
-            reader.ReadInt32(uvfx, static (o, v) => o.Mode = (AnimationMode)v);
+            reader.ReadInt32(uvfx, static (UVEffect o, AnimationMode v) => o.Mode = v);
             reader.ReadSingle(uvfx, static (o, v) => o.Rotation = v);
             reader.ReadSingle(uvfx, static (o, v) => o.RotationSpeed = v);
             reader.ReadVector3(uvfx, static (o, v) => o.Translation = v);

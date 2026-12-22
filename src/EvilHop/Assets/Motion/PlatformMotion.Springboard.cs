@@ -88,7 +88,7 @@ public partial class PlatformMotion
             reader.ReadAssetId(motion, static (o, v) => o.IdleAnimationId = v);
             reader.SkipPadding(4);
             reader.ReadVector3(motion, static (o, v) => o.JumpDirection = v);
-            if (game is not GameVersion.N100F) reader.ReadUInt32(motion, static (o, v) => o.SpringFlags = (LockingBehavior)v);
+            if (game is not GameVersion.N100F) reader.ReadUInt32(motion, static (Springboard o, LockingBehavior v) => o.SpringFlags = v);
             return motion;
         }
 

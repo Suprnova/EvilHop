@@ -60,7 +60,7 @@ public sealed class LogicTaskDynamicAsset()
         reader.ReadAssetId(asset, static (o, v) => o.Physical.CheckpointId = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.Required = v);
         reader.SkipPadding(3); // always zero
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.InitialAvailability = (TaskAvailability)v);
+        reader.ReadUInt32(asset, static (LogicTaskDynamicAsset o, TaskAvailability v) => o.Physical.InitialAvailability = v);
         asset.Physical.RequiredTaskIds = [.. Enumerable.Range(0, RequiredTaskSlots)
             .Select(i => reader.Element(PhysicalPrefix + nameof(asset.Physical.RequiredTaskIds), i).ReadAssetId())];
     }

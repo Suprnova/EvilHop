@@ -40,7 +40,7 @@ public partial class ShrapnelAsset
         internal static Fragment Read(EndianReader reader, FormatProfile profile)
         {
             var value = new Fragment();
-            reader.ReadUInt32(value, static (o, v) => o.Kind = (FragmentKind)v);
+            reader.ReadUInt32(value, static (Fragment o, FragmentKind v) => o.Kind = v);
             reader.ReadAssetId(value, static (o, v) => o.Id = v);
             reader.ReadAssetId(value, static (o, v) => o.ParentId0 = v);
             reader.ReadAssetId(value, static (o, v) => o.ParentId1 = v);

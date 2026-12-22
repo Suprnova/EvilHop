@@ -148,14 +148,14 @@ public class FieldMapTests
     }
 
     /// <summary>Named fields no member holds: the type byte of a motion, which its class stands for.</summary>
-    private static readonly string[] Memberless = ["Motion.Type"];
+    internal static readonly string[] Memberless = ["Motion.Type"];
 
     private static bool IsUnnamed(string path) =>
         path == FieldMap.Unnamed || path.EndsWith($".{FieldMap.Unnamed}", StringComparison.Ordinal);
 
-    private static readonly object Unresolved = "unresolved";
+    internal static readonly object Unresolved = "unresolved";
 
-    private static object? ValueAt(object? value, string path)
+    internal static object? ValueAt(object? value, string path)
     {
         while (path.Length > 0)
         {

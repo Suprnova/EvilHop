@@ -16,9 +16,9 @@ public abstract partial class CameraAsset
         // store fields for later, until we have a concrete Camera subclass instance after reading
         // kind.
         var baseId = reader.ReadAssetId(PhysicalPrefix + nameof(Physical.BaseId));
-        var baseType = reader.ReadByte(PhysicalPrefix + nameof(Physical.BaseType));
+        var baseType = reader.ReadBaseType(PhysicalPrefix + nameof(Physical.BaseType));
         var linkCount = reader.ReadByte(PhysicalPrefix + nameof(Physical.LinkCount));
-        var baseFlags = (BaseAssetFlags)reader.ReadInt16(PhysicalPrefix + nameof(Physical.BaseFlags));
+        var baseFlags = reader.ReadInt16<BaseAssetFlags>(PhysicalPrefix + nameof(Physical.BaseFlags));
 
         var position = reader.ReadVector3(nameof(Position));
         var forward = reader.ReadVector3(nameof(Forward));
@@ -35,7 +35,7 @@ public abstract partial class CameraAsset
         var fov = reader.ReadSingle(nameof(Fov));
         // TODO: the 2001-06-11 prototype's five fields here are zero in every sample; their order is assumed from the retail layout
         var transitionTime = reader.ReadSingle(nameof(TransitionTime));
-        var transitionType = (CameraTransitionKind)reader.ReadInt32(nameof(TransitionType));
+        var transitionType = reader.ReadInt32<CameraTransitionKind>(nameof(TransitionType));
         var cameraFlags = reader.ReadUInt32(PhysicalPrefix + nameof(Physical.CameraFlags));
         var fadeUp = reader.ReadSingle(nameof(FadeUp));
         var fadeDown = reader.ReadSingle(nameof(FadeDown));
@@ -54,7 +54,7 @@ public abstract partial class CameraAsset
             markerId1 = reader.ReadAssetId(nameof(MarkerId1));
             markerId2 = reader.ReadAssetId(nameof(MarkerId2));
         }
-        var kind = (CameraKind)reader.ReadByte(nameof(Kind));
+        var kind = reader.ReadByte<CameraKind>(nameof(Kind));
         reader.SkipPadding(3); // padding, always zero
         long typeEnd = reader.BaseStream.Position;
 

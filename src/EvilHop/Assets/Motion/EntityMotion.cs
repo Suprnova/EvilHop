@@ -36,11 +36,11 @@ public abstract partial class EntityMotion : Motion
     internal static EntityMotion Read(EndianReader reader, FormatProfile profile)
     {
         long start = reader.BaseStream.Position;
-        var type = (Kind)reader.ReadByte(nameof(Type));
+        var type = reader.ReadByte<Kind>(nameof(Type));
         bool useBanking = false;
         if (type is Kind.MovePoint) useBanking = reader.ReadByte(nameof(MovePoint.UseBanking)) == 1;
         else reader.SkipPadding(1); // use_banking, unused outside MovePoint
-        var flags = (Behavior)reader.ReadUInt16(nameof(Flags));
+        var flags = reader.ReadUInt16<Behavior>(nameof(Flags));
 
         EntityMotion motion = type switch
         {
@@ -90,12 +90,12 @@ public abstract partial class EntityMotion : Motion
     internal static Behavior ReadEmpty(EndianReader reader, FormatProfile profile)
     {
         long start = reader.BaseStream.Position;
-        var type = (Kind)reader.ReadByte(nameof(Type));
+        var type = reader.ReadByte<Kind>(nameof(Type));
         if (type is not Kind.None)
             throw new InvalidDataException($"Expected an empty Motion block, found motion type 0x{(byte)type:X2}.");
 
         reader.SkipPadding(1); // use_banking, always zero
-        var flags = (Behavior)reader.ReadUInt16(nameof(Flags));
+        var flags = reader.ReadUInt16<Behavior>(nameof(Flags));
         reader.EndBlock(start, BlockSize(profile.Game));
         return flags;
     }
@@ -112,16 +112,24 @@ public abstract partial class EntityMotion : Motion
     }
 
     /// <summary>
-    /// Every type a Motion block can store.
+    /// Every type a Motion block can store, as the field <c>Motion.Type</c> of a <see cref="FieldMap"/>.
     /// </summary>
-    internal enum Kind : byte
+    /// <remarks>No member holds one: the class of an <see cref="EntityMotion"/> says which it is.</remarks>
+    public enum Kind : byte
     {
+        /// <summary>An <see cref="EntityMotion.ExtendRetract"/>.</summary>
         ExtendRetract = 0,
+        /// <summary>An <see cref="EntityMotion.Orbit"/>.</summary>
         Orbit = 1,
+        /// <summary>An <see cref="EntityMotion.Spline"/>.</summary>
         Spline = 2,
+        /// <summary>An <see cref="EntityMotion.MovePoint"/>.</summary>
         MovePoint = 3,
+        /// <summary>An <see cref="EntityMotion.Mechanism"/>.</summary>
         Mechanism = 4,
+        /// <summary>An <see cref="EntityMotion.Pendulum"/>.</summary>
         Pendulum = 5,
+        /// <summary>No <see cref="EntityMotion"/>: the block of an entity with none, or with a <see cref="PlatformMotion"/>.</summary>
         None = 6,
     }
 }

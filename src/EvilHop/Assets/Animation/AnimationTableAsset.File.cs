@@ -63,7 +63,7 @@ public partial class AnimationTableAsset
         internal static File Read(EndianReader reader, FormatProfile _)
         {
             var value = new File();
-            reader.ReadUInt32(value, static (o, v) => o.Flags = (Behavior)v);
+            reader.ReadUInt32(value, static (File o, Behavior v) => o.Flags = v);
             reader.ReadSingle(value, static (o, v) => o.Duration = v);
             reader.ReadSingle(value, static (o, v) => o.TimeOffset = v);
             reader.ReadUInt16(value, static (o, v) => o.NumAnimsX = v);

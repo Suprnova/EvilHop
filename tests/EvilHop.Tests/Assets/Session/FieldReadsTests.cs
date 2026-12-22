@@ -11,7 +11,8 @@ public class FieldReadsTests
     [Theory]
     [InlineData("static (o, v) => o.Seconds = v", "Seconds")]
     [InlineData("static (o, v) => o.Physical.Loop = v", "Physical.Loop")]
-    [InlineData("static (o, v) => o.PaddleFlags = (PaddleBehavior)v", "PaddleFlags")]
+    [InlineData("static (Paddle o, PaddleBehavior v) => o.PaddleFlags = v", "PaddleFlags")]
+    [InlineData("static (ref CutsceneAsset.Entry o, ModelKind v) => o.ModelKind = v", "ModelKind")]
     [InlineData("static (ref o, v) => o.Enabled = v != 0", "Enabled")]
     public void SetterPath_LambdaAssigningAMember_IsTheMembersPath(string setter, string path) =>
         Assert.Equal(path, FieldReads.SetterPath(setter));
@@ -23,6 +24,24 @@ public class FieldReadsTests
     [InlineData("static (o, v) => o._exitCount = v")]
     public void SetterPath_NotALambdaAssigningAMember_ThrowsArgumentException(string setter) =>
         Assert.Throws<ArgumentException>(() => FieldReads.SetterPath(setter));
+
+    private enum Narrow : byte { Last = 0xFF }
+
+    private enum Signed : int { MinusTwo = -2 }
+
+    private enum Wide : long { MinusTwo = -2 }
+
+    // The conversion a cast makes: cut to a smaller enum, a signed number's sign kept in a larger one.
+    [Fact]
+    public void Read_IntoAnEnumOfAnotherSize_ConvertsAsACastDoes()
+    {
+        using var reader = new EndianReader(new MemoryStream([0x12, 0x34, 0x56, 0xFF, 0xFF, 0xFE, 0xFF, 0xFE, 0x80]), Endianness.Big);
+
+        Assert.Equal(Narrow.Last, reader.ReadUInt32<Narrow>("Value"));
+        Assert.Equal(Signed.MinusTwo, reader.ReadInt16<Signed>("Value"));
+        Assert.Equal(Wide.MinusTwo, reader.ReadInt16<Wide>("Value"));
+        Assert.Equal((Signed)0x80, reader.ReadByte<Signed>("Value"));
+    }
 
     // A setter that isn't static can capture, and a lambda that captures allocates at every read.
     [Theory]

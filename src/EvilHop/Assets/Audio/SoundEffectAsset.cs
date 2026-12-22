@@ -61,7 +61,7 @@ public sealed class SoundEffectAsset() : BaseAsset(AssetType.SoundEffect, baseTy
         reader.ReadAssetId(asset, static (o, v) => o.SoundGroupId = v);
         reader.ReadAssetId(asset, static (o, v) => o.AttachId = v);
         reader.ReadVector3(asset, static (o, v) => o.Position = v);
-        reader.ReadUInt32(asset, static (o, v) => o.Physical.SoundFlags = (Behavior)v);
+        reader.ReadUInt32(asset, static (SoundEffectAsset o, Behavior v) => o.Physical.SoundFlags = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
             asset.Links.Add(Link.Read(reader, profile, i));

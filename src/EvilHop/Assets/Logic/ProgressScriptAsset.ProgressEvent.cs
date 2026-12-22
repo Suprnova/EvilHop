@@ -25,7 +25,7 @@ public partial class ProgressScriptAsset
         private ProgressEvent(EndianReader reader)
         {
             reader.ReadSingle(this, static (o, v) => o.Percent = v);
-            reader.ReadInt32(this, static (o, v) => o.Flags = (Behavior)v);
+            reader.ReadInt32(this, static (ProgressEvent o, Behavior v) => o.Flags = v);
             reader.ReadAssetId(this, static (o, v) => o.WidgetId = v);
             reader.ReadUInt32(this, static (o, v) => o.ParamEvent = v);
             Param = RawParameter.ReadFour(reader, nameof(Param));

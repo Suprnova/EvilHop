@@ -55,7 +55,7 @@ public partial class PipeInfoTableAsset
 
             if (profile.Game is not GameVersion.BFBB)
             {
-                reader.ReadByte(entry, static (o, v) => o.Layer = (RenderingLayer)v);
+                reader.ReadByte(entry, static (Entry o, RenderingLayer v) => o.Layer = v);
                 reader.ReadByte(entry, static (o, v) => o.AlphaDiscard = v);
                 reader.SkipPadding(2); // padding, always zero
             }

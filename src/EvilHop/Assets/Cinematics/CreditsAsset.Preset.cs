@@ -51,7 +51,7 @@ public partial class CreditsAsset
         {
             var preset = new Preset();
             reader.ReadUInt16(preset, static (o, v) => o.Index = v);
-            reader.ReadUInt16(preset, static (o, v) => o.Alignment = (Alignment)v);
+            reader.ReadUInt16(preset, static (Preset o, Alignment v) => o.Alignment = v);
             reader.ReadSingle(preset, static (o, v) => o.Delay = v);
             reader.ReadSingle(preset, static (o, v) => o.InnerSpacing = v);
 

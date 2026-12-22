@@ -23,25 +23,38 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
     /// <summary>Each open scope's path, the scopes before it joined in: a field's path is the innermost's and its name.</summary>
     private readonly List<string> _scopes = [];
     private int _depth;
-    private (string Path, FieldSurface Surface)? _next;
+    private Naming? _next;
     private string? _lastPath;
 
-    /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes.</summary>
-    public void Name(string name)
+    /// <summary>What the next read's field is.</summary>
+    private readonly record struct Naming(string Path, FieldSurface Surface, Type? EnumType = null, bool IsBaseType = false);
+
+    /// <summary>
+    /// Names the next read's field <paramref name="name"/>, under the open scopes, which stores a value of
+    /// <paramref name="enumType"/> if it is given.
+    /// </summary>
+    public void Name(string name, Type? enumType = null)
     {
         string path = PathOf(name);
-        _next = (path, SurfaceOf(path));
+        _next = new Naming(path, SurfaceOf(path), enumType);
+    }
+
+    /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes, as a runtime base type.</summary>
+    public void NameBaseType(string name)
+    {
+        string path = PathOf(name);
+        _next = new Naming(path, SurfaceOf(path), IsBaseType: true);
     }
 
     /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes, as bytes no surface models.</summary>
-    public void NameUnmodeled(string name) => _next = (PathOf(name), FieldSurface.Unmodeled);
+    public void NameUnmodeled(string name) => _next = new Naming(PathOf(name), FieldSurface.Unmodeled);
 
     /// <summary>Names the next read's field <paramref name="name"/>, under the open scopes, as a slot the game fills at runtime.</summary>
-    public void NameRuntime(string name) => _next = (PathOf(name), FieldSurface.Runtime);
+    public void NameRuntime(string name) => _next = new Naming(PathOf(name), FieldSurface.Runtime);
 
     /// <summary>Names the next read's field as padding after the last field read.</summary>
     public void NamePadding() =>
-        _next = (_lastPath is null ? PathOf(Padding) : $"{_lastPath}.{Padding}", FieldSurface.Unmodeled);
+        _next = new Naming(_lastPath is null ? PathOf(Padding) : $"{_lastPath}.{Padding}", FieldSurface.Unmodeled);
 
     /// <summary>Opens the scope <paramref name="segment"/>: a member, or an element <c>name[index]</c>.</summary>
     public void Push(string segment) => _scopes.Add(PathOf(segment));
@@ -69,14 +82,18 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldI
     {
         if (--_depth > 0) return;
 
-        var (path, surface) = _next ?? (PathOf(FieldMap.Unnamed), FieldSurface.Logical);
+        var named = _next ?? new Naming(PathOf(FieldMap.Unnamed), FieldSurface.Logical);
         _next = null;
         if (stream.Position <= start) return;
 
-        var field = new FieldEntry((uint)start, (uint)(stream.Position - start), path, surface, kind, order);
+        var field = new FieldEntry((uint)start, (uint)(stream.Position - start), named.Path, named.Surface, kind, order)
+        {
+            EnumType = named.EnumType,
+            IsBaseType = named.IsBaseType,
+        };
         if (_reads.Count > 0 && field.Offset < _reads[^1].End) _inOrder = false;
         _reads.Add(field);
-        _lastPath = path;
+        _lastPath = named.Path;
     }
 
     /// <summary>

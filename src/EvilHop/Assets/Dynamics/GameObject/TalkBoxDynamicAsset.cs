@@ -120,11 +120,11 @@ public sealed partial class TalkBoxDynamicAsset() : DynamicAsset(DynamicKind.Tal
         reader.ReadByte(asset, static (o, v) => o.TrapsPlayer = v != 0);
         reader.ReadByte(asset, static (o, v) => o.Physical.Pause = v);
         reader.ReadByte(asset, static (o, v) => o.AllowQuit = v != 0);
-        reader.ReadByte(asset, static (o, v) => o.TriggerPads = (PadTriggerMode)v);
+        reader.ReadByte(asset, static (TalkBoxDynamicAsset o, PadTriggerMode v) => o.TriggerPads = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.Page = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.Show = v);
         reader.ReadByte(asset, static (o, v) => o.Physical.Hide = v);
-        reader.ReadByte(asset, static (o, v) => o.AudioEffect = (AudioEffectKind)v);
+        reader.ReadByte(asset, static (TalkBoxDynamicAsset o, AudioEffectKind v) => o.AudioEffect = v);
         reader.ReadAssetId(asset, static (o, v) => o.TeleportTargetId = v);
         using (reader.Field(nameof(asset.AutoWait))) asset.AutoWait = AutoWaitSettings.Read(reader, profile);
         reader.ReadAssetId(asset, static (o, v) => o.SkipPromptId = v);

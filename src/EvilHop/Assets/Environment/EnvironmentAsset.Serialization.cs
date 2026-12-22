@@ -22,7 +22,7 @@ public sealed partial class EnvironmentAsset
 
         if (profile.EnvironmentHasExtendedFields)
         {
-            reader.ReadUInt32(asset, static (o, v) => o.Climate = (Weather)v);
+            reader.ReadUInt32(asset, static (EnvironmentAsset o, Weather v) => o.Climate = v);
             reader.ReadSingle(asset, static (o, v) => o.ClimateStrengthMin = v);
             reader.ReadSingle(asset, static (o, v) => o.ClimateStrengthMax = v);
             reader.ReadAssetId(asset, static (o, v) => o.BspLightKitId = v);

@@ -24,6 +24,12 @@ public sealed record FieldPath
 
     /// <summary>How the field's bytes are read.</summary>
     public required FieldKind Kind { get; init; }
+
+    /// <inheritdoc cref="FieldEntry.EnumType"/>
+    public Type? EnumType { get; init; }
+
+    /// <inheritdoc cref="FieldEntry.IsBaseType"/>
+    public bool IsBaseType { get; init; }
 }
 
 /// <summary>
@@ -161,7 +167,14 @@ public static class FieldPaths
         string[] segments = field.Path.Split('.');
         return segments.Contains(FieldMap.Unnamed) || (field.Surface is FieldSurface.Unmodeled && segments[^1] is not Padding)
             ? null
-            : new FieldPath { Path = Indexless(field.Path), Surface = field.Surface, Kind = field.Kind };
+            : new FieldPath
+            {
+                Path = Indexless(field.Path),
+                Surface = field.Surface,
+                Kind = field.Kind,
+                EnumType = field.EnumType,
+                IsBaseType = field.IsBaseType,
+            };
     }
 
     /// <summary><paramref name="path"/> with every index written <c>[]</c>.</summary>

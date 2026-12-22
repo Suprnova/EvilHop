@@ -76,7 +76,7 @@ public sealed class UIAsset() : EntityAsset(AssetType.UI, baseType: 0x20), IHasS
         BaseAssetPrefix.Read(asset, reader);
         EntityAssetPrefix.Read(asset, reader, profile);
 
-        reader.ReadUInt32(asset, static (o, v) => o.Flags = (UIFlags)v);
+        reader.ReadUInt32(asset, static (UIAsset o, UIFlags v) => o.Flags = v);
         reader.ReadUInt16(asset, static (o, v) => o.Width = v);
         reader.ReadUInt16(asset, static (o, v) => o.Height = v);
         reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);

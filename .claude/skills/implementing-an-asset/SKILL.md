@@ -451,10 +451,14 @@ compute one from a name (only relevant to `Asset.CalculateId()`, not to a codec)
 **Every read is named**, through the overloads in `FieldReads.cs`, so `AssetView.Describe` can say
 which field sits at each byte. A read that assigns a member takes the object and a `static` setter and
 is named for that member: `reader.ReadSingle(asset, static (o, v) => o.Gravity = v)`,
-`reader.ReadByte(asset, static (o, v) => o.Physical.Mode = (Mode)v)`, `reader.ReadByte(asset, static (o,
-v) => o.Enabled = v != 0)`. A struct goes by `ref`: `reader.ReadUInt16(ref value, static (ref o, v) =>
-o.VertexA = v)`. The setter must be `static`, or naming throws: one that captures allocates a delegate
-at every read. Build nested types with a bare constructor and setter reads, not an object initializer.
+`reader.ReadByte(asset, static (o, v) => o.Enabled = v != 0)`. An enum's setter takes the enum, with both types
+written, and never a cast: `reader.ReadByte(asset, static (FooAsset o, Mode v) => o.Physical.Mode = v)`, or
+`reader.ReadByte<Mode>(nameof(Mode))` into a local; the read is the stored number's width, whatever the enum's,
+and the field's `EnumType` comes from it. Cast only when the stored number isn't the enum's own, as
+`ParticleSystemAsset`'s blend functions, and add the field to `FieldPathsTests.StoredInAnotherForm`. A runtime
+base type is `reader.ReadBaseType(asset, static (o, v) => o.Physical.EntityBaseType = v)`. A struct goes by `ref`:
+`reader.ReadUInt16(ref value, static (ref o, v) => o.VertexA = v)`. The setter must be `static`, or naming
+throws: one that captures allocates a delegate at every read. Build nested types with a bare constructor and setter reads, not an object initializer.
 A `Field`/`Element` read that needs the profile passes it, `reader.Field(nameof(Red), profile, static
 (r, p) => ParticleInterpolation.Read(r, p))`. Where there is no member to assign,
 name the read with `nameof`: a count read into a local (`reader.ReadUInt16(PhysicalPrefix +

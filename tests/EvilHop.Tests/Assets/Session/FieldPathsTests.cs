@@ -42,7 +42,45 @@ public partial class FieldPathsTests
     [InlineData("Physical.BaseFlags", FieldSurface.Physical, FieldKind.S16)]
     [InlineData("Links[].CheckAssetId", FieldSurface.Logical, FieldKind.AssetId)]
     public void Of_ConcreteClass_GivesEachPathsSurfaceAndKind(string path, FieldSurface surface, FieldKind kind) =>
-        Assert.Contains(new FieldPath { Path = path, Surface = surface, Kind = kind }, FieldPaths.Of(typeof(CounterAsset), Tssm));
+        Assert.Contains((path, surface, kind), FieldPaths.Of(typeof(CounterAsset), Tssm).Select(field => (field.Path, field.Surface, field.Kind)));
+
+    [Theory]
+    [InlineData(typeof(CounterAsset), "Physical.BaseFlags", typeof(BaseAssetFlags))]
+    [InlineData(typeof(GenericDynamicAsset), "Physical.Kind", typeof(DynamicKind))]
+    [InlineData(typeof(PlatformAsset), "Motion.Type", typeof(EntityMotion.Kind))]
+    [InlineData(typeof(CounterAsset), "InitialValue", null)]
+    [InlineData(typeof(ParticleSystemAsset), "SourceBlend", null)]
+    public void Of_ConcreteClass_GivesTheEnumAPathStores(Type type, string path, Type? enumType) =>
+        Assert.Equal(enumType, FieldPaths.Of(type, Tssm).Single(field => field.Path == path).EnumType);
+
+    [Theory]
+    [InlineData(typeof(CounterAsset), "Physical.BaseType")]
+    [InlineData(typeof(EnemySBMindyDynamicAsset), "Physical.BaseType", "Physical.EntityBaseType")]
+    public void Of_ConcreteClass_MarksItsBaseTypes(Type type, params string[] paths) =>
+        Assert.Equal(paths, FieldPaths.Of(type, Tssm).Where(field => field.IsBaseType).Select(field => field.Path));
+
+    /// <summary>The fields stored as another number than their enum's: a particle system's are one less.</summary>
+    private static readonly string[] StoredInAnotherForm = ["ParticleSystemAsset SourceBlend", "ParticleSystemAsset DestinationBlend"];
+
+    [Fact]
+    public void Codecs_FieldsThatStoreAnEnum_GiveTheEnumOfTheirMember()
+    {
+        var wrong =
+            from profile in FieldPathCoverage.Profiles
+            from codec in FieldPathCoverage.CodecsOf(profile)
+            from input in codec.Inputs
+            let read = codec.Read(input, profile)
+            where read.Asset is not null
+            from field in read.Recorder.Build((uint)input.Length).Fields
+            where FieldPaths.PathOf(field) is not null && field.Surface is FieldSurface.Logical or FieldSurface.Physical
+            let name = $"{read.Asset!.GetType().Name} {field.Path}"
+            let member = FieldMapTests.ValueAt(read.Asset, field.Path)
+            let expected = StoredInAnotherForm.Contains(name) ? null : (member as Enum)?.GetType()
+            where field.EnumType != expected && !FieldMapTests.Memberless.Contains(field.Path)
+            select $"{name}: {field.EnumType?.Name ?? "none"}, not {expected?.Name ?? "none"}";
+
+        Assert.Empty(wrong.Distinct());
+    }
 
     [Fact]
     public void Of_ClassWithRuntimeSlots_ListsThemOnTheRuntimeSurface() =>
@@ -173,7 +211,7 @@ public partial class FieldPathsTests
     {
         var shapes =
             from profile in FieldPathCoverage.Profiles
-            from codec in FieldPaths.CodecsOf(profile)
+            from codec in FieldPathCoverage.CodecsOf(profile)
             from input in codec.Inputs
             let read = codec.Read(input, profile)
             where read.Asset is not null
@@ -240,8 +278,8 @@ public partial class FieldPathsTests
     /// </summary>
     [GeneratedRegex("""
         [rR]eader(?:\.\w+\([^)]*\))?\.(?:
-            Read\w+\([^;]*?static\ \((?:ref\ )?\w+,\ \w+\)\ =>\ \w+\.(?<name>[\w.]+)(?:\[[^\]]*\])?\ =\ |
-            (?:Read\w+|Field|Element)\((?:[^;"]*?,\ )?(?:\w*PhysicalPrefix\ \+\ )?nameof\((?<name>[\w.]+)\) |
+            Read\w+\([^;]*?static\ \((?:ref\ )?(?:\w+\ )?\w+,\ (?:[\w.]+\ )?\w+\)\ =>\ \w+\.(?<name>[\w.]+)(?:\[[^\]]*\])?\ =\ |
+            (?:Read\w+(?:<[\w.]+>)?|Field|Element)\((?:[^;"]*?,\ )?(?:\w*PhysicalPrefix\ \+\ )?nameof\((?<name>[\w.]+)\) |
             SkipRuntime\([^;]*?(?:nameof\((?<name>[\w.]+)\)|"(?<name>[^"]+)")\)
         )
         """, RegexOptions.IgnorePatternWhitespace)]
@@ -261,7 +299,7 @@ public partial class FieldPathsTests
     {
         var read =
             from profile in FieldPathCoverage.Profiles
-            from codec in FieldPaths.CodecsOf(profile)
+            from codec in FieldPathCoverage.CodecsOf(profile)
             from input in codec.Inputs.Skip(CommonInputs)
             let result = codec.Read(input, profile)
             where result.Asset is not null
@@ -270,7 +308,7 @@ public partial class FieldPathsTests
         var known = read.ToHashSet();
 
         var unread =
-            from codec in FieldPathCoverage.Profiles.SelectMany(FieldPaths.CodecsOf).DistinctBy(codec => (codec.Type, codec.Kind))
+            from codec in FieldPathCoverage.Profiles.SelectMany(FieldPathCoverage.CodecsOf).DistinctBy(codec => (codec.Type, codec.Kind))
             from input in codec.Inputs.Skip(CommonInputs)
             from field in input.Fields
             where !known.Contains((codec.Type, codec.Kind, input.Text, field))

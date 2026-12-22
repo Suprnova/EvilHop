@@ -113,7 +113,7 @@ public sealed partial class ButtonAsset() : EntityAsset(AssetType.Button, baseTy
 
         if (profile.Game == GameVersion.N100F)
         {
-            reader.ReadUInt32(asset, static (o, v) => o.Activation = (ActivationMethod)v);
+            reader.ReadUInt32(asset, static (ButtonAsset o, ActivationMethod v) => o.Activation = v);
             reader.ReadInt32(asset, static (o, v) => o.Physical.InitialState = v);
             reader.ReadInt32(asset, static (o, v) => o.AutoReset = v != 0);
             reader.ReadInt32(asset, static (o, v) => o.Physical.SpringButtBounce = v);
@@ -123,11 +123,11 @@ public sealed partial class ButtonAsset() : EntityAsset(AssetType.Button, baseTy
         else
         {
             reader.ReadAssetId(asset, static (o, v) => o.PressedModelId = v);
-            reader.ReadUInt32(asset, static (o, v) => o.Kind = (ButtonKind)v);
+            reader.ReadUInt32(asset, static (ButtonAsset o, ButtonKind v) => o.Kind = v);
             reader.ReadInt32(asset, static (o, v) => o.Physical.InitialState = v);
             reader.ReadInt32(asset, static (o, v) => o.AutoReset = v != 0);
             reader.ReadSingle(asset, static (o, v) => o.ResetDelay = v);
-            reader.ReadUInt32(asset, static (o, v) => o.ActivatedBy = (Activators)v);
+            reader.ReadUInt32(asset, static (ButtonAsset o, Activators v) => o.ActivatedBy = v);
         }
         using (reader.Field(nameof(asset.Motion)))
             asset.Motion = (EntityMotion.Mechanism)EntityMotion.Read(reader, profile);

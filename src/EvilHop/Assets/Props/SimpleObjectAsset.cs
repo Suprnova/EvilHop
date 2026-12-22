@@ -123,8 +123,8 @@ public sealed class SimpleObjectAsset() : EntityAsset(AssetType.SimpleObject, ba
 
         reader.ReadSingle(asset, static (o, v) => o.Physical.AnimationSpeed = v);
         reader.ReadUInt32(asset, static (o, v) => o.Physical.InitialAnimationState = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.Collision = (CollisionKind)v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.SimpleFlags = (Behavior)v);
+        reader.ReadByte(asset, static (SimpleObjectAsset o, CollisionKind v) => o.Physical.Collision = v);
+        reader.ReadByte(asset, static (SimpleObjectAsset o, Behavior v) => o.Physical.SimpleFlags = v);
         reader.SkipPadding(2); // always zero
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

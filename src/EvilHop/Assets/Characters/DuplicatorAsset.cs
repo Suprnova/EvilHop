@@ -103,9 +103,9 @@ public sealed partial class DuplicatorAsset() : BaseAsset(AssetType.Duplicator, 
 
         // TemplateLinkCount derives from LinkCount, which derives from Links - reassigned once both are read.
         reader.ReadAssetId(asset, static (o, v) => o.Physical.TemplateBaseId = v);
-        reader.ReadByte(asset, static (o, v) => o.Physical.TemplateBaseType = v);
+        reader.ReadBaseType(asset, static (o, v) => o.Physical.TemplateBaseType = v);
         byte templateLinkCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.TemplateLinkCount));
-        reader.ReadInt16(asset, static (o, v) => o.Physical.TemplateBaseFlags = (BaseAssetFlags)v);
+        reader.ReadInt16(asset, static (DuplicatorAsset o, BaseAssetFlags v) => o.Physical.TemplateBaseFlags = v);
         using (reader.Field(nameof(asset.Template))) asset.Template = Villain.Read(reader, profile);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)

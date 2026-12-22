@@ -14,8 +14,8 @@ public sealed partial class ParticleEmitterAsset
         AssetFields.Populate(asset, header, debug);
         BaseAssetPrefix.Read(asset, reader);
 
-        reader.ReadByte(asset, static (o, v) => o.Flags = (Behavior)v);
-        reader.ReadByte(asset, static (o, v) => o.Kind = (ShapeKind)v);
+        reader.ReadByte(asset, static (ParticleEmitterAsset o, Behavior v) => o.Flags = v);
+        reader.ReadByte(asset, static (ParticleEmitterAsset o, ShapeKind v) => o.Kind = v);
 
         if (profile.Game is GameVersion.N100F)
         {
