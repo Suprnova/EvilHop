@@ -29,6 +29,20 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer
   takes linear time instead of quadratic.
 
+### Fixed
+
+- A TSSM, ROTU or Ratatouille `ParticleSystemAsset`'s `Flags` were always `None`. They are read from where those games
+  store them, `Physical.CommandData` is exactly the commands, where it began with the flags and lacked the last
+  command's last four bytes, and links are read from where they start.
+- A TSSM `ShrapnelAsset`'s particle fragments were read four bytes short, so the fragment after one read as
+  `FragmentKind.Inactive` with its kind as its `Id`. Every fragment has its own kind, `Id` and `Data` now, and an
+  `Inactive` one, which no game's assets hold, isn't read.
+
+### Breaking
+
+- `ParticleSystemAsset.Behavior` is a `uint`, not a `byte`: TSSM and later store the flags in four bytes. Writing a flag
+  past the first eight for N100F or BFBB, which store one byte, throws an `OverflowException`.
+
 ## 0.11.0
 
 ### Added

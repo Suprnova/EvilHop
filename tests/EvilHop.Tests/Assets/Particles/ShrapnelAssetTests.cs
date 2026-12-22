@@ -307,15 +307,17 @@ public class ShrapnelAssetTests
     [InlineData(GameVersion.BFBB, ShrapnelAsset.FragmentKind.Lightning, 0x68)]
     [InlineData(GameVersion.BFBB, ShrapnelAsset.FragmentKind.Sound, 0x4C)]
     [InlineData(GameVersion.BFBB, ShrapnelAsset.FragmentKind.Shockwave, 0x54)]
-    [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Particle, 0x1F4)]
+    [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Particle, 0x1F8)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Projectile, 0x110)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Lightning, 0x70)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Sound, 0x44)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Explosion, 0x48)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Distortion, 0x5C)]
     [InlineData(GameVersion.TSSM, ShrapnelAsset.FragmentKind.Fire, 0x5C)]
+    [InlineData(GameVersion.Incredibles, ShrapnelAsset.FragmentKind.Particle, 0x1F4)]
     [InlineData(GameVersion.Incredibles, ShrapnelAsset.FragmentKind.Projectile, 0x110)]
     [InlineData(GameVersion.Incredibles, ShrapnelAsset.FragmentKind.Fire, 0x5C)]
+    [InlineData(GameVersion.ROTU, ShrapnelAsset.FragmentKind.Particle, 0x1F4)]
     [InlineData(GameVersion.ROTU, ShrapnelAsset.FragmentKind.Projectile, 0x158)]
     [InlineData(GameVersion.ROTU, ShrapnelAsset.FragmentKind.Fire, 0xB4)]
     [InlineData(GameVersion.ROTU, ShrapnelAsset.FragmentKind.Light, 0x60)]
@@ -351,63 +353,25 @@ public class ShrapnelAssetTests
     }
 
     [Theory]
-    [InlineData(3u, 0x1FC)]
-    [InlineData(4u, 0x114)]
-    [InlineData(6u, 0x48)]
-    [InlineData(9u, 0x60)]
-    public void Read_ThenWrite_InactiveFragUnderTSSM_RoundTripsAccurately(uint markerId, int totalSize)
-    {
-        var profile = Serializer.DefaultProfileFor(GameVersion.TSSM).OnGameCube();
-        byte[] payload = new byte[totalSize - 24];
-        for (int i = 0; i < payload.Length; i++)
-            payload[i] = (byte)(i & 0xFF);
-
-        byte[] data =
-        [
-            .. HeaderBytes(1, shrapnelId: 0x55667788),
-            .. FragBytes(ShrapnelAsset.FragmentKind.Inactive, markerId, 0x22334455, 0x33445566, lifetime: 0.0f, delay: 0.5f, payload: payload),
-        ];
-
-        var asset = (ShrapnelAsset)Read(data, profile, id: 0x55667788);
-
-        var frag = Assert.Single(asset.Frags);
-        Assert.Equal(ShrapnelAsset.FragmentKind.Inactive, frag.Kind);
-        Assert.Equal(new AssetId(markerId), frag.Id);
-        Assert.Equal(payload, frag.Data);
-
-        Assert.Equal(data, Write(asset, profile));
-    }
-
-    [Fact]
-    public void Read_ThrowsOnUnrecognizedInactiveMarker()
+    [InlineData(GameVersion.BFBB, 6u)]
+    [InlineData(GameVersion.TSSM, 6u)]
+    [InlineData(GameVersion.TSSM, 0xDEADBEEF)]
+    public void Read_InactiveFrag_ThrowsInvalidDataException(GameVersion game, uint id)
     {
         byte[] data =
         [
             .. HeaderBytes(1, shrapnelId: 0x12345678),
-            .. FragBytes(ShrapnelAsset.FragmentKind.Inactive, 0xDEADBEEF, payload: []),
+            .. FragBytes(ShrapnelAsset.FragmentKind.Inactive, id, payload: new byte[0x48 - 24]),
         ];
 
-        Assert.Throws<InvalidDataException>(() => Read(data, Serializer.DefaultProfileFor(GameVersion.TSSM).OnGameCube(), id: 0x12345678));
-    }
-
-    [Fact]
-    public void Read_ThrowsOnInactiveFragUnderUnverifiedGame()
-    {
-        // The id=6 -> 0x48 marker is only confirmed for TSSM; other games must still fail loudly.
-        byte[] data =
-        [
-            .. HeaderBytes(1, shrapnelId: 0x12345678),
-            .. FragBytes(ShrapnelAsset.FragmentKind.Inactive, 6, payload: new byte[0x48 - 24]),
-        ];
-
-        Assert.Throws<InvalidDataException>(() => Read(data, BFBBSerializer.DefaultProfile.OnGameCube(), id: 0x12345678));
+        Assert.Throws<InvalidDataException>(() => Read(data, Serializer.DefaultProfileFor(game).OnGameCube(), id: 0x12345678));
     }
 
     [Fact]
     public void Read_RealTSSMExemplar_RoundTripsExactly()
     {
-        // From de01.HOP: AHDR id=0x4E11860F "SHRP", size=1764. Frag 5 is an Inactive marker (id=6)
-        // sandwiched between real Projectile/Particle/Distortion fragments.
+        // From de01.HOP: AHDR id=0x4E11860F "SHRP", size=1764. A particle fragment ends in a runtime pointer, stored
+        // as zero, which the fragment after it follows.
         byte[] data =
         [
             .. HeaderBytes(7, shrapnelId: 0x4E11860F),
@@ -416,8 +380,8 @@ public class ShrapnelAssetTests
             .. FragBytes(ShrapnelAsset.FragmentKind.Projectile, 0x78EF8BB1, lifetime: 3.0f, payload: new byte[0x110 - 24]),
             .. FragBytes(ShrapnelAsset.FragmentKind.Projectile, 0xEB300BFD, lifetime: 3.0f, payload: new byte[0x110 - 24]),
             .. FragBytes(ShrapnelAsset.FragmentKind.Projectile, 0xEB300BFE, lifetime: 3.0f, payload: new byte[0x110 - 24]),
-            .. FragBytes(ShrapnelAsset.FragmentKind.Particle, 0x38A9BED6, lifetime: 0.2f, payload: new byte[0x1F4 - 24]),
-            .. FragBytes(ShrapnelAsset.FragmentKind.Inactive, 6, 0xD7AFC6CA, lifetime: 0.0f, delay: 3.0f, payload: new byte[0x48 - 24]),
+            .. FragBytes(ShrapnelAsset.FragmentKind.Particle, 0x38A9BED6, lifetime: 0.2f, payload: new byte[0x1F8 - 24]),
+            .. FragBytes(ShrapnelAsset.FragmentKind.Sound, 0xD7AFC6CA, lifetime: 3.0f, payload: new byte[0x44 - 24]),
             .. FragBytes(ShrapnelAsset.FragmentKind.Distortion, 0x831684E8, lifetime: 1.0f, payload: new byte[0x5C - 24]),
         ];
 
@@ -425,8 +389,9 @@ public class ShrapnelAssetTests
         var asset = (ShrapnelAsset)Read(data, profile, id: 0x4E11860F);
 
         Assert.Equal(7, asset.Frags.Count);
-        Assert.Equal(ShrapnelAsset.FragmentKind.Inactive, asset.Frags[5].Kind);
-        Assert.Equal(new AssetId(6u), asset.Frags[5].Id);
+        Assert.Equal(1764, data.Length);
+        Assert.Equal(ShrapnelAsset.FragmentKind.Sound, asset.Frags[5].Kind);
+        Assert.Equal(new AssetId(0xD7AFC6CA), asset.Frags[5].Id);
         Assert.Equal(ShrapnelAsset.FragmentKind.Distortion, asset.Frags[6].Kind);
         Assert.Equal(new AssetId(0x831684E8), asset.Frags[6].Id);
 

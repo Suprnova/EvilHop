@@ -129,6 +129,64 @@ public class ParticleSystemAssetTests
         Assert.Equal(data, Write(Read(data)));
     }
 
+    /// <summary>A system of the layout from TSSM on: padding where the flags were, and the flags before the commands.</summary>
+    private static byte[] WideFlagsData(uint flags, byte[] commandData, byte linkCount = 0)
+    {
+        byte[] data = Data(0, 0xAABBCCDD, 0x11223344, 0, 3, 100, (byte)RenderingFunction.Sprite, 4, 1, 1, commandData, linkCount);
+        int commands = data.Length - commandData.Length;
+        return [.. data[..commands], .. U32(flags), .. commandData];
+    }
+
+    public static TheoryData<GameVersion, uint> WideFlags => new()
+    {
+        { GameVersion.TSSM, 0x81 },
+        { GameVersion.TSSM, 0x181 },
+        { GameVersion.TSSM, 0x81000000 },
+        { GameVersion.ROTU, 0xA1 },
+        { GameVersion.Ratatouille, 0x00 },
+    };
+
+    [Theory]
+    [MemberData(nameof(WideFlags))]
+    public void Read_ParticleSystemFromTSSMOn_ReadsTheFlagsBeforeTheCommands(GameVersion game, uint flags)
+    {
+        byte[] commandData = [0x00, 0x00, 0x00, 0x03, 0x01, 0x00, 0x00, 0x00];
+
+        var asset = (ParticleSystemAsset)Read(WideFlagsData(flags, commandData), Serializer.DefaultProfileFor(game).OnGameCube());
+
+        Assert.Equal((Behavior)flags, asset.Flags);
+        Assert.Equal(3, asset.Priority);
+        Assert.Equal(commandData, asset.Physical.CommandData);
+        Assert.True(asset.GetUnparsedTail().IsEmpty);
+    }
+
+    [Theory]
+    [MemberData(nameof(WideFlags))]
+    public void Read_ThenWrite_ParticleSystemFromTSSMOn_ReproducesInputBytes(GameVersion game, uint flags)
+    {
+        byte[] data =
+        [
+            .. WideFlagsData(flags, [0x00, 0x00, 0x00, 0x03, 0x01, 0x00, 0x00, 0x00], linkCount: 1),
+            .. LinkBytes(1, 2, 0x55667788),
+        ];
+        var profile = Serializer.DefaultProfileFor(game).OnGameCube();
+
+        var asset = (ParticleSystemAsset)Read(data, profile);
+
+        Assert.Equal(new AssetId(0x55667788), Assert.Single(asset.Links).DestinationAssetId);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Theory]
+    [InlineData(GameVersion.N100F, 0x100)]
+    [InlineData(GameVersion.BFBB, 0x181)]
+    public void Write_FlagsPastAByteInAGameThatStoresOne_ThrowsOverflowException(GameVersion game, uint flags)
+    {
+        var asset = new ParticleSystemAsset { Flags = (Behavior)flags };
+
+        Assert.Throws<OverflowException>(() => Write(asset, Serializer.DefaultProfileFor(game).OnGameCube()));
+    }
+
     [Fact]
     public void Read_ParticleSystem_UnderIncredibles_DegradesToGenericBaseAsset()
     {

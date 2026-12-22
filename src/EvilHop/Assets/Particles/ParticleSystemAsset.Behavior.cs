@@ -6,7 +6,7 @@ public partial class ParticleSystemAsset
     /// Flags controlling particle system simulation, rendering mode, and lifecycle.
     /// </summary>
     [Flags]
-    public enum Behavior : byte
+    public enum Behavior : uint
     {
         /// <summary>No flags are set.</summary>
         None = 0,

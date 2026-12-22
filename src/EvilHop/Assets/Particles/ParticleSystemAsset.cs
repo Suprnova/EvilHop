@@ -29,6 +29,12 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
     public AssetId TextureId { get; set; }
 
     /// <summary>This system's flags.</summary>
+    /// <remarks>
+    /// Stored in one byte in <see cref="GameVersion.N100F"/> and <see cref="GameVersion.BFBB"/>, which can't hold a
+    /// flag past the first eight, and in four from <see cref="GameVersion.TSSM"/> on. TSSM's GameCube archives store
+    /// those four in the wrong byte order: <c>0x81000000</c> where the other platforms have <c>0x81</c>. The game reads
+    /// that number too, so this gives it as it is.
+    /// </remarks>
     public Behavior Flags { get; set; }
 
     /// <summary>This system's rendering and update priority relative to other particle systems.</summary>
@@ -72,6 +78,12 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         GameVersion.Ratatouille,
     };
 
+    /// <summary>
+    /// Whether <paramref name="profile"/>'s game stores <see cref="Flags"/> in four bytes before the commands, with
+    /// padding in the byte where the earlier games store them.
+    /// </summary>
+    private static bool HasWideFlags(FormatProfile profile) => profile.Game is not (GameVersion.N100F or GameVersion.BFBB);
+
     internal static ParticleSystemAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {
         var asset = new ParticleSystemAsset();
@@ -81,7 +93,8 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         reader.ReadInt32(asset, static (o, v) => o.Physical.SystemType = v);
         reader.ReadAssetId(asset, static (o, v) => o.ParentId = v);
         reader.ReadAssetId(asset, static (o, v) => o.TextureId = v);
-        reader.ReadByte(asset, static (ParticleSystemAsset o, Behavior v) => o.Flags = v);
+        if (HasWideFlags(profile)) reader.SkipPadding(1); // padding, always zero
+        else reader.ReadByte(asset, static (ParticleSystemAsset o, Behavior v) => o.Flags = v);
         reader.ReadByte(asset, static (o, v) => o.Priority = v);
         reader.ReadUInt16(asset, static (o, v) => o.MaxParticles = v);
         reader.ReadByte(asset, static (ParticleSystemAsset o, RenderingFunction v) => o.RenderFunction = v);
@@ -90,6 +103,7 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         reader.ReadByte(asset, static (o, v) => o.Physical.CommandCount = v);
 
         int commandDataSize = reader.ReadInt32($"{PhysicalPrefix}{nameof(asset.Physical.CommandData)}.Length");
+        if (HasWideFlags(profile)) reader.ReadUInt32(asset, static (ParticleSystemAsset o, Behavior v) => o.Flags = v);
         reader.ReadBytes(commandDataSize, asset, static (o, v) => o.Physical.CommandData = v);
 
         for (var i = 0; i < asset.Physical.LinkCount; i++)
@@ -106,7 +120,7 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         writer.Write(asset.Physical.SystemType);
         writer.Write(asset.ParentId);
         writer.Write(asset.TextureId);
-        writer.Write((byte)asset.Flags);
+        writer.Write(HasWideFlags(profile) ? (byte)0 : checked((byte)asset.Flags));
         writer.Write(asset.Priority);
         writer.Write(asset.MaxParticles);
         writer.Write((byte)asset.RenderFunction);
@@ -115,6 +129,7 @@ public sealed partial class ParticleSystemAsset() : BaseAsset(AssetType.Particle
         writer.Write(asset.Physical.CommandCount);
 
         writer.Write(asset.Physical.CommandData.Length);
+        if (HasWideFlags(profile)) writer.Write((uint)asset.Flags);
         writer.Write(asset.Physical.CommandData);
 
         foreach (var link in asset.Links)

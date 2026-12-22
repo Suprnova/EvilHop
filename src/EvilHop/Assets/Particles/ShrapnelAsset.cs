@@ -57,7 +57,12 @@ public sealed partial class ShrapnelAsset() : Asset(AssetType.Shrapnel), Physica
         bool projectileHasIntermediateFields = false) => type switch
         {
             FragmentKind.Shrapnel => 0x20,
-            FragmentKind.Particle => game == GameVersion.BFBB ? (hasExtendedFragFields ? 0x1D4 : 0x1D0) : 0x1F4,
+            FragmentKind.Particle => game switch
+            {
+                GameVersion.BFBB => hasExtendedFragFields ? 0x1D4 : 0x1D0,
+                GameVersion.TSSM => 0x1F8,
+                _ => 0x1F4,
+            },
             FragmentKind.Projectile => game == GameVersion.BFBB
                 ? (hasExtendedFragFields ? 0x90 : (projectileHasIntermediateFields ? 0x6C : 0x58))
                 : (game is GameVersion.ROTU or GameVersion.Ratatouille ? 0x158 : 0x110),
@@ -73,19 +78,6 @@ public sealed partial class ShrapnelAsset() : Asset(AssetType.Shrapnel), Physica
             FragmentKind.Goo when game is GameVersion.ROTU or GameVersion.Ratatouille => 0x88,
             _ => -1,
         };
-
-    /// <summary>
-    /// The on-disk size of an <see cref="FragmentKind.Inactive"/> fragment, keyed by its
-    /// otherwise-unused <see cref="Fragment.Id"/> field.
-    /// </summary>
-    internal static int GetInactiveFragSize(GameVersion game, uint id) => (game, id) switch
-    {
-        (GameVersion.TSSM, 3) => 0x1FC,
-        (GameVersion.TSSM, 4) => 0x114,
-        (GameVersion.TSSM, 6) => 0x48,
-        (GameVersion.TSSM, 9) => 0x60,
-        _ => -1,
-    };
 
     internal static ShrapnelAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {

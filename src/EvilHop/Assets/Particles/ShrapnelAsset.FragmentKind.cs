@@ -10,8 +10,8 @@ public partial class ShrapnelAsset
     public enum FragmentKind : uint
     {
         /// <summary>
-        /// Inactive fragment slot. Its <see cref="Fragment.Id"/> is repurposed as a marker for
-        /// the deactivated fragment's on-disk size - see <see cref="GetInactiveFragSize"/>.
+        /// No fragment. The games define this kind, but no asset of theirs stores one, so its size isn't known and an
+        /// asset with one can't be read.
         /// </summary>
         Inactive = 0,
 

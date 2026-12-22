@@ -47,9 +47,7 @@ public partial class ShrapnelAsset
             reader.ReadSingle(value, static (o, v) => o.Lifetime = v);
             reader.ReadSingle(value, static (o, v) => o.Delay = v);
 
-            int totalFragSize = value.Kind == FragmentKind.Inactive
-                ? GetInactiveFragSize(profile.Game, value.Id.Value)
-                : GetFragSize(profile.Game, value.Kind, profile.ShrapnelHasExtendedFragFields, profile.ShrapnelSoundHasExtendedFields, profile.ShrapnelProjectileHasIntermediateFields);
+            int totalFragSize = GetFragSize(profile.Game, value.Kind, profile.ShrapnelHasExtendedFragFields, profile.ShrapnelSoundHasExtendedFields, profile.ShrapnelProjectileHasIntermediateFields);
             if (totalFragSize < 24)
             {
                 throw new InvalidDataException($"Unknown or unsupported fragment type {(uint)value.Kind} under {profile.Game}.");
