@@ -18,7 +18,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `EntityMotion.Kind`, the enum a map's `Motion.Type` stores.
 - `AnimationTableAsset.State.Effects`, the sounds and sound groups a state plays with their times, flags and chance, and
   `AnimationTableAsset.File.RawIndices`, the `Raw` animations each file plays. They were left in the asset's unparsed
-  tail. Writing works out where they go, so either can be added to, and `State.EffectCount` follows `Effects`. A table
+  tail. Writing works out where they go, so either can be added to, and `State.Physical.EffectCount` follows `Effects`. A table
   whose bytes aren't laid out as the games' are still keeps them in the tail.
 - `CutsceneTableEntry.TimeChunkOffsets`, `Visibility` and `Breaks`: where each of a cutscene's TimeChunks is, when parts
   of its models are drawn, and when its camera and animations jump. They were left in the entry's unparsed tail. The
@@ -53,6 +53,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `ParticleSystemAsset.Behavior` is a `uint`, not a `byte`: TSSM and later store the flags in four bytes. Writing a flag
   past the first eight for N100F or BFBB, which store one byte, throws an `OverflowException`.
+- `AnimationTableAsset.State.EffectCount` and `EffectOffset`, and `AnimationTableAsset.File.RawDataOffset`, are under
+  `Physical`: `state.Physical.EffectCount`. Their field map paths change the same way, to
+  `States[3].Physical.EffectCount`.
 
 ## 0.11.0
 

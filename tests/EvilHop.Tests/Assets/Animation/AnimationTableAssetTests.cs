@@ -101,7 +101,7 @@ public class AnimationTableAssetTests
 
         var state = Assert.Single(asset.States);
         Assert.Equal(0x6C9F2581u, state.StateId);
-        Assert.Equal(0u, state.EffectCount);
+        Assert.Equal(0u, state.Physical.EffectCount);
         Assert.Equal(1.0f, state.Speed);
     }
 
@@ -292,7 +292,7 @@ public class AnimationTableAssetTests
 
         Assert.All(asset.States, state => Assert.Empty(state.Effects));
         Assert.Empty(asset.Files[0].RawIndices);
-        Assert.Equal(1u, asset.States[0].EffectCount);
+        Assert.Equal(1u, asset.States[0].Physical.EffectCount);
         Assert.False(asset.GetUnparsedTail().IsEmpty);
         Assert.Equal(data, Write(asset));
     }
@@ -347,7 +347,7 @@ public class AnimationTableAssetTests
         Assert.Equal(2, written.States.Count);
         Assert.Equal(0.5f, Assert.Single(written.States[0].Effects).StartTime);
         Assert.Equal(1.5f, Assert.Single(written.States[1].Effects).StartTime);
-        Assert.Equal(1u, written.States[1].EffectCount);
+        Assert.Equal(1u, written.States[1].Physical.EffectCount);
         Assert.Equal([1u, 0u], written.Files[0].RawIndices);
         Assert.Equal([1u], written.Files[1].RawIndices);
     }
@@ -357,15 +357,15 @@ public class AnimationTableAssetTests
     {
         var state = new AnimationTableAsset.State();
         state.Effects.Add(new());
-        Assert.Equal(1u, state.EffectCount);
+        Assert.Equal(1u, state.Physical.EffectCount);
 
-        state.EffectCount = 3;
+        state.Physical.EffectCount = 3;
         state.Effects.Add(new());
-        Assert.Equal(3u, state.EffectCount);
+        Assert.Equal(3u, state.Physical.EffectCount);
 
-        state.EffectCount = 2;
+        state.Physical.EffectCount = 2;
         state.Effects.Clear();
-        Assert.Equal(0u, state.EffectCount);
+        Assert.Equal(0u, state.Physical.EffectCount);
     }
 
     private static byte[] N100FTableData(bool hasSpeed = true)

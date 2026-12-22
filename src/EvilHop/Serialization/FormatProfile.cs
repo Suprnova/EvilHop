@@ -66,7 +66,7 @@ namespace EvilHop.Serialization;
 /// </param>
 /// <param name="AnimationTableHasStateSpeed">
 /// Whether an <see cref="AnimationTableAsset.State"/> carries <see cref="AnimationTableAsset.State.Speed"/>
-/// after <see cref="AnimationTableAsset.State.EffectOffset"/>. False only for
+/// after <see cref="Physical.IAnimationTableState.EffectOffset"/>. False only for
 /// <see cref="GameVersion.N100F"/>'s 2001-06-11 prototype, whose states are just the first four
 /// fields; true everywhere else.
 /// </param>

@@ -156,7 +156,9 @@ In the meantime, see §[etiquette for physical fields and unknowns](#etiquette-w
 A field with a substructure of its own (an array of records, like `LODT`'s entries) is *not* itself an
 `Asset` and gets no `Physical` split — `Physical` only exists on `Asset` and its subclasses, plus the
 rare asset-like type that embeds another asset's layout wholesale (`DuplicatorAsset.Villain`,
-`CutsceneTableEntry`; see §Worked precedents). Every other nested type exposes everything as ordinary
+`CutsceneTableEntry`; see §Worked precedents), and a nested type whose stored count or offsets into the
+asset are worked out on write from its own lists but must be kept for data laid out another way
+(`AnimationTableAsset.State` and `File`). Every other nested type exposes everything as ordinary
 public properties, including values that would be physical on an asset: raw tool leftovers
 (`NavigationMeshAsset.SubMesh.Pointers`), unknowns, and precomputed tables. A count that follows a
 nested type's own collection isn't stored at all — its writer derives it from the collection. Choose

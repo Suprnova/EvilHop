@@ -10,7 +10,7 @@ public partial class AnimationTableAsset
     /// One <see cref="AnimationTableAsset"/> file: one or more of the table's <see cref="Raw"/>
     /// animations, optionally blended together across a bilinear grid.
     /// </summary>
-    public sealed class File
+    public sealed class File : Physical.IAnimationTableFile
     {
         /// <summary>
         /// Playback and format flags for this file.
@@ -44,13 +44,6 @@ public partial class AnimationTableAsset
         public Collection<uint> RawIndices { get; } = [];
 
         /// <summary>
-        /// The byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data, that
-        /// <see cref="RawIndices"/> were read at. Written only when no file of the table has indices and no state has
-        /// effects; otherwise writing works it out.
-        /// </summary>
-        public uint RawDataOffset { get; set; }
-
-        /// <summary>
         /// Unknown. Usually -1.
         /// </summary>
         public int Physics { get; set; }
@@ -64,6 +57,12 @@ public partial class AnimationTableAsset
         /// Unknown. Usually -1.
         /// </summary>
         public int EndPose { get; set; }
+
+        /// <inheritdoc cref="Asset.Physical"/>
+        public Physical.IAnimationTableFile Physical => this;
+
+        private uint _rawDataOffset;
+        uint Physical.IAnimationTableFile.RawDataOffset { get => _rawDataOffset; set => _rawDataOffset = value; }
 
         /// <summary>The bytes a file takes, but for its <see cref="RawIndices"/>.</summary>
         internal const int Size = 32;
@@ -82,7 +81,7 @@ public partial class AnimationTableAsset
             reader.ReadSingle(value, static (o, v) => o.TimeOffset = v);
             reader.ReadUInt16(value, static (o, v) => o.NumAnimsX = v);
             reader.ReadUInt16(value, static (o, v) => o.NumAnimsY = v);
-            reader.ReadUInt32(value, static (o, v) => o.RawDataOffset = v);
+            reader.ReadUInt32(value, static (o, v) => o.Physical.RawDataOffset = v);
             reader.ReadInt32(value, static (o, v) => o.Physics = v);
             reader.ReadInt32(value, static (o, v) => o.StartPose = v);
             reader.ReadInt32(value, static (o, v) => o.EndPose = v);
@@ -126,4 +125,20 @@ public partial class AnimationTableAsset
         }
     }
 
+}
+
+public static partial class Physical
+{
+    /// <summary>
+    /// An explicit interface used to interact with an <see cref="AnimationTableAsset.File"/>'s underlying values.
+    /// </summary>
+    public interface IAnimationTableFile
+    {
+        /// <summary>
+        /// The byte offset, from the start of the owning <see cref="AnimationTableAsset"/>'s data, that
+        /// <see cref="AnimationTableAsset.File.RawIndices"/> were read at. Written only when no file of the table has
+        /// indices and no state has effects; otherwise writing works it out.
+        /// </summary>
+        uint RawDataOffset { get; set; }
+    }
 }

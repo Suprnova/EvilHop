@@ -131,8 +131,8 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         {
             foreach (var state in asset.States)
             {
-                if (state.EffectOffset != next && state is not { EffectCount: 0, EffectOffset: 0 }) return false;
-                for (uint i = 0; i < state.EffectCount; i++)
+                if (state.Physical.EffectOffset != next && state.Physical is not { EffectCount: 0, EffectOffset: 0 }) return false;
+                for (uint i = 0; i < state.Physical.EffectCount; i++)
                 {
                     if (next + effect.Length > end) return false;
                     stream.Position = start + next;
@@ -143,7 +143,7 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
             }
             foreach (var file in asset.Files)
             {
-                if (file.RawDataOffset != next) return false;
+                if (file.Physical.RawDataOffset != next) return false;
                 next += (long)file.NumAnimsX * file.NumAnimsY * sizeof(uint);
             }
             return next <= end;
@@ -175,15 +175,15 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
 
         foreach (var file in asset.Files)
         {
-            File.Write(file, writer, hasPool ? checked((uint)nextIndex) : file.RawDataOffset);
+            File.Write(file, writer, hasPool ? checked((uint)nextIndex) : file.Physical.RawDataOffset);
             nextIndex += (long)file.RawIndices.Count * sizeof(uint);
         }
 
         foreach (var state in asset.States)
         {
             // Zero for a state without effects is as good as the offset its effects would be at, and some tables have it.
-            bool keepsOffset = !hasPool || state is { Effects.Count: 0, EffectOffset: 0 };
-            State.Write(state, writer, profile, keepsOffset ? state.EffectOffset : checked((uint)nextEffect));
+            bool keepsOffset = !hasPool || state is { Effects.Count: 0, Physical.EffectOffset: 0 };
+            State.Write(state, writer, profile, keepsOffset ? state.Physical.EffectOffset : checked((uint)nextEffect));
             foreach (var effect in state.Effects) nextEffect += Effect.SizeOf(effect, profile);
         }
 
