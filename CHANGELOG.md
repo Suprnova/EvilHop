@@ -13,6 +13,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   AOT app that reads it gets a build warning.
 - `JawDataTableAsset.Entry.FrameCount`, how many of an entry's `JawData` frames the game plays: their number, unless
   set to another. It is stored, and written, when the two disagree.
+- `Layer.Replace(existing, replacement)`, which puts an asset in another's place in its layer. `Remove` then `Add`
+  moves the replacement to the end, and a commit lays assets out in layer order, so an archive with an asset
+  replaced by an identical one now commits to its own bytes. Replacing an asset with itself does nothing.
 
 ### Changed
 

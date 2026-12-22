@@ -57,4 +57,41 @@ public sealed class Layer
         asset.Layer = null;
         return true;
     }
+
+    /// <summary>
+    /// Puts <paramref name="replacement"/> in <paramref name="existing"/>'s place in this
+    /// <see cref="Layer"/>, and takes <paramref name="existing"/> out of it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <see cref="Remove"/> then <see cref="Add"/> would put <paramref name="replacement"/> at the end
+    /// instead. The order is written out: a commit lays assets out in it, so a replacement that keeps
+    /// its place leaves the assets after it where they were, and an asset replaced by an identical one
+    /// commits to the archive's own bytes.
+    /// </para>
+    /// <para>
+    /// <paramref name="existing"/> belongs to no layer afterward, as after <see cref="Remove"/>.
+    /// Replacing an asset with itself changes nothing.
+    /// </para>
+    /// </remarks>
+    /// <param name="existing">The <see cref="Asset"/> to replace, one of this layer's.</param>
+    /// <param name="replacement">The <see cref="Asset"/> to put in its place, belonging to no layer.</param>
+    /// <exception cref="ArgumentException"><paramref name="existing"/> isn't one of this layer's assets.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="replacement"/> already belongs to a <see cref="Layer"/>, and isn't <paramref name="existing"/>.
+    /// </exception>
+    public void Replace(Asset existing, Asset replacement)
+    {
+        ArgumentNullException.ThrowIfNull(existing);
+        ArgumentNullException.ThrowIfNull(replacement);
+        if (existing.Layer != this) throw new ArgumentException("Asset doesn't belong to this layer.", nameof(existing));
+        if (ReferenceEquals(existing, replacement)) return;
+        if (replacement.Layer is not null)
+            throw new InvalidOperationException("Asset already belongs to a layer.");
+
+        // Asset doesn't override Equals, so this finds existing itself.
+        _assets[_assets.IndexOf(existing)] = replacement;
+        existing.Layer = null;
+        replacement.Layer = this;
+    }
 }

@@ -1444,6 +1444,57 @@ public class AssetSessionTests
         Assert.Equal(payload, asset.Data.ToArray());
     }
 
+    /// <summary>
+    /// <paramref name="game"/>'s fixture with two odd-sized assets added and committed, so the data has a
+    /// gap between assets, and the first gap given a byte other than fill: only replaying the captured gap
+    /// reproduces it.
+    /// </summary>
+    private static byte[] CanonicalWithAnOddGap(string game)
+    {
+        var archive = LoadRepaired(game);
+        using (var session = archive.OpenAssets())
+        {
+            foreach (var (name, size) in new[] { ("odd gap 1", 5), ("odd gap 2", 7) })
+            {
+                var asset = new GenericAsset(AssetType.Model) { Name = name };
+                asset.SetUnparsedTail([.. Enumerable.Range(1, size).Select(i => (byte)i)]);
+                asset.CalculateId();
+                session.Layers[0].Add(asset);
+            }
+        }
+        byte[] bytes = Save(archive);
+        var headers = Archive.Load(new MemoryStream(bytes), SerializerFor(game))
+            .Roots.OfType<Dictionary>().Single().AssetTable.Headers
+            .Where(h => h.Size > 0).OrderBy(h => h.Offset).ToList();
+        var (before, _) = headers.Zip(headers.Skip(1)).First(pair => pair.First.Offset + pair.First.Size < pair.Second.Offset);
+        bytes[before.Offset + before.Size] ^= 0xFF;
+        return bytes;
+    }
+
+    [Theory]
+    [MemberData(nameof(Games))]
+    public void Commit_FirstAssetsReplacedInPlaceByIdenticalOnes_ReproducesTheArchive(string game)
+    {
+        byte[] original = CanonicalWithAnOddGap(game);
+        var archive = Archive.Load(new MemoryStream(original), SerializerFor(game));
+        var source = Archive.Load(new MemoryStream(original), SerializerFor(game)).OpenAssets();
+        var sourceById = source.Layers.SelectMany(l => l.Assets).ToDictionary(a => a.Id);
+        var session = archive.OpenAssets();
+
+        // Each layer's first asset, the one Remove then Add would move furthest.
+        foreach (var layer in session.Layers.Where(l => l.Assets.Count > 1))
+        {
+            var existing = layer.Assets[0];
+            var replacement = sourceById[existing.Id];
+            replacement.Layer!.Remove(replacement);
+            layer.Replace(existing, replacement);
+        }
+        session.Commit();
+
+        Assert.Empty(session.ChangedAssets);
+        Assert.Equal(original, Save(archive));
+    }
+
     [Fact]
     public void Commit_EditedAsset_ReportsItChanged()
     {

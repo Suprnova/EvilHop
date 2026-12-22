@@ -131,4 +131,116 @@ public class LayerTests
 
         Assert.False(layer.Remove(asset));
     }
+
+    private static (Layer Layer, List<TestAsset> Assets) LayerOfFive()
+    {
+        var layer = new Layer();
+        var assets = Enumerable.Range(0, 5).Select(_ => new TestAsset()).ToList();
+        foreach (var asset in assets) layer.Add(asset);
+        return (layer, assets);
+    }
+
+    [Theory]
+    [InlineData(0)] // first
+    [InlineData(2)] // middle
+    [InlineData(4)] // last
+    public void Replace_AssetAtAnyPosition_PutsTheReplacementInItsPlace(int position)
+    {
+        var (layer, assets) = LayerOfFive();
+        var replacement = new TestAsset();
+
+        layer.Replace(assets[position], replacement);
+
+        assets[position] = replacement;
+        Assert.Equal(assets.Count, layer.Assets.Count);
+        for (int i = 0; i < assets.Count; i++) Assert.Same(assets[i], layer.Assets[i]);
+    }
+
+    [Fact]
+    public void Replace_Asset_MovesTheLayerFromExistingToReplacement()
+    {
+        var (layer, assets) = LayerOfFive();
+        var replacement = new TestAsset();
+
+        layer.Replace(assets[1], replacement);
+
+        Assert.Null(assets[1].Layer);
+        Assert.Same(layer, replacement.Layer);
+    }
+
+    [Fact]
+    public void Replace_ExistingThenAddedElsewhere_Succeeds()
+    {
+        var (layer, assets) = LayerOfFive();
+        var other = new Layer();
+        layer.Replace(assets[3], new TestAsset());
+
+        other.Add(assets[3]);
+
+        Assert.Same(other, assets[3].Layer);
+    }
+
+    [Fact]
+    public void Replace_AssetWithItself_ChangesNothing()
+    {
+        var (layer, assets) = LayerOfFive();
+
+        layer.Replace(assets[2], assets[2]);
+
+        Assert.Same(layer, assets[2].Layer);
+        Assert.Equal(assets, layer.Assets);
+    }
+
+    [Fact]
+    public void Replace_ExistingNotInThisLayer_ThrowsArgumentExceptionAndChangesNothing()
+    {
+        var (layer, assets) = LayerOfFive();
+        var other = new Layer();
+        var foreign = new TestAsset();
+        other.Add(foreign);
+        var replacement = new TestAsset();
+
+        Assert.Throws<ArgumentException>(() => layer.Replace(foreign, replacement));
+
+        Assert.Equal(assets, layer.Assets);
+        Assert.Same(other, foreign.Layer);
+        Assert.Null(replacement.Layer);
+    }
+
+    [Fact]
+    public void Replace_ReplacementAlreadyInALayer_ThrowsInvalidOperationExceptionAndChangesNothing()
+    {
+        var (layer, assets) = LayerOfFive();
+        var other = new Layer();
+        var replacement = new TestAsset();
+        other.Add(replacement);
+
+        Assert.Throws<InvalidOperationException>(() => layer.Replace(assets[0], replacement));
+
+        Assert.Equal(assets, layer.Assets);
+        Assert.Same(layer, assets[0].Layer);
+        Assert.Same(other, replacement.Layer);
+    }
+
+    [Fact]
+    public void Replace_ReplacementFromTheSameLayer_ThrowsInvalidOperationExceptionAndChangesNothing()
+    {
+        var (layer, assets) = LayerOfFive();
+
+        Assert.Throws<InvalidOperationException>(() => layer.Replace(assets[0], assets[4]));
+
+        Assert.Equal(assets, layer.Assets);
+    }
+
+    [Fact]
+    public void Replace_NullExisting_ThrowsArgumentNullException() =>
+        Assert.Throws<ArgumentNullException>(() => LayerOfFive().Layer.Replace(null!, new TestAsset()));
+
+    [Fact]
+    public void Replace_NullReplacement_ThrowsArgumentNullException()
+    {
+        var (layer, assets) = LayerOfFive();
+
+        Assert.Throws<ArgumentNullException>(() => layer.Replace(assets[0], null!));
+    }
 }

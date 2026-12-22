@@ -134,8 +134,7 @@ internal static class MergeCommand
                 {
                     if (byId.TryGetValue(asset.Id, out var existing) && existing.Layer is { } target)
                     {
-                        target.Remove(existing);
-                        target.Add(asset);
+                        target.Replace(existing, asset);
                         byId[asset.Id] = asset;
                         replaced++;
                     }

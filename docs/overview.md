@@ -68,7 +68,10 @@ from the current assets and reattaches them. A per-asset parse failure degrades 
 generic form and is recorded on `Diagnostics` rather than thrown. The archive knows its open
 session, and refuses a second one or a view until it commits. `CreateLayer` places a new layer with
 the others of its type, while `InsertLayer`, `MoveLayer` and `RemoveLayer` do exactly what the caller
-asks; all four keep the names in a `HIPB` block with their layers.
+asks; all four keep the names in a `HIPB` block with their layers. Within a layer, `Add` appends,
+`Remove` takes an asset out, and `Replace` puts one asset in another's place. A commit lays assets out
+in layer order, so `Replace` is what keeps an archive whose asset is replaced by an identical one
+byte-exact, where `Remove` then `Add` would move the asset to the end.
 
 [`AssetView`](../src/EvilHop/Assets/Session/AssetView.cs) is the read-only counterpart: it parses the
 same `Layer`s, `Asset`s and `Diagnostics` but leaves the blocks attached and unlocked and never

@@ -22,7 +22,7 @@ dotnet run -c Release --project tools/EvilHop.Benchmarks -- compare before.tsv a
 - `run` - each archive's load, view (`ReadAssets`), open (`OpenAssets`), commit and save, one row per
   archive, with each phase's median time and allocation. A summary goes to standard error.
 - `merge [<source> <destination>]` - a HeavyModManager-style merge: each source asset replaces the
-  destination's asset with the same ID, or goes into a new layer of its source layer's type, then the
+  destination's asset with the same ID in place (`Layer.Replace`), or goes into a new layer of its source layer's type, then the
   destination is committed and saved into memory. Reports the first merge in a fresh process (`cold`),
   the median of the merges after it (`warm`) and the peak working set. With no pair, it runs the three
   pairs the AOT plan first measured, each in a process of its own.
