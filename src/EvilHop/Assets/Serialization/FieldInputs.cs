@@ -55,7 +55,10 @@ internal static class FieldInputs
             "Physical.Count=1 Cutscenes[0].Physical.NumData=1 Cutscenes[0].Physical.HeaderSize=512",
             "Physical.Count=1 Cutscenes[0].Physical.HeaderSize=512 Cutscenes[0].Physical.VisCount=1 Cutscenes[0].Physical.VisSize=3 Cutscenes[0].Physical.BreakCount=1"),
         [AssetType.DashTrack] = Inputs("Physical.TriangleCount=1", "Physical.VertexCount=1"),
-        [AssetType.DestructibleAsset] = Inputs("Physical.StateCount=1 States[0].AnimationIds.Length=1"),
+        [AssetType.DestructibleAsset] = Inputs(
+            "Physical.StateCount=1 States[0].AnimationIds.Length=1",
+            // The padding at the end is named for the field before it.
+            "Physical.StateCount=1"),
         [AssetType.DiscoFloor] = Inputs(
             "Physical.LinkCount=1 Physical.OffPrefixOffset=68 Physical.TransitionPrefixOffset=72 Physical.OnPrefixOffset=76 "
             + "Physical.TileCount=1 Physical.StatesOffset=80 Physical.StateCount=1 Physical.StateOffsets[0]=84"),

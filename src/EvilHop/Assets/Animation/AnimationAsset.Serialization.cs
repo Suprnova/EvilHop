@@ -18,11 +18,18 @@ public sealed partial class AnimationAsset
     /// </summary>
     private const int ChunkSize = 4 * 1024;
 
-    /// <summary>The bytes the revised layout pads each of its arrays to a multiple of.</summary>
-    private const int RevisedAlignment = 4;
+    /// <summary>
+    /// The bytes an array is padded to a multiple of: each of the revised layout's, and the original's offsets.
+    /// </summary>
+    private const int ArrayAlignment = 4;
 
-    /// <summary>The padding after an array of the revised layout, as every shipped animation has it.</summary>
-    private const ushort RevisedPadding = 0xCDCD;
+    /// <summary>The padding after an array, as every shipped animation has it.</summary>
+    private const ushort ArrayPadding = 0xCDCD;
+
+    /// <summary>
+    /// The padding after the offsets in the original layout, when they need any. Empty for an animation read without it.
+    /// </summary>
+    private byte[] _offsetsPadding = [0xCD, 0xCD];
 
     /// <summary>Whether <paramref name="profile"/>'s game uses the revised layout.</summary>
     private static bool IsRevised(FormatProfile profile) => profile.Game is GameVersion.ROTU or GameVersion.Ratatouille;
@@ -73,6 +80,10 @@ public sealed partial class AnimationAsset
             for (int i = 0; i < timeCount; i++) asset._times.Add(reader.Element(nameof(asset.Times), asset._times.Count).ReadSingle());
             ReadOffsetsNamed(asset, reader, offsetCount);
         }
+
+        int padding = PaddingAfter(offsetCount * sizeof(ushort));
+        if (padding > 0)
+            asset._offsetsPadding = reader.BaseStream.Length - reader.BaseStream.Position >= padding ? reader.ReadPadding(padding) : [];
 
         asset.Physical.KeyCount = keyCount;
         asset.Physical.TimeCount = timeCount;
@@ -165,18 +176,18 @@ public sealed partial class AnimationAsset
 
     private static int OffsetCountOf(int timeCount, int boneCount) => Math.Max(timeCount - 1, 0) * boneCount;
 
-    private static int RevisedPaddingAfter(int bytes) => (RevisedAlignment - bytes % RevisedAlignment) % RevisedAlignment;
+    private static int PaddingAfter(int bytes) => (ArrayAlignment - bytes % ArrayAlignment) % ArrayAlignment;
 
     private static void SkipRevisedPadding(EndianReader reader, int bytes)
     {
-        int padding = RevisedPaddingAfter(bytes);
+        int padding = PaddingAfter(bytes);
         if (padding > 0) reader.SkipPadding(padding);
     }
 
     private static void WriteRevisedPadding(EndianWriter writer, int bytes)
     {
         // Every array's length in the revised layout is a multiple of 2, so its padding is one ushort or none.
-        if (RevisedPaddingAfter(bytes) > 0) writer.Write(RevisedPadding);
+        if (PaddingAfter(bytes) > 0) writer.Write(ArrayPadding);
     }
 
     private static void ReadOffsetsNamed(AnimationAsset asset, EndianReader reader, int offsetCount)
@@ -297,6 +308,7 @@ public sealed partial class AnimationAsset
         }
 
         WriteUInt16sInChunks(writer, CollectionsMarshal.AsSpan(asset._offsets));
+        if (PaddingAfter(asset._offsets.Count * sizeof(ushort)) > 0) writer.Write(asset._offsetsPadding);
     }
 
     private static void WriteRevised(AnimationAsset asset, EndianWriter writer)

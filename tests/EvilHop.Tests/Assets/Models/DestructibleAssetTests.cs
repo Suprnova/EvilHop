@@ -237,13 +237,29 @@ public class DestructibleAssetTests
         Assert.Equal(data, Write(Read(data, profile), profile));
     }
 
-    [Fact]
-    public void Read_ThenWrite_DestructibleWithUnparsedTail_ReproducesInputBytes()
+    [Theory]
+    [InlineData(new byte[0], 0)]
+    [InlineData(new byte[] { 0xFD, 0xFD, 0xFD }, 3)]
+    [InlineData(new byte[] { 0xFD, 0xFD, 0xFD, 0xFD }, 0)]
+    [InlineData(new byte[] { 0x01, 0x02, 0x03, 0x04 }, 0)]
+    [InlineData(new byte[] { 0xFD, 0xFD, 0xFD, 0xFD, 0xAB }, 1)]
+    public void Read_ThenWrite_DestructibleWithBytesAfterItsStates_KeepsThePaddingOutOfTheUnparsedTail(byte[] after, int tail)
     {
-        byte[] data = [.. TssmData(), 0xFD, 0xFD, 0xFD, 0xFD];
+        byte[] data = [.. TssmData(), .. after];
         var profile = TSSMSerializer.DefaultProfile.OnGameCube();
 
-        Assert.Equal(data, Write(Read(data, profile), profile));
+        var asset = Read(data, profile);
+
+        Assert.Equal(tail, asset.GetUnparsedTail().Length);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Fact]
+    public void Write_NewDestructible_EndsInTheShippedPadding()
+    {
+        byte[] data = Write(new DestructibleAsset(), TSSMSerializer.DefaultProfile.OnGameCube());
+
+        Assert.Equal([0xFD, 0xFD, 0xFD, 0xFD], data[^4..]);
     }
 
     [Fact]

@@ -170,6 +170,39 @@ public class AnimationAssetTests
         Assert.Equal(data, Write(Read(data)));
     }
 
+    [Theory]
+    [InlineData(new byte[0], 0)]
+    [InlineData(new byte[] { 0xCD }, 1)]
+    [InlineData(new byte[] { 0xCD, 0xCD }, 0)]
+    [InlineData(new byte[] { 0x01, 0x02 }, 0)]
+    [InlineData(new byte[] { 0xCD, 0xCD, 0xAB }, 1)]
+    public void Read_ThenWrite_AnimationWithAnOddNumberOfOffsets_KeepsThePaddingOutOfTheUnparsedTail(byte[] after, int tail)
+    {
+        byte[] data = [.. OneBoneOneFrameData(), .. after];
+
+        var asset = (AnimationAsset)Read(data);
+
+        Assert.Single(asset.Offsets);
+        Assert.Equal(tail, asset.GetUnparsedTail().Length);
+        Assert.Equal(data, Write(asset));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 0)]
+    [InlineData(3, 2)]
+    public void Write_NewAnimation_PadsItsOffsetsToFourBytes(int offsets, int padding)
+    {
+        var asset = new AnimationAsset();
+        byte[] without = Write(asset);
+        for (int i = 0; i < offsets; i++) asset.Offsets.Add(0);
+
+        byte[] data = Write(asset);
+
+        Assert.Equal(without.Length + offsets * sizeof(ushort) + padding, data.Length);
+        Assert.All(data[^padding..], b => Assert.Equal(0xCD, b));
+    }
+
     [Fact]
     public void Read_ThenWrite_AnimationUnderN100F_ReproducesInputBytes()
     {

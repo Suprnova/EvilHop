@@ -44,6 +44,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - A TSSM `ShrapnelAsset`'s particle fragments were read four bytes short, so the fragment after one read as
   `FragmentKind.Inactive` with its kind as its `Id`. Every fragment has its own kind, `Id` and `Data` now, and an
   `Inactive` one, which no game's assets hold, isn't read.
+- The padding after an `AnimationAsset`'s offsets, and after a `DestructibleAsset`'s last state, is no longer in the
+  asset's unparsed tail. It is written back as it was read, and a new asset gets the padding every shipped one has.
 
 ### Breaking
 

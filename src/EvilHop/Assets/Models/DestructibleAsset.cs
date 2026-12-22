@@ -82,6 +82,13 @@ public sealed partial class DestructibleAsset() : Asset(AssetType.DestructibleAs
         set => _overriddenStateCount = value == (uint)States.Count ? null : value;
     }
 
+    private const int EndPaddingSize = 4;
+
+    /// <summary>
+    /// The bytes after the last state, as every shipped destructible has them. Empty for one read without them.
+    /// </summary>
+    private byte[] _endPadding = [0xFD, 0xFD, 0xFD, 0xFD];
+
     private byte[] _padding = new byte[PaddingSize];
     byte[] Physical.IDestructibleAsset.Padding { get => _padding; set => _padding = value; }
 
@@ -145,6 +152,7 @@ public sealed partial class DestructibleAsset() : Asset(AssetType.DestructibleAs
             using (reader.Field(nameof(asset.States), asset.States.Count)) asset.States.Add(State.Read(reader, profile));
 
         asset.Physical.StateCount = (uint)asset.States.Count;
+        asset._endPadding = reader.BaseStream.Length - reader.BaseStream.Position >= EndPaddingSize ? reader.ReadPadding(EndPaddingSize) : [];
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;
     }
@@ -176,6 +184,7 @@ public sealed partial class DestructibleAsset() : Asset(AssetType.DestructibleAs
         foreach (var state in asset.States)
             State.Write(state, writer, profile);
 
+        writer.Write(asset._endPadding);
         writer.Write(asset.GetUnparsedTail());
     }
 }
