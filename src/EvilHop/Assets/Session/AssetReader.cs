@@ -80,11 +80,11 @@ internal static class AssetReader
     /// <param name="archive">The archive to read.</param>
     /// <param name="profile">The profile to read it under.</param>
     /// <param name="snapshot">
-    /// Whether to read from a copy of the data that the assets can keep referencing: a view's, which
+    /// Whether to read from a copy of the data, which the archive's blocks can't change: a view's, which
     /// commits nothing. Each asset's checksum is then left unhashed until something needs it (see
-    /// <see cref="Asset.DeferChecksum"/>), leaving <see cref="AssetRead.Checksums"/> empty, and each
-    /// payload is a slice of the copy rather than its own. A session's payloads own their bytes instead,
-    /// so the archive's data can go once it's open, and dropping a payload frees its bytes.
+    /// <see cref="Asset.DeferChecksum"/>), leaving <see cref="AssetRead.Checksums"/> empty. Either way
+    /// each payload is a slice of the data read rather than its own copy: a session reads the archive's
+    /// own data, which it detaches from the blocks, so nothing else writes to it.
     /// </param>
     internal static AssetRead Read(Archive archive, FormatProfile profile, bool snapshot = false)
     {
@@ -233,8 +233,8 @@ internal static class AssetReader
     /// <param name="range">The asset's bytes in <paramref name="data"/>.</param>
     /// <param name="profile">The profile to parse under.</param>
     /// <param name="snapshot">
-    /// Whether <paramref name="data"/> is a copy the asset may keep referencing, as
-    /// <see cref="Read"/>'s parameter of the same name describes. The checksum is then deferred.
+    /// Whether <paramref name="data"/> is a view's copy, as <see cref="Read"/>'s parameter of the same
+    /// name describes. The checksum is then deferred.
     /// </param>
     /// <param name="diagnostics">Where a failed parse is reported.</param>
     /// <param name="computed">The checksum of the asset's bytes, or <see langword="null"/> when deferred.</param>
@@ -258,7 +258,8 @@ internal static class AssetReader
         try
         {
             var (offset, length) = range.GetOffsetAndLength(data.Length);
-            using var stream = new MemoryStream(data, offset, length, writable: false, publiclyVisible: snapshot);
+            // Publicly visible, so a payload is read as a slice of data rather than copied out of it.
+            using var stream = new MemoryStream(data, offset, length, writable: false, publiclyVisible: true);
             using var reader = new EndianReader(stream, profile.Endianness);
             return AdoptChecksum(AssetCodecs.Read(reader, header, debug, profile), computed, debug, bytes);
         }

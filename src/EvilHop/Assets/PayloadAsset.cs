@@ -10,8 +10,9 @@ public abstract class PayloadAsset(AssetType type) : Asset(type)
 {
     /// <summary>The embedded file.</summary>
     /// <remarks>
-    /// Read-only, since it may be a slice of bytes this asset doesn't own: an <see cref="AssetView"/>'s
-    /// payloads share the view's copy of the archive's data rather than each copying their part.
+    /// Read-only, since it may be a slice of bytes this asset doesn't own: payloads read by an
+    /// <see cref="AssetView"/> share the view's copy of the archive's data, and those read by an
+    /// <see cref="AssetSession"/> share the archive's data itself, rather than each copying their part.
     /// </remarks>
     internal ReadOnlyMemory<byte> Data
     {

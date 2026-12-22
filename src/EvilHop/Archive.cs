@@ -131,6 +131,11 @@ public class Archive(Serializer serializer, IReadOnlyList<Block> roots)
     /// While the session is open, the <c>ATOC</c>, <c>LTOC</c>, and <c>DPAK</c> blocks are detached
     /// from <see cref="Roots"/> and their fields are locked. Any reference to them taken beforehand
     /// is orphaned for the session's lifetime and is not reused afterward.
+    /// <para>
+    /// The session's payloads read their bytes from the <c>DPAK</c>'s <see cref="StreamData.Data"/>
+    /// array itself rather than copying them. Don't write to that array through a reference taken
+    /// beforehand: the payloads would change with it.
+    /// </para>
     /// </remarks>
     /// <returns>A new <see cref="AssetSession"/> over this <see cref="Archive"/>.</returns>
     /// <exception cref="InvalidOperationException">

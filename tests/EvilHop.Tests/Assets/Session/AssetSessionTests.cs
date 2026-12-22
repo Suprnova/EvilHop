@@ -1389,6 +1389,37 @@ public class AssetSessionTests
     }
 
     [Fact]
+    public void OpenAssets_Payload_SharesTheArchivesDataRatherThanCopyingIt()
+    {
+        var archive = LoadRepaired("n100f");
+        byte[] data = archive.Roots.OfType<AssetStream>().Single().Data.Data;
+
+        var session = archive.OpenAssets();
+        var asset = (PayloadAsset)session.Layers[0].Assets[0];
+
+        Assert.True(MemoryMarshal.TryGetArray(asset.Data, out var segment));
+        Assert.Same(data, segment.Array);
+    }
+
+    [Fact]
+    public void Commit_LeavesTheDataItsPayloadsShareAsItWas()
+    {
+        var archive = LoadRepaired("n100f");
+        var streamData = archive.Roots.OfType<AssetStream>().Single().Data;
+        byte[] data = streamData.Data;
+        byte[] before = [.. data];
+        var session = archive.OpenAssets();
+        var asset = (PayloadAsset)session.Layers[0].Assets[0];
+        byte[] payload = asset.Data.ToArray();
+
+        session.Commit();
+
+        Assert.NotSame(data, streamData.Data);
+        Assert.Equal(before, data);
+        Assert.Equal(payload, asset.Data.ToArray());
+    }
+
+    [Fact]
     public void Commit_EditedAsset_ReportsItChanged()
     {
         var archive = LoadRepaired("n100f");
