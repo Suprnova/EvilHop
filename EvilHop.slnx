@@ -7,4 +7,5 @@
   <Project Path="tests/EvilHop.Tests/EvilHop.Tests.csproj" Id="23df79ad-fc4f-45cb-bd8c-deeb725b0e41" />
   <Project Path="tools/EvilHop.Corpus/EvilHop.Corpus.csproj" />
   <Project Path="tests/EvilHop.Corpus.Tests/EvilHop.Corpus.Tests.csproj" />
+  <Project Path="tools/EvilHop.Benchmarks/EvilHop.Benchmarks.csproj" />
 </Solution>

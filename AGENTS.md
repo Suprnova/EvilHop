@@ -12,6 +12,7 @@ The library is in alpha and is not used in any production applications. Breaking
 | `tests/EvilHop.Tests/` | Library tests. Fixtures live in `TestData/<game>/`; nothing here reads `artifacts/`. |
 | `tools/EvilHop.Corpus/` | Console tool that reads `artifacts/` and writes `corpus/`. Depends on `EvilHop`; `EvilHop` never depends on it. |
 | `tests/EvilHop.Corpus.Tests/` | Tests for the tool itself. |
+| `tools/EvilHop.Benchmarks/` | Console tool that times EvilHop over `artifacts/`, under JIT or Native AOT. Local only; never a test dependency. |
 | `corpus/` | Committed per-game inventories generated from real archives. |
 | `artifacts/` | Local, gitignored corpus of real game archives. |
 | `docs/` | Living architecture documents. See below. |
@@ -59,7 +60,7 @@ them wrong breaks the library.
 
 ## Corpus and Real Archives
 
-`artifacts/` is a local, gitignored corpus of real game archives - never a build or test dependency, and the full test suite must pass without it. `tools/EvilHop.Corpus` reads it to generate small committed inventories under `corpus/`. A hermetic test (`EvilHop.Tests/Corpus/InventoryTests.cs`) once asserted the inventory against current code; it was dropped with the corpus freeze, so nothing asserts `corpus/*.json` today.
+`artifacts/` is a local, gitignored corpus of real game archives - never a build or test dependency, and the full test suite must pass without it. `tools/EvilHop.Corpus` reads it to generate small committed inventories under `corpus/`, and `tools/EvilHop.Benchmarks` reads it to time EvilHop, sharing the Corpus tool's `BuildProfiles.json`. A hermetic test (`EvilHop.Tests/Corpus/InventoryTests.cs`) once asserted the inventory against current code; it was dropped with the corpus freeze, so nothing asserts `corpus/*.json` today.
 
 Governing rule: **the Corpus tool records observations; tests assert them against current code.** An inventory must never contain a value whose correctness depends on EvilHop's source. When the corpus is unfrozen, the assertion test returns to `EvilHop.Tests` - the rule never moves into the tool or its data.
 

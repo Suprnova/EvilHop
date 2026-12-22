@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>EvilHop.Benchmarks</RootNamespace>
+    <AssemblyName>EvilHop.Benchmarks</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- `dotnet run` measures under JIT; `dotnet publish` gives the same tool under Native AOT. -->
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- A console tool, never localized. -->
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/EvilHop/EvilHop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Corpus tool's record of builds that need their own profile, shared rather than copied. -->
+    <Content Include="../EvilHop.Corpus/BuildProfiles.json" Link="BuildProfiles.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

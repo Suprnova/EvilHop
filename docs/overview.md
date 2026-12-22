@@ -129,6 +129,9 @@ nothing in `src/EvilHop/`, that reads real archives from a local `artifacts/` di
 generates the committed inventories under [`corpus/`](../corpus/) that hermetic tests assert
 against.
 
+[`tools/EvilHop.Benchmarks/`](../tools/EvilHop.Benchmarks/) reads the same archives to time loading,
+views, sessions and merges, under JIT or Native AOT. It is local only, and nothing depends on it.
+
 ## Planned Documents
 
 This overview will be supplemented by dedicated documents for the asset layer and serialization as
