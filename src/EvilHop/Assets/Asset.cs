@@ -39,6 +39,12 @@ public abstract class Asset(AssetType type) : Physical.IAsset
     public Layer? Layer { get; internal set; }
 
     /// <summary>
+    /// The furthest into <see cref="Layer"/>'s assets that this <see cref="Asset"/> can be: where it was
+    /// put, which removing an asset before it only ever moves it back from. Meaningless without a layer.
+    /// </summary>
+    internal int LastPossibleIndex { get; set; }
+
+    /// <summary>
     /// This <see cref="Asset"/>'s underlying on-disk values, including those with no logical
     /// equivalent on the <see cref="Asset"/> itself.
     /// </summary>

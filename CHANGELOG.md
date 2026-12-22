@@ -3,6 +3,13 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Changed
+
+- `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer
+  takes linear time instead of quadratic.
+
 ## 0.11.0
 
 ### Added

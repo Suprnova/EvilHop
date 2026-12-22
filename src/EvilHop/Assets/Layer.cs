@@ -38,6 +38,7 @@ public sealed class Layer
         if (asset.Layer is not null)
             throw new InvalidOperationException("Asset already belongs to a layer.");
         asset.Layer = this;
+        asset.LastPossibleIndex = _assets.Count;
         _assets.Add(asset);
     }
 
@@ -89,9 +90,13 @@ public sealed class Layer
         if (replacement.Layer is not null)
             throw new InvalidOperationException("Asset already belongs to a layer.");
 
-        // Asset doesn't override Equals, so this finds existing itself.
-        _assets[_assets.IndexOf(existing)] = replacement;
+        // Searching back from the last place existing can be passes only as many assets as were removed
+        // from before it, usually none. Keeping exact indices instead would have every Remove renumber
+        // the assets after it. Asset doesn't override Equals, so this finds existing itself.
+        int index = _assets.LastIndexOf(existing, Math.Min(existing.LastPossibleIndex, _assets.Count - 1));
+        _assets[index] = replacement;
         existing.Layer = null;
         replacement.Layer = this;
+        replacement.LastPossibleIndex = index;
     }
 }

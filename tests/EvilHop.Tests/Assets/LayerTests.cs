@@ -156,6 +156,79 @@ public class LayerTests
         for (int i = 0; i < assets.Count; i++) Assert.Same(assets[i], layer.Assets[i]);
     }
 
+    [Theory]
+    [InlineData(0, 1)] // the asset after the removed one
+    [InlineData(0, 4)] // the last, now past the end of the shorter layer
+    [InlineData(2, 1)] // before the removed one
+    [InlineData(2, 3)]
+    [InlineData(4, 0)]
+    public void Replace_AfterAnAssetWasRemoved_PutsTheReplacementInItsPlace(int removed, int replaced)
+    {
+        var (layer, assets) = LayerOfFive();
+        var replacement = new TestAsset();
+        layer.Remove(assets[removed]);
+
+        layer.Replace(assets[replaced], replacement);
+
+        assets[replaced] = replacement;
+        assets.RemoveAt(removed);
+        Assert.Equal(assets, layer.Assets);
+    }
+
+    [Fact]
+    public void Replace_EveryAssetAfterRemovalsAndAdditions_KeepsTheOrder()
+    {
+        var (layer, assets) = LayerOfFive();
+        foreach (int position in (int[])[3, 0])
+        {
+            layer.Remove(assets[position]);
+            assets.RemoveAt(position);
+        }
+        var added = new TestAsset();
+        layer.Add(added);
+        assets.Add(added);
+
+        for (int i = 0; i < assets.Count; i++)
+        {
+            var replacement = new TestAsset();
+            layer.Replace(assets[i], replacement);
+            assets[i] = replacement;
+        }
+
+        Assert.Equal(assets, layer.Assets);
+        Assert.All(assets, asset => Assert.Same(layer, asset.Layer));
+    }
+
+    [Fact]
+    public void Replace_AReplacementAfterAnEarlierAssetWasRemoved_PutsTheNewOneInItsPlace()
+    {
+        var (layer, assets) = LayerOfFive();
+        var first = new TestAsset();
+        var second = new TestAsset();
+        layer.Replace(assets[3], first);
+        layer.Remove(assets[1]);
+
+        layer.Replace(first, second);
+
+        Assert.Equal([assets[0], assets[2], second, assets[4]], layer.Assets);
+    }
+
+    [Fact]
+    public void Replace_AssetMovedFromAnotherLayer_PutsTheReplacementInItsPlace()
+    {
+        var (layer, assets) = LayerOfFive();
+        var other = new Layer();
+        var neighbour = new TestAsset();
+        var replacement = new TestAsset();
+        layer.Replace(assets[4], new TestAsset());
+        other.Add(assets[4]);
+        other.Add(neighbour);
+
+        other.Replace(assets[4], replacement);
+
+        Assert.Equal([replacement, neighbour], other.Assets);
+    }
+
     [Fact]
     public void Replace_Asset_MovesTheLayerFromExistingToReplacement()
     {
