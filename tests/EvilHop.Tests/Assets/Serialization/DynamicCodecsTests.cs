@@ -7,6 +7,7 @@ using EvilHop.Serialization;
 
 namespace EvilHop.Tests.Assets.Serialization;
 
+[Collection(FieldPathCoverage.CodecRegistry)]
 public class DynamicCodecsTests
 {
     private const DynamicKind TestKind = (DynamicKind)0x7E57D1A0;

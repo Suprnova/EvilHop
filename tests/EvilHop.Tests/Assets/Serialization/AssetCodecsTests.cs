@@ -7,6 +7,7 @@ using EvilHop.Serialization;
 
 namespace EvilHop.Tests.Assets.Serialization;
 
+[Collection(FieldPathCoverage.CodecRegistry)]
 public class AssetCodecsTests
 {
     private static (AssetHeader Header, AssetDebug Debug) HeaderFor(AssetType type)

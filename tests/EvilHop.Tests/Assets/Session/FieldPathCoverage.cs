@@ -12,6 +12,12 @@ namespace EvilHop.Tests.Assets;
 internal static class FieldPathCoverage
 {
     /// <summary>
+    /// The collection of the tests that register codecs and those that list every codec, which can't run at once: the
+    /// registry is one table for the whole process.
+    /// </summary>
+    public const string CodecRegistry = "Codec registry";
+
+    /// <summary>
     /// Every game and platform's profile, and each game's with every switch the other way, so between them the codecs
     /// take both sides of each.
     /// </summary>

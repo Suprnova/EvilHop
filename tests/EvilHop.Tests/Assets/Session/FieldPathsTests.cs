@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace EvilHop.Tests.Assets;
 
+[Collection(FieldPathCoverage.CodecRegistry)]
 public partial class FieldPathsTests
 {
     private static readonly FormatProfile Tssm = Serializer.Create(GameVersion.TSSM, Platform.Xbox).Profile;
