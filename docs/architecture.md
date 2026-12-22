@@ -259,6 +259,22 @@ A field the codec translates on its way through (N100F's text length, a particle
 functions) is named for its member and holds the member's stored form, so its bytes decode to the
 value on disk, not to the member's value.
 
+[`FieldPaths`](../src/EvilHop/Assets/Session/FieldPaths.cs) lists the paths every map of a class can hold
+under a profile, with no asset at hand, and gets them the same way: the codecs run over made-up bytes with
+a recorder. A codec branches on what it reads, so one input lists one branch.
+[`FieldInputs`](../src/EvilHop/Assets/Serialization/FieldInputs.cs) holds the inputs that take each codec
+down the others, each a few field values and zero for the rest: `Physical.PlatformType=12 Motion.Type=6`.
+An input names fields, not offsets, and the recorder puts each value in place as the codec comes to read it,
+so one input serves every profile, whatever fields the profile moves.
+
+The inputs are kept by hand, so tests fail when a read has none. One lists every class under every profile
+and finds the setter reads that never ran, by the delegate the compiler caches for each. Another looks for
+each name the codecs' source gives a read in the listing of its class. Neither sees padding a new branch
+skips, which only the maps of real assets show.
+
+An abstract class lists the fields its own members can have, even those some of its classes never read:
+every `BaseAsset` has `Links`, though a `SplineAsset` stores none.
+
 ## Put The Developer First
 
 Every aspect of the library puts the developer first. We prioritize rich documentation, clear error

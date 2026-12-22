@@ -1,1 +1,19 @@
 #nullable enable
+EvilHop.Assets.FieldPath
+EvilHop.Assets.FieldPath.<Clone>$() -> EvilHop.Assets.FieldPath!
+EvilHop.Assets.FieldPath.Equals(EvilHop.Assets.FieldPath? other) -> bool
+EvilHop.Assets.FieldPath.FieldPath() -> void
+EvilHop.Assets.FieldPath.Kind.get -> EvilHop.Assets.FieldKind
+EvilHop.Assets.FieldPath.Kind.init -> void
+EvilHop.Assets.FieldPath.Path.get -> string!
+EvilHop.Assets.FieldPath.Path.init -> void
+EvilHop.Assets.FieldPath.Surface.get -> EvilHop.Assets.FieldSurface
+EvilHop.Assets.FieldPath.Surface.init -> void
+EvilHop.Assets.FieldPaths
+override EvilHop.Assets.FieldPath.Equals(object? obj) -> bool
+override EvilHop.Assets.FieldPath.GetHashCode() -> int
+override EvilHop.Assets.FieldPath.ToString() -> string!
+static EvilHop.Assets.FieldPath.operator !=(EvilHop.Assets.FieldPath? left, EvilHop.Assets.FieldPath? right) -> bool
+static EvilHop.Assets.FieldPath.operator ==(EvilHop.Assets.FieldPath? left, EvilHop.Assets.FieldPath? right) -> bool
+static EvilHop.Assets.FieldPaths.ClassesOf(EvilHop.Serialization.FormatProfile! profile) -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+static EvilHop.Assets.FieldPaths.Of(System.Type! assetClass, EvilHop.Serialization.FormatProfile! profile) -> System.Collections.Generic.IReadOnlyList<EvilHop.Assets.FieldPath!>!

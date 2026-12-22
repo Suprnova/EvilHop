@@ -5,7 +5,8 @@ namespace EvilHop.Assets.Serialization;
 /// <summary>
 /// Records each read an <see cref="EndianReader"/> makes from <paramref name="stream"/> as a
 /// <see cref="FieldEntry"/>, to build an asset's <see cref="FieldMap"/>, with the bytes no read names in
-/// <paramref name="endianness"/>.
+/// <paramref name="endianness"/>. Given an <paramref name="input"/>, each read finds the value it holds for its field,
+/// written to <paramref name="stream"/> just before the read.
 /// </summary>
 /// <remarks>
 /// Only the outermost read is a field: a <see cref="EndianReader.ReadVector3"/> is one
@@ -13,7 +14,7 @@ namespace EvilHop.Assets.Serialization;
 /// open scopes joined with its name, and a path through <c>Physical</c> is on the
 /// <see cref="FieldSurface.Physical"/> surface.
 /// </remarks>
-internal sealed class FieldRecorder(Stream stream, Endianness endianness)
+internal sealed class FieldRecorder(Stream stream, Endianness endianness, FieldInput? input = null)
 {
     private const string Padding = nameof(Padding);
 
@@ -48,10 +49,16 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
     /// <summary>Closes the innermost scope.</summary>
     public void Pop() => _scopes.RemoveAt(_scopes.Count - 1);
 
-    /// <summary>Starts a read, returning the position it starts at.</summary>
-    public long Enter()
+    /// <summary>Every read recorded, in the order made, including those a later read of the same bytes replaces.</summary>
+    public IReadOnlyList<FieldEntry> Reads => _reads;
+
+    /// <summary>
+    /// Starts a read of a <paramref name="kind"/> in <paramref name="order"/>, returning the position it starts at.
+    /// An outermost read finds the value <c>input</c> gives its field, if it gives one.
+    /// </summary>
+    public long Enter(FieldKind kind, Endianness order)
     {
-        _depth++;
+        if (_depth++ == 0) input?.Provide(stream, _next?.Path ?? PathOf(FieldMap.Unnamed), kind, order, _reads);
         return stream.Position;
     }
 
@@ -167,7 +174,7 @@ internal sealed class FieldRecorder(Stream stream, Endianness endianness)
 /// </summary>
 internal readonly ref struct FieldRead(FieldRecorder? recorder, FieldKind kind, Endianness endianness)
 {
-    private readonly long _start = recorder?.Enter() ?? 0;
+    private readonly long _start = recorder?.Enter(kind, endianness) ?? 0;
 
     public void Dispose() => recorder?.Exit(_start, kind, endianness);
 }

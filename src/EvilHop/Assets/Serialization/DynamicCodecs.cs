@@ -203,6 +203,13 @@ internal static class DynamicCodecs
     public static bool IsModeled(DynamicKind kind, short version, GameVersion game) =>
         Handlers.TryGetValue(kind, out var handler) && handler.Layouts.Contains((game, version));
 
+    /// <summary>Every kind and version with a typed model under <paramref name="game"/>.</summary>
+    public static IEnumerable<(DynamicKind Kind, short Version)> LayoutsOf(GameVersion game) =>
+        from handler in Handlers
+        from layout in handler.Value.Layouts
+        where layout.Game == game
+        select (handler.Key, layout.Version);
+
     /// <summary>
     /// Reads <paramref name="asset"/>'s own fields, if it has a typed model.
     /// </summary>

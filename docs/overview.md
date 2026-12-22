@@ -86,6 +86,9 @@ placements as read: its asset and gap entries in offset order, and `Locate(offse
 an asset's [`FieldMap`](../src/EvilHop/Assets/Session/FieldMap.cs), built on first use by re-running
 its codec with a [`FieldRecorder`](../src/EvilHop/Assets/Serialization/FieldRecorder.cs) attached:
 its fields in offset order, each with its member path, surface and kind, and `Locate(offset)`.
+[`FieldPaths`](../src/EvilHop/Assets/Session/FieldPaths.cs) says without an archive which asset classes a
+`FormatProfile` has and which paths the maps of each can hold, by running the codecs over the made-up inputs of
+[`FieldInputs`](../src/EvilHop/Assets/Serialization/FieldInputs.cs).
 
 [`AssetCodecs`](../src/EvilHop/Assets/Serialization/AssetCodecs.cs) maps each
 [`AssetType`](../src/EvilHop/Common/AssetType.cs) to the reader/writer that (de)serializes it.

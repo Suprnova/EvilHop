@@ -467,6 +467,25 @@ padding; and the tail is `reader.ReadUnparsedTail()`. A read with no name maps a
 `FieldMapTests.Describe_EveryNamedField*` checks every named field resolves to its member and holds
 its value.
 
+**Every branch has an input.** `FieldPaths` lists the fields an asset class can have by running its codec
+over the made-up inputs of `FieldInputs.cs`. Every codec already gets all zeros and one link, so a codec with
+no list and no branch needs nothing. Add one for each list (a count of 1), each kind with a layout of its own,
+and each read behind a condition, under the type in `ByType` or the dynamic kind in `ByKind`:
+
+```csharp
+[AssetType.Foo] = Inputs("Physical.ItemCount=1", "Kind=2", "Physical.StateCount=1 States[0].Kind=3"),
+```
+
+An input is the values of the fields that matter, by the names the codec reads them under with each index in
+place, in decimal; the rest is zero. A read with no name is `Unnamed`, then `Unnamed#2` for the next in the same
+scope, and `End=136` cuts the bytes off for an optional tail. No version or kind is needed for a dynamic: its
+inputs run under each of its `SupportedLayouts`. `FieldPathsTests.Listings_*` fails naming each read no input
+reaches, or `Inputs_*` each field an input gives that nothing reads. They can't see a `SkipPadding` in a branch of its own, so hold
+the maps of real archives' assets to the listing too: every path of `view.Describe(asset)`, its indices written
+`[]`, is in `FieldPaths.Of(asset.GetType(), view.Profile)`, unless it is or holds `Unnamed`, `Unread` or
+`UnparsedTail`, or is a payload's `Data`. A new abstract class between `BaseAsset` and the concrete ones goes in
+`FieldPaths.Families` with its `Physical` interface.
+
 Type a field `AssetId` when the decompiled code treats it as a reference to another asset, nested
 types and collections included: `AssetIndex` finds references from the member types, with no list per
 asset. A field that never names an asset on any disc, or does nothing in the engine, keeps its
@@ -759,6 +778,7 @@ Key points:
 - **`AssetFields.Populate` first, always.**
 - **The prefix helpers are there for you** (§Reference) — do not re-read those bytes by hand.
 - **Every read is named** (§Reference, Raw I/O): a setter read wherever it assigns a member.
+- **Every list and branch has an input in `FieldInputs.cs`** (§Reference, Raw I/O), so `FieldPaths` lists its fields.
 - **Links are placed by the codec, not peeled off the end.** Links sit *near* the end, not at it —
   `PLYR` has a field after them — so your codec reads its own fields and calls the link reader where
   your layout puts the links. If your type's wiki page shows an `Event[]`/`links[linkCount]` trailer at
@@ -952,6 +972,8 @@ out of scope until extraction lands.
   (§[Reference](#reference-everything-a-codec-needs) patterns applied, not re-derived from scratch).
 - [ ] Registered the codec in `AssetCodecs` (read + write, `SupportedGames` if not every game), calling
   the prefix helpers, placing links correctly, preserving the unparsed tail.
+- [ ] Added an input to `FieldInputs.cs` for each list and branch, and checked real assets' maps against
+  `FieldPaths.Of`.
 - [ ] Built and passed `dotnet build` / `dotnet test`; fixed analyzers; added the round-trip + field
   tests.
 - [ ] Ran an `EvilHop.Corpus` sweep across every claimed game/platform confirming the type actually

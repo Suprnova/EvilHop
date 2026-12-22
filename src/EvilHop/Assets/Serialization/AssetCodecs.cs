@@ -204,6 +204,9 @@ internal static class AssetCodecs
     /// </summary>
     public static SupportState SupportOf(AssetType type, GameVersion game) => ResolveFor(type, game).Support;
 
+    /// <summary>Every <see cref="AssetType"/> with a handler, typed or not.</summary>
+    public static IEnumerable<AssetType> Types => Handlers.Keys;
+
     private static CodecHandler ResolveFor(AssetType type, GameVersion game)
     {
         var handler = Resolve(type);

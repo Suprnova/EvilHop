@@ -5,6 +5,13 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 ## Unreleased
 
+### Added
+
+- `FieldPaths`, which lists the fields an asset class can have with no archive at hand: `FieldPaths.Of(typeof(PlatformAsset),
+  profile)` gives every path `AssetView.Describe` can give for one, each index written `[]`, with its surface and kind.
+  An abstract class lists the fields its own members can have: `Links[].CheckAssetId` for `BaseAsset`.
+  `FieldPaths.ClassesOf(profile)` gives the classes there are.
+
 ### Changed
 
 - `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer

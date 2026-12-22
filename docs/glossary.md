@@ -94,6 +94,12 @@ instead of failing the whole archive to load.
   order (the platform's, or a fixed one a codec reads part of an asset in), and
   `Locate`, which says which field sits at an offset. Bytes no read names are `Unnamed`, `Unread` or
   the `UnparsedTail`.
+- **Field path** - a [`FieldPath`](../src/EvilHop/Assets/Session/FieldPaths.cs) from `FieldPaths.Of`: a member
+  path the field maps of an asset class can hold, whichever asset it is, with every index written `[]`
+  (`Links[].Params[]`), and the field's surface and kind.
+- **Field input** - a [`FieldInput`](../src/EvilHop/Assets/Serialization/FieldInput.cs): made-up bytes for a
+  codec, given as the values of a few fields, which take it down one branch so that `FieldPaths` lists the
+  fields it reads there.
 - **Named read** - a codec's read through
   [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs) that names the field it reads for
   the field map: by the member its static setter assigns
