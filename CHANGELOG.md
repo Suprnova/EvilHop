@@ -14,6 +14,13 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `JawDataTableAsset.Entry.FrameCount`, how many of an entry's `JawData` frames the game plays: their number, unless
   set to another. It is stored, and written, when the two disagree.
 
+### Changed
+
+- `Crc32Mpeg2.Compute` uses `System.IO.Hashing`, about eight times as fast on large inputs: hashing an 81 MB
+  archive's assets takes about 4 ms instead of 35. EvilHop now depends on the `System.IO.Hashing` package, 11.0.1 or
+  later, its first runtime dependency. Its results are unchanged, checked against every asset of every archive in
+  the test corpus.
+
 ### Fixed
 
 - A `JawDataTableAsset` whose entries store a different number of frames than they play now reads, and round-trips,

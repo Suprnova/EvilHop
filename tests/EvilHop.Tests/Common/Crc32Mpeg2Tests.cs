@@ -33,7 +33,7 @@ public class Crc32Mpeg2Tests
     public void Compute_CheckVector_MatchesTheCatalogue() =>
         Assert.Equal(0x0376E6E7u, Crc32Mpeg2.Compute("123456789"u8));
 
-    // Every length to 128: under, at and past each multiple of the 8 bytes folded at once.
+    // Every length to 128: under, at and past each block size a fast CRC folds at once (8, 16, 32, 64 bytes).
     public static TheoryData<int> Lengths => [.. Enumerable.Range(0, 129)];
 
     [Theory]
