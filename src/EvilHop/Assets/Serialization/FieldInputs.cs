@@ -38,17 +38,18 @@ internal static class FieldInputs
         [AssetType.Credits] = Inputs(
             "Sections[0].Presets.Length=1",
             "Sections[0].Presets.Length=1 Sections[0].Presets[0].Alignment=4",
-            "Sections[0].Unnamed=88 Sections[0].Hunks[0].Unnamed=32 Sections[0].Hunks[0].Unnamed#2=104 Sections[0].Hunks[0].Unnamed#3=108"),
+            "Sections[0].Physical.Size=88 Sections[0].Hunks[0].Physical.Size=32 Sections[0].Hunks[0].Physical.Text1Offset=104 Sections[0].Hunks[0].Physical.Text2Offset=108"),
         [AssetType.Cutscene] = Inputs("Physical.NumData=1 Physical.HeaderSize=512"),
         [AssetType.CutsceneTable] = Inputs(
             "Physical.Count=1 Cutscenes[0].Physical.NumData=1 Cutscenes[0].Physical.HeaderSize=512"),
         [AssetType.DashTrack] = Inputs("Physical.TriangleCount=1", "Physical.VertexCount=1"),
         [AssetType.DestructibleAsset] = Inputs("Physical.StateCount=1 States[0].AnimationIds.Length=1"),
         [AssetType.DiscoFloor] = Inputs(
-            "Physical.LinkCount=1 Unnamed=68 Unnamed#2=72 Unnamed#3=76 Unnamed#4=80 Physical.StateCount=1"),
+            "Physical.LinkCount=1 Physical.OffPrefixOffset=68 Physical.TransitionPrefixOffset=72 Physical.OnPrefixOffset=76 "
+            + "Physical.TileCount=1 Physical.StatesOffset=80 Physical.StateCount=1 Physical.StateOffsets[0]=84"),
         [AssetType.GrassMesh] = Inputs("Physical.FaceCount=1", "Physical.VertexCount=1"),
         [AssetType.Group] = Inputs("Physical.ItemCount=1"),
-        [AssetType.JawDataTable] = Inputs("Physical.Count=1 Unnamed#2=9"),
+        [AssetType.JawDataTable] = Inputs("Physical.Count=1 Entries[0].Physical.DataLength=9"),
         [AssetType.LODTable] = Inputs("Physical.Count=1"),
         [AssetType.LightKit] = Inputs("Physical.LightCount=1"),
         [AssetType.ModelInfo] = Inputs("Physical.ModelInstanceCount=1"),
@@ -99,6 +100,8 @@ internal static class FieldInputs
         [AssetType.SoundInfo] = Inputs(
             "Physical.CutsceneCount=1",
             "Physical.EffectCount=1",
+            // A bank of no samples, which is its FSB3 magic and 20 bytes of zeros.
+            "Physical.FooterOffset=24 Physical.SoundBankCount=1 Unnamed=859984710",
             "Physical.SoundCount=1",
             "Physical.StreamCount=1"),
         [AssetType.SplinePath] = Inputs("Physical.BackwardCount=1", "Physical.ForwardCount=1"),

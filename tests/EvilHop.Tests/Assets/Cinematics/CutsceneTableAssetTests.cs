@@ -121,6 +121,16 @@ public class CutsceneTableAssetTests
     }
 
     [Fact]
+    public void Describe_CutsceneTable_MapsAnEntrysHeaderRemainderAsItsTail()
+    {
+        var map = AssetReader.Describe(N100FData(), Range.All, AssetType.CutsceneTable, N100FSerializer.DefaultProfile.OnGameCube());
+
+        var tail = Assert.Single(map.Fields, field => field.Path == $"Cutscenes[0].{FieldMap.UnparsedTail}");
+        Assert.Equal((4u, FieldSurface.Unmodeled), (tail.Size, tail.Surface));
+        Assert.DoesNotContain(map.Fields, field => field.Path.EndsWith(FieldMap.Unnamed, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Read_CutsceneTable_KeepsEachEntrysHeaderRemainderSeparate()
     {
         var asset = (CutsceneTableAsset)Read(N100FData(), N100FSerializer.DefaultProfile.OnGameCube(), new N100FSerializer());

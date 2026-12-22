@@ -11,6 +11,7 @@ namespace EvilHop.Tests.Assets;
 public partial class FieldPathsTests
 {
     private static readonly FormatProfile Tssm = Serializer.Create(GameVersion.TSSM, Platform.Xbox).Profile;
+    private static readonly FormatProfile TssmGameCube = Serializer.Create(GameVersion.TSSM, Platform.GameCube).Profile;
 
     private static string[] PathsOf<T>(FormatProfile profile) where T : Asset => PathsOf(typeof(T), profile);
 
@@ -76,11 +77,35 @@ public partial class FieldPathsTests
             let name = $"{read.Asset!.GetType().Name} {field.Path}"
             let member = FieldMapTests.ValueAt(read.Asset, field.Path)
             let expected = StoredInAnotherForm.Contains(name) ? null : (member as Enum)?.GetType()
-            where field.EnumType != expected && !FieldMapTests.Memberless.Contains(field.Path)
+            where field.EnumType != expected && !FieldMapTests.IsMemberless(read.Asset!, field.Path)
             select $"{name}: {field.EnumType?.Name ?? "none"}, not {expected?.Name ?? "none"}";
 
         Assert.Empty(wrong.Distinct());
     }
+
+    // A path that looks like a member's but isn't one is either a number no member holds, or a mistake.
+    [Fact]
+    public void Codecs_FieldsWithNoMember_AreTheKnownOnes()
+    {
+        var unresolved =
+            from profile in FieldPathCoverage.Profiles
+            from codec in FieldPathCoverage.CodecsOf(profile)
+            from input in codec.Inputs
+            let read = codec.Read(input, profile)
+            where read.Asset is not null
+            from field in read.Recorder.Build((uint)input.Length).Fields
+            where FieldPaths.PathOf(field) is not null && field.Surface is FieldSurface.Logical or FieldSurface.Physical
+            where ReferenceEquals(FieldMapTests.ValueAt(read.Asset, field.Path), FieldMapTests.Unresolved)
+            select FieldMapTests.ShapeOf(read.Asset!, field.Path);
+
+        Assert.Equal(FieldMapTests.Memberless, unresolved.Distinct().Order(StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(typeof(JawDataTableAsset), "Entries[].Physical.DataStart")]
+    [InlineData(typeof(SoundInfoAsset), "Physical.SoundBankOffsets[]")]
+    public void Of_ClassStoringNumbersNoMemberHolds_ListsThemOnThePhysicalSurface(Type type, string path) =>
+        Assert.Equal(FieldSurface.Physical, FieldPaths.Of(type, TssmGameCube).Single(field => field.Path == path).Surface);
 
     [Fact]
     public void Of_ClassWithRuntimeSlots_ListsThemOnTheRuntimeSurface() =>
@@ -236,9 +261,6 @@ public partial class FieldPathsTests
     /// </summary>
     private static readonly string[] ReadFromACopy = ["SoundInfoAsset"];
 
-    /// <summary>The scopes whose every read is <see cref="FieldMap.Unnamed"/>, so no path a listing holds is under them.</summary>
-    private static readonly string[] ScopesOfUnnamedReads = ["DiscoFloorAsset.States"];
-
     [Fact]
     public void Listings_EveryNameTheCodecsGiveARead_IsInTheListingOfItsClass()
     {
@@ -264,7 +286,7 @@ public partial class FieldPathsTests
             {
                 reads++;
                 string leaf = match.Groups["name"].Value.Split('.')[^1].Split('[')[0];
-                if (!listed.Contains(leaf) && !ScopesOfUnnamedReads.Contains($"{name}.{leaf}")) missing.Add($"{Path.GetFileName(file)}: {match.Groups["name"].Value}");
+                if (!listed.Contains(leaf)) missing.Add($"{Path.GetFileName(file)}: {match.Groups["name"].Value}");
             }
         }
 
@@ -274,12 +296,14 @@ public partial class FieldPathsTests
     }
 
     /// <summary>
-    /// A setter's member, or the name given with <c>nameof</c> or as a runtime slot's, in a call on a reader.
+    /// A setter's member, or the name given with <c>nameof</c>, as a runtime slot's or for a number no member holds, in a
+    /// call on a reader.
     /// </summary>
     [GeneratedRegex("""
         [rR]eader(?:\.\w+\([^)]*\))?\.(?:
             Read\w+\([^;]*?static\ \((?:ref\ )?(?:\w+\ )?\w+,\ (?:[\w.]+\ )?\w+\)\ =>\ \w+\.(?<name>[\w.]+)(?:\[[^\]]*\])?\ =\ |
             (?:Read\w+(?:<[\w.]+>)?|Field|Element)\((?:[^;"]*?,\ )?(?:\w*PhysicalPrefix\ \+\ )?nameof\((?<name>[\w.]+)\) |
+            (?:Read\w+|Element)\(PhysicalPrefix\ \+\ "(?<name>\w+)" |
             SkipRuntime\([^;]*?(?:nameof\((?<name>[\w.]+)\)|"(?<name>[^"]+)")\)
         )
         """, RegexOptions.IgnorePatternWhitespace)]

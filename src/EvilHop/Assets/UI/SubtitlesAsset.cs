@@ -72,7 +72,7 @@ public sealed class SubtitlesAsset() : BaseAsset(AssetType.Subtitles, baseType: 
         for (int i = 0; i < numLines; i++)
         {
             using (reader.Field(nameof(asset.Lines), i))
-                descriptors.Add((reader.ReadSingle(nameof(Line.StartTime)), reader.ReadSingle(nameof(Line.StopTime)), reader.ReadUInt32()));
+                descriptors.Add((reader.ReadSingle(nameof(Line.StartTime)), reader.ReadSingle(nameof(Line.StopTime)), reader.ReadUInt32(PhysicalPrefix + "TextOffset")));
         }
 
         int descriptorSize = numLines * 12;

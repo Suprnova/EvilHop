@@ -1,3 +1,4 @@
+using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
@@ -28,7 +29,7 @@ public partial class DiscoFloorAsset
 
         internal static State Read(EndianReader reader, FormatProfile _, uint tileCount)
         {
-            byte[] mask = reader.ReadBytes(MaskByteSize(tileCount));
+            byte[] mask = reader.ReadBytes(MaskByteSize(tileCount), nameof(Tiles));
 
             var state = new State();
             for (int i = 0; i < tileCount; i++)

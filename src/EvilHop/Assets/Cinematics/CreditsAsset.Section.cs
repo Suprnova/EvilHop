@@ -3,6 +3,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -86,7 +87,7 @@ public partial class CreditsAsset
         internal static Section Read(EndianReader reader, ReadOnlySpan<byte> body, FormatProfile profile)
         {
             long sectionStart = reader.BaseStream.Position;
-            uint creditsSize = reader.ReadUInt32();
+            uint creditsSize = reader.ReadUInt32(PhysicalPrefix + "Size");
 
             var section = new Section();
             reader.ReadSingle(section, static (o, v) => o.Duration = v);

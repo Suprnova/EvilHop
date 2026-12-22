@@ -79,14 +79,14 @@ public sealed partial class SoundInfoAsset
     private static void ReadFsb3(SoundInfoAsset asset, EndianReader reader, FormatProfile profile)
     {
         reader.ReadAssetId(asset, static (o, v) => o.Physical.SoundInfoId = v);
-        uint footerOffset = reader.ReadUInt32(); // relative to the end of this header
+        uint footerOffset = reader.ReadUInt32(PhysicalPrefix + "FooterOffset"); // relative to the end of this header
         reader.SkipRuntime(4, "FMusicMod");
         reader.SkipRuntime(4, "FSBFileArray");
         reader.SkipRuntime(4, "WavInfoArray");
         reader.SkipRuntime(4, "CutsceneAudioHeaders");
         int soundCount = reader.ReadUInt16(PhysicalPrefix + nameof(asset.Physical.SoundCount));
-        reader.ReadUInt16(); // nSounds, a subset count of Sounds recomputed from Flags on write
-        reader.ReadUInt16(); // nStreams, ditto
+        reader.ReadUInt16(PhysicalPrefix + "NonStreamingSoundCount"); // nSounds, a subset count of Sounds recomputed from Flags on write
+        reader.ReadUInt16(PhysicalPrefix + "StreamingSoundCount"); // nStreams, ditto
         int soundBankCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.SoundBankCount));
         int cutsceneCount = reader.ReadByte(PhysicalPrefix + nameof(asset.Physical.CutsceneCount));
 
@@ -98,7 +98,7 @@ public sealed partial class SoundInfoAsset
         reader.BaseStream.Position = headerEnd + footerOffset;
 
         var bankOffsets = new uint[soundBankCount];
-        for (int i = 0; i < soundBankCount; i++) bankOffsets[i] = reader.ReadUInt32();
+        for (int i = 0; i < soundBankCount; i++) bankOffsets[i] = reader.Element(PhysicalPrefix + "SoundBankOffsets", i).ReadUInt32();
 
         for (int i = 0; i < soundCount; i++) using (reader.Field(nameof(asset.Sounds), asset.Sounds.Count)) asset.Sounds.Add(Sound.Read(reader, profile));
 

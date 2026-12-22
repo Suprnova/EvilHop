@@ -15,7 +15,8 @@ namespace EvilHop.Assets.Serialization;
 /// </para>
 /// <para>
 /// Reads no codec names share the path <see cref="FieldMap.Unnamed"/>, so one after the first is given by its number:
-/// <c>Entries[0].Unnamed#2=5</c>. <c>End=n</c> ends the bytes at <c>n</c>, for a codec that reads what is left.
+/// <c>Entries[0].Unnamed#2=5</c>. Bytes read as they are take the number as their first four, little-endian.
+/// <c>End=n</c> ends the bytes at <c>n</c>, for a codec that reads what is left.
 /// </para>
 /// </remarks>
 internal sealed class FieldInput
@@ -63,11 +64,12 @@ internal sealed class FieldInput
     /// <param name="kind">How the field is read.</param>
     /// <param name="order">The byte order it is read in.</param>
     /// <param name="reads">The reads made so far, which say how many unnamed ones share the path.</param>
-    /// <exception cref="InvalidOperationException">The field isn't an integer.</exception>
+    /// <exception cref="InvalidOperationException">The field is neither an integer nor bytes.</exception>
     public void Provide(Stream stream, string path, FieldKind kind, Endianness order, IReadOnlyList<FieldEntry> reads)
     {
         if (_values.Count == 0 || !_values.TryGetValue(KeyOf(path, reads), out uint value)) return;
 
+        if (kind is FieldKind.Bytes) (kind, order) = (FieldKind.U32, Endianness.Little);
         int size = SizeOf(kind) ?? throw new InvalidOperationException($"{path} is read as a {kind}, which an input can't give a number.");
         if (stream.Length - stream.Position < size) return;
 

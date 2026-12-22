@@ -84,7 +84,7 @@ public sealed partial class AnimationTableAsset() : Asset(AssetType.AnimationTab
         var asset = new AnimationTableAsset();
         AssetFields.Populate(asset, header, debug);
 
-        reader.ReadUInt32(); // Magic
+        reader.ReadUInt32(PhysicalPrefix + "Magic");
         uint rawCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.RawCount));
         uint fileCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.FileCount));
         uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));

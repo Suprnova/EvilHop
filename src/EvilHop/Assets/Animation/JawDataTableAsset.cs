@@ -57,18 +57,17 @@ public sealed partial class JawDataTableAsset() : Asset(AssetType.JawDataTable),
         int expectedStart = 0;
         for (int i = 0; i < count; i++)
         {
-            AssetId soundId;
-            using (reader.Field(nameof(asset.Entries), i))
-                soundId = reader.ReadAssetId(nameof(Entry.SoundId));
+            using var entry = reader.Field(nameof(asset.Entries), i);
+            AssetId soundId = reader.ReadAssetId(nameof(Entry.SoundId));
 
             // dataStart: where the game finds the entry. It is derived on write, from every prior entry's
             // aligned size, so one that isn't there can't be kept.
-            int start = reader.ReadInt32();
+            int start = reader.ReadInt32(PhysicalPrefix + "DataStart");
             if (start != expectedStart)
                 throw new InvalidDataException($"Entry {i} starts at {start}, not {expectedStart} where the entries before it end.");
 
             // dataLength: the entry's size, derived on write from its jaw data.
-            int size = reader.ReadInt32();
+            int size = reader.ReadInt32(PhysicalPrefix + "DataLength");
             if (size < Entry.HeaderSize(profile))
                 throw new InvalidDataException($"Entry {i} is {size} bytes, shorter than its own header.");
 

@@ -106,7 +106,8 @@ instead of failing the whole archive to load.
   [`FieldReads`](../src/EvilHop/Assets/Serialization/FieldReads.cs) that names the field it reads for
   the field map: by the member its static setter assigns
   (`reader.ReadSingle(asset, static (o, v) => o.Seconds = v)`), or
-  by a name built with `nameof` where there is no member to assign.
+  by a name built with `nameof` where there is no member to assign. A stored number no member holds is named for
+  what it is (`Physical.FooterOffset`).
 - **Diagnostic** - a non-fatal problem recorded on `AssetSession.Diagnostics` or
   `AssetView.Diagnostics` when an asset fails to parse and is degraded to its generic form instead of
   throwing. See

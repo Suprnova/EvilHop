@@ -465,9 +465,12 @@ A `Field`/`Element` read that needs the profile passes it, `reader.Field(nameof(
 name the read with `nameof`: a count read into a local (`reader.ReadUInt16(PhysicalPrefix +
 nameof(asset.Physical.ItemCount))`), an element of a fixed-length array (`reader.ReadBytes(4,
 $"{nameof(Params)}[0]")`), or an element of a list read in a loop (`reader.Element(nameof(asset.Items),
-i).ReadAssetId()`). A nested type's reads go inside a scope, `using (reader.Field(nameof(asset.Events),
-i))` or `reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`; a pointer,
-handle or cache the game fills at load is `reader.SkipRuntime(n, "<the game's field name>")`, never
+i).ReadAssetId()`). A number no member holds, because the codec works it out again on write (a size, an offset,
+a magic that never varies), is named for what it is under `Physical`, `reader.ReadUInt32(PhysicalPrefix +
+"FooterOffset")`: first check the name isn't a member's, then add it to `FieldMapTests.Memberless`. A nested
+type's reads go inside a scope, `using (reader.Field(nameof(asset.Events), i))` or
+`reader.Field(nameof(asset.Motion))`. Discarded padding is `reader.SkipPadding(n)`, and padding kept to write back
+is `reader.ReadPadding(n)`; a pointer, handle or cache the game fills at load is `reader.SkipRuntime(n, "<the game's field name>")`, never
 padding; and the tail is `reader.ReadUnparsedTail()`. A part stored encoded, such as Credits' encrypted body, is
 decoded into a copy and read through `reader.Decoded(copy, start)`, which maps its fields where they are stored;
 bytes decoded some other way take their name from `reader.SkipDecoded(n, name)`. A read with no name maps as `Unnamed`;

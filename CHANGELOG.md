@@ -21,6 +21,11 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 
 - `AssetView.Describe` names the fields of a `CreditsAsset`'s body, and a `PortalAsset`'s `SceneId`. The fields of an
   encrypted body are where they are stored, with their bytes still encrypted.
+- `AssetView.Describe` names stored numbers that no member holds, which were `Unnamed`: sizes, offsets, counts and magics
+  EvilHop works out again on write. Each is named for what it is under `Physical`, as
+  `Entries[3].Physical.DataStart` of a `JawDataTableAsset`. It also names a `DiscoFloorAsset`'s tiles, a cutscene's
+  `SoundLeft` and `SoundRight`, and three numbers of a sound's VAG header. The bytes left at the end of a
+  `CutsceneTableAsset`'s entry are its `Cutscenes[3].UnparsedTail`.
 - `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer
   takes linear time instead of quadratic.
 

@@ -4,6 +4,7 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -34,7 +35,7 @@ public sealed class ModelInfoParameter
     internal static ModelInfoParameter Read(EndianReader reader, FormatProfile _)
     {
         uint hashId = reader.ReadUInt32(nameof(HashId));
-        byte wordLength = reader.ReadByte();
+        byte wordLength = reader.ReadByte(PhysicalPrefix + "WordLength");
         int stringAreaLength = (wordLength + 1) * 4 - 1;
         byte[] stringArea = reader.ReadBytes(stringAreaLength, nameof(Value));
         int nullIndex = Array.IndexOf(stringArea, (byte)0);

@@ -22,8 +22,9 @@ internal delegate void RefAction<TTarget, in T>(ref TTarget target, T value) whe
 /// once, where a setter capturing the object would allocate one at every read. A struct is passed
 /// <see langword="ref"/>, <c>static (ref o, v) => o.Seconds = v</c>. A read into a local, or into an element of a list, takes
 /// its name built with <see langword="nameof"/>: a member of a <c>Physical</c> surface under
-/// <see cref="PhysicalPrefix"/>. A nested type's reads are named inside a <c>Field</c> scope, which
-/// prefixes the member's or element's path.
+/// <see cref="PhysicalPrefix"/>. A number no member holds, such as a size the codec works out again on write, is
+/// named for what it is under the same prefix, <c>PhysicalPrefix + "FooterOffset"</c>. A nested type's reads are
+/// named inside a <c>Field</c> scope, which prefixes the member's or element's path.
 /// </remarks>
 internal static class FieldReads
 {
@@ -707,6 +708,17 @@ internal static class FieldReads
         {
             reader.Recorder?.NameUnmodeled(name);
             return reader.ReadRemainingMemory();
+        }
+
+        /// <summary>
+        /// Reads <paramref name="count"/> bytes of padding that a codec keeps, to write back what was there.
+        /// </summary>
+        /// <exception cref="InvalidDataException"><paramref name="count"/> is negative.</exception>
+        public byte[] ReadPadding(long count)
+        {
+            if (count < 0) throw NegativeLength(count, "Padding");
+            reader.Recorder?.NamePadding();
+            return reader.ReadBytes(count);
         }
 
         /// <summary>

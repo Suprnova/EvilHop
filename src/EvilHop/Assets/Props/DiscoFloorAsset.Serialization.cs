@@ -40,11 +40,11 @@ public sealed partial class DiscoFloorAsset
         reader.ReadUInt32(asset, static (DiscoFloorAsset o, Behavior v) => o.Flags = v);
         reader.ReadSingle(asset, static (o, v) => o.TransitionDuration = v);
         reader.ReadSingle(asset, static (o, v) => o.StateDuration = v);
-        uint offPrefixOffset = reader.ReadUInt32();
-        uint transitionPrefixOffset = reader.ReadUInt32();
-        uint onPrefixOffset = reader.ReadUInt32();
+        uint offPrefixOffset = reader.ReadUInt32(PhysicalPrefix + "OffPrefixOffset");
+        uint transitionPrefixOffset = reader.ReadUInt32(PhysicalPrefix + "TransitionPrefixOffset");
+        uint onPrefixOffset = reader.ReadUInt32(PhysicalPrefix + "OnPrefixOffset");
         uint tileCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.TileCount));
-        uint statesOffset = reader.ReadUInt32();
+        uint statesOffset = reader.ReadUInt32(PhysicalPrefix + "StatesOffset");
         uint stateCount = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.StateCount));
 
         // Placed immediately after the fixed struct above, not addressed by any offset field of its
@@ -74,7 +74,7 @@ public sealed partial class DiscoFloorAsset
         // of stream instead of allocating
         var stateOffsets = new List<uint>();
         for (uint i = 0; i < stateCount; i++)
-            stateOffsets.Add(reader.ReadUInt32());
+            stateOffsets.Add(reader.Element(PhysicalPrefix + "StateOffsets", stateOffsets.Count).ReadUInt32());
         ThrowIfMasksOverlap(stateOffsets, maskByteSize);
 
         for (int i = 0; i < stateOffsets.Count; i++)
@@ -90,7 +90,7 @@ public sealed partial class DiscoFloorAsset
 
         reader.BaseStream.Position = bodyStart + maxOffsetTouched;
         long alignedEnd = (maxOffsetTouched + 3) & ~3L;
-        asset._rawTrailingPadding = reader.ReadBytes(alignedEnd - maxOffsetTouched);
+        asset._rawTrailingPadding = reader.ReadPadding(alignedEnd - maxOffsetTouched);
 
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;

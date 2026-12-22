@@ -2,6 +2,7 @@ using EvilHop.Assets.Serialization;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -60,7 +61,7 @@ public partial class CreditsAsset
         internal static Hunk Read(EndianReader reader, ReadOnlySpan<byte> body, FormatProfile _)
         {
             long hunkStart = reader.BaseStream.Position;
-            uint hunkSize = reader.ReadUInt32();
+            uint hunkSize = reader.ReadUInt32(PhysicalPrefix + "Size");
             if (hunkSize < HunkHeaderSize)
                 throw new InvalidDataException($"Hunk at {hunkStart} is {hunkSize} bytes, smaller than its {HunkHeaderSize}-byte header.");
             long hunkEnd = hunkStart + hunkSize;
@@ -68,8 +69,8 @@ public partial class CreditsAsset
             int presetIndex = reader.ReadInt32(nameof(PresetIndex));
             float t0 = reader.ReadSingle(nameof(StartTime));
             float t1 = reader.ReadSingle(nameof(EndTime));
-            uint text1Offset = reader.ReadUInt32();
-            uint text2Offset = reader.ReadUInt32();
+            uint text1Offset = reader.ReadUInt32(PhysicalPrefix + "Text1Offset");
+            uint text2Offset = reader.ReadUInt32(PhysicalPrefix + "Text2Offset");
 
             var hunk = new Hunk
             {

@@ -53,10 +53,10 @@ public partial class SoundInfoAsset
             var numbers = FieldReader(reader, profile);
             var header = new VagHeader();
             reader.ReadUInt32(header, static (o, v) => o.Magic = v);
-            header.Version = numbers.ReadUInt32();
+            numbers.ReadUInt32(header, static (o, v) => o.Version = v);
             reader.ReadAssetId(header, static (o, v) => o.SoundAssetId = v);
-            header.DataSize = numbers.ReadUInt32();
-            header.SampleRate = numbers.ReadUInt32();
+            numbers.ReadUInt32(header, static (o, v) => o.DataSize = v);
+            numbers.ReadUInt32(header, static (o, v) => o.SampleRate = v);
             for (int i = 0; i < header.Unknown.Count; i++) header.Unknown[i] = reader.Element(nameof(header.Unknown), i).ReadByte();
             for (int i = 0; i < header.Name.Count; i++) header.Name[i] = reader.Element(nameof(header.Name), i).ReadByte();
             return header;

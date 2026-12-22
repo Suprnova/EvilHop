@@ -84,9 +84,10 @@ public enum FieldKind
 /// <param name="Size">The field's length in bytes.</param>
 /// <param name="Path">
 /// The member the field is read into, as a path from the asset: <c>ScaleFactor</c>,
-/// <c>Physical.Loop</c>, <c>Events[3].WidgetId</c>. Padding a codec skips is named for the field
-/// before it, <c>Physical.CollisionFlags.Padding</c>. <see cref="FieldMap.Unnamed"/>,
-/// <see cref="FieldMap.Unread"/> and <see cref="FieldMap.UnparsedTail"/> name bytes with no member path.
+/// <c>Physical.Loop</c>, <c>Events[3].WidgetId</c>. A number no member holds, such as an offset that is worked out
+/// again on write, is named for what it is under <c>Physical</c>: <c>Entries[3].Physical.DataStart</c>. Padding a
+/// codec skips is named for the field before it, <c>Physical.CollisionFlags.Padding</c>.
+/// <see cref="FieldMap.Unnamed"/>, <see cref="FieldMap.Unread"/> and <see cref="FieldMap.UnparsedTail"/> name bytes with no member path.
 /// </param>
 /// <param name="Surface">Which surface of the asset holds the field.</param>
 /// <param name="Kind">How the field's bytes are read.</param>
@@ -154,7 +155,10 @@ public sealed class FieldMap
     /// <summary>The <see cref="FieldEntry.Path"/> of bytes the codec passes over without reading.</summary>
     public const string Unread = "Unread";
 
-    /// <summary>The <see cref="FieldEntry.Path"/> of the bytes at the end that the codec doesn't parse.</summary>
+    /// <summary>
+    /// The last segment of the <see cref="FieldEntry.Path"/> of the bytes at the end that the codec doesn't parse:
+    /// <c>UnparsedTail</c>, or <c>Cutscenes[3].UnparsedTail</c> at the end of an element that keeps its own.
+    /// </summary>
     public const string UnparsedTail = nameof(Asset.UnparsedTail);
 
     internal FieldMap(IReadOnlyList<FieldEntry> fields, uint length)

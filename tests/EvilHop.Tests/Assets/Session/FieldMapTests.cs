@@ -5,10 +5,11 @@ using EvilHop.Primitives;
 using EvilHop.Serialization;
 using System.Collections;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace EvilHop.Tests.Assets;
 
-public class FieldMapTests
+public partial class FieldMapTests
 {
     private static readonly byte[] Tail = [0xC1, 0xC2, 0xC3];
     private static readonly byte[] PayloadData = [0x10, 0x20, 0x30, 0x40, 0x50];
@@ -134,7 +135,7 @@ public class FieldMapTests
         .. from asset in view.Layers.SelectMany(layer => layer.Assets)
            let bytes = view.GetBytes(asset)
            from field in view.Describe(asset).Fields
-           where field.Surface is not (FieldSurface.Unmodeled or FieldSurface.Runtime) && !IsUnnamed(field.Path) && !Memberless.Contains(field.Path)
+           where field.Surface is not (FieldSurface.Unmodeled or FieldSurface.Runtime) && !IsUnnamed(field.Path) && !IsMemberless(asset, field.Path)
            let read = Decode(bytes.Slice((int)field.Offset, (int)field.Size), field.Kind, field.Endianness)
            let held = ValueAt(asset, field.Path)
            where !Holds(held, read)
@@ -147,8 +148,45 @@ public class FieldMapTests
         Assert.True(misnamed.Length == 0, string.Join(Environment.NewLine, misnamed));
     }
 
-    /// <summary>Named fields no member holds: the type byte of a motion, which its class stands for.</summary>
-    internal static readonly string[] Memberless = ["Motion.Type"];
+    /// <summary>
+    /// Named fields no member holds, by class: the type byte of a motion, which its class stands for, and the numbers a
+    /// codec works out again on write.
+    /// </summary>
+    internal static readonly string[] Memberless =
+    [
+        "AnimationTableAsset Physical.Magic",
+        "ButtonAsset Motion.Type",
+        "CreditsAsset Sections[].Hunks[].Physical.Size",
+        "CreditsAsset Sections[].Hunks[].Physical.Text1Offset",
+        "CreditsAsset Sections[].Hunks[].Physical.Text2Offset",
+        "CreditsAsset Sections[].Physical.Size",
+        "CutsceneAsset Physical.Magic",
+        "CutsceneTableAsset Cutscenes[].Physical.Magic",
+        "DiscoFloorAsset Physical.OffPrefixOffset",
+        "DiscoFloorAsset Physical.OnPrefixOffset",
+        "DiscoFloorAsset Physical.StateOffsets[]",
+        "DiscoFloorAsset Physical.StatesOffset",
+        "DiscoFloorAsset Physical.TransitionPrefixOffset",
+        "JawDataTableAsset Entries[].Physical.DataLength",
+        "JawDataTableAsset Entries[].Physical.DataStart",
+        "ModelInfoAsset Parameters[].Physical.WordLength",
+        "NPCSettingsAsset Parameters[].Physical.WordLength",
+        "PendulumAsset Motion.Type",
+        "PlatformAsset Motion.Type",
+        "SoundInfoAsset Physical.FooterOffset",
+        "SoundInfoAsset Physical.NonStreamingSoundCount",
+        "SoundInfoAsset Physical.SoundBankOffsets[]",
+        "SoundInfoAsset Physical.StreamingSoundCount",
+        "SubtitlesAsset Lines[].Physical.TextOffset",
+    ];
+
+    internal static bool IsMemberless(Asset asset, string path) => Memberless.Contains(ShapeOf(asset, path));
+
+    /// <summary>The class of <paramref name="asset"/> and <paramref name="path"/>, each index written <c>[]</c>.</summary>
+    internal static string ShapeOf(Asset asset, string path) => $"{asset.GetType().Name} {Index.Replace(path, "[]")}";
+
+    [GeneratedRegex(@"\[\d+\]")]
+    private static partial Regex Index { get; }
 
     private static bool IsUnnamed(string path) =>
         path == FieldMap.Unnamed || path.EndsWith($".{FieldMap.Unnamed}", StringComparison.Ordinal);

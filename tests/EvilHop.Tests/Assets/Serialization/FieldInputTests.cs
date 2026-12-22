@@ -56,8 +56,18 @@ public class FieldInputTests
         Assert.Equal(2, reader.BaseStream.Length);
     }
 
+    [Theory]
+    [InlineData(Endianness.Big)]
+    [InlineData(Endianness.Little)]
+    public void Provide_Bytes_StartWithTheNumberLittleEndian(Endianness order)
+    {
+        using var reader = ReaderOf(new FieldInput("Count=859984710"), order);
+
+        Assert.Equal("FSB3\0"u8.ToArray(), reader.ReadBytes(5, Count));
+    }
+
     [Fact]
-    public void Provide_FieldThatIsNoInteger_ThrowsInvalidOperationException()
+    public void Provide_FieldThatIsNoIntegerNorBytes_ThrowsInvalidOperationException()
     {
         using var reader = ReaderOf(new FieldInput("Count=1"));
 

@@ -5,6 +5,7 @@ using EvilHop.Serialization;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using static EvilHop.Assets.Serialization.FieldReads;
 
 namespace EvilHop.Assets;
 
@@ -48,7 +49,7 @@ internal interface ICutsceneHeader
     {
         reader = HeaderReader(reader, profile);
 
-        reader.ReadUInt32(); // Magic
+        reader.ReadUInt32(PhysicalPrefix + "Magic");
         reader.ReadAssetId(header, static (o, v) => o.Physical.AssetId = v);
         reader.ReadUInt32(header, static (o, v) => o.Physical.NumData = v);
         reader.ReadUInt32(header, static (o, v) => o.Physical.NumTime = v);
@@ -65,8 +66,8 @@ internal interface ICutsceneHeader
             ReadAudioTracks(header, reader, AudioTrackSoundLength(header.Physical), profile);
         else
         {
-            header.SoundLeft = ReadFixedString(reader, 16);
-            header.SoundRight = ReadFixedString(reader, 16);
+            header.SoundLeft = ReadFixedString(reader, 16, nameof(header.SoundLeft));
+            header.SoundRight = ReadFixedString(reader, 16, nameof(header.SoundRight));
         }
 
         for (int i = 0; i < header.Physical.NumData; i++)
@@ -167,9 +168,9 @@ internal interface ICutsceneHeader
     /// value is shorter than <paramref name="length"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">The field has non-zero bytes after its null terminator.</exception>
-    internal static string ReadFixedString(EndianReader reader, int length, string? fieldName = null)
+    internal static string ReadFixedString(EndianReader reader, int length, string fieldName)
     {
-        byte[] bytes = fieldName is null ? reader.ReadBytes(length) : reader.ReadBytes(length, fieldName);
+        byte[] bytes = reader.ReadBytes(length, fieldName);
         int nullIndex = Array.IndexOf(bytes, (byte)0);
         if (nullIndex < 0)
             return Encoding.Latin1.GetString(bytes); // special handling for truncated strings

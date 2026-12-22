@@ -244,9 +244,11 @@ the compiler checks it, and a physical member needs no prefix. The setter is sta
 nothing and the compiler makes its delegate once; a setter capturing `asset` allocated a delegate at
 every read, whether or not a map was being built, and naming refuses one that isn't static. A struct is
 passed by `ref`. A read with no member to assign (a count, an element of a list, a type byte read before its
-object exists) names itself with `nameof`. A test resolves every named field of its fixtures to a
-member, by the same paths the index's references use, and checks that its bytes decode to the
-member's value.
+object exists) names itself with `nameof`. A number the codec works out again on write, such as a size or an
+offset, has no member at all: it is named for what it is under `Physical`,
+`reader.ReadUInt32(PhysicalPrefix + "FooterOffset")`, and a test holds the list of them. Another
+test resolves every other named field of its fixtures to a member, by the same paths the index's references
+use, and checks that its bytes decode to the member's value.
 
 A field that stores an enum gives it as its `EnumType`, so its number can be shown by name. The setter
 takes the enum instead of casting to it, `static (LightAsset o, Shape v) => o.Kind = v`, and the read
@@ -263,9 +265,10 @@ it is named for the game's field on the `Runtime` surface (`reader.SkipRuntime`)
 holds a live value that padding never does.
 A payload is one unmodeled field, and an asset whose parse fails maps as one `UnparsedTail`.
 A field the codec translates on its way through (N100F's text length, a particle system's blend
-functions, a portal's scene ID) is named for its member and holds the member's stored form, so its bytes
-decode to the value on disk, not to the member's value. Credits read their body from a decrypted copy, which
-the recorder follows, so its fields are mapped where they are stored, their bytes still encrypted.
+functions, a portal's scene ID, a disco floor's tiles) is named for its member and holds the member's stored
+form, so its bytes decode to the value on disk, not to the member's value. Credits read their body from a
+decrypted copy, which the recorder follows, so its fields are mapped where they are stored, their bytes still
+encrypted.
 
 [`FieldPaths`](../src/EvilHop/Assets/Session/FieldPaths.cs) lists the paths every map of a class can hold
 under a profile, with no asset at hand, and gets them the same way: the codecs run over made-up bytes with
