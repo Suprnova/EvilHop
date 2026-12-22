@@ -53,17 +53,31 @@ public sealed partial class JawDataTableAsset() : Asset(AssetType.JawDataTable),
 
         // grown per entry read, not sized from count, so a count the table can't back runs out of
         // stream instead of allocating
-        var soundIds = new List<AssetId>();
+        var contents = new List<(AssetId SoundId, int Size)>();
+        int expectedStart = 0;
         for (int i = 0; i < count; i++)
         {
+            AssetId soundId;
             using (reader.Field(nameof(asset.Entries), i))
-                soundIds.Add(reader.ReadAssetId(nameof(Entry.SoundId)));
-            reader.ReadInt32(); // dataStart, derived from every prior entry's own (aligned) size
-            reader.ReadInt32(); // dataLength, derived from this entry's own jaw data length
+                soundId = reader.ReadAssetId(nameof(Entry.SoundId));
+
+            // dataStart: where the game finds the entry. It is derived on write, from every prior entry's
+            // aligned size, so one that isn't there can't be kept.
+            int start = reader.ReadInt32();
+            if (start != expectedStart)
+                throw new InvalidDataException($"Entry {i} starts at {start}, not {expectedStart} where the entries before it end.");
+
+            // dataLength: the entry's size, derived on write from its jaw data.
+            int size = reader.ReadInt32();
+            if (size < Entry.HeaderSize(profile))
+                throw new InvalidDataException($"Entry {i} is {size} bytes, shorter than its own header.");
+
+            contents.Add((soundId, size));
+            expectedStart = Align4(start + size);
         }
 
-        foreach (var soundId in soundIds)
-            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile, soundId));
+        foreach (var (soundId, size) in contents)
+            using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile, soundId, size));
 
         asset.Physical.Count = asset.Entries.Count;
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
@@ -72,13 +86,11 @@ public sealed partial class JawDataTableAsset() : Asset(AssetType.JawDataTable),
 
     internal static void Write(JawDataTableAsset asset, EndianWriter writer, FormatProfile profile)
     {
-        bool hasUnknownField = profile.Game is GameVersion.ROTU;
-
         writer.Write(asset.Physical.Count);
         int dataStart = 0;
         foreach (var entry in asset.Entries)
         {
-            int dataLength = (hasUnknownField ? 8 : 4) + entry.JawData.Count;
+            int dataLength = entry.Size(profile);
             writer.Write(entry.SoundId);
             writer.Write(dataStart);
             writer.Write(dataLength);

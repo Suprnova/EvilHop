@@ -1,3 +1,5 @@
 #nullable enable
 *REMOVED*EvilHop.Serialization.Serializer.RegisterBlock<T>(System.Action<EvilHop.Primitives.EndianReader!, T!, uint>? readFields = null, System.Action<EvilHop.Primitives.EndianWriter!, T!>? writeFields = null) -> void
+EvilHop.Assets.JawDataTableAsset.Entry.FrameCount.get -> int
+EvilHop.Assets.JawDataTableAsset.Entry.FrameCount.set -> void
 EvilHop.Serialization.Serializer.RegisterBlock<T>(System.Func<T!>! create, System.Action<EvilHop.Primitives.EndianReader!, T!, uint>? readFields = null, System.Action<EvilHop.Primitives.EndianWriter!, T!>? writeFields = null) -> void

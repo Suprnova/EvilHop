@@ -4,6 +4,7 @@ using EvilHop.Blocks;
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Buffers.Binary;
 using static EvilHop.Assets.JawDataTableAsset;
 
 namespace EvilHop.Tests.Serialization;
@@ -229,4 +230,145 @@ public class JawDataTableAssetTests
     [InlineData(int.MinValue)]
     public void Read_NegativeCount_ThrowsInvalidDataException(int count) =>
         Assert.Throws<InvalidDataException>(() => Read(Count(count), BFBBSerializer.DefaultProfile.OnGameCube()));
+
+    // An entry whose own count of frames played disagrees with the frames it stores: BFBB's leftover
+    // gl01.HOP archives store up to five past the ones they play, ROTU's boot.HIP half the ones it claims.
+    private static byte[] ClassicDataPlaying(int frameCount) =>
+    [
+        .. Count(2),
+        .. DirectoryEntry(0x11111111, 0, 4 + JawData1.Length),
+        .. DirectoryEntry(0x22222222, Align4(4 + JawData1.Length), 4 + JawData2.Length),
+        .. BitConverter.GetBytes(frameCount), .. JawData1, .. new byte[Padding(4 + JawData1.Length)],
+        .. ClassicJawEntry(JawData2),
+    ];
+
+    private static byte[] RotuDataPlaying(int frameCount) =>
+    [
+        .. Count(2),
+        .. DirectoryEntry(0x11111111, 0, 8 + JawData1.Length),
+        .. DirectoryEntry(0x22222222, Align4(8 + JawData1.Length), 8 + JawData2.Length),
+        .. BitConverter.GetBytes(frameCount).Reverse(), .. BitConverter.GetBytes(1u).Reverse(), .. JawData1, .. new byte[Padding(8 + JawData1.Length)],
+        .. RotuJawEntry(JawData2, 2),
+    ];
+
+    public static TheoryData<int> DisagreeingFrameCounts => [0, 2, 497, int.MaxValue];
+
+    [Theory]
+    [MemberData(nameof(DisagreeingFrameCounts))]
+    public void Read_EntryWhoseFrameCountDisagreesUnderBfbb_KeepsEveryStoredFrameAndTheCount(int frameCount)
+    {
+        var asset = (JawDataTableAsset)Read(ClassicDataPlaying(frameCount), BFBBSerializer.DefaultProfile.OnGameCube());
+
+        Assert.Equal(JawData1, (byte[])[.. asset.Entries[0].JawData]);
+        Assert.Equal(frameCount, asset.Entries[0].FrameCount);
+        Assert.Equal(JawData2, (byte[])[.. asset.Entries[1].JawData]);
+    }
+
+    [Theory]
+    [MemberData(nameof(DisagreeingFrameCounts))]
+    public void Read_EntryWhoseFrameCountDisagreesUnderROTU_KeepsEveryStoredFrameAndTheCount(int frameCount)
+    {
+        var asset = (JawDataTableAsset)Read(RotuDataPlaying(frameCount), ROTUSerializer.DefaultProfile.OnGameCube());
+
+        Assert.Equal(JawData1, (byte[])[.. asset.Entries[0].JawData]);
+        Assert.Equal(frameCount, asset.Entries[0].FrameCount);
+        Assert.Equal(1u, asset.Entries[0].Unknown);
+        Assert.Equal(JawData2, (byte[])[.. asset.Entries[1].JawData]);
+    }
+
+    [Theory]
+    [MemberData(nameof(DisagreeingFrameCounts))]
+    public void Read_ThenWrite_EntryWhoseFrameCountDisagreesUnderBfbb_ReproducesInputBytes(int frameCount)
+    {
+        byte[] data = ClassicDataPlaying(frameCount);
+        var profile = BFBBSerializer.DefaultProfile.OnGameCube();
+
+        Assert.Equal(data, Write(Read(data, profile), profile));
+    }
+
+    [Theory]
+    [MemberData(nameof(DisagreeingFrameCounts))]
+    public void Read_ThenWrite_EntryWhoseFrameCountDisagreesUnderROTU_ReproducesInputBytes(int frameCount)
+    {
+        byte[] data = RotuDataPlaying(frameCount);
+        var profile = ROTUSerializer.DefaultProfile.OnGameCube();
+
+        Assert.Equal(data, Write(Read(data, profile), profile));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(12)]
+    public void Read_EntryNotWhereThePreviousOneEnds_ThrowsInvalidDataException(int secondStart)
+    {
+        byte[] data =
+        [
+            .. Count(2),
+            .. DirectoryEntry(0x11111111, 0, 4 + JawData1.Length),
+            .. DirectoryEntry(0x22222222, secondStart, 4 + JawData2.Length),
+            .. ClassicJawEntry(JawData1),
+            .. ClassicJawEntry(JawData2),
+        ];
+
+        Assert.Throws<InvalidDataException>(() => Read(data, BFBBSerializer.DefaultProfile.OnGameCube()));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(-1)]
+    public void Read_EntryShorterThanItsHeaderUnderBfbb_ThrowsInvalidDataException(int dataLength) =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read([.. Count(1), .. DirectoryEntry(0x11111111, 0, dataLength), .. ClassicJawEntry(JawData1)], BFBBSerializer.DefaultProfile.OnGameCube()));
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    public void Read_EntryShorterThanItsHeaderUnderROTU_ThrowsInvalidDataException(int dataLength) =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read([.. Count(1), .. DirectoryEntry(0x11111111, 0, dataLength), .. RotuJawEntry(JawData1, 1)], ROTUSerializer.DefaultProfile.OnGameCube()));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(250)]
+    public void FrameCount_DisagreeingWithJawData_IsStoredIndependently(int frameCount)
+    {
+        var entry = new Entry();
+        entry.JawData.Add(10);
+
+        entry.FrameCount = frameCount;
+        entry.JawData.Add(20);
+
+        Assert.Equal(frameCount, entry.FrameCount);
+    }
+
+    [Fact]
+    public void FrameCount_MatchingJawData_DerivesFromJawData()
+    {
+        var entry = new Entry();
+        entry.JawData.Add(10);
+
+        entry.FrameCount = 1;
+        entry.JawData.Add(20);
+
+        Assert.Equal(2, entry.FrameCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(250)]
+    public void Write_EntryWithFrameCountSet_WritesItInPlaceOfJawDataCount(int frameCount)
+    {
+        var asset = new JawDataTableAsset();
+        var entry = new Entry { SoundId = new AssetId(0x11111111) };
+        foreach (byte frame in JawData1) entry.JawData.Add(frame);
+        entry.FrameCount = frameCount;
+        asset.Entries.Add(entry);
+
+        byte[] written = Write(asset, BFBBSerializer.DefaultProfile.OnGameCube());
+
+        Assert.Equal(frameCount, BitConverter.ToInt32(written, 4 + 12));
+        Assert.Equal(4 + JawData1.Length, BinaryPrimitives.ReadInt32BigEndian(written.AsSpan(4 + 8)));
+    }
 }

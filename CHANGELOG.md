@@ -11,6 +11,18 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   factories instead of by reflection, which a trimmed app's loads failed on with `MissingMethodException`.
   `AssetView.Index` still finds references by reflection, so it is marked `[RequiresUnreferencedCode]`: a trimmed or
   AOT app that reads it gets a build warning.
+- `JawDataTableAsset.Entry.FrameCount`, how many of an entry's `JawData` frames the game plays: their number, unless
+  set to another. It is stored, and written, when the two disagree.
+
+### Fixed
+
+- A `JawDataTableAsset` whose entries store a different number of frames than they play now reads, and round-trips,
+  instead of degrading to raw bytes. An entry's `JawData` is the bytes its table says it stores, and its own count
+  is `FrameCount`. That covers BFBB's leftover `gl/New Folder` and `gl/Working` archives, whose entries store up to
+  five frames past the ones they play, and every ROTU `boot.HIP`, whose entries store half the frames they claim.
+- Reading a `JawDataTableAsset` checks that each entry starts where the one before it ends, which is where its
+  writer puts it, and throws `InvalidDataException` (degrading the asset to raw bytes in a session) if one doesn't,
+  instead of reading the wrong bytes.
 
 ### Breaking
 
