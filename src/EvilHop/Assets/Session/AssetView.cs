@@ -1,6 +1,7 @@
 using EvilHop.Common;
 using EvilHop.Primitives;
 using EvilHop.Serialization;
+using System.Diagnostics.CodeAnalysis;
 
 namespace EvilHop.Assets;
 
@@ -68,7 +69,15 @@ public sealed class AssetView
     /// <summary>
     /// Lookups and references over <see cref="Layers"/>, built the first time this is read.
     /// </summary>
-    public AssetIndex Index => field ??= new(Layers);
+    /// <remarks>
+    /// Building the index finds references by reflection, so it isn't safe to trim: a trimmed or
+    /// ahead-of-time consumer gets a build warning for reading it.
+    /// </remarks>
+    public AssetIndex Index
+    {
+        [RequiresUnreferencedCode(AssetReferenceWalker.Message)]
+        get => field ??= new(Layers);
+    }
 
     /// <summary>
     /// Reads <paramref name="archive"/>'s assets under its serializer's profile, with

@@ -1,6 +1,7 @@
 using EvilHop.Common;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text;
 
@@ -17,9 +18,18 @@ namespace EvilHop.Assets;
 /// interfaces (<see cref="IHasModel"/> and the like) only alias those. Skipped are the asset's own
 /// <see cref="Asset.Id"/>, <see cref="Asset.Layer"/>, members marked
 /// <see cref="OwnAssetIdAttribute"/>, and every <see cref="AssetId.None"/>.
+/// <para>
+/// The walk reads members by reflection, so trimming can remove what it looks for and it silently
+/// finds fewer IDs; it is marked <see cref="RequiresUnreferencedCodeAttribute"/> so that a trimmed or
+/// ahead-of-time consumer is warned at build time instead.
+/// </para>
 /// </remarks>
+[RequiresUnreferencedCode(Message)]
 internal static class AssetReferenceWalker
 {
+    internal const string Message =
+        "Asset references are found by reflecting over each asset's members, which trimming can remove.";
+
     internal sealed record Member(string Path, PropertyInfo Property);
 
     private static readonly Type[] LibraryTypes = typeof(Asset).Assembly.GetTypes();
@@ -38,6 +48,7 @@ internal static class AssetReferenceWalker
     /// One walk. The path to the current value is kept as its parts, and only joined into a string for
     /// an ID it reports: most values walked are <see cref="AssetId.None"/> or hold none.
     /// </summary>
+    [RequiresUnreferencedCode(Message)]
     private sealed class Walker(Action<string, AssetId> found)
     {
         // A member path, or with no path, an index into the collection before it.

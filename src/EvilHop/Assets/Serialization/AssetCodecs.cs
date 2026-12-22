@@ -11,7 +11,7 @@ namespace EvilHop.Assets.Serialization;
 /// <remarks>
 /// Every known type is seeded at static construction with a generic handler for its shape. Registering
 /// a concrete codec overwrites that entry, mirroring
-/// <see cref="Serializer.RegisterBlock{T}(Action{EndianReader, T, uint}?, Action{EndianWriter, T}?)"/>.
+/// <see cref="Serializer.RegisterBlock{T}(Func{T}, Action{EndianReader, T, uint}?, Action{EndianWriter, T}?)"/>.
 /// </remarks>
 internal static class AssetCodecs
 {

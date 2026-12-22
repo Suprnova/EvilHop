@@ -1,4 +1,5 @@
 using EvilHop.Common;
+using System.Diagnostics.CodeAnalysis;
 
 namespace EvilHop.Assets;
 
@@ -44,6 +45,7 @@ public sealed class AssetIndex
     private readonly Dictionary<Asset, AssetReference[]> _from;
     private readonly Dictionary<AssetId, AssetReference[]> _to;
 
+    [RequiresUnreferencedCode(AssetReferenceWalker.Message)]
     internal AssetIndex(IReadOnlyList<Layer> layers)
     {
         int count = layers.Sum(layer => layer.Assets.Count);

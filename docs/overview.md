@@ -30,7 +30,8 @@ an `AssetSession` owns them; `Block.SetManagedBlockField`/`EnsureFieldsUnlocked`
 
 [`Serializer`](../src/EvilHop/Serialization/Serializer.cs) reads and writes the shared block
 envelope (tag, size, fields, children) and dispatches per-tag field handlers registered via
-`RegisterBlock<T>`. It is abstract; one subclass per game lives alongside it -
+`RegisterBlock<T>`, which also takes the factory that creates the block, so no block is made by
+reflection. It is abstract; one subclass per game lives alongside it -
 [`BFBBSerializer`](../src/EvilHop/Serialization/Games/BFBBSerializer.cs),
 [`IncrediblesSerializer`](../src/EvilHop/Serialization/Games/IncrediblesSerializer.cs),
 [`N100FSerializer`](../src/EvilHop/Serialization/Games/N100FSerializer.cs),

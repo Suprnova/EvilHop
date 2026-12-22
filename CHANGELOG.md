@@ -3,6 +3,20 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
+## Unreleased
+
+### Added
+
+- EvilHop works in trimmed and Native AOT apps, and says so (`IsAotCompatible`). Blocks are created from registered
+  factories instead of by reflection, which a trimmed app's loads failed on with `MissingMethodException`.
+  `AssetView.Index` still finds references by reflection, so it is marked `[RequiresUnreferencedCode]`: a trimmed or
+  AOT app that reads it gets a build warning.
+
+### Breaking
+
+- `Serializer.RegisterBlock<T>` takes the factory that creates the block as its first parameter, `create`.
+- `Serializer.CreateBlock<T>` throws `InvalidOperationException` for a block type that isn't registered.
+
 ## 0.10.0
 
 ### Added

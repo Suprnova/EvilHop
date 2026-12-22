@@ -4,6 +4,8 @@
     <RootNamespace>EvilHop</RootNamespace>
     <AssemblyName>EvilHop</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Runs the trim and AOT analyzers on every build, so reflection a trimmed consumer can't use fails it. -->
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>

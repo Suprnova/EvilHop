@@ -29,6 +29,7 @@ public abstract partial class Serializer
     );
 
     private readonly Dictionary<string, BlockHandler> _handlers = [];
+    private readonly Dictionary<Type, Func<Block>> _creators = [];
 
     /// <summary>The length of a block's tag on disk, in bytes.</summary>
     private const int TagSize = 4;
@@ -50,50 +51,57 @@ public abstract partial class Serializer
     {
         Profile = profile;
 
-        RegisterBlock<HIPA>();
+        RegisterBlock(static () => new HIPA());
 
-        RegisterBlock<Package>();
-        RegisterBlock<PackageVersion>(ReadPackageVersion, WritePackageVersion);
-        RegisterBlock<PackageFlags>(ReadPackageFlags, WritePackageFlags);
-        RegisterBlock<PackageCount>(ReadPackageCount, WritePackageCount);
-        RegisterBlock<PackageCreated>(ReadPackageCreated, WritePackageCreated);
-        RegisterBlock<PackageModified>(ReadPackageModified, WritePackageModified);
-        RegisterBlock<PackagePlatform>(ReadPackagePlatform, WritePackagePlatform);
+        RegisterBlock(static () => new Package());
+        RegisterBlock(static () => new PackageVersion(), ReadPackageVersion, WritePackageVersion);
+        RegisterBlock(static () => new PackageFlags(), ReadPackageFlags, WritePackageFlags);
+        RegisterBlock(static () => new PackageCount(), ReadPackageCount, WritePackageCount);
+        RegisterBlock(static () => new PackageCreated(), ReadPackageCreated, WritePackageCreated);
+        RegisterBlock(static () => new PackageModified(), ReadPackageModified, WritePackageModified);
+        RegisterBlock(static () => new PackagePlatform(), ReadPackagePlatform, WritePackagePlatform);
 
-        RegisterBlock<Dictionary>();
-        RegisterBlock<AssetTable>();
-        RegisterBlock<AssetInf>(ReadAssetInf, WriteAssetInf);
-        RegisterBlock<AssetHeader>(ReadAssetHeader, WriteAssetHeader);
-        RegisterBlock<AssetDebug>(ReadAssetDebug, WriteAssetDebug);
-        RegisterBlock<LayerTable>();
-        RegisterBlock<LayerInf>(ReadLayerInf, WriteLayerInf);
-        RegisterBlock<LayerHeader>(ReadLayerHeader, WriteLayerHeader);
-        RegisterBlock<LayerDebug>(ReadLayerDebug, WriteLayerDebug);
+        RegisterBlock(static () => new Dictionary());
+        RegisterBlock(static () => new AssetTable());
+        RegisterBlock(static () => new AssetInf(), ReadAssetInf, WriteAssetInf);
+        RegisterBlock(static () => new AssetHeader(), ReadAssetHeader, WriteAssetHeader);
+        RegisterBlock(static () => new AssetDebug(), ReadAssetDebug, WriteAssetDebug);
+        RegisterBlock(static () => new LayerTable());
+        RegisterBlock(static () => new LayerInf(), ReadLayerInf, WriteLayerInf);
+        RegisterBlock(static () => new LayerHeader(), ReadLayerHeader, WriteLayerHeader);
+        RegisterBlock(static () => new LayerDebug(), ReadLayerDebug, WriteLayerDebug);
 
-        RegisterBlock<AssetStream>();
-        RegisterBlock<StreamHeader>(ReadStreamHeader, WriteStreamHeader);
-        RegisterBlock<StreamData>(ReadStreamData, WriteStreamData);
+        RegisterBlock(static () => new AssetStream());
+        RegisterBlock(static () => new StreamHeader(), ReadStreamHeader, WriteStreamHeader);
+        RegisterBlock(static () => new StreamData(), ReadStreamData, WriteStreamData);
 
         // Unofficial: appended after every other root block by HipHopFile, a community tool - never
         // part of the official format, but any game's archive can carry one.
-        RegisterBlock<HIPB>(ReadHIPB, WriteHIPB);
+        RegisterBlock(static () => new HIPB(), ReadHIPB, WriteHIPB);
     }
 
     /// <summary>
     /// Registers a <typeparamref name="T"/> <see cref="Block"/>'s creation, read, and write
     /// handlers to its <see cref="Block.Tag"/>, replacing whatever was there.
     /// </summary>
+    /// <remarks>
+    /// Blocks are made by <paramref name="create"/> rather than by reflection, so reading works when the
+    /// consumer is trimmed or compiled ahead of time.
+    /// </remarks>
     /// <typeparam name="T">The <see cref="Block"/> type to register.</typeparam>
+    /// <param name="create">Creates an empty <typeparamref name="T"/>, for reading one and for <see cref="CreateBlock{T}"/>.</param>
     /// <param name="readFields">Reads the block's type-specific fields, if any.</param>
     /// <param name="writeFields">Writes the block's type-specific fields, if any.</param>
     protected void RegisterBlock<T>(
+        Func<T> create,
         Action<EndianReader, T, uint>? readFields = null,
         Action<EndianWriter, T>? writeFields = null) where T : Block
     {
-        static Block Create() => (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
+        ArgumentNullException.ThrowIfNull(create);
 
-        _handlers[Create().Tag] = new BlockHandler(
-            Create,
+        _creators[typeof(T)] = create;
+        _handlers[create().Tag] = new BlockHandler(
+            create,
             readFields != null ? (r, b, s) => readFields(r, (T)b, s) : null,
             writeFields != null ? (w, b) => writeFields(w, (T)b) : null
         );
@@ -105,9 +113,11 @@ public abstract partial class Serializer
     /// </summary>
     /// <typeparam name="T">The <see cref="Block"/> type to create.</typeparam>
     /// <returns>A new instance of <typeparamref name="T"/>.</returns>
-#pragma warning disable CA1822 // Mark members as static
-    public T CreateBlock<T>() where T : Block => (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
-#pragma warning restore CA1822 // Mark members as static
+    /// <exception cref="InvalidOperationException">Thrown when no block of type <typeparamref name="T"/> is registered.</exception>
+    public T CreateBlock<T>() where T : Block =>
+        _creators.TryGetValue(typeof(T), out var create)
+            ? (T)create()
+            : throw new InvalidOperationException($"No block of type {typeof(T).Name} is registered.");
 
     /// <summary>
     /// Reads a HIP archive from <paramref name="stream"/>, producing an ordered list of root
