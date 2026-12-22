@@ -52,6 +52,26 @@ EvilHop.Assets.AnimationTableAsset.EffectKind.Sound = 1 -> EvilHop.Assets.Animat
 EvilHop.Assets.AnimationTableAsset.EffectKind.SoundGroup = 2 -> EvilHop.Assets.AnimationTableAsset.EffectKind
 EvilHop.Assets.AnimationTableAsset.File.RawIndices.get -> System.Collections.ObjectModel.Collection<uint>!
 EvilHop.Assets.AnimationTableAsset.State.Effects.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.AnimationTableAsset.Effect!>!
+EvilHop.Assets.CutsceneTableEntry.Breaks.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.CutsceneTableEntry.TimeBreak!>!
+EvilHop.Assets.CutsceneTableEntry.TimeBreak
+EvilHop.Assets.CutsceneTableEntry.TimeBreak.ModelIndex.get -> int
+EvilHop.Assets.CutsceneTableEntry.TimeBreak.ModelIndex.set -> void
+EvilHop.Assets.CutsceneTableEntry.TimeBreak.Time.get -> float
+EvilHop.Assets.CutsceneTableEntry.TimeBreak.Time.set -> void
+EvilHop.Assets.CutsceneTableEntry.TimeBreak.TimeBreak() -> void
+EvilHop.Assets.CutsceneTableEntry.TimeChunkOffsets.get -> System.Collections.ObjectModel.Collection<uint>!
+EvilHop.Assets.CutsceneTableEntry.Visibility.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.CutsceneTableEntry.VisibilityTrack!>!
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.AtomicIndex.get -> ushort
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.AtomicIndex.set -> void
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.EndFrame.get -> ushort
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.EndFrame.set -> void
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.Frames.get -> System.Collections.ObjectModel.Collection<uint>!
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.ModelIndex.get -> ushort
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.ModelIndex.set -> void
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.StartFrame.get -> ushort
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.StartFrame.set -> void
+EvilHop.Assets.CutsceneTableEntry.VisibilityTrack.VisibilityTrack() -> void
 EvilHop.Assets.EntityMotion.Kind
 EvilHop.Assets.EntityMotion.Kind.ExtendRetract = 0 -> EvilHop.Assets.EntityMotion.Kind
 EvilHop.Assets.EntityMotion.Kind.Mechanism = 4 -> EvilHop.Assets.EntityMotion.Kind
@@ -79,6 +99,7 @@ EvilHop.Assets.FieldPath.Path.init -> void
 EvilHop.Assets.FieldPath.Surface.get -> EvilHop.Assets.FieldSurface
 EvilHop.Assets.FieldPath.Surface.init -> void
 EvilHop.Assets.FieldPaths
+const EvilHop.Assets.CutsceneTableEntry.TimeBreak.Camera = -1 -> int
 override EvilHop.Assets.FieldPath.Equals(object? obj) -> bool
 override EvilHop.Assets.FieldPath.GetHashCode() -> int
 override EvilHop.Assets.FieldPath.ToString() -> string!

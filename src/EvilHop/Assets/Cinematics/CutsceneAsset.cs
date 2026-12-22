@@ -137,6 +137,9 @@ public sealed class CutsceneAsset() : Asset(AssetType.Cutscene), ICutsceneHeader
         /// </summary>
         public uint FileOffset { get; set; }
 
+        /// <summary>The bytes an entry takes.</summary>
+        internal const int Size = 16;
+
         internal static Entry Read(EndianReader reader, FormatProfile _)
         {
             var value = new Entry();

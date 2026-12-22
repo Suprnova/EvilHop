@@ -20,6 +20,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `AnimationTableAsset.File.RawIndices`, the `Raw` animations each file plays. They were left in the asset's unparsed
   tail. Writing works out where they go, so either can be added to, and `State.EffectCount` follows `Effects`. A table
   whose bytes aren't laid out as the games' are still keeps them in the tail.
+- `CutsceneTableEntry.TimeChunkOffsets`, `Visibility` and `Breaks`: where each of a cutscene's TimeChunks is, when parts
+  of its models are drawn, and when its camera and animations jump. They were left in the entry's unparsed tail. The
+  counts and sizes of `CutsceneTableEntry.Physical` follow them, and `HeaderSize` changes with them and with `Data`.
 
 ### Changed
 
@@ -28,7 +31,7 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `AssetView.Describe` names stored numbers that no member holds, which were `Unnamed`: sizes, offsets, counts and magics
   EvilHop works out again on write. Each is named for what it is under `Physical`, as
   `Entries[3].Physical.DataStart` of a `JawDataTableAsset`. It also names a `DiscoFloorAsset`'s tiles, a cutscene's
-  `SoundLeft` and `SoundRight`, and three numbers of a sound's VAG header. The bytes left at the end of a
+  `SoundLeft` and `SoundRight`, and three numbers of a sound's VAG header. Any bytes left at the end of a
   `CutsceneTableAsset`'s entry are its `Cutscenes[3].UnparsedTail`.
 - `Layer.Replace` no longer searches the whole layer for the asset it replaces, so replacing every asset of a layer
   takes linear time instead of quadratic.

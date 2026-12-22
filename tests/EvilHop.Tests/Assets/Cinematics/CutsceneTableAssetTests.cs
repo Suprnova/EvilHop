@@ -69,11 +69,11 @@ public class CutsceneTableAssetTests
         .. BitConverter.GetBytes(fileOffset),
     ];
 
-    // One data entry (0x10) plus a 4-byte unparsed remainder - standing in for the (NumTime + 1)
-    // TimeChunkOffs entries a real archive would carry there.
+    // One data entry (0x10) plus a 4-byte remainder, too short for the (NumTime + 1) TimeChunk offsets the header
+    // counts, so it stays unparsed.
     private static byte[] EntryWithDataAndTail(uint assetId) =>
     [
-        .. Header(assetId, numData: 1, numTime: 0, headerSize: 0x64),
+        .. Header(assetId, numData: 1, numTime: 1, headerSize: 0x64),
         .. FixedString("boss_intro", 16),
         .. FixedString(string.Empty, 16),
         .. DataEntry(1, 0xAABBCCDD, 100, 2048),
@@ -137,6 +137,145 @@ public class CutsceneTableAssetTests
 
         Assert.Equal(new byte[] { 0xDE, 0xAD, 0xBE, 0xEF }, asset.Cutscenes[0].GetUnparsedTail().ToArray());
         Assert.Empty(asset.Cutscenes[1].GetUnparsedTail().ToArray());
+    }
+
+    /// <summary>
+    /// A table of one cutscene of two TimeChunks, two visibility tracks and two breaks, as <paramref name="game"/>'s
+    /// GameCube build stores it: N100F's is little-endian.
+    /// </summary>
+    private static byte[] ListsData(GameVersion game, uint visSize = 7, uint visCount = 2, ushort firstEndFrame = 40, uint extraSize = 0)
+    {
+        byte[] sounds = new byte[game is GameVersion.TSSM ? 32 * (8 + 2 * 12) : 2 * 16];
+        const uint lists = 16 + 3 * 4 + 7 * 4 + 2 * 8;
+        return
+        [
+            .. U32(1),
+            .. U32(0x4E535443), .. U32(0x11111111), .. U32(1), .. U32(2), .. U32(0), .. U32(0), .. U32(0),
+            .. U32(0x30 + (uint)sounds.Length + lists + extraSize), .. U32(visCount), .. U32(visSize), .. U32(2), .. U32(0),
+            .. sounds,
+            .. U32(1), .. U32(0xAABBCCDD), .. U32(100), .. U32(2048), // Data
+            .. U32(2048), .. U32(4096), .. U32(6144), // TimeChunk offsets
+            .. U32(0x00030000), .. U32((uint)firstEndFrame << 16 | 5), .. U32(0x0000000F), .. U32(0x80000000),
+            .. U32(0xFFFFFFFF), .. U32(0x001F0000), .. U32(0xFFFFFFFF),
+            .. F32(1.5f), .. U32(0xFFFFFFFF),
+            .. F32(2.5f), .. U32(0),
+            .. new byte[extraSize],
+        ];
+
+        byte[] U32(uint value) => game is GameVersion.N100F ? BitConverter.GetBytes(value) : [.. BitConverter.GetBytes(value).Reverse()];
+        byte[] F32(float value) => U32(BitConverter.SingleToUInt32Bits(value));
+    }
+
+    private static (CutsceneTableAsset Asset, FormatProfile Profile) ReadLists(GameVersion game, byte[] data)
+    {
+        var serializer = Serializer.Create(game, Platform.GameCube);
+        return ((CutsceneTableAsset)Read(data, serializer.Profile, serializer), serializer.Profile);
+    }
+
+    [Theory]
+    [InlineData(GameVersion.N100F)]
+    [InlineData(GameVersion.BFBB)]
+    [InlineData(GameVersion.TSSM)]
+    public void Read_EntryWithLists_PopulatesThem(GameVersion game)
+    {
+        var (asset, _) = ReadLists(game, ListsData(game));
+
+        var entry = Assert.Single(asset.Cutscenes);
+        Assert.Equal([2048u, 4096u, 6144u], entry.TimeChunkOffsets);
+
+        Assert.Equal(2, entry.Visibility.Count);
+        var track = entry.Visibility[0];
+        Assert.Equal((0, 3, 5, 40), (track.ModelIndex, track.AtomicIndex, track.StartFrame, track.EndFrame));
+        Assert.Equal([0x0000000Fu, 0x80000000u], track.Frames);
+        Assert.Equal((0xFFFF, 0xFFFF), (entry.Visibility[1].ModelIndex, entry.Visibility[1].AtomicIndex));
+        Assert.Equal([0xFFFFFFFFu], entry.Visibility[1].Frames);
+
+        Assert.Equal([1.5f, 2.5f], entry.Breaks.Select(b => b.Time));
+        Assert.Equal([CutsceneTableEntry.TimeBreak.Camera, 0], entry.Breaks.Select(b => b.ModelIndex));
+        Assert.True(entry.GetUnparsedTail().IsEmpty);
+    }
+
+    [Theory]
+    [InlineData(GameVersion.N100F, 0)]
+    [InlineData(GameVersion.BFBB, 0)]
+    [InlineData(GameVersion.BFBB, 4)]
+    [InlineData(GameVersion.TSSM, 0)]
+    public void Read_ThenWrite_EntryWithLists_ReproducesInputBytes(GameVersion game, uint extraSize)
+    {
+        byte[] data = ListsData(game, extraSize: extraSize);
+        var (asset, profile) = ReadLists(game, data);
+
+        Assert.Equal((int)extraSize, asset.Cutscenes[0].GetUnparsedTail().Length);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    public static TheoryData<byte[]> ListsThatDoNotFit =>
+    [
+        ListsData(GameVersion.BFBB, visSize: 6),
+        ListsData(GameVersion.BFBB, visSize: 8),
+        ListsData(GameVersion.BFBB, visSize: 0x40000000),
+        ListsData(GameVersion.BFBB, visCount: 1),
+        ListsData(GameVersion.BFBB, visCount: 3),
+        ListsData(GameVersion.BFBB, firstEndFrame: 4),
+        ListsData(GameVersion.BFBB, firstEndFrame: 400),
+    ];
+
+    [Theory]
+    [MemberData(nameof(ListsThatDoNotFit))]
+    public void Read_ThenWrite_ListsThatDoNotFit_KeepsThemInTheUnparsedTail(byte[] data)
+    {
+        var (asset, profile) = ReadLists(GameVersion.BFBB, data);
+
+        var entry = Assert.Single(asset.Cutscenes);
+        Assert.Empty(entry.TimeChunkOffsets);
+        Assert.Empty(entry.Visibility);
+        Assert.Empty(entry.Breaks);
+        Assert.Equal(56, entry.GetUnparsedTail().Length);
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Theory]
+    [InlineData(GameVersion.N100F)]
+    [InlineData(GameVersion.BFBB)]
+    [InlineData(GameVersion.TSSM)]
+    public void Write_EntryWithListsChanged_CountsAndSizesThemAgain(GameVersion game)
+    {
+        var (asset, profile) = ReadLists(game, ListsData(game));
+        var entry = asset.Cutscenes[0];
+        uint headerSize = entry.Physical.HeaderSize;
+        entry.Data.Add(new() { AssetId = new AssetId(0x33333333) });
+        entry.TimeChunkOffsets.Add(8192);
+        entry.Visibility.RemoveAt(1);
+        entry.Visibility[0].Frames.Add(7);
+        entry.Visibility[0].EndFrame = 70;
+        entry.Breaks.Add(new() { Time = 3.5f });
+
+        var written = ReadLists(game, Write(asset, profile)).Asset.Cutscenes[0];
+
+        Assert.Equal(headerSize + 16 + 4 - 12 + 4 + 8, written.Physical.HeaderSize);
+        Assert.Equal((2u, 3u, 1u, 5u, 3u), (written.Physical.NumData, written.Physical.NumTime, written.Physical.VisCount, written.Physical.VisSize, written.Physical.BreakCount));
+        Assert.Equal([2048u, 4096u, 6144u, 8192u], written.TimeChunkOffsets);
+        Assert.Equal([0x0000000Fu, 0x80000000u, 7u], Assert.Single(written.Visibility).Frames);
+        Assert.Equal([1.5f, 2.5f, 3.5f], written.Breaks.Select(b => b.Time));
+        Assert.True(written.GetUnparsedTail().IsEmpty);
+    }
+
+    [Fact]
+    public void Counts_DisagreeingWithTheLists_AreStoredIndependently()
+    {
+        var entry = new CutsceneTableEntry();
+        Assert.Equal(0u, entry.Physical.NumTime);
+        entry.TimeChunkOffsets.Add(2048);
+        entry.TimeChunkOffsets.Add(4096);
+        entry.Breaks.Add(new());
+        Assert.Equal((1u, 1u), (entry.Physical.NumTime, entry.Physical.BreakCount));
+
+        entry.Physical.NumTime = 7;
+        entry.Physical.BreakCount = 8;
+        entry.Physical.VisCount = 9;
+        entry.Physical.VisSize = 10;
+
+        Assert.Equal((7u, 8u, 9u, 10u), (entry.Physical.NumTime, entry.Physical.BreakCount, entry.Physical.VisCount, entry.Physical.VisSize));
     }
 
     [Fact]

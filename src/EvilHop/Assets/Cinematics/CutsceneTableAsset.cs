@@ -14,13 +14,8 @@ namespace EvilHop.Assets;
 /// cutscene's metadata without loading its full streamed file.
 /// </summary>
 /// <remarks>
-/// Only the header fields and referenced-model table are modelled; the trailing TimeChunk-offset/
-/// visibility/break tables aren't parsed yet, so each <see cref="CutsceneTableEntry"/> keeps them in
-/// its own <see cref="CutsceneTableEntry.GetUnparsedTail"/>, same as a standalone
-/// <see cref="CutsceneAsset"/> keeps its chunked media there.
 /// <seealso href="https://heavyironmodding.org/wiki/CTOC">Heavy Iron Modding documentation</seealso>
 /// </remarks>
-// TODO: Partial implementation - trailing TimeChunk-offset, visibility, and break tables are unmodelled and preserved in unparsed tail
 public sealed class CutsceneTableAsset() : Asset(AssetType.CutsceneTable), Physical.ICutsceneTableAsset
 {
     /// <summary>
@@ -60,17 +55,7 @@ public sealed class CutsceneTableAsset() : Asset(AssetType.CutsceneTable), Physi
         uint count = reader.ReadUInt32(PhysicalPrefix + nameof(asset.Physical.Count));
         for (int i = 0; i < count; i++)
         {
-            var entry = new CutsceneTableEntry();
-            using (reader.Field(nameof(asset.Cutscenes), i))
-            {
-                long start = reader.BaseStream.Position;
-                ICutsceneHeader.ReadHeader(entry, reader, profile);
-                long tail = entry.Physical.HeaderSize - (reader.BaseStream.Position - start);
-                if (tail < 0)
-                    throw new InvalidDataException($"Cutscene {i}'s fields run {-tail} bytes past its {entry.Physical.HeaderSize}-byte header.");
-                entry.SetUnparsedTail(reader.ReadUnparsedTail(tail));
-            }
-            asset.Cutscenes.Add(entry);
+            using (reader.Field(nameof(asset.Cutscenes), i)) asset.Cutscenes.Add(CutsceneTableEntry.Read(reader, profile, i));
         }
         asset.Physical.Count = (uint)asset.Cutscenes.Count;
 
@@ -83,11 +68,7 @@ public sealed class CutsceneTableAsset() : Asset(AssetType.CutsceneTable), Physi
     {
         writer = ICutsceneHeader.HeaderWriter(writer, profile);
         writer.Write(asset.Physical.Count);
-        foreach (var entry in asset.Cutscenes)
-        {
-            ICutsceneHeader.WriteHeader(entry, writer, profile);
-            writer.Write(entry.GetUnparsedTail());
-        }
+        foreach (var entry in asset.Cutscenes) CutsceneTableEntry.Write(entry, writer, profile);
         writer.Write(asset.GetUnparsedTail());
     }
 }

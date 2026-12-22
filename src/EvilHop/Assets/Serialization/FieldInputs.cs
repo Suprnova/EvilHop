@@ -52,7 +52,8 @@ internal static class FieldInputs
             "Sections[0].Physical.Size=88 Sections[0].Hunks[0].Physical.Size=32 Sections[0].Hunks[0].Physical.Text1Offset=104 Sections[0].Hunks[0].Physical.Text2Offset=108"),
         [AssetType.Cutscene] = Inputs("Physical.NumData=1 Physical.HeaderSize=512"),
         [AssetType.CutsceneTable] = Inputs(
-            "Physical.Count=1 Cutscenes[0].Physical.NumData=1 Cutscenes[0].Physical.HeaderSize=512"),
+            "Physical.Count=1 Cutscenes[0].Physical.NumData=1 Cutscenes[0].Physical.HeaderSize=512",
+            "Physical.Count=1 Cutscenes[0].Physical.HeaderSize=512 Cutscenes[0].Physical.VisCount=1 Cutscenes[0].Physical.VisSize=3 Cutscenes[0].Physical.BreakCount=1"),
         [AssetType.DashTrack] = Inputs("Physical.TriangleCount=1", "Physical.VertexCount=1"),
         [AssetType.DestructibleAsset] = Inputs("Physical.StateCount=1 States[0].AnimationIds.Length=1"),
         [AssetType.DiscoFloor] = Inputs(

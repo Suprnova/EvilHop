@@ -223,9 +223,12 @@ public static partial class Physical
         /// </remarks>
         uint NumData { get; set; }
         /// <summary>
-        /// The number of TimeChunk offsets following the (currently unparsed) region after
-        /// <see cref="Assets.ICutsceneHeader.Data"/>.
+        /// The number of TimeChunks. The header holds an offset for each and one for the end.
         /// </summary>
+        /// <remarks>
+        /// In a <see cref="CutsceneTableEntry"/>, when disagreements with
+        /// <see cref="CutsceneTableEntry.TimeChunkOffsets"/> exist, this field wins during serialization.
+        /// </remarks>
         uint NumTime { get; set; }
         /// <summary>The largest model, in bytes including padding, in the unparsed chunk data.</summary>
         uint MaxModel { get; set; }
@@ -235,15 +238,31 @@ public static partial class Physical
         uint MaxBufOdd { get; set; }
         /// <summary>
         /// The size, in bytes, of this header region - the fixed header, <see cref="Assets.ICutsceneHeader.Data"/>,
-        /// and the unparsed TimeChunk-offset/visibility/break tables that follow it, before a standalone
+        /// and the TimeChunk offsets, visibility tracks and breaks that follow it, before a standalone
         /// <see cref="CutsceneAsset"/>'s chunked model/animation/camera/sound data begins.
         /// </summary>
+        /// <remarks>
+        /// A <see cref="CutsceneTableEntry"/>'s grows and shrinks with its lists. Set it after changing them to store
+        /// another size.
+        /// </remarks>
         uint HeaderSize { get; set; }
-        /// <summary>The number of visibility entries in the unparsed region.</summary>
+        /// <summary>The number of visibility tracks.</summary>
+        /// <remarks>
+        /// In a <see cref="CutsceneTableEntry"/>, when disagreements with <see cref="CutsceneTableEntry.Visibility"/>
+        /// exist, this field wins during serialization.
+        /// </remarks>
         uint VisCount { get; set; }
-        /// <summary>The total size, in 4-byte steps, of the visibility entries in the unparsed region.</summary>
+        /// <summary>The total size, in 4-byte steps, of the visibility tracks.</summary>
+        /// <remarks>
+        /// In a <see cref="CutsceneTableEntry"/>, when disagreements with <see cref="CutsceneTableEntry.Visibility"/>
+        /// exist, this field wins during serialization.
+        /// </remarks>
         uint VisSize { get; set; }
-        /// <summary>The number of break entries in the unparsed region.</summary>
+        /// <summary>The number of breaks.</summary>
+        /// <remarks>
+        /// In a <see cref="CutsceneTableEntry"/>, when disagreements with <see cref="CutsceneTableEntry.Breaks"/> exist,
+        /// this field wins during serialization.
+        /// </remarks>
         uint BreakCount { get; set; }
     }
 }
