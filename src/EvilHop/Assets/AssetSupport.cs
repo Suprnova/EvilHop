@@ -9,7 +9,8 @@ namespace EvilHop.Assets;
 /// <remarks>
 /// The answer is what a read under the same game resolves to, so an asset read from a well-formed
 /// archive reports the same <see cref="Asset.Support"/>. An asset whose parse fails reports
-/// <see cref="SupportState.Untyped"/> whatever its type's state.
+/// <see cref="SupportState.Untyped"/> whatever its type's state, and so does a morph sequence, which has the type
+/// <see cref="AssetType.Animation"/> but isn't an <see cref="AnimationAsset"/>.
 /// </remarks>
 public static class AssetSupport
 {

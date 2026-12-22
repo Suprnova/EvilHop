@@ -212,14 +212,45 @@ public class AnimationAssetTests
         Assert.Equal(data, Write(Read(data, profile), profile));
     }
 
+    /// <summary>The start of a morph sequence, whose magic is stored in the platform's byte order.</summary>
+    public static TheoryData<byte[], Platform> MorphSequences => new()
+    {
+        { [.. "QSPM"u8, 0, 0, 0, 0, 0, 1, 0, 1, 0x3F, 0x80, 0, 0], Platform.GameCube },
+        { [.. "MPSQ"u8, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0x80, 0x3F], Platform.Xbox },
+        { [.. "QSPM"u8], Platform.GameCube },
+    };
+
+    [Theory]
+    [MemberData(nameof(MorphSequences))]
+    public void Read_ThenWrite_MorphSequence_IsUntypedAndReproducesInputBytes(byte[] data, Platform platform)
+    {
+        var profile = Serializer.Create(GameVersion.N100F, platform).Profile;
+
+        var asset = Read(data, profile);
+
+        Assert.IsNotType<AnimationAsset>(asset, exactMatch: false);
+        Assert.Equal((AssetType.Animation, SupportState.Untyped), (asset.Type, asset.Support));
+        Assert.Equal(data, asset.GetUnparsedTail().ToArray());
+        Assert.Equal(data, Write(asset, profile));
+    }
+
+    [Fact]
+    public void Describe_MorphSequence_IsAllUnparsedTail()
+    {
+        byte[] data = MorphSequences.First().Data.Item1;
+
+        var map = AssetReader.Describe(data, Range.All, AssetType.Animation, N100FSerializer.DefaultProfile.OnGameCube());
+
+        var tail = Assert.Single(map.Fields);
+        Assert.Equal((FieldMap.UnparsedTail, (uint)data.Length), (tail.Path, tail.Size));
+    }
+
     [Fact]
     public void Read_ThenWrite_AnimationWithNonStandardMagic_ReproducesInputBytes()
     {
-        // Real N100F archives carry a magic other than the SKB1-derived constant every other
-        // supported game writes; it must round-trip as read rather than being normalized.
         byte[] data =
         [
-            .. Header(flags: 0, boneCount: 1, timeCount: 2, keyCount: 1, new Vector3(1, 1, 1), magic: 0x5153504D),
+            .. Header(flags: 0, boneCount: 1, timeCount: 2, keyCount: 1, new Vector3(1, 1, 1), magic: 0x12345678),
             .. Key(0, 1, 2, 3, 4, 5, 6, 7),
             .. F32(0.0f), .. F32(0.5f),
             .. U16(0),
@@ -228,7 +259,7 @@ public class AnimationAssetTests
 
         var asset = (AnimationAsset)Read(data, profile);
 
-        Assert.Equal(0x5153504Du, asset.Physical.Magic);
+        Assert.Equal(0x12345678u, asset.Physical.Magic);
         Assert.Equal(data, Write(asset, profile));
     }
 

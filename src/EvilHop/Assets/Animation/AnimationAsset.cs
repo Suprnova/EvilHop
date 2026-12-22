@@ -19,6 +19,11 @@ namespace EvilHop.Assets;
 /// three of its rotation's four components and indexes a shared table of <see cref="Translations"/>
 /// rather than holding its own, and times are whole frames.
 /// </para>
+/// <para>
+/// <see cref="GameVersion.N100F"/> also has morph sequences, another format, with the type
+/// <see cref="AssetType.Animation"/>. One isn't read as an <see cref="AnimationAsset"/>: it is
+/// <see cref="SupportState.Untyped"/>, with its bytes in <see cref="Asset.GetUnparsedTail"/>.
+/// </para>
 /// <seealso href="https://heavyironmodding.org/wiki/ANIM">Heavy Iron Modding documentation</seealso>
 /// </remarks>
 public sealed partial class AnimationAsset : Asset, Physical.IAnimationAsset

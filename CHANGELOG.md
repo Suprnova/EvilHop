@@ -46,6 +46,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
   `Inactive` one, which no game's assets hold, isn't read.
 - The padding after an `AnimationAsset`'s offsets, and after a `DestructibleAsset`'s last state, is no longer in the
   asset's unparsed tail. It is written back as it was read, and a new asset gets the padding every shipped one has.
+- N100F's morph sequences, which have the type `Animation` but another format, are no longer read as an
+  `AnimationAsset` of meaningless values. They are untyped, with their bytes in the unparsed tail.
 
 ### Breaking
 

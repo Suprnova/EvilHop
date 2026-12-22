@@ -67,7 +67,7 @@ internal static class AssetCodecs
     /// </summary>
     private static void RegisterConcreteCodecs()
     {
-        Register(AssetType.Animation, AnimationAsset.Read, AnimationAsset.Write, AnimationAsset.SupportedGames);
+        Register(AssetType.Animation, AnimationAsset.Read, AnimationAsset.Write, AnimationAsset.SupportedGames, AnimationAsset.IsAnimation);
         Register(AssetType.AnimationList, AnimationListAsset.Read, AnimationListAsset.Write, AnimationListAsset.SupportedGames);
         Register(AssetType.AnimationTable, AnimationTableAsset.Read, AnimationTableAsset.Write, AnimationTableAsset.SupportedGames);
         Register(AssetType.AttackTable, AttackTableAsset.Read, AttackTableAsset.Write, AttackTableAsset.SupportedGames);
@@ -165,9 +165,17 @@ internal static class AssetCodecs
     /// Which <see cref="GameVersion"/>s <paramref name="read"/> applies to, or <see langword="null"/>
     /// if every game does.
     /// </param>
-    public static void Register<T>(AssetType type, ReadFunc<T> read, WriteFunc<T> write, IReadOnlySet<GameVersion>? games = null) where T : Asset =>
+    /// <param name="applies">
+    /// Whether <paramref name="read"/> applies to the asset a reader is at the start of, leaving the reader there, or
+    /// <see langword="null"/> if it does to every one. Another is read as its type's shape, as in a game
+    /// <paramref name="read"/> doesn't apply to.
+    /// </param>
+    public static void Register<T>(
+        AssetType type, ReadFunc<T> read, WriteFunc<T> write, IReadOnlySet<GameVersion>? games = null, Func<EndianReader, bool>? applies = null) where T : Asset =>
         Handlers[type] = new CodecHandler(
-            (data, header, debug, profile) => read(data, header, debug, profile),
+            applies is null
+                ? (data, header, debug, profile) => read(data, header, debug, profile)
+                : (data, header, debug, profile) => applies(data) ? read(data, header, debug, profile) : ShapeHandlerFor(type).Read(data, header, debug, profile),
             Guarded(write),
             SupportState.Typed,
             games);

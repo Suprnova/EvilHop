@@ -34,6 +34,25 @@ public sealed partial class AnimationAsset
     /// <summary>Whether <paramref name="profile"/>'s game uses the revised layout.</summary>
     private static bool IsRevised(FormatProfile profile) => profile.Game is GameVersion.ROTU or GameVersion.Ratatouille;
 
+    /// <summary>The magic, "MPSQ", of a morph sequence, which the games store as an animation and tell apart by it.</summary>
+    private const uint MorphSequenceMagic = 0x5153504D;
+
+    /// <summary>
+    /// Whether the asset <paramref name="reader"/> is at the start of is an animation, not a morph sequence. Leaves
+    /// <paramref name="reader"/> there.
+    /// </summary>
+    internal static bool IsAnimation(EndianReader reader)
+    {
+        var stream = reader.BaseStream;
+        long start = stream.Position;
+        if (stream.Length - start < sizeof(uint)) return true;
+
+        Span<byte> magic = stackalloc byte[sizeof(uint)];
+        stream.ReadExactly(magic);
+        stream.Position = start;
+        return (reader.Endianness is Endianness.Big ? BinaryPrimitives.ReadUInt32BigEndian(magic) : BinaryPrimitives.ReadUInt32LittleEndian(magic)) != MorphSequenceMagic;
+    }
+
     internal static AnimationAsset Read(EndianReader reader, AssetHeader header, AssetDebug debug, FormatProfile profile)
     {
         var asset = new AnimationAsset();
