@@ -7,6 +7,8 @@
     <IsPackable>false</IsPackable>
     <!-- `dotnet run` measures under JIT; `dotnet publish` gives the same tool under Native AOT. -->
     <PublishAot>true</PublishAot>
+    <!-- What the README asks of AOT apps: the default leaves out System.IO.Hashing's vectorized CRC. -->
+    <IlcInstructionSet>x86-64-v2</IlcInstructionSet>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- A console tool, never localized. -->
     <NoWarn>$(NoWarn);CA1303</NoWarn>

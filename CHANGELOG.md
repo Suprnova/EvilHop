@@ -22,7 +22,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `Crc32Mpeg2.Compute` uses `System.IO.Hashing`, about eight times as fast on large inputs: hashing an 81 MB
   archive's assets takes about 4 ms instead of 35. EvilHop now depends on the `System.IO.Hashing` package, 11.0.1 or
   later, its first runtime dependency. Its results are unchanged, checked against every asset of every archive in
-  the test corpus.
+  the test corpus. Under Native AOT, that speed needs the app to target x86-64-v2 or later
+  (`<IlcInstructionSet>x86-64-v2</IlcInstructionSet>`): with the default instruction set, checksums take about a
+  quarter longer than before.
 - An `AssetSession`'s payloads share the archive's asset data instead of each copying its bytes out of it, as an
   `AssetView`'s share the view's copy. Opening the 132 BFBB GameCube NTSC-U archives allocates 55% less (483 MB
   instead of 1,073) and takes a quarter less time. Writing to a `StreamData.Data` array taken before `OpenAssets()`

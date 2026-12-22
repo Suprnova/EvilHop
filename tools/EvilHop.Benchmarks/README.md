@@ -39,6 +39,10 @@ dotnet publish tools/EvilHop.Benchmarks -c Release -o <dir>
 <dir>/EvilHop.Benchmarks run --filter "bfbb/release/GC/**" --out aot.tsv
 ```
 
+The project targets x86-64-v2 (`IlcInstructionSet`), as the main README asks of AOT apps, so the
+numbers are what such an app gets. A build before that setting was added used the default instruction
+set, whose checksums are slower: compare across it only with that in mind.
+
 Each results file records the runtime it was measured under in its first line. Publishing on Windows
 needs the Visual Studio C++ tools, and `vswhere.exe` on `PATH`
 (`C:\Program Files (x86)\Microsoft Visual Studio\Installer`).
