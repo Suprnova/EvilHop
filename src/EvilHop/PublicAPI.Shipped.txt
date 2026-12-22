@@ -3844,6 +3844,8 @@ EvilHop.Assets.JawDataTableAsset
 EvilHop.Assets.JawDataTableAsset.Entries.get -> System.Collections.ObjectModel.Collection<EvilHop.Assets.JawDataTableAsset.Entry!>!
 EvilHop.Assets.JawDataTableAsset.Entry
 EvilHop.Assets.JawDataTableAsset.Entry.Entry() -> void
+EvilHop.Assets.JawDataTableAsset.Entry.FrameCount.get -> int
+EvilHop.Assets.JawDataTableAsset.Entry.FrameCount.set -> void
 EvilHop.Assets.JawDataTableAsset.Entry.JawData.get -> System.Collections.ObjectModel.Collection<byte>!
 EvilHop.Assets.JawDataTableAsset.Entry.SoundId.get -> EvilHop.Common.AssetId
 EvilHop.Assets.JawDataTableAsset.Entry.SoundId.set -> void
@@ -3945,6 +3947,7 @@ EvilHop.Assets.Layer.DebugValue.get -> uint
 EvilHop.Assets.Layer.DebugValue.set -> void
 EvilHop.Assets.Layer.Layer() -> void
 EvilHop.Assets.Layer.Remove(EvilHop.Assets.Asset! asset) -> bool
+EvilHop.Assets.Layer.Replace(EvilHop.Assets.Asset! existing, EvilHop.Assets.Asset! replacement) -> void
 EvilHop.Assets.Layer.Type.get -> EvilHop.Common.LayerType
 EvilHop.Assets.Layer.Type.set -> void
 EvilHop.Assets.LayerLayout
@@ -11810,7 +11813,7 @@ EvilHop.Serialization.Serializer.ReadBlock(EvilHop.Primitives.EndianReader! read
 EvilHop.Serialization.Serializer.ReadLayerHeader(EvilHop.Primitives.EndianReader! reader, EvilHop.Blocks.LayerHeader! block, uint size) -> void
 EvilHop.Serialization.Serializer.ReadPackagePlatform(EvilHop.Primitives.EndianReader! reader, EvilHop.Blocks.PackagePlatform! block, uint size) -> void
 EvilHop.Serialization.Serializer.ReadStreamData(EvilHop.Primitives.EndianReader! reader, EvilHop.Blocks.StreamData! block, uint size) -> void
-EvilHop.Serialization.Serializer.RegisterBlock<T>(System.Action<EvilHop.Primitives.EndianReader!, T!, uint>? readFields = null, System.Action<EvilHop.Primitives.EndianWriter!, T!>? writeFields = null) -> void
+EvilHop.Serialization.Serializer.RegisterBlock<T>(System.Func<T!>! create, System.Action<EvilHop.Primitives.EndianReader!, T!, uint>? readFields = null, System.Action<EvilHop.Primitives.EndianWriter!, T!>? writeFields = null) -> void
 EvilHop.Serialization.Serializer.Serializer(EvilHop.Serialization.FormatProfile! profile) -> void
 EvilHop.Serialization.Serializer.Write(System.IO.Stream! stream, System.Collections.Generic.IEnumerable<EvilHop.Blocks.Block!>! roots) -> void
 EvilHop.Serialization.Serializer.WriteBlock(EvilHop.Primitives.EndianWriter! writer, EvilHop.Blocks.Block! block) -> void
