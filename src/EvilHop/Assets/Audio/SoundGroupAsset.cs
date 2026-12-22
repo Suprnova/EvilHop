@@ -14,6 +14,11 @@ namespace EvilHop.Assets;
 /// similar - one of which is chosen to play at a time.
 /// </summary>
 /// <remarks>
+/// <para>
+/// The game never reads a sound group's <see cref="BaseAsset.Links"/>. Some declare a link in
+/// <see cref="Physical.IBaseAsset.LinkCount"/> that they don't store; those read with no
+/// <see cref="BaseAsset.Links"/> and keep the count as read.
+/// </para>
 /// <seealso href="https://heavyironmodding.org/wiki/SGRP">Heavy Iron Modding documentation</seealso>
 /// </remarks>
 public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType: 0x4A), Physical.ISoundGroupAsset
@@ -97,9 +102,13 @@ public sealed class SoundGroupAsset() : BaseAsset(AssetType.SoundGroup, baseType
         for (int i = 0; i < entryCount; i++)
             using (reader.Field(nameof(asset.Entries), asset.Entries.Count)) asset.Entries.Add(Entry.Read(reader, profile));
 
-        for (var i = 0; i < asset.Physical.LinkCount; i++)
-            asset.Links.Add(Link.Read(reader, profile, i));
-        asset.Physical.LinkCount = (byte)asset.Links.Count;
+        // Some declare a link they don't store: leave LinkCount as read rather than read past the asset.
+        if (reader.BaseStream.Length - reader.BaseStream.Position >= (long)Link.SizeOf(profile) * asset.Physical.LinkCount)
+        {
+            for (var i = 0; i < asset.Physical.LinkCount; i++)
+                asset.Links.Add(Link.Read(reader, profile, i));
+            asset.Physical.LinkCount = (byte)asset.Links.Count;
+        }
         asset.SetUnparsedTail(reader.ReadUnparsedTail());
         return asset;
     }

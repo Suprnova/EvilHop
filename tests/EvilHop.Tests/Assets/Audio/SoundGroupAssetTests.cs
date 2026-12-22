@@ -480,6 +480,41 @@ public class SoundGroupAssetTests
         Assert.Equal(data, Write(Read(data)));
     }
 
+    // A link count larger than the links stored after the entries: every one in the corpus stores none.
+    public static TheoryData<byte, int> LinksDeclaredButNotStored => new()
+    {
+        { 1, 0 },
+        { 2, 1 },
+        { byte.MaxValue, 0 },
+        { byte.MaxValue, 3 },
+    };
+
+    private static byte[] DataDeclaringLinks(byte linkCount, int storedLinks) =>
+    [
+        .. Data(entryCount: 1, entries: [EntryBytes(0xB0998E30, 0.68f, 0f, 0f)], linkCount: linkCount),
+        .. Enumerable.Range(0, storedLinks).SelectMany(i => LinkBytes((short)i, 2, 0xAABBCCDD)),
+    ];
+
+    [Theory]
+    [MemberData(nameof(LinksDeclaredButNotStored))]
+    public void Read_SoundGroupDeclaringLinksItDoesNotStore_KeepsLinkCountWithNoLinks(byte linkCount, int storedLinks)
+    {
+        var asset = (SoundGroupAsset)Read(DataDeclaringLinks(linkCount, storedLinks));
+
+        Assert.Empty(asset.Links);
+        Assert.Equal(linkCount, asset.Physical.LinkCount);
+        Assert.Equal(new AssetId(0xB0998E30), Assert.Single(asset.Entries).SoundId);
+    }
+
+    [Theory]
+    [MemberData(nameof(LinksDeclaredButNotStored))]
+    public void Read_ThenWrite_SoundGroupDeclaringLinksItDoesNotStore_ReproducesInputBytes(byte linkCount, int storedLinks)
+    {
+        byte[] data = DataDeclaringLinks(linkCount, storedLinks);
+
+        Assert.Equal(data, Write(Read(data)));
+    }
+
     [Fact]
     public void Read_ThenWrite_SoundGroupWithUnparsedTail_ReproducesInputBytes()
     {

@@ -23,6 +23,9 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - Reading a `JawDataTableAsset` checks that each entry starts where the one before it ends, which is where its
   writer puts it, and throws `InvalidDataException` (degrading the asset to raw bytes in a session) if one doesn't,
   instead of reading the wrong bytes.
+- A `SoundGroupAsset` that declares links it doesn't store now reads, and round-trips, instead of degrading to raw
+  bytes: it has no `Links` and keeps `LinkCount` as read. One `SoundGroup` in every ROTU `bb01.HIP` and `rf01.HIP`
+  declares a link and stores none, as does one in Incredibles.
 
 ### Breaking
 
