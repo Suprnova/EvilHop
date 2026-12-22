@@ -3,7 +3,7 @@
 Each version lists what it adds and, under **Breaking**, every public member it removes or changes.
 `src/EvilHop/PublicAPI.Shipped.txt` holds the full public API as released.
 
-## Unreleased
+## 0.12.0
 
 ### Added
 
@@ -18,8 +18,8 @@ Each version lists what it adds and, under **Breaking**, every public member it 
 - `EntityMotion.Kind`, the enum a map's `Motion.Type` stores.
 - `AnimationTableAsset.State.Effects`, the sounds and sound groups a state plays with their times, flags and chance, and
   `AnimationTableAsset.File.RawIndices`, the `Raw` animations each file plays. They were left in the asset's unparsed
-  tail. Writing works out where they go, so either can be added to, and `State.Physical.EffectCount` follows `Effects`. A table
-  whose bytes aren't laid out as the games' are still keeps them in the tail.
+  tail. Writing works out where they go, so either can be added to, and `State.Physical.EffectCount` follows
+  `Effects`. A table whose bytes aren't laid out as the games' are still keeps them in the tail.
 - `CutsceneTableEntry.TimeChunkOffsets`, `Visibility` and `Breaks`: where each of a cutscene's TimeChunks is, when parts
   of its models are drawn, and when its camera and animations jump. They were left in the entry's unparsed tail. The
   counts and sizes of `CutsceneTableEntry.Physical` follow them, and `HeaderSize` changes with them and with `Data`.
